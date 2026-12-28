@@ -2,6 +2,9 @@
 
 Open-source, bare-metal **`no_std` Rust firmware** and **SoapySDR USB 2.0 HS driver** that turns a **Quectel BG95-M3** IoT cellular modem (**Qualcomm MDM9205 + SDR105 RF transceiver**) into a **half-duplex Software-Defined Radio (RX + arbitrary continuous I/Q TX)**.
 
+![](docs/spectrum.png)
+![](docs/device.png)
+
 > **Hardware prerequisite:** Requires an unlocked/unsigned-boot BG95-M3 (`AT+QSECBOOTSTAT? = 0`). Only the `apps` (Cortex-A7) and `qdsp` (Hexagon QDSP6v67) partitions are replaced; `SBL1`, `TZ/QSEE`, `RPM`, `MIBIB`, and all `EFS`/NV/IMEI/calibration partitions remain 100% factory stock.
 
 ---
