@@ -64,7 +64,7 @@ Host (GQRX / SDR++ / GNU Radio / FutureSDR / Python)
 
 | Path | Description |
 |---|---|
-| `a7/bg95-a7/` | Cortex-A7 `no_std` Rust Embassy USB 2.0 HS SDR firmware (`apps.mbn`) |
+| `a7/bg95-a7/` | Cortex-A7 `no_std` Rust Embassy USB 2.0 HS SDR firmware (`apps.mbn`) + open-source bare-metal QPIC SPI-NAND EDL flasher (`--features flasher`) |
 | `dsp/bg95-dsp/` | Hexagon QDSP6v67 `no_std` Rust RX/TX DSP & RF silicon engine (`qdsp6sw.mbn`) |
 | `crates/bg95-embassy-usb/` | Synopsys DWC3 USB 2.0 HS circular TRB ring driver (`embassy-usb-driver`) |
 | `crates/bg95-embassy-time/` | MDM9205 QTimer / ARM CNTP Embassy time driver |
@@ -73,7 +73,7 @@ Host (GQRX / SDR++ / GNU Radio / FutureSDR / Python)
 | `pac/bg95-pac/` & `svd/` | Reverse-engineered CMSIS-SVDs and typed PAC (`a7`, `dsp`, `rpm` views) |
 | `soapy_bg95_usb/` | C++17 SoapySDR plugin (`bg95usb`) + `bg95_edl_load` CLI + mock tests |
 | `packaging/` | Offline ELF→MBN packer (`mkimage.py`), SHA-384 validator (`validate.py`), Arch Linux `PKGBUILD` |
-| `tools/` | `bg95_safe_firehose.py` (backup/flash/rollback), `bg95_rx_tx_regression.py` (dual-SDR RX/TX test), `bg95sdr_soak_and_rf_test.py` |
+| `tools/` | `bg95_safe_firehose.py` (self-contained open-source backup/flash/rollback), `bg95_extract_xbl_sec.py` (on-device `XBL_SEC` extractor), `bg95_rx_tx_regression.py` (dual-SDR RX/TX test), `bg95sdr_soak_and_rf_test.py` |
 | `99-bg95sdr.rules` | Linux udev rules for `2c7c:0795` (BG95SDR) and `05c6:9008` (Qualcomm EDL) |
 | `docs/`, `ARCHITECTURE.md`, `SDR_USB_PROTOCOL.md`, `FLASH_SAFETY.md` | Protocol specification, hardware maps, and flash safety invariants |
 
@@ -87,12 +87,13 @@ Host (GQRX / SDR++ / GNU Radio / FutureSDR / Python)
 - **CMake**, C++17 compiler, **`SoapySDR`**, **`libusb-1.0`** (for the host plugin)
 - **Python 3** (`pyusb`, `numpy`, `scipy` for flashing/testing tools)
 
-### 1. Build Firmware (`apps.mbn` + `qdsp6sw.mbn`)
+### 1. Build Firmware (`apps.mbn` + `qdsp6sw.mbn` + Open-Source EDL Flasher)
 ```bash
-./build.sh
+./build.sh a7 && ./build.sh dsp && ./build.sh pack
 # Outputs:
 #   packaging/out/apps.mbn
 #   packaging/out/qdsp6sw.mbn
+#   packaging/out/bg95_flasher_raw.elf
 ```
 
 ### 2. Build & Install the SoapySDR Plugin
@@ -111,6 +112,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 ```bash
 cargo test -p bg95-embassy-usb -p bg95-hal -p bg95-rf
 python3 soapy_bg95_usb/tests/test_soapy_bg95_usb.py
+python3 tools/bg95_extract_xbl_sec.py --selftest
 python3 tools/bg95_safe_firehose.py --selftest
 ```
 
@@ -118,37 +120,35 @@ python3 tools/bg95_safe_firehose.py --selftest
 
 ## Flashing & Recovery (Read [`FLASH_SAFETY.md`](FLASH_SAFETY.md) First!)
 
-> **Safety notice:** You must supply your own Qualcomm Firehose programmer (`prog_firehose_nand_mdm9x05.elf`) from your module's stock firmware package; no proprietary Qualcomm/Quectel binaries are distributed in this repository.
+> **100% self-contained — no external vendor Firehose binary needed:** No proprietary Qualcomm/Quectel binaries are distributed in this repository, and you do **not** need to source `prog_firehose_nand_mdm9x05.elf`. Plug in a stock BG95-M3 (`2c7c:0700`) and `bg95_safe_firehose.py` automatically extracts & SHA-384-verifies Qualcomm's mandatory `XBL_SEC` stage (`109,616 B`) from your own module's `sbl` partition over AT (~4 s), assembles our open-source `no_std` Rust QPIC SPI-NAND EDL flasher (`bg95-a7 --features flasher`), reboots into EDL via DIAG, and performs backup/flash/rollback with a **hard firmware-level 2-partition allowlist** (`apps` & `qdsp` only). *(Legacy Qualcomm Firehose remains supported via optional `--loader /path/to/prog_firehose_nand_mdm9x05.elf`.)*
 
-1. **Always take a full 25-partition NAND backup first** (saves `EFS`/IMEI/RF calibration and stock `apps`/`qdsp`):
+1. **Always take a full 25-partition NAND backup first** (automatically extracts & caches `xbl_sec.bin` from your stock BG95-M3, enters EDL, and backs up all 64 MiB including `EFS`/IMEI/RF calibration and stock `apps`/`qdsp` in ~36 s):
    ```bash
    python3 tools/bg95_safe_firehose.py backup \
-     --backup-dir ./nand_backup_my_bg95 \
-     --loader /path/to/prog_firehose_nand_mdm9x05.elf
+     --backup-dir ./nand_backup_my_bg95
    ```
+   *(Keep `./nand_backup_my_bg95` — including `xbl_sec.bin` and `backup_sha256.json` — archived safely for unbrickable EDL recovery.)*
 
-2. **Flash only `apps` and `qdsp`** (`bg95_safe_firehose.py` enforces a strict 2-partition allowlist and refuses to touch `sbl`, `mibib`, `tz`, `rpm`, `efs2`, or any other partition, and reads back SHA-256 after programming):
+2. **Flash only `apps` and `qdsp`** (both the host tool **and** the bare-metal Rust flasher in silicon enforce the strict 2-partition allowlist — refusing to erase or write `sbl`, `mibib`, `tz`, `rpm`, `efs2*`, or any other partition — and read back SHA-256 after programming):
    ```bash
    python3 tools/bg95_safe_firehose.py flash \
      --backup-dir ./nand_backup_my_bg95 \
      --apps packaging/out/apps.mbn \
      --qdsp packaging/out/qdsp6sw.mbn \
-     --loader /path/to/prog_firehose_nand_mdm9x05.elf \
      --reset
    ```
    `apps.mbn` sets the Qualcomm EDL reboot cookie as its very first instruction before initializing peripherals, and clears it only after USB enumeration succeeds — providing automatic EDL recovery if a boot ever faults.
 
-3. **Return to EDL anytime while running BG95SDR:**
+3. **Return to EDL anytime while running BG95SDR** (`bg95_safe_firehose.py` also triggers this automatically):
    ```bash
    python3 -c 'import usb.core; d=usb.core.find(idVendor=0x2c7c,idProduct=0x0795); d.ctrl_transfer(0x40,0xFE,50,0,b"")'
    ```
 
-4. **Instant rollback to 100% factory stock Quectel firmware:**
+4. **Instant rollback to 100% factory stock Quectel firmware** (~17 s using your backup's cached `xbl_sec.bin`):
    ```bash
    python3 tools/bg95_safe_firehose.py rollback \
      --backup-dir ./nand_backup_my_bg95 \
      --only apps qdsp \
-     --loader /path/to/prog_firehose_nand_mdm9x05.elf \
      --reset
    ```
 

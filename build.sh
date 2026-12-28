@@ -24,6 +24,9 @@ a7() {
     # cwd inside a7/ so a7/.cargo/config.toml (target = armv7a-none-eabi)
     # applies; the package is selected by the cwd.
     ( cd a7/bg95-a7 && cargo build --release )
+    ( cd a7/bg95-a7 && cargo build --release --target-dir ../../target/flasher --features flasher )
+    mkdir -p packaging/out
+    cp target/flasher/armv7a-none-eabi/release/bg95-a7 packaging/out/bg95_flasher_raw.elf
 }
 
 dsp() {

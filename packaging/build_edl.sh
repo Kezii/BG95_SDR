@@ -6,7 +6,7 @@
 #   4. SoapySDR 0.9.0 C++17 plugin & CLI (`soapy_bg95_usb/build/libbg95UsbSdrSupport.so`)
 #
 # Usage:
-#   ./bg95-sdr-fw/packaging/build_edl.sh [--xbl-sec /path/to/prog_firehose_nand_mdm9x05.elf]
+#   ./packaging/build_edl.sh [--xbl-sec /path/to/xbl_sec.bin|sbl.bin|prog_firehose_nand_mdm9x05.elf]
 
 set -euo pipefail
 
@@ -29,6 +29,8 @@ done
 
 if [[ -z "${XBL_SEC}" ]]; then
     for cand in \
+        "${FW_ROOT}/packaging/out/xbl_sec.bin" \
+        "${FW_ROOT}/packaging/xbl_sec.bin" \
         "${FW_ROOT}/packaging/prog_firehose_nand_mdm9x05.elf"
     do
         if [[ -f "${cand}" ]]; then
@@ -70,8 +72,9 @@ if [[ -n "${XBL_SEC}" && -f "${XBL_SEC}" ]]; then
     echo "      Using XBL_SEC donor: ${XBL_SEC}"
     MKIMAGE_ARGS+=(--xbl-sec "${XBL_SEC}")
 else
-    echo "      WARNING: prog_firehose_nand_mdm9x05.elf not found; building without --xbl-sec!" >&2
-    echo "      Pass --xbl-sec <path> (or set BG95_XBL_SEC) for physical BG95-M3 PBL boot." >&2
+    echo "      WARNING: xbl_sec.bin not found; building without --xbl-sec!" >&2
+    echo "      Extract via 'python3 tools/bg95_extract_xbl_sec.py --out packaging/out/xbl_sec.bin'" >&2
+    echo "      or pass --xbl-sec <xbl_sec.bin|sbl.bin> (or set BG95_XBL_SEC) for physical BG95-M3 PBL boot." >&2
 fi
 python3 "${FW_ROOT}/packaging/mkimage.py" "${MKIMAGE_ARGS[@]}"
 

@@ -8,6 +8,8 @@
 //! - `REQ_REBOOT_EDL` (`0xFE`) / `REQ_REBOOT_STOCK` (`0xFF`): program `TCSR_BOOT_MISC_DETECT`
 //!   (`0x0193_D100`) and trigger `APCS_WDT` (`0x0B01_7000`) warm reset.
 
+#![cfg_attr(feature = "flasher", allow(dead_code))]
+
 use core::ptr;
 #[cfg(feature = "edl")]
 use core::sync::atomic::{AtomicBool, Ordering};

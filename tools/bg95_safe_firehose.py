@@ -41,15 +41,20 @@ import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 from typing import Callable, Iterable
 
 FW_ROOT = Path(__file__).resolve().parents[1]
 PACKAGING_DIR = FW_ROOT / "packaging"
-if str(PACKAGING_DIR) not in sys.path:
-    sys.path.insert(0, str(PACKAGING_DIR))
+TOOLS_DIR = FW_ROOT / "tools"
+for _p in (PACKAGING_DIR, TOOLS_DIR):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
+import bg95_extract_xbl_sec as xbl_ext  # noqa: E402
 import layout  # noqa: E402
+import mkimage  # noqa: E402
 import validate  # noqa: E402
 import verify_backup_and_rollback as vbr  # noqa: E402
 
@@ -64,7 +69,27 @@ DEFAULT_MAX_PAYLOAD = 16384       # 16 KiB (MDM9205 Firehose SRAM limit)
 
 USB_VID_QCOM = 0x05C6
 USB_PID_EDL = 0x9008
+USB_VID_QUECTEL = 0x2C7C
+USB_PID_STOCK = 0x0700
+USB_PID_BG95SDR = 0x0795
+USB_BCD_FLASHER = 0x0196
 BULK_ATTR = 2
+
+# DIAG software-EDL trigger frame (`4B 65 01 00` + CRC-16 + HDLC flag)
+DIAG_EDL_CMD = bytes([0x4B, 0x65, 0x01, 0x00, 0x54, 0x0F, 0x7E])
+
+# Open-source BG95SDR Flasher (`BFL1`) USB protocol constants
+BFL1_MAGIC = b"BFL1"
+BFL1_OP_INFO = 0x0001
+BFL1_OP_READ_SECTORS = 0x0002
+BFL1_OP_ERASE_BLOCK = 0x0003
+BFL1_OP_WRITE_SECTOR = 0x0004
+BFL1_OP_CHECK_BBM = 0x0005
+BFL1_OP_REBOOT = 0x0006
+BFL1_ERASE_KEY = 0x45524153  # "ERAS"
+BFL1_MAX_READ_SECTORS = 64
+BFL1_STATUS_OK = 0x0000
+BFL1_STATUS_FORBIDDEN = 0xE003
 
 # Sahara v2 command IDs
 SAHARA_HELLO = 0x01
@@ -373,18 +398,20 @@ def _choose_bulk_endpoints(endpoints: Iterable) -> tuple[object | None, object |
 
 
 class UsbBulkTransport:
-    """pyusb bulk transport for 05c6:9008 Sahara/Firehose."""
+    """pyusb bulk transport for 05c6:9008 Sahara/Firehose/BFL1."""
 
     def __init__(
         self,
         vid: int = USB_VID_QCOM,
         pid: int = USB_PID_EDL,
+        bcd_device: int | None = None,
         timeout: float = 20.0,
         zlp_aware: bool = True,
         log: Callable[[str], None] = print,
     ):
         self.vid = vid
         self.pid = pid
+        self.bcd_device = bcd_device
         self.timeout = timeout
         self.zlp_aware = zlp_aware
         self.log = log
@@ -400,9 +427,12 @@ class UsbBulkTransport:
         import usb.core  # lazy import: --selftest never loads libusb
         import usb.util
 
+        def _match(d) -> bool:
+            return self.bcd_device is None or int(getattr(d, "bcdDevice", -1)) == self.bcd_device
+
         dev = None
         for attempt in range(retries):
-            dev = usb.core.find(idVendor=self.vid, idProduct=self.pid)
+            dev = usb.core.find(idVendor=self.vid, idProduct=self.pid, custom_match=_match)
             if dev is not None:
                 break
             if attempt + 1 < retries:
@@ -908,6 +938,228 @@ def rollback_allowlisted(
     return results
 
 
+# ---------------------------------------------------------------------------
+# Open-Source BG95SDR Flasher (`BFL1` over USB 2c7c:0796)
+# ---------------------------------------------------------------------------
+
+def _bfl1_pack(op_or_status: int, flags: int, arg0: int, arg1: int) -> bytes:
+    return struct.pack("<4sHHII", BFL1_MAGIC, op_or_status, flags, arg0, arg1)
+
+
+def _bfl1_unpack(pkt: bytes) -> tuple[int, int, int, int]:
+    if len(pkt) < 16 or pkt[:4] != BFL1_MAGIC:
+        raise FirehoseProtocolError(f"invalid BFL1 response packet ({len(pkt)} B: {pkt[:16]!r})")
+    _magic, status, flags, arg0, arg1 = struct.unpack_from("<4sHHII", pkt, 0)
+    return status, flags, arg0, arg1
+
+
+class OpenFlasherClient:
+    """Allowlist-locked client for the open-source bare-metal Rust EDL flasher (`2c7c:0796`)."""
+
+    def __init__(self, link, log: Callable[[str], None] = print, timeout: float = 60.0):
+        self.link = link
+        self.log = log
+        self.timeout = timeout
+        self.info: dict = {}
+
+    def _cmd_resp(self, op: int, flags: int, arg0: int, arg1: int) -> tuple[int, int, int, int]:
+        self.link.write(_bfl1_pack(op, flags, arg0, arg1), zlp=False)
+        resp = self.link.read_exact(16, self.timeout)
+        return _bfl1_unpack(resp)
+
+    def configure(self) -> dict:
+        self.link.write(_bfl1_pack(BFL1_OP_INFO, 0, 0, 0), zlp=False)
+        info_raw = self.link.read_exact(80, self.timeout)
+        status, _flags, _ln, crc = _bfl1_unpack(self.link.read_exact(16, self.timeout))
+        if status != BFL1_STATUS_OK:
+            raise FirehoseProtocolError(f"BFL1 OP_INFO failed: status=0x{status:04x}")
+        calc_crc = zlib.crc32(info_raw[:76]) & 0xFFFFFFFF
+        stored_crc = struct.unpack_from("<I", info_raw, 76)[0]
+        if calc_crc != stored_crc or calc_crc != crc:
+            raise FirehoseProtocolError(
+                f"BFL1 OP_INFO CRC mismatch: calc={calc_crc:#x} stored={stored_crc:#x} resp={crc:#x}"
+            )
+        fields = struct.unpack_from("<4s18I", info_raw, 0)
+        self.info = {
+            "version": fields[1],
+            "nand_id": fields[2],
+            "page_size": fields[3],
+            "pages_per_block": fields[4],
+            "total_sectors": fields[5],
+            "total_blocks": fields[6],
+            "allow_qdsp": (fields[7], fields[8]),
+            "allow_apps": (fields[9], fields[10]),
+            "boot_regs": {
+                "chip_select": fields[11],
+                "flash_status": fields[12],
+                "dev0_cfg0": fields[13],
+                "dev0_cfg1": fields[14],
+                "dev0_ecc_cfg": fields[15],
+                "read_id": fields[16],
+                "erased_cfg": fields[17],
+                "ecc_buf_cfg": fields[18],
+            },
+        }
+        if self.info["page_size"] != SECTOR_SIZE or self.info["total_sectors"] != layout.TOTAL_SECTORS:
+            raise FirehoseProtocolError(f"unexpected NAND geometry: {self.info}")
+        self.log(
+            f"OpenFlasher BFL1 v{self.info['version']} ready: "
+            f"NAND_ID=0x{self.info['nand_id']:08X} ({self.info['total_sectors']}x{self.info['page_size']} B, "
+            f"boot CFG0=0x{self.info['boot_regs']['dev0_cfg0']:08X} "
+            f"CFG1=0x{self.info['boot_regs']['dev0_cfg1']:08X} "
+            f"ECC=0x{self.info['boot_regs']['dev0_ecc_cfg']:08X})"
+        )
+        return self.info
+
+    def read_sectors(self, start_sector: int, num_sectors: int, label: str = "nand") -> bytes:
+        if start_sector < 0 or num_sectors <= 0 or start_sector + num_sectors > layout.TOTAL_SECTORS:
+            raise SafetyViolationError(
+                f"REFUSED: read range [{start_sector}, +{num_sectors}) out of 64 MiB NAND bounds"
+            )
+        out = bytearray()
+        cur = start_sector
+        rem = num_sectors
+        while rem > 0:
+            take = min(rem, BFL1_MAX_READ_SECTORS)
+            self.link.write(_bfl1_pack(BFL1_OP_READ_SECTORS, 0, cur, take), zlp=False)
+            data = self.link.read_exact(take * SECTOR_SIZE, max(self.timeout, 120.0))
+            status, _erased_cnt, ok_cnt, resp_crc = _bfl1_unpack(
+                self.link.read_exact(16, max(self.timeout, 60.0))
+            )
+            if status != BFL1_STATUS_OK or ok_cnt != take:
+                raise FirehoseProtocolError(
+                    f"BFL1 READ_SECTORS({label} {cur}+{take}) failed: status=0x{status:04x}, ok={ok_cnt}"
+                )
+            calc_crc = zlib.crc32(data) & 0xFFFFFFFF
+            if calc_crc != resp_crc:
+                raise VerificationError(
+                    f"BFL1 READ_SECTORS({label} {cur}+{take}) USB CRC mismatch: "
+                    f"calc={calc_crc:#010x} != dev={resp_crc:#010x}"
+                )
+            out.extend(data)
+            cur += take
+            rem -= take
+        return bytes(out)
+
+    def check_bad_block(self, block: int) -> bool:
+        status, _flags, _blk, is_bad = self._cmd_resp(BFL1_OP_CHECK_BBM, 0, block, 0)
+        if status != BFL1_STATUS_OK:
+            raise FirehoseProtocolError(f"BFL1 CHECK_BBM(blk={block}) failed: status=0x{status:04x}")
+        return bool(is_bad)
+
+    def erase_block(self, block: int) -> None:
+        # Host-side allowlist check (firmware ALSO enforces the exact same allowlist in silicon!).
+        s0 = block * PAGES_PER_BLOCK
+        in_allow = any(
+            a0 <= s0 and s0 + PAGES_PER_BLOCK <= a0 + cnt
+            for (a0, cnt, _, _) in ALLOWLIST_PARTITIONS.values()
+        )
+        if not in_allow:
+            raise SafetyViolationError(
+                f"REFUSED: block {block} (sector {s0}) is outside allowlisted apps/qdsp partitions"
+            )
+        status, _flags, _blk, _ = self._cmd_resp(BFL1_OP_ERASE_BLOCK, 0, block, BFL1_ERASE_KEY)
+        if status == BFL1_STATUS_FORBIDDEN:
+            raise SafetyViolationError(f"REFUSED by firmware allowlist: erase block {block}")
+        if status != BFL1_STATUS_OK:
+            raise FirehoseProtocolError(f"BFL1 ERASE_BLOCK(blk={block}) failed: status=0x{status:04x}")
+
+    def write_sector(self, sector: int, page: bytes) -> None:
+        if len(page) != SECTOR_SIZE:
+            raise ValueError(f"page must be {SECTOR_SIZE} B, got {len(page)}")
+        in_allow = any(a0 <= sector < a0 + cnt for (a0, cnt, _, _) in ALLOWLIST_PARTITIONS.values())
+        if not in_allow:
+            raise SafetyViolationError(
+                f"REFUSED: sector {sector} is outside allowlisted apps/qdsp partitions"
+            )
+        crc = zlib.crc32(page) & 0xFFFFFFFF
+        self.link.write(_bfl1_pack(BFL1_OP_WRITE_SECTOR, 0, sector, crc), zlp=False)
+        self.link.write(page, zlp=False)
+        status, _flags, _sec, dev_crc = _bfl1_unpack(self.link.read_exact(16, self.timeout))
+        if status == BFL1_STATUS_FORBIDDEN:
+            raise SafetyViolationError(f"REFUSED by firmware allowlist: write sector {sector}")
+        if status != BFL1_STATUS_OK or dev_crc != crc:
+            raise FirehoseProtocolError(
+                f"BFL1 WRITE_SECTOR(sec={sector}) failed: status=0x{status:04x}, crc={dev_crc:#010x}"
+            )
+
+    def program_and_verify_partition(self, part_name: str, raw_payload: bytes, filename: str) -> dict:
+        s0, max_sectors, _, _ = assert_allowlisted_partition(part_name)
+        padded = pad_nand_sectors(raw_payload, SECTOR_SIZE)
+        # Trim trailing erased sectors: both native 0xFF pages and legacy Qualcomm
+        # Firehose 0xEE erased-page sentinels (so rollbacks from Firehose backups
+        # leave erased tail pages genuinely erased instead of writing 0xEEs).
+        erased_ff = bytes([0xFF]) * SECTOR_SIZE
+        erased_ee = bytes([0xEE]) * SECTOR_SIZE
+        num_written_sectors = len(padded) // SECTOR_SIZE
+        while num_written_sectors > 1:
+            tail = padded[(num_written_sectors - 1) * SECTOR_SIZE : num_written_sectors * SECTOR_SIZE]
+            if tail == erased_ff or tail == erased_ee:
+                num_written_sectors -= 1
+            else:
+                break
+        padded = padded[: num_written_sectors * SECTOR_SIZE]
+        if num_written_sectors > max_sectors:
+            raise SafetyViolationError(
+                f"REFUSED: padded payload ({num_written_sectors} sectors) exceeds {part_name} ({max_sectors} sectors)"
+            )
+        expected_sha256 = sha256_bytes(padded)
+        start_blk = s0 // PAGES_PER_BLOCK
+        num_blks = max_sectors // PAGES_PER_BLOCK
+
+        # 1. Erase all good blocks in the allowlisted partition (never touch any other partition!).
+        self.log(
+            f"  [BFL1] erasing {part_name}: blocks {start_blk}..{start_blk + num_blks - 1} "
+            f"({num_blks} x 128 KiB)"
+        )
+        bad_blocks: list[int] = []
+        for blk in range(start_blk, start_blk + num_blks):
+            if self.check_bad_block(blk):
+                bad_blocks.append(blk)
+                continue
+            self.erase_block(blk)
+        if bad_blocks:
+            raise FirehoseProtocolError(
+                f"partition {part_name} has factory bad blocks {bad_blocks}; "
+                "bad-block skipping not yet enabled — aborting before programming"
+            )
+
+        # 2. Program EVERY 2 KiB sector (including all-0xFF interior pages so SBL1's
+        # QPIC BCH ECC reader sees a programmed page instead of FLASH_DEVICE_FAIL_PAGE_ERASED!).
+        self.log(
+            f"  [BFL1] programming {part_name} ({filename}): {num_written_sectors} sectors "
+            f"({len(padded)} B, sha256={expected_sha256[:16]}...)"
+        )
+        for i in range(num_written_sectors):
+            page = padded[i * SECTOR_SIZE : (i + 1) * SECTOR_SIZE]
+            self.write_sector(s0 + i, page)
+
+        # 3. MANDATORY READ-BACK SHA-256 VERIFICATION.
+        self.log(f"  [BFL1] verifying {part_name}: reading back {num_written_sectors} sectors...")
+        readback = self.read_sectors(s0, num_written_sectors, label=f"{part_name}_verify")
+        actual_sha256 = sha256_bytes(readback)
+        if actual_sha256 != expected_sha256:
+            raise VerificationError(
+                f"READ-BACK VERIFICATION FAILED for {part_name}: "
+                f"expected sha256={expected_sha256}, got {actual_sha256}"
+            )
+        self.log(f"  VERIFY PASS {part_name}: sha256={actual_sha256}")
+        return {
+            "partition": part_name,
+            "start_sector": s0,
+            "written_sectors": num_written_sectors,
+            "bytes": len(padded),
+            "sha256": actual_sha256,
+        }
+
+    def power_reset(self) -> dict:
+        self.log("  [BFL1] REBOOT -> warm SoC reset to NAND")
+        status, _f, _a0, _a1 = self._cmd_resp(BFL1_OP_REBOOT, 0, 0, 0)
+        if status != BFL1_STATUS_OK:
+            raise FirehoseProtocolError(f"BFL1 REBOOT failed: status=0x{status:04x}")
+        return {"value": "ACK"}
+
+
 def _find_default_loader() -> Path | None:
     env_loader = os.environ.get("BG95_FIREHOSE_LOADER")
     cands: list[Path] = []
@@ -918,6 +1170,246 @@ def _find_default_loader() -> Path | None:
         if c.is_file():
             return c
     return None
+
+
+def _find_flasher_raw_elf() -> Path:
+    cands = [
+        PACKAGING_DIR / "out" / "bg95_flasher_raw.elf",
+        FW_ROOT / "target" / "flasher" / "armv7a-none-eabi" / "release" / "bg95-a7",
+    ]
+    for c in cands:
+        if c.is_file():
+            return c
+    raise FirehoseToolError(
+        "open-source flasher ELF not built yet (packaging/out/bg95_flasher_raw.elf). "
+        "Run `./build.sh a7` first!"
+    )
+
+
+def _find_usb_vid_pid(vid: int, pid: int, bcd_device: int | None = None) -> bool:
+    import usb.core
+
+    if bcd_device is None:
+        return usb.core.find(idVendor=vid, idProduct=pid) is not None
+    return (
+        usb.core.find(
+            idVendor=vid,
+            idProduct=pid,
+            custom_match=lambda d: int(getattr(d, "bcdDevice", -1)) == bcd_device,
+        )
+        is not None
+    )
+
+
+def _find_stock_diag_tty() -> str | None:
+    tty_root = Path("/sys/class/tty")
+    if not tty_root.is_dir():
+        return None
+    for entry in sorted(tty_root.iterdir()):
+        if not entry.name.startswith("ttyUSB"):
+            continue
+        dev_link = entry / "device"
+        if not dev_link.exists():
+            continue
+        cur = dev_link.resolve()
+        vid = pid = ifnum = None
+        for _ in range(5):
+            if ifnum is None and (cur / "bInterfaceNumber").is_file():
+                ifnum = (cur / "bInterfaceNumber").read_text().strip().lower()
+            if vid is None and (cur / "idVendor").is_file():
+                vid = (cur / "idVendor").read_text().strip().lower()
+            if pid is None and (cur / "idProduct").is_file():
+                pid = (cur / "idProduct").read_text().strip().lower()
+            if vid and pid and ifnum:
+                break
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+        if vid == "2c7c" and pid == "0700" and ifnum == "00":
+            return f"/dev/{entry.name}"
+    return None
+
+
+def _trigger_edl_from_running_device(log: Callable[[str], None]) -> bool:
+    """If BG95SDR (2c7c:0795) or stock BG95 (2c7c:0700) is connected, reboot it into EDL (05c6:9008)."""
+    import usb.core
+
+    dev_sdr = usb.core.find(idVendor=USB_VID_QUECTEL, idProduct=USB_PID_BG95SDR)
+    if dev_sdr is not None:
+        log("BG95SDR (2c7c:0795) detected; sending vendor REQ_REBOOT_EDL (0xFE)...")
+        try:
+            dev_sdr.ctrl_transfer(0x40, 0xFE, 50, 0, b"", timeout=2000)
+        except usb.core.USBError:
+            pass
+        return True
+
+    if _find_usb_vid_pid(USB_VID_QUECTEL, USB_PID_STOCK):
+        diag_tty = _find_stock_diag_tty()
+        if not diag_tty:
+            raise FirehoseToolError(
+                "stock BG95-M3 (2c7c:0700) detected, but DIAG tty (iface 00) not found; "
+                "enter EDL manually via USB_BOOT strap"
+            )
+        log(f"Stock BG95-M3 (2c7c:0700) detected; sending software EDL trigger on {diag_tty}...")
+        import termios
+
+        fd = os.open(diag_tty, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        try:
+            attrs = termios.tcgetattr(fd)
+            attrs[0] = attrs[1] = attrs[3] = 0
+            attrs[2] = (attrs[2] & ~(termios.CSIZE | termios.PARENB | termios.CSTOPB | termios.CRTSCTS)) | termios.CS8 | termios.CLOCAL | termios.CREAD
+            termios.tcsetattr(fd, termios.TCSANOW, attrs)
+            os.write(fd, DIAG_EDL_CMD)
+            time.sleep(0.2)
+        finally:
+            os.close(fd)
+        return True
+
+    return False
+
+
+def _resolve_or_extract_xbl_sec(
+    explicit: Path | None,
+    cache_dirs: list[Path],
+    at_port: str | None,
+    log: Callable[[str], None],
+) -> Path:
+    """Locate an existing verified `xbl_sec.bin` or extract it live from stock BG95-M3 `sbl`."""
+    candidates: list[Path] = []
+    if explicit is not None:
+        candidates.append(explicit)
+    env_xbl = os.environ.get("BG95_XBL_SEC")
+    if env_xbl:
+        candidates.append(Path(env_xbl))
+    for d in cache_dirs:
+        candidates.append(d / "xbl_sec.bin")
+        candidates.append(d / "sbl.bin")
+    candidates.append(PACKAGING_DIR / "out" / "xbl_sec.bin")
+
+    save_dir = (
+        cache_dirs[0]
+        if (cache_dirs and not (cache_dirs[0] / "backup_sha256.json").is_file())
+        else (PACKAGING_DIR / "out")
+    )
+    for cand in candidates:
+        if not cand.is_file():
+            continue
+        raw = cand.read_bytes()
+        blob = xbl_ext.extract_xbl_sec_from_bytes(raw)
+        if len(raw) == len(blob):
+            log(f"Using verified XBL_SEC: {cand} ({len(blob)} B)")
+            return cand
+        save_dir.mkdir(parents=True, exist_ok=True)
+        out_p = save_dir / "xbl_sec.bin"
+        out_p.write_bytes(blob)
+        log(f"Extracted & verified XBL_SEC from {cand} -> {out_p} ({len(blob)} B)")
+        return out_p
+
+    # Live extraction from connected stock BG95-M3 (2c7c:0700) over AT!
+    port = at_port or xbl_ext.find_stock_at_port()
+    if port:
+        log(f"No cached xbl_sec.bin found; extracting directly from stock BG95-M3 ({port})...")
+        at_link = xbl_ext.PosixAtLink(port).open()
+        try:
+            blob = xbl_ext.extract_xbl_sec_over_at(at_link.cmd, log=log)
+        finally:
+            at_link.close()
+        save_dir.mkdir(parents=True, exist_ok=True)
+        out_p = save_dir / "xbl_sec.bin"
+        out_p.write_bytes(blob)
+        log(f"Cached verified XBL_SEC at {out_p} (keep this file for unbrickable EDL recovery!)")
+        return out_p
+
+    raise FirehoseToolError(
+        "no xbl_sec.bin found and no stock BG95-M3 AT port (2c7c:0700) detected. "
+        "Connect a stock BG95-M3 (auto-extracts XBL_SEC from 'sbl'), or pass "
+        "--xbl-sec <xbl_sec.bin|sbl.bin>, or pass --loader <prog_firehose_nand_mdm9x05.elf>."
+    )
+
+
+def _assemble_open_flasher_edl(xbl_sec_path: Path, cache_dir: Path, log: Callable[[str], None]) -> Path:
+    raw_elf = _find_flasher_raw_elf()
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    out_elf = cache_dir / "bg95_flasher_edl.elf"
+    mkimage.build_and_write(
+        str(raw_elf),
+        str(out_elf),
+        machine="arm",
+        image_base=None,
+        entry=None,
+        flags=0x0,
+        sign="none",
+        image_id=5,
+        info_vaddr=0x81E51000,
+        xbl_sec_from=str(xbl_sec_path),
+        quiet=True,
+    )
+    log(f"Assembled open-source EDL flasher: {out_elf} ({out_elf.stat().st_size} B)")
+    return out_elf
+
+
+def _connect_open_flasher(
+    xbl_sec: Path | None,
+    cache_dirs: list[Path],
+    at_port: str | None,
+    timeout: float,
+    log: Callable[[str], None],
+) -> tuple[UsbBulkTransport, OpenFlasherClient]:
+    """Connect to (or boot via Sahara into) the open-source `05c6:9008` (bcdDevice 0x0196) BFL1 NAND flasher."""
+    # Fast path: open-source flasher is already running!
+    if _find_usb_vid_pid(USB_VID_QCOM, USB_PID_EDL, bcd_device=USB_BCD_FLASHER):
+        log("BG95SDR Open Flasher (05c6:9008 bcdDevice=0x0196) already active; attaching directly")
+        link = UsbBulkTransport(
+            vid=USB_VID_QCOM, pid=USB_PID_EDL, bcd_device=USB_BCD_FLASHER,
+            timeout=timeout, zlp_aware=False, log=log,
+        ).open()
+        try:
+            client = OpenFlasherClient(link, log=log, timeout=timeout)
+            client.configure()
+            return link, client
+        except Exception:
+            link.close()
+            raise
+
+    # Resolve / extract XBL_SEC BEFORE rebooting a stock BG95-M3 out of AT mode!
+    xbl_path = _resolve_or_extract_xbl_sec(xbl_sec, cache_dirs, at_port, log)
+    edl_elf = _assemble_open_flasher_edl(xbl_path, PACKAGING_DIR / "out", log)
+
+    # Enter PBL EDL (05c6:9008) if currently in stock (2c7c:0700) or BG95SDR (2c7c:0795).
+    if not _find_usb_vid_pid(USB_VID_QCOM, USB_PID_EDL):
+        if _trigger_edl_from_running_device(log):
+            deadline = time.monotonic() + 12.0
+            while time.monotonic() < deadline:
+                if _find_usb_vid_pid(USB_VID_QCOM, USB_PID_EDL):
+                    break
+                time.sleep(0.25)
+
+    # Upload open-source EDL flasher ELF over Sahara v2 (05c6:9008).
+    edl_link = UsbBulkTransport(vid=USB_VID_QCOM, pid=USB_PID_EDL, timeout=timeout, log=log).open(retries=16, delay=0.5)
+    try:
+        uploader = SaharaUploader(edl_link, log=log, timeout=timeout)
+        uploaded = uploader.try_upload_programmer(edl_elf, hello_timeout=3.0)
+        if not uploaded:
+            raise FirehoseToolError(
+                "target on 05c6:9008 did not send Sahara HELLO (is another programmer already running?)"
+            )
+    finally:
+        edl_link.close()
+
+    # Wait for `bg95-flasher` to disconnect PBL (250 ms) and re-enumerate with bcdDevice 0x0196.
+    log("Waiting for BG95SDR Open Flasher (05c6:9008 bcdDevice=0x0196) USB enumeration...")
+    time.sleep(0.8)
+    link = UsbBulkTransport(
+        vid=USB_VID_QCOM, pid=USB_PID_EDL, bcd_device=USB_BCD_FLASHER,
+        timeout=timeout, zlp_aware=False, log=log,
+    ).open(retries=24, delay=0.35)
+    try:
+        client = OpenFlasherClient(link, log=log, timeout=timeout)
+        client.configure()
+        return link, client
+    except Exception:
+        link.close()
+        raise
 
 
 def _connect_and_configure(loader: Path | None, timeout: float, log: Callable[[str], None]) -> tuple[UsbBulkTransport, SafeFirehoseClient]:
@@ -1266,12 +1758,123 @@ def run_selftest() -> int:
         assert len(rb_res) == 2
         assert bytes(stock_nand) == stock_snapshot, "NAND after rollback differs from original stock!"
         assert apps_p.sectors == 2240 and qdsp_p.sectors == 5888
-        print("[7/7] Rollback apps+qdsp restores 64 MiB NAND byte-for-byte to stock: PASS")
+        print("[7/8] Firehose rollback apps+qdsp restores 64 MiB NAND byte-for-byte: PASS")
+
+        # (g) Open-source BFL1 flasher mock round-trip: backup, allowlist enforcement, flash, bitflip guard, rollback!
+        bfl_nand = bytearray(stock_snapshot)
+        bfl_link = _MockBfl1Link(bfl_nand)
+        bfl_client = OpenFlasherClient(bfl_link, log=quiet)
+        bfl_info = bfl_client.configure()
+        assert bfl_info["nand_id"] == 0x1100BA98
+
+        # Firmware-level allowlist must reject protected blocks/sectors even if invoked directly!
+        for bad_blk in (0, 1, 14, 60, 282, 291, 295, 468):
+            bfl_link.write(_bfl1_pack(BFL1_OP_ERASE_BLOCK, 0, bad_blk, BFL1_ERASE_KEY))
+            st, _, _, _ = _bfl1_unpack(bfl_link.read_exact(16))
+            assert st == BFL1_STATUS_FORBIDDEN, f"BFL1 firmware allowlist failed for blk {bad_blk}"
+
+        bfl_bak = tmp / "bfl_backup"
+        bfl_man = backup_all_partitions(bfl_client, bfl_bak, log=quiet)
+        assert bfl_man["total_partitions"] == 25
+        flash_allowlisted(bfl_client, bfl_bak, {"apps": apps_mbn_path, "qdsp": qdsp_mbn_path}, reset=True)
+        assert bfl_link.reset_count == 1
+        for part in layout.PARTITIONS:
+            if part.name not in ("apps", "qdsp"):
+                assert bfl_nand[part.offset : part.end] == stock_snapshot[part.offset : part.end]
+        bfl_link.corrupt_next_read = True
+        try:
+            flash_allowlisted(bfl_client, bfl_bak, {"apps": apps_mbn_path}, reset=True)
+            raise AssertionError("expected VerificationError on BFL1 read-back corruption")
+        except VerificationError:
+            pass
+        assert bfl_link.reset_count == 1, "BFL1 must NOT reset after failed read-back!"
+        rollback_allowlisted(bfl_client, bfl_bak, only="both", reset=True)
+        assert bytes(bfl_nand) == stock_snapshot, "BFL1 rollback NAND mismatch!"
+        print("[8/8] OpenFlasher BFL1 backup/allowlist/flash/bitflip/rollback round-trip: PASS")
 
     print("=" * 74)
-    print("BG95_SAFE_FIREHOSE SELFTEST: PASS (all 7 safety & round-trip checks green)")
+    print("BG95_SAFE_FIREHOSE SELFTEST: PASS (all 8 safety & round-trip checks green)")
     print("=" * 74)
     return 0
+
+
+class _MockBfl1Link:
+    """In-memory mock BG95SDR Open Flasher (`2c7c:0796`, `BFL1`) for offline selftests."""
+
+    def __init__(self, nand: bytearray):
+        self.nand = nand
+        self.reset_count = 0
+        self.corrupt_next_read = False
+        self._rx = bytearray()
+        self._pending_write: tuple[int, int] | None = None
+
+    @staticmethod
+    def _allow_block(blk: int) -> bool:
+        return (158 <= blk < 250) or (298 <= blk < 333)
+
+    @staticmethod
+    def _allow_sector(sec: int) -> bool:
+        return (10112 <= sec < 16000) or (19072 <= sec < 21312)
+
+    def write(self, data: bytes, zlp: bool | None = None) -> None:
+        if self._pending_write is not None:
+            sec, expect_crc = self._pending_write
+            self._pending_write = None
+            calc = zlib.crc32(data) & 0xFFFFFFFF
+            if calc != expect_crc:
+                self._rx.extend(_bfl1_pack(0xE011, 0, sec, calc))
+                return
+            if not self._allow_sector(sec):
+                self._rx.extend(_bfl1_pack(BFL1_STATUS_FORBIDDEN, 0, sec, calc))
+                return
+            off = sec * SECTOR_SIZE
+            self.nand[off : off + SECTOR_SIZE] = data
+            self._rx.extend(_bfl1_pack(BFL1_STATUS_OK, 0, sec, calc))
+            return
+
+        _magic, op, _flags, arg0, arg1 = struct.unpack_from("<4sHHII", data, 0)
+        if op == BFL1_OP_INFO:
+            body = struct.pack(
+                "<4s18I",
+                BFL1_MAGIC, 1, 0x1100BA98, SECTOR_SIZE, PAGES_PER_BLOCK,
+                layout.TOTAL_SECTORS, layout.TOTAL_SECTORS // PAGES_PER_BLOCK,
+                10112, 5888, 19072, 2240,
+                0, 0x20, 0xAA5408C0, 0x0804745C, 0x42040700, 0x1100BA98, 2, 0x203,
+            )
+            crc = zlib.crc32(body) & 0xFFFFFFFF
+            self._rx.extend(body + struct.pack("<I", crc))
+            self._rx.extend(_bfl1_pack(BFL1_STATUS_OK, 0, 80, crc))
+        elif op == BFL1_OP_READ_SECTORS:
+            off = arg0 * SECTOR_SIZE
+            payload = bytearray(self.nand[off : off + arg1 * SECTOR_SIZE])
+            if self.corrupt_next_read and payload:
+                payload[0] ^= 0x55
+                self.corrupt_next_read = False
+            crc = zlib.crc32(payload) & 0xFFFFFFFF
+            self._rx.extend(payload)
+            self._rx.extend(_bfl1_pack(BFL1_STATUS_OK, 0, arg1, crc))
+        elif op == BFL1_OP_ERASE_BLOCK:
+            if arg1 != BFL1_ERASE_KEY or not self._allow_block(arg0):
+                self._rx.extend(_bfl1_pack(BFL1_STATUS_FORBIDDEN, 0, arg0, 0))
+            else:
+                off = arg0 * PAGES_PER_BLOCK * SECTOR_SIZE
+                sz = PAGES_PER_BLOCK * SECTOR_SIZE
+                self.nand[off : off + sz] = bytes([NAND_ERASE_BYTE]) * sz
+                self._rx.extend(_bfl1_pack(BFL1_STATUS_OK, 0, arg0, 0))
+        elif op == BFL1_OP_WRITE_SECTOR:
+            self._pending_write = (arg0, arg1)
+        elif op == BFL1_OP_CHECK_BBM:
+            self._rx.extend(_bfl1_pack(BFL1_STATUS_OK, 0, arg0, 0))
+        elif op == BFL1_OP_REBOOT:
+            self.reset_count += 1
+            self._rx.extend(_bfl1_pack(BFL1_STATUS_OK, 0, arg0, 0))
+
+    def read_exact(self, size: int, timeout: float | None = None) -> bytes:
+        if len(self._rx) < size:
+            raise TransportTimeout(f"mock BFL1 short read: want {size}, have {len(self._rx)}")
+        out = bytes(self._rx[:size])
+        del self._rx[:size]
+        return out
 
 
 # ---------------------------------------------------------------------------
@@ -1281,31 +1884,62 @@ def run_selftest() -> int:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="bg95_safe_firehose.py",
-        description="Allowlist-locked BG95-M3 Sahara+Firehose backup / flash / rollback tool.",
+        description=(
+            "Allowlist-locked BG95-M3 NAND backup / flash / rollback tool. "
+            "Uses the self-contained open-source Rust EDL flasher by default "
+            "(no proprietary Firehose binary required), with optional legacy --loader support."
+        ),
     )
-    ap.add_argument("--selftest", action="store_true", help="run 100%% offline mock Sahara+Firehose selftest")
+    ap.add_argument("--selftest", action="store_true", help="run 100%% offline mock Firehose + BFL1 selftest")
     ap.add_argument("--timeout", type=float, default=30.0, help="USB transfer timeout (seconds)")
 
     sub = ap.add_subparsers(dest="cmd")
 
+    def _add_common(p: argparse.ArgumentParser) -> None:
+        p.add_argument(
+            "--backend",
+            choices=("auto", "open", "firehose"),
+            default="auto",
+            help="flasher backend (default: auto = open-source BFL1 unless --loader is passed)",
+        )
+        p.add_argument("--xbl-sec", type=Path, default=None, help="path to cached xbl_sec.bin or sbl.bin")
+        p.add_argument("--at-port", default=None, help="stock BG95-M3 AT ttyUSB path for live XBL_SEC extraction")
+        p.add_argument("--loader", type=Path, default=None, help="optional legacy prog_firehose_nand_mdm9x05.elf")
+
+    p_xbl = sub.add_parser("extract-xbl-sec", help="extract & SHA-384-verify xbl_sec.bin from stock BG95-M3")
+    p_xbl.add_argument("--out", required=True, type=Path, help="output path for xbl_sec.bin")
+    p_xbl.add_argument("--from-file", type=Path, default=None, help="extract offline from sbl.bin / sbl1.mbn")
+    p_xbl.add_argument("--at-port", default=None, help="stock BG95-M3 AT ttyUSB path (auto-detected if omitted)")
+
     p_bak = sub.add_parser("backup", help="backup all 25 NAND partitions + SHA-256 manifest")
-    p_bak.add_argument("--out-dir", required=True, type=Path, help="output directory for *.bin + backup_sha256.json")
-    p_bak.add_argument("--loader", type=Path, default=None, help="path to prog_firehose_nand_mdm9x05.elf")
+    p_bak.add_argument(
+        "--out-dir", "--backup-dir", dest="out_dir", required=True, type=Path,
+        help="output directory for *.bin + backup_sha256.json + cached xbl_sec.bin",
+    )
+    _add_common(p_bak)
 
     p_fl = sub.add_parser("flash", help="flash allowlisted apps and/or qdsp with read-back verification")
     p_fl.add_argument("--backup-dir", required=True, type=Path, help="verified stock NAND backup directory")
     p_fl.add_argument("--apps", type=Path, default=None, help="path to validated apps.mbn")
     p_fl.add_argument("--qdsp", type=Path, default=None, help="path to validated qdsp6sw.mbn")
-    p_fl.add_argument("--loader", type=Path, default=None, help="path to prog_firehose_nand_mdm9x05.elf")
-    p_fl.add_argument("--reset", action="store_true", help="send <power value='reset'/> ONLY after read-back verify passes")
+    p_fl.add_argument("--reset", action="store_true", help="reboot ONLY after read-back verify passes")
+    _add_common(p_fl)
 
     p_rb = sub.add_parser("rollback", help="restore verified stock apps.bin and/or qdsp.bin from backup")
     p_rb.add_argument("--backup-dir", required=True, type=Path, help="verified stock NAND backup directory")
     p_rb.add_argument("--only", choices=("apps", "qdsp", "both"), default="both", help="partition(s) to restore")
-    p_rb.add_argument("--loader", type=Path, default=None, help="path to prog_firehose_nand_mdm9x05.elf")
-    p_rb.add_argument("--reset", action="store_true", help="send <power value='reset'/> ONLY after read-back verify passes")
+    p_rb.add_argument("--reset", action="store_true", help="reboot ONLY after read-back verify passes")
+    _add_common(p_rb)
 
     return ap
+
+
+def _open_client(args, cache_dirs: list[Path], log: Callable[[str], None]):
+    use_firehose = (args.backend == "firehose") or (args.backend == "auto" and args.loader is not None)
+    if use_firehose:
+        loader = args.loader if args.loader is not None else _find_default_loader()
+        return _connect_and_configure(loader, args.timeout, log)
+    return _connect_open_flasher(args.xbl_sec, cache_dirs, args.at_port, args.timeout, log)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1319,15 +1953,42 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     log = lambda msg: print(msg, flush=True)
-    loader = args.loader if args.loader is not None else _find_default_loader()
 
     try:
+        if args.cmd == "extract-xbl-sec":
+            if args.from_file:
+                blob = xbl_ext.extract_xbl_sec_from_bytes(args.from_file.read_bytes())
+                info = xbl_ext.validate_xbl_sec_bytes(blob)
+                log(f"Extracted XBL_SEC from {args.from_file} ({info['size']} B, sha256={info['sha256']})")
+            else:
+                port = args.at_port or xbl_ext.find_stock_at_port()
+                if not port:
+                    raise FirehoseToolError("stock BG95-M3 AT port (2c7c:0700 iface 02) not found")
+                at_link = xbl_ext.PosixAtLink(port).open()
+                try:
+                    blob = xbl_ext.extract_xbl_sec_over_at(at_link.cmd, log=log)
+                finally:
+                    at_link.close()
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_bytes(blob)
+            log(f"Wrote verified XBL_SEC to {args.out} ({len(blob)} B)")
+            return 0
+
         if args.cmd == "backup":
-            link, client = _connect_and_configure(loader, args.timeout, log)
+            link, client = _open_client(args, [args.out_dir], log)
             try:
                 backup_all_partitions(client, args.out_dir, log=log)
             finally:
                 link.close()
+            # Ensure xbl_sec.bin is also saved inside the backup dir from sbl.bin!
+            sbl_bin = args.out_dir / "sbl.bin"
+            xbl_out = args.out_dir / "xbl_sec.bin"
+            if sbl_bin.is_file() and not xbl_out.is_file():
+                try:
+                    xbl_out.write_bytes(xbl_ext.extract_xbl_sec_from_bytes(sbl_bin.read_bytes()))
+                    log(f"Saved verified XBL_SEC to {xbl_out}")
+                except Exception as exc:
+                    log(f"warning: could not extract xbl_sec.bin from sbl.bin: {exc}")
             return 0
 
         if args.cmd == "flash":
@@ -1342,7 +2003,7 @@ def main(argv: list[str] | None = None) -> int:
             verify_backup_gate(args.backup_dir)
             for pname, ipath in images.items():
                 validate_mbn_for_partition(pname, ipath)
-            link, client = _connect_and_configure(loader, args.timeout, log)
+            link, client = _open_client(args, [args.backup_dir], log)
             try:
                 flash_allowlisted(client, args.backup_dir, images, reset=args.reset)
             finally:
@@ -1351,14 +2012,14 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.cmd == "rollback":
             verify_backup_gate(args.backup_dir)
-            link, client = _connect_and_configure(loader, args.timeout, log)
+            link, client = _open_client(args, [args.backup_dir], log)
             try:
                 rollback_allowlisted(client, args.backup_dir, only=args.only, reset=args.reset)
             finally:
                 link.close()
             return 0
 
-    except (SafetyViolationError, FirehoseToolError) as exc:
+    except (SafetyViolationError, FirehoseToolError, xbl_ext.XblSecError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 

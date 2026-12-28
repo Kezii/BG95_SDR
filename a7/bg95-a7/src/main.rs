@@ -34,16 +34,23 @@ mod dsp_boot;
 #[cfg(all(not(feature = "sim"), not(feature = "edl")))]
 mod glink_rpm;
 mod mmu;
-#[cfg(feature = "edl")]
+#[cfg(feature = "flasher")]
+mod qpic_nand;
+#[cfg(all(feature = "edl", not(feature = "flasher")))]
 mod rf_silicon;
+#[cfg(not(feature = "flasher"))]
 mod sdr_core;
 #[cfg(not(feature = "edl"))]
 mod smem_mbox;
+#[cfg(not(feature = "flasher"))]
 mod smem_ring;
 mod soc;
 mod start;
 #[cfg(all(not(feature = "sim"), not(feature = "edl")))]
 mod usb_clocks;
+#[cfg(feature = "flasher")]
+mod usb_flasher;
+#[cfg(not(feature = "flasher"))]
 mod usb_sdr;
 
 use core::cell::UnsafeCell;
@@ -264,6 +271,9 @@ pub fn main() -> ! {
 
     // ---- 8. embassy -----------------------------------------------------
     executor().run(|spawner| {
+        #[cfg(feature = "flasher")]
+        usb_flasher::init_and_spawn(&spawner);
+        #[cfg(not(feature = "flasher"))]
         usb_sdr::init_and_spawn(&spawner);
         #[cfg(not(feature = "edl"))]
         {

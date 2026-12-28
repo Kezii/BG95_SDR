@@ -6,11 +6,11 @@
 
 ## 1. Golden Rules (Zero-Brick Invariants)
 
-1. **Mandatory Full NAND Backup First**: Before ever writing a single sector to real NAND, dump all 25 MIBIB partitions via `dump_flash.py` (EDL read-only Firehose) and lock down their SHA-256 hashes with `packaging/verify_backup_and_rollback.py --create-manifest <backup_dir>`.
-2. **Never Touch Protected Boot / NV Partitions**:
+1. **Mandatory Full NAND Backup First**: Before ever writing a single sector to real NAND, dump all 25 MIBIB partitions via `tools/bg95_safe_firehose.py backup --backup-dir <backup_dir>` (which automatically extracts & SHA-384-verifies your device's `xbl_sec.bin`, boots the open-source bare-metal Rust EDL flasher, dumps all 64 MiB, and writes `backup_sha256.json`).
+2. **Never Touch Protected Boot / NV Partitions (Enforced in Host *and* Silicon)**:
    - **FORBIDDEN** (must NEVER be erased or programmed): `reserved`, `sbl` (`sbl1.mbn`), `mibib`, `efs2_factory`, `efs2apps_factory`, `efs2` (IMEI / RF cal / NV), `efs2apps`, `tz`, `rpm`, `tz_devcfg`, `multi_image`, `multi_image_qti`, `secdata`.
-   - **ALLOWLISTED ONLY**: `apps` (start sector `19072`, 2240 sectors = 4.375 MiB) and/or `qdsp` (start sector `10112`, 5888 sectors = 11.5 MiB).
-   - `packaging/verify_backup_and_rollback.py` enforces `FLASH_ALLOWLIST = {"apps", "qdsp"}` in code and refuses to emit XML touching any other partition.
+   - **ALLOWLISTED ONLY**: `apps` (blocks `298..333`, start sector `19072`, 2240 sectors = 4.375 MiB) and/or `qdsp` (blocks `158..250`, start sector `10112`, 5888 sectors = 11.5 MiB).
+   - Both the host tool (`tools/bg95_safe_firehose.py`) and the bare-metal Rust EDL flasher firmware (`a7/bg95-a7/src/qpic_nand.rs`) independently enforce this exact 2-partition allowlist; any erase/program command outside `apps` or `qdsp` is rejected on-device with `0xE003 FORBIDDEN`.
 3. **Check Secure Boot eFuse Before Flashing**:
    - Run `AT+QSECBOOTSTAT?` on the target unit.
    - Only proceed with unsigned (`--sign none`) MBN images if the module returns `+QSECBOOTSTAT: 0`. If `1`, unsigned images will be rejected by SBL1 and must NOT be flashed (recover via EDL stock rollback if ever attempted).
@@ -49,48 +49,46 @@ python3 verify_backup_and_rollback.py --selftest
 
 ---
 
-## 3. Mandatory Full NAND Backup & Hash Verification (Authorized Operator Only)
+## 3. Mandatory Full NAND Backup & Hash Verification (Self-Contained, Zero External Vendor Binaries)
 
-Before any flash attempt on physical hardware:
+Before any flash attempt on physical hardware (with a stock Quectel BG95-M3 `2c7c:0700` connected):
 
-1. Enter EDL mode (`05c6:9008`) by briefly strapping `USB_BOOT` to `VDD_EXT` during power-on, then release.
-2. Dump all 25 MIBIB partitions using the read-only EDL dumper (`dump_flash.py`) into a timestamped backup directory (e.g. `~/bg95_backups/unit01_stock/`).
-3. Compute and verify the SHA-256 manifest of all 12 critical partitions (`sbl`, `mibib`, `efs2_factory`, `efs2apps_factory`, `efs2`, `qdsp_paging`, `qdsp`, `qdsp_tiny`, `tz`, `rpm`, `apps`, `efs2apps`):
-   ```sh
-   python3 packaging/verify_backup_and_rollback.py \
-       --create-manifest ~/bg95_backups/unit01_stock/
-   python3 packaging/verify_backup_and_rollback.py \
-       --verify-manifest ~/bg95_backups/unit01_stock/
-   ```
-4. Copy the backup directory + `backup_sha256.json` to read-only archival storage before proceeding.
+```sh
+python3 tools/bg95_safe_firehose.py backup --backup-dir ~/bg95_backups/unit01_stock/
+```
+
+This single command:
+1. Extracts & SHA-384-verifies Qualcomm's mandatory `XBL_SEC` (`109,616 B`) directly from your module's stock `sbl` partition over AT (`AT+QCFGEXT="nandtest",0,sbl,...`) and caches it at `~/bg95_backups/unit01_stock/xbl_sec.bin`.
+2. Splices `xbl_sec.bin` onto our open-source bare-metal Rust QPIC SPI-NAND flasher (`packaging/out/bg95_flasher_raw.elf`), triggers software EDL via DIAG, and uploads it via Sahara v2.
+3. Reads all 25 MIBIB partitions (64 MiB) with 4-bit BCH ECC + USB CRC-32 and writes `backup_sha256.json`.
+4. Copy `~/bg95_backups/unit01_stock/` (including `xbl_sec.bin` and `backup_sha256.json`) to read-only archival storage before proceeding.
 
 ---
 
-## 4. Safe Two-Partition Flash & Instant 1-Command Rollback (Authorized Operator Only)
+## 4. Safe Two-Partition Flash & Instant 1-Command Rollback
 
-Generate the allowlisted custom SDR and instant rollback Firehose XMLs offline:
+Both `flash` and `rollback` touch **ONLY**:
+- `apps` (blocks `298..333`, `start_sector=19072`, `num_sectors=2240`)
+- `qdsp` (blocks `158..250`, `start_sector=10112`, `num_sectors=5888`)
 
-```sh
-python3 packaging/verify_backup_and_rollback.py \
-    --emit-sdr-xml packaging/out/rawprogram_sdr_apps_qdsp.xml
-python3 packaging/verify_backup_and_rollback.py \
-    --emit-rollback-xml packaging/out/rawprogram_rollback_stock.xml
-```
-
-Both XMLs touch **ONLY**:
-- `apps` (`start_sector="19072"`, `num_partition_sectors="2240"`, `SECTOR_SIZE_IN_BYTES="2048"`)
-- `qdsp` (`start_sector="10112"`, `num_partition_sectors="5888"`, `SECTOR_SIZE_IN_BYTES="2048"`)
-
-**Do NOT pass `patch_p2K_b128K.xml`** (MIBIB is untouched).
+Every flash and rollback reads back the programmed sectors and verifies an exact SHA-256 match before rebooting. *(Pass `--loader /path/to/prog_firehose_nand_mdm9x05.elf` only if you explicitly wish to use legacy Qualcomm Firehose instead of the default open-source flasher.)*
 
 ### Flash OpenSDR Firmware
-With the device in EDL (`05c6:9008`), run Firehose with `prog_firehose_nand_mdm9x05.elf`, `partition_nand.xml`, and `packaging/out/rawprogram_sdr_apps_qdsp.xml` (using `packaging/out/apps.mbn` + `packaging/out/qdsp6sw.mbn`), then reset. On boot, the module enumerates as **`2C7C:0795` (`BG95-M3 OpenSDR`)** instead of stock `2C7C:0700`.
+```sh
+python3 tools/bg95_safe_firehose.py flash \
+    --backup-dir ~/bg95_backups/unit01_stock/ \
+    --apps packaging/out/apps.mbn \
+    --qdsp packaging/out/qdsp6sw.mbn \
+    --reset
+```
+On boot, the module enumerates as **`2C7C:0795` (`BG95SDR MDM9205 SDR105`)** instead of stock `2C7C:0700`.
 
 ### Instant 1-Command Stock Rollback
-Because `sbl`, `mibib`, `tz`, `rpm`, and `efs2*` are never modified, EDL (`USB_BOOT` -> `VDD_EXT`) is ALWAYS reachable in PBL ROM regardless of what is in `apps` or `qdsp`. To restore 100% stock Quectel BG95-M3 behavior:
-1. Verify backup integrity:
-   ```sh
-   python3 packaging/verify_backup_and_rollback.py --verify-manifest ~/bg95_backups/unit01_stock/
-   ```
-2. Enter EDL (`05c6:9008`) and run Firehose with `packaging/out/rawprogram_rollback_stock.xml` pointing to the verified stock `apps.bin` and `qdsp.bin` backups, then `<power value="reset"/>`.
-3. Confirm the module re-enumerates as stock `2C7C:0700` and answers `AT` / `ATI` / `AT+GSN` (IMEI intact).
+Because `sbl`, `mibib`, `tz`, `rpm`, and `efs2*` are never modified, EDL (`USB_BOOT` -> `VDD_EXT`, or software EDL trigger `0xFE` from `2c7c:0795`) is ALWAYS reachable in PBL ROM regardless of what is in `apps` or `qdsp`. To restore 100% stock Quectel BG95-M3 behavior:
+```sh
+python3 tools/bg95_safe_firehose.py rollback \
+    --backup-dir ~/bg95_backups/unit01_stock/ \
+    --only apps qdsp \
+    --reset
+```
+Confirm the module re-enumerates as stock `2C7C:0700` and answers `AT` / `ATI` / `AT+GSN` (IMEI intact).

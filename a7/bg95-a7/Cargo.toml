@@ -20,6 +20,9 @@ sim = ["bg95-embassy-usb/sim"]
 # (0x08C16000) + stock XBL_SEC (0x08600000), runs in Non-Secure SVC (SCR.NS=1,
 # SCR.EA=1) using APCS QTMR F0 (RO) + DWC3 USB 2.0 HS polled mode.
 edl = []
+# Open-source bare-metal QPIC NAND flasher over USB 2.0 HS (VID 0x2C7C, PID 0x0796),
+# replacing Qualcomm's proprietary `prog_firehose_nand_mdm9x05.elf`.
+flasher = ["edl"]
 # Opt-in Secure-World EDL hardware bring-up (direct PMIC_ARB / GCC_MSS / QDSP6SS /
 # CCS RFFE MMIO — requires SCR.NS=0, NOT available under stock XBL_SEC NS-SVC).
 edl-secure-world = ["edl"]

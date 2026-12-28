@@ -63,6 +63,63 @@ def manifest_path(out: Path) -> Path:
     return out.with_suffix(".manifest.json")
 
 
+def _load_xbl_sec_segment(raw: bytes, label: str) -> mbn.Segment:
+    """Load an XBL_SEC (0x05000005 @ 0x08600000) segment from either:
+    - a standalone extracted `xbl_sec.bin` (inner ELF32 with entry 0x08603000),
+    - a Firehose/EDL ELF carrying a `0x05000000` PT_LOAD segment, or
+    - a raw `sbl.bin` / `sbl1.mbn` (0x2800 header + ELF#1 + inner XBL_SEC ELF).
+    """
+    # 1. Outer ELF at offset 0 (e.g. prog_firehose_nand_mdm9x05.elf or standalone xbl_sec.bin)
+    if raw[:4] == mbn.ELF_MAGIC:
+        ref_elf = mbn.Elf32.parse(raw, label)
+        matches = [s for s in ref_elf.segments if (s.flags & 0x07000000) == 0x05000000]
+        if matches:
+            return matches[0]
+        # Standalone extracted inner XBL_SEC ELF (entry 0x08603000, ARM)
+        if ref_elf.e_machine == mbn.EM_ARM and any(s.vaddr == 0x08603000 for s in ref_elf.loads()):
+            return mbn.Segment(
+                p_type=mbn.PT_LOAD,
+                offset=0,
+                vaddr=0x08600000,
+                paddr=0x08600000,
+                filesz=len(raw),
+                memsz=len(raw),
+                flags=0x05000005,
+                align=0x1000,
+                data=raw,
+            )
+
+    # 2. sbl1.mbn / sbl.bin (0x2800 prefix + ELF#1 with relative-offset XBL_SEC)
+    sbl_off = 0x2800
+    if len(raw) > sbl_off + 52 and raw[sbl_off : sbl_off + 4] == mbn.ELF_MAGIC:
+        import struct
+
+        e_phoff = struct.unpack_from("<I", raw, sbl_off + 28)[0]
+        e_phentsize, e_phnum = struct.unpack_from("<HH", raw, sbl_off + 42)
+        if e_phentsize == 32 and sbl_off + e_phoff + e_phnum * 32 <= len(raw):
+            for i in range(e_phnum):
+                p = struct.unpack_from("<8I", raw, sbl_off + e_phoff + i * 32)
+                if p[0] == mbn.PT_LOAD and (p[6] & 0x07000000) == 0x05000000 and p[4] >= 0x4000:
+                    guess = sbl_off + p[1]
+                    for delta in (0, 0x24):
+                        start = guess + delta
+                        if start + p[4] <= len(raw) and raw[start : start + 4] == mbn.ELF_MAGIC:
+                            inner = raw[start : start + p[4]]
+                            return mbn.Segment(
+                                p_type=mbn.PT_LOAD,
+                                offset=0,
+                                vaddr=0x08600000,
+                                paddr=0x08600000,
+                                filesz=len(inner),
+                                memsz=len(inner),
+                                flags=0x05000005,
+                                align=0x1000,
+                                data=inner,
+                            )
+
+    raise mbn.BuildError(f"no XBL_SEC (0x05000000) segment or standalone xbl_sec.bin found in {label}")
+
+
 def build_and_write(
     elf_path: str,
     out_path: str,
@@ -90,11 +147,8 @@ def build_and_write(
     cert_from = mbn.read_mbn(cert_from_path) if cert_from_path else None
     xbl_sec_seg = None
     if xbl_sec_from:
-        ref_elf = mbn.Elf32.read(xbl_sec_from)
-        matches = [s for s in ref_elf.segments if (s.flags & 0x07000000) == 0x05000000]
-        if not matches:
-            raise mbn.BuildError(f"no XBL_SEC (0x05000000) segment found in {xbl_sec_from}")
-        xbl_sec_seg = matches[0]
+        raw_xbl_src = Path(xbl_sec_from).read_bytes()
+        xbl_sec_seg = _load_xbl_sec_segment(raw_xbl_src, xbl_sec_from)
     result = mbn.build_mbn(
         elf,
         machine=machine,
