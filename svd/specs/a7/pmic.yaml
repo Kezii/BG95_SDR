@@ -1,0 +1,385 @@
+peripheral: PMIC
+core: a7
+base: 0x00000000
+size: 0x1000
+group: pmic
+description: >
+  Pseudo-peripheral: the slave register space of the PMIC that this build talks to, as reached
+  over SPMI. THE BASE ADDRESS IS A PLACEHOLDER (0x0) - this device is NOT memory mapped. The
+  register "offset" of every entry below is the 16-bit register address that is put on the SPMI
+  bus (so all offsets are < 0x1000 in this build), and the base is chosen as 0x0 only because
+  CMSIS-SVD requires one; dereferencing the svd2rust pointer for this peripheral faults instead
+  of hitting a live peripheral, which is the intended failure mode. Access path: slave id
+  (0 or 1 - the DAL "port"; pmic_read_reg_byte/pmic_write_reg_masked select slave 1 with bit
+  0x10000 of the AT-command encoded address) + 16-bit register address + 8-bit data, one byte per
+  transaction, burst reads of 2, 4 and 7 bytes. The transaction itself is executed by the PMIC
+  arbiter at 0x02000000 (see spec spmi.yaml, peripheral SPMI_CFG_TOP): the A7 resolves the
+  arbiter channel bound to (slave id, address>>8), writes the payload to the channel's TX data
+  registers, writes the command word and polls the channel status.
+  Register map shape: the block the firmware drives lives entirely in the PMIC's 0x800-0x8FF
+  region (chip ID / revision, reset, pin sleep + pin enable config, inactivity timer, a
+  5-channel voltage+frequency+divider + status array at 0x840, a mode data/commit pair at
+  0x85A/0x85B, PM GPIO value/control at 0x866/0x867, an output-level selector at
+  0x874/0x875/0x8D0 and status registers at 0x808/0x80A/0x80C for one chip generation and
+  0x8C0/0x8C2/0x8C4/0x8C5/0x8C7/0x8C8/0x8CA for another), plus a 4-byte device-ID probe at
+  0x102 and a misc byte at 0x108. This is consistent with a PM1000-family PMIC (the image also
+  names its RTC DAL device "pm1000_rtc").
+  PART ID: the boot chain pins it to PME9205 - SBL1 (the image that has to bring the PMIC up
+  before anything else) carries the VADC DAL node name "/vadc/pme9205", the modem image
+  (qdsp6sw.elf) carries "/modem/pme9205" next to "/modem/pmd9607", and apps.elf carries
+  "/apps/pme9205" next to "/apps/pmd9607", "/apps/pmd9655" and "/apps/pmd9665" (runtime-selected
+  registry list, so the other members are SKU variants and do not contradict PME9205).
+  LDO/SMPS/PON register addresses are NOT in this list: the regulator/port channels are
+  addressed through per-port offset tables that come from the PMIC NV config
+  (pm_comm_port.c: reg = table[1]*channel + table[0] + table[0xe..0x13]), so their absolute
+  PMIC addresses are not recoverable statically; only the registers the app writes with literal
+  addresses are documented here.
+confidence: medium
+evidence:
+  - "PMIC part: sbl1_main.elf string '/vadc/pme9205'; qdsp6sw.elf strings '/modem/pme9205', '/modem/pmd9607'; apps.elf strings '/apps/pme9205' (0x813b5630), '/apps/pmd9607' (0x813b5620), '/apps/pmd9655' (0x813b5610), '/apps/pmd9665' (0x813b55f8) — selected at runtime by a version byte (cmp r0,#0x4b) at 0x813b5514"
+  - "Access path: apps.elf pm_comm.c (pm_comm_read_byte/write_byte/read_byte_array -> DALDEVICEID_SPMI_DEVICE vtable ops 0x24/0x28), pm_app.c pmic_read_reg_byte 0x8142xxxx / pmic_write_reg_masked (bit 0x10000 of the encoded address = slave 1), spmi_dal.c spmi_execute_xfer -> arbiter"
+  - "Register addresses are literal immediates in apps.elf: pm_app.c pm_chip_init (0x800 7-byte read, 0x80a, 0x88d), pmic_channel.c pmic_init (0x102 4-byte read, byte2=='Q', byte3=part code, byte1=rev, byte0=sub), pmic.c (0x811-0x816, 0x814), pm_app.c (0x840..0x853, 0x85a/0x85b, 0x866/0x867, 0x874/0x875, 0x880, 0x88d, 0x8d0, 0x808/0x80a/0x80c, 0x8c0/0x8c2/0x8c4/0x8c5/0x8c7/0x8c8/0x8ca), pm_comm.c (0x108, 0x80e, 0x8c7)"
+  - "Register *semantics* are inferred from the calling code (function names/parameters); no PMIC datasheet is available in the workspace and no reference-tree PMIC header exists (msm8909 tree is binaries-only)"
+  - "AT surface: +QCFGEXT=\"pmic_reg\" (quectel_atc_hdlr.c quectel_qcfgext_pmic_reg_handler: 2 args = read, 3 = masked write, 4 = addr,value,mask) exposes exactly this byte read/write pair"
+registers:
+  - name: DEVICE_ID
+    offset: 0x102
+    size: 16
+    access: r
+    confidence: high
+    evidence: "pmic_channel.c pmic_init: pm_comm_read_byte_array(slave,0x102,4,&dev_id) — bytes: [0]=sub id, [1]=revision, [2]=='Q' (0x51) required, [3]=part/family code"
+    description: >
+      First half of the PMIC device-ID probe (the firmware reads 4 bytes in one burst starting
+      here). A PMIC is accepted only if byte 2 of the burst is 'Q'.
+    fields:
+      - name: SUB_ID
+        bitOffset: 0
+        bitWidth: 8
+        description: "Stored as the per-PMIC sub id (pmic_sub_id table)"
+      - name: REVISION
+        bitOffset: 8
+        bitWidth: 8
+        description: "Revision; pmic_init bumps it to 1 when 0 (and to rev+1 for part code 1 with rev<2)"
+  - name: DEVICE_ID_HI
+    offset: 0x104
+    size: 16
+    access: r
+    confidence: high
+    evidence: "pmic_channel.c pmic_init: byte 2 == 'Q', byte 3 (>0x18 of the 4-byte word) stored as the device/part code, compared against 1"
+    description: "Second half of the 4-byte device-ID burst at 0x102."
+    fields:
+      - name: MAGIC_Q
+        bitOffset: 0
+        bitWidth: 8
+        description: "Must read 0x51 ('Q') for the probe to accept the slave"
+      - name: PART_CODE
+        bitOffset: 8
+        bitWidth: 8
+        description: "Part/family code stored in pmic_device_id_table; value 1 is special-cased in pmic_init"
+  - name: CHIP_ID
+    offset: 0x800
+    size: 32
+    access: r
+    confidence: high
+    evidence: "pm_app.c pm_chip_init: 7-byte read at 0x800 into pm_chip_id_buf; every later path tests byte 3 (chip type) and some test bytes 2,3 together"
+    description: >
+      Chip-ID block (7 bytes are read; only the first word is modelled). Byte 3 is the "chip
+      type" the driver switches on (1, 4, 5 and 7 appear as accepted values); byte 2 is checked
+      together with it (1,1 and 1,4 are the accepted pairs). Layout beyond that is unknown.
+    fields:
+      - name: FAMILY
+        bitOffset: 16
+        bitWidth: 8
+        description: "Byte 2; 1 in both accepted (byte2,byte3) pairs seen"
+      - name: CHIP_TYPE
+        bitOffset: 24
+        bitWidth: 8
+        description: "Byte 3: PMIC type the driver dispatches on (values 1, 4, 5, 7 are handled)"
+        values:
+          - name: TYPE_1
+            value: 1
+            description: "Uses the 0x808/0x80A/0x80C status bank; extra init writes 0x88D bit0"
+          - name: TYPE_4
+            value: 4
+            description: "Uses the 0x8C0/0x8C2/0x8C5 status bank"
+          - name: TYPE_5
+            value: 5
+            description: "Uses the 0x8C0/0x8C2/0x8C5 status bank"
+          - name: TYPE_7
+            value: 7
+            description: "Uses the 0x8C0/0x8C2/0x8C5 status bank"
+  - name: SECONDARY_STATUS
+    offset: 0x80A
+    size: 16
+    access: r
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_read_secondary_status (chip type 1 -> 0x80a, else 0x8c2); pm_chip_init also reads 0x80a and writes 0x88d bit0 when it is non-zero"
+    description: >
+      2-byte secondary status for chip type 1 (the type-4/5/7 equivalent is 0x8C2). Used as a
+      readiness/state word: if it is non-zero at init the driver sets 0x88D bit 0.
+  - name: MISC_STATUS_80C
+    offset: 0x80C
+    size: 16
+    access: r
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_read_status_reg: chip type 1 -> 2-byte read at 0x80c, else 0x8c5"
+    description: "2-byte status register, chip type 1 variant (see MISC_STATUS_8C5). Bits not decoded."
+  - name: GPIO_STATUS
+    offset: 0x808
+    size: 8
+    access: r
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_read_gpio_status: chip type 1 -> 0x808, else 0x8c0; pm_app.c pmic_read_reg_0x808 reads the same register and pmic_read_chip_id_block does an 8-byte read from 0x808"
+    description: >
+      PMIC GPIO/pin status byte for chip type 1. maybe_get_pmic_voltage_level decodes bit 0 and
+      bit 7 of it to derive a board voltage level; an 8-byte read starting here is also used as
+      a secondary chip-ID block.
+  - name: PIN_SLEEP_GROUP%s
+    offset: 0x811
+    dim: 3
+    dimIncrement: 0x1
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pmic.c pmic_set_pin_sleep_config: masked writes (mask 1<<pin) to 0x811, 0x812, 0x813; sleep_mode 0/1/2/3/4 selects which of the three groups gets the pin bit"
+    description: >
+      Sleep-state group configuration, one bit per PMIC pin (bit n = pin n). %s = sleep group
+      0/1/2. The driver's sleep_mode argument maps to: 0 -> group2 only, 1 -> group1 only,
+      2 -> group0+group1, 3 -> group0+group2, 4 -> all three. Called with pins 0 and
+      sleep_mode 4 at init.
+  - name: INACTIVITY_TIMER_EN
+    offset: 0x814
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pmic.c pmic_enable_inactivity_timer: pm_comm_write_byte(port,0x814,1<<timer_bit,0); bit 0 is the only one used"
+    description: "Inactivity-timer enable, one bit per timer. Bit 0 is enabled by pmic_inactivity_timer_init / the GPIO-interrupt init."
+  - name: PIN_ENABLE%s
+    offset: 0x815
+    dim: 2
+    dimIncrement: 0x1
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pmic.c maybe_pmic_gpio_enable_pin: select_0x815 != 0 -> write 1<<pin to 0x815, else to 0x816"
+    description: >
+      Pin enable, one bit per pin (bit n = pin n). %s = 0 -> 0x815, 1 -> 0x816. The pair is the
+      enable/sleep-enable couple (which of the two is the sleep variant is not established).
+  - name: REG%s_VOLTAGE
+    offset: 0x840
+    dim: 5
+    dimIncrement: 0x4
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_app.c pmic_set_voltage_frequency: reg_table = 0x840/0x84c(+...); masked write of a 4-bit voltage-table index; table of 5 channels is 4 bytes apart (0x840,0x844,0x848,0x84c,0x850)"
+    description: >
+      Voltage code of channel %s (0..4), 4 bits (mask 0xf), value = index into the driver's
+      16-entry sorted voltage table. pmic_set_voltage_frequency calls this a "regulator"
+      channel; combined with the frequency/divider registers it looks like a clock/regulator
+      output block, semantics not established.
+    fields:
+      - name: VOLTAGE_CODE
+        bitOffset: 0
+        bitWidth: 4
+        description: "Index into the 16-entry voltage table (mask 0xf)"
+  - name: REG%s_FREQ
+    offset: 0x841
+    dim: 5
+    dimIncrement: 0x4
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_app.c pmic_set_voltage_frequency: masked write (mask 0x7) of a frequency-table index to reg_table[2] = 0x841+4n"
+    description: "Frequency code of channel %s, 3 bits (mask 0x7), index into an 8-entry sorted frequency table."
+    fields:
+      - name: FREQ_CODE
+        bitOffset: 0
+        bitWidth: 3
+        description: "Index into the 8-entry frequency table (mask 0x7)"
+  - name: REG%s_DIVIDER
+    offset: 0x842
+    dim: 5
+    dimIncrement: 0x4
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_app.c pmic_set_voltage_frequency: masked write (mask 0xf) to reg_table[4] = 0x842+4n with the divider code from the switch(clock_divider)"
+    description: "Divider code of channel %s, 4 bits (mask 0xf); codes 1,4,5,6,7,8,9,0xe are written by the driver for clock_divider 0..7/0xe."
+    fields:
+      - name: DIV_CODE
+        bitOffset: 0
+        bitWidth: 4
+        description: "Divider code (mask 0xf)"
+  - name: REG%s_STATUS
+    offset: 0x843
+    dim: 5
+    dimIncrement: 0x4
+    size: 8
+    access: rw
+    confidence: medium
+    evidence: "pm_app.c pmic_set_voltage_frequency / pmic_gpio_channel_enable: reads reg_table[5] = 0x843+4n, tests mask reg_table[6] = 0x80, clears it before reprogramming the channel and restores 0xff afterwards"
+    description: >
+      Channel %s status/enable byte: bit 7 is tested as "channel busy/active" (cleared before a
+      voltage change, written 0xff to re-enable). Other bits not decoded.
+    fields:
+      - name: ACTIVE
+        bitOffset: 7
+        bitWidth: 1
+        description: "Set = channel active; the driver clears it, waits 300 ms, reprograms, then writes 0xff"
+  - name: MODE_DATA
+    offset: 0x85A
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_app.c pmic_set_mode: write 0 to 0x85b, delay 300 ms, write mode_reg_value to 0x85a, write 0x80 to 0x85b"
+    description: "Mode data register of the (data, control) pair; the driver's mode 0..8/0xe maps to codes 1,4,5,6,7,8,8,9,2,0xf."
+  - name: MODE_CTRL
+    offset: 0x85B
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_app.c pmic_set_mode: 0x85b <- 0, then 0x85b <- 0x80 (pmic_commit_byte) as the commit step"
+    description: "Mode control/commit register: written 0, then the data byte is written to MODE_DATA, then bit 7 (0x80) is written here to commit."
+    fields:
+      - name: COMMIT
+        bitOffset: 7
+        bitWidth: 1
+        description: "Written 0x80 to latch MODE_DATA"
+  - name: PM_GPIO_VALUE
+    offset: 0x866
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_app.c pm_comm_set_gpio: masked write (mask 0xf) to 0x866 with the pattern code for the requested pin, between two writes of 0x867"
+    description: "PM GPIO output pattern/level, 4 bits (mask 0xf); the driver maps its gpio_pin argument 1,2,3,4,6,7,8,0xe to codes 4,5,6,7,8,9,2,0xf."
+    fields:
+      - name: VALUE
+        bitOffset: 0
+        bitWidth: 4
+        description: "Pattern/level code (mask 0xf)"
+  - name: PM_GPIO_CTRL
+    offset: 0x867
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_app.c pm_comm_set_gpio: 0x867 masked write of 0 (enable mask 0x80), then of 0xff after PM_GPIO_VALUE is set"
+    description: "PM GPIO control: bit 7 is cleared before changing PM_GPIO_VALUE and set (0xff) afterwards; used as output enable/commit."
+    fields:
+      - name: OUTPUT_EN
+        bitOffset: 7
+        bitWidth: 1
+        description: "1 = output enabled (driver writes 0xff to set it)"
+  - name: OUTPUT_SEL
+    offset: 0x874
+    size: 8
+    access: rw
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_set_output_level: masked write (mask 3) of the channel index to 0x874, then 0x875 <- level after unlocking with 0x8d0 <- 0xa5"
+    description: "Output-level channel selector, 2 bits (mask 3), channels 0..3."
+    fields:
+      - name: CHANNEL
+        bitOffset: 0
+        bitWidth: 2
+        description: "Channel index 0..3"
+  - name: OUTPUT_LEVEL
+    offset: 0x875
+    size: 8
+    access: rw
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_set_output_level: masked write (mask 7) of a level-table index after writing the 0xa5 unlock byte to 0x8d0"
+    description: "Output level code for the channel selected by OUTPUT_SEL, 3 bits (mask 7), index into an 8-entry table."
+    fields:
+      - name: LEVEL
+        bitOffset: 0
+        bitWidth: 3
+        description: "Level code (mask 7)"
+  - name: REG_BLOCK_ENABLE
+    offset: 0x880
+    size: 8
+    access: rw
+    confidence: medium
+    evidence: "pm_app.c pmic_set_voltage_frequency: for channel 0 only, 0x880 mask 0x80 <- 0, delay 150 ms, program the channel, then 0x880 mask 0x80 <- 0xff"
+    description: "Enable/override bit (bit 7) around the channel-0 voltage change; role of the other bits unknown."
+    fields:
+      - name: EN
+        bitOffset: 7
+        bitWidth: 1
+        description: "Cleared while channel 0 is reprogrammed, set (0xff) afterwards"
+  - name: RESET_CTRL
+    offset: 0x88D
+    size: 8
+    access: rw
+    confidence: high
+    evidence: "pm_comm.c maybe_pmic_soft_reset: masked write 0x88d mask 1 value 0 = soft reset; pm_app.c pm_chip_init: mask 1 value 1 when 0x80a is non-zero"
+    description: >
+      Reset control. Writing bit 0 = 0 reboots the PMIC (pmic_soft_reset); the normal state is
+      bit 0 = 1, which the init path restores for chip type 1. Other bits unknown.
+    fields:
+      - name: RESET
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = running, 0 = soft reset"
+  - name: LEVEL_UNLOCK_8D0
+    offset: 0x8D0
+    size: 8
+    access: w
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_set_output_level: full-byte write of 0xa5 to 0x8d0 immediately before writing OUTPUT_LEVEL 0x875"
+    description: "Write-only guard/unlock register: 0xa5 must be written before OUTPUT_LEVEL and OUTPUT_SEL take effect (name and mechanism not established)."
+  - name: GPIO_STATUS_8C0
+    offset: 0x8C0
+    size: 8
+    access: r
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_read_gpio_status: chip type 4/5/7 -> 0x8c0 (chip type 1 -> 0x808)"
+    description: "GPIO/pin status byte for chip types 4/5/7; same role as GPIO_STATUS."
+  - name: SECONDARY_STATUS_8C2
+    offset: 0x8C2
+    size: 16
+    access: r
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_read_secondary_status: chip type 4/5/7 -> 2-byte read at 0x8c2"
+    description: "Secondary status (2 bytes) for chip types 4/5/7; same role as SECONDARY_STATUS."
+  - name: MISC_8C4
+    offset: 0x8C4
+    size: 8
+    access: r
+    confidence: medium
+    evidence: "pm_comm_port.c pmic_read_reg_0x8c4: pm_comm_read_byte(slave,0x8c4,...)"
+    description: "Single-byte status read used by the port/GPIO code; contents not decoded."
+  - name: MISC_STATUS_8C5
+    offset: 0x8C5
+    size: 8
+    access: r
+    confidence: medium
+    evidence: "pm_app.c maybe_pmic_read_status_reg: chip type 4/5/7 -> pm_comm_read_byte_array(port,0x8c5,2,...) (the burst is 2 bytes at an odd address)"
+    description: "2-byte status register for chip types 4/5/7; only the first byte is modelled (the burst reads 0x8C5..0x8C6)."
+  - name: MISC_8C7
+    offset: 0x8C7
+    size: 8
+    access: r
+    confidence: medium
+    evidence: "pm_comm.c pmic_read_reg_0x8c7: pm_comm_read_byte(slave,0x8c7,...)"
+    description: "Single-byte status read; contents not decoded."
+  - name: MISC_8C8
+    offset: 0x8C8
+    size: 16
+    access: r
+    confidence: medium
+    evidence: "pm_app.c pmic_read_reg_0x8c8: pm_comm_read_byte_array(slave,0x8c8,2,...)"
+    description: "2-byte status read; contents not decoded."
+  - name: MISC_8CA
+    offset: 0x8CA
+    size: 8
+    access: r
+    confidence: medium
+    evidence: "pm_app.c pmic_read_reg_0x8ca: pm_comm_read_byte(port,0x8ca,...)"
+    description: "Single-byte status read; contents not decoded."
+  - name: MISC_108
+    offset: 0x108
+    size: 8
+    access: r
+    confidence: medium
+    evidence: "pm_comm.c maybe_pmic_read_reg_0x108: pm_comm_read_byte(port,0x108,&b,0)"
+    description: "Single-byte read at the bottom of the register space (below the 0x800 block); contents not decoded."

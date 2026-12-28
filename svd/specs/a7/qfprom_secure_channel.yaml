@@ -1,0 +1,26 @@
+peripheral: SECURITY_CONTROL_SECURE_CHANNEL
+core: a7
+base: 0x000A8000
+size: 0x00003000
+group: security
+description: >
+  SECURE_CHANNEL leaf of the SECURITY_CONTROL block: three 4 KB pages at
+  +0x8000, which is where the fuse controller exposes the mailbox the secure
+  world uses when it blows or reads protected rows on behalf of a non-secure
+  client. The window is documented as a base+size only, with no registers:
+  no access to it exists in any image in this workspace (the A7 and the modem
+  both go through the TZ syscall path instead — ssl_tzcrypto_services.c builds
+  a TZ region descriptor and passes a DDR buffer, and qfprom_sec_ctrl.c does
+  raw MMIO at +0x0..+0x4ff of the CORE leaf, never here), and neither the
+  msm8909 reference tree nor any header in this workspace describes a
+  SECURE_CHANNEL register block. Publishing offsets here would be invention.
+  What IS known: TrustZone marks +0xa8000..+0xa9000 and +0xaa000..+0xab000 as
+  protected ranges (its own range table in the RAM dump), i.e. it uses pages 0
+  and 2 of this window and leaves page 1 (+0xa9000) alone.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 24 'SECURITY_CONTROL' sub-region 'SECURE_CHANNEL' offset 0x8000 size 0x3000 (@0x81646934)"
+  - "RAM dump DDRCS0.BIN (base 0x80000000) @0x81f4d9b0 — TZ's protected-range table contains the pairs (0x000a8000,0x000a9000) and (0x000aa000,0x000ab000): pages 0 and 2 of this window, consistent with a 0x3000 sub-block"
+  - "No register definitions: grep over msm8909_2015-09-01_amss_device (hwio.cmm, msmhwioreg_8909.h) finds no SECURE_CHANNEL module in the 8909 map either — the 8909 SECURITY_CONTROL has no such leaf (its SEC_CTRL page sits at +0x6000 and its APU at +0x7000), so the block is MDM9205-specific and undocumented in the material available here"
+  - "The A7 never touches it: ssl_tzcrypto_services.c reaches the secure world through the TZ syscall interface with a DDR buffer (vaddr_to_paddr(0x817c4600), tz_region_desc type 0x22), not through this MMIO window"
+registers: []

@@ -1,0 +1,383 @@
+peripheral: RPM_SCB
+core: rpm
+base: 0xE000ED00
+size: 0x00000100
+group: interrupt
+description: >
+  Cortex-M3 System Control Block: CPUID, the interrupt/fault control and status
+  registers, the vector-table offset register and the MPU. Everything here is
+  ARMv7-M architectural, so the layout is `high`; the RPM-specific part is what
+  the firmware writes into it, quoted per register.
+  **Vector table.** The image's boot table is the first 8 bytes of rpm.mbn /
+  rpm.elf at phys 0x200000 (RPM VA 0x0): [0] = 0x0009FFFC (initial SP, top of
+  RPM_DATA) and [1] = 0x00000169, a one-instruction stub at 0x168 that does
+  `ldr r0,=9; bx r0` and therefore jumps to the real entry 0x200008 (the ELF
+  e_entry is 0x200009, i.e. 0x200008 + the Thumb bit). Code begins there with
+  `nop.w; bl 0x20002a`.
+  That table is *not* the one the core runs with: FUN_0020c648 sets
+  VTOR = 0x00090200 before enabling any interrupt, so the live 64-entry table
+  is in RPM_DATA at RPM VA 0x90200 (phys 0x290200). Its first 16 words are
+  {SP=0, reset=9, 5 x 0xB569, 9 x 0 ...}, i.e. the SP/reset slots are unused and
+  0xB569 is the "no handler" sentinel that the init loop uses to decide which
+  IRQs to enable; the populated IRQ slots are listed in nvic.yaml.
+  The 0xE000E000 region is split across rpm/nvic.yaml, rpm/nvic_stir.yaml,
+  rpm/scnscb.yaml, rpm/systick.yaml and this file, because SVD peripherals may
+  not overlap.
+confidence: high
+evidence:
+  - "ARMv7-M architecture: SCB CPUID 0xE000ED00, ICSR 0x04, VTOR 0x08, AIRCR 0x0C, SCR 0x10, CCR 0x14, SHPR1..3 0x18..0x20, SHCSR 0x24, CFSR 0x28, HFSR 0x2C, DFSR 0x30, MMFAR 0x34, BFAR 0x38, AFSR 0x3C, MPU_TYPE..RASR 0x90..0xA0"
+  - "rpm.elf entry: ELF e_entry 0x200009 (Thumb) -> 0x200008; bytes at 0x200000 = fc ff 09 00 69 01 00 00 -> [0]=0x0009FFFC, [1]=0x00000169; 0x200168 = `ldr r0,[pc,#0]` (=9) + `bx r0`"
+  - "rpm.elf FUN_0020c648 @0x20c6f8: `str r2,[r0]` with r0=0xE000ED08 (SCB->VTOR), r2=0x00090200 (literal pool @0x20c798)"
+  - "rpm.elf data @0x290200 (VTOR target 0x90200): 16 system words {0,9,0xB569 x5, 0 x9} followed by 64 IRQ slots, 0xB569 where unhandled; slots 8,9,11,12,26,27 = 0x1d131/0x1a589/0x1d131/0x1a19d/0x1d131/0x1a589"
+  - "rpm.elf FUN_0020c648 @0x20c6d0/0x20c6f8: SCB->AIRCR = 0x05FA0000 (VECTKEY only, no reset request), VTOR = 0x00090200, CCR |= 0x210, SHPR1 = 0, SHPR2 = 0xC0000000, SHPR3 = 0xFFFF0080, SHCSR = 0x70000"
+  - "rpm.elf FUN_00200060 (@0x2000b8): on a fatal error reads SHCSR/CFSR/HFSR/DFSR/MMFAR/BFAR and reads+writes DHCSR (0xE000EDF0) to halt the core"
+registers:
+  - name: CPUID
+    offset: 0x000
+    size: 32
+    access: r
+    confidence: high
+    description: "Processor identity. Not read by rpm.elf (no xref to 0xE000ED00)."
+    fields:
+      - name: IMPLEMENTER
+        bitOffset: 24
+        bitWidth: 8
+        description: "0x41 ('A') for ARM."
+      - name: VARIANT
+        bitOffset: 20
+        bitWidth: 4
+        description: "Major revision."
+      - name: PARTNO
+        bitOffset: 4
+        bitWidth: 12
+        description: "0xC23 for the Cortex-M3."
+      - name: REVISION
+        bitOffset: 0
+        bitWidth: 4
+        description: "Minor revision (r0p0..r2p1 for the M3)."
+  - name: ICSR
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt control and state: exception number, pending exception bits and the PendSV/SysTick/NMI set/clear bits. Not referenced by rpm.elf (the RPM never soft-pends PendSV or SysTick)."
+    fields:
+      - name: VECTACTIVE
+        bitOffset: 0
+        bitWidth: 9
+        description: "Currently executing exception number (0 = thread mode). The RPM reads the same field via the IPSR special register (`MRS`, Ghidra's getCurrentExceptionNumber()) in FUN_0020887c, not by reading 0xE000ED04."
+      - name: VECTPENDING
+        bitOffset: 12
+        bitWidth: 9
+        description: "Highest pending exception number."
+      - name: ISRPENDING
+        bitOffset: 22
+        bitWidth: 1
+        description: "An external interrupt is pending."
+      - name: PENDSTSET
+        bitOffset: 26
+        bitWidth: 1
+        description: "Pend SysTick (write 1 to pend)."
+      - name: PENDSVSET
+        bitOffset: 28
+        bitWidth: 1
+        description: "Pend PendSV."
+      - name: NMIPENDSET
+        bitOffset: 31
+        bitWidth: 1
+        description: "Pend NMI."
+  - name: VTOR
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    description: "Vector table offset. The RPM relocates the table from the image's boot table at 0x0 to 0x90200 (RPM VA) = phys 0x290200; TBLOFF is the vector of that table, which the firmware fills with 0xB569 for unused lines."
+    fields:
+      - name: TBLOFF
+        bitOffset: 7
+        bitWidth: 25
+        description: "Table base >> 7. Written 0x90200 >> 7 = 0x1204 by FUN_0020c648."
+  - name: AIRCR
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    description: "Application interrupt and reset control. Written 0x05FA0000: VECTKEY present, SYSRESETREQ and VECTRESET clear, PRIGROUP = 0 (no priority grouping: all 8 implemented priority bits are preemption bits)."
+    fields:
+      - name: VECTRESET
+        bitOffset: 0
+        bitWidth: 1
+        description: "Local reset of the processor (debug only)."
+      - name: VECTCLRACTIVE
+        bitOffset: 1
+        bitWidth: 1
+        description: "Clear all active state (debug only)."
+      - name: SYSRESETREQ
+        bitOffset: 2
+        bitWidth: 1
+        description: "Request a system reset. Never set by the RPM (0x05FA0000 is written verbatim)."
+      - name: PRIGROUP
+        bitOffset: 8
+        bitWidth: 3
+        description: "Priority grouping; 0 = 8 bits of preemption priority, no subpriority."
+      - name: VECTKEY
+        bitOffset: 16
+        bitWidth: 16
+        description: "0x05FA to write, reads as 0xFA05."
+  - name: SCR
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    description: "System control: sleep/event behaviour. Not referenced by rpm.elf (no xref to 0xE000ED10); the RPM's WFI path uses the MPM2 block instead."
+    fields:
+      - name: SLEEPONEXIT
+        bitOffset: 1
+        bitWidth: 1
+        description: "Enter sleep on return to thread mode."
+      - name: SLEEPDEEP
+        bitOffset: 2
+        bitWidth: 1
+        description: "Use deep sleep (the RPM's DFS/DSM entry does not go through SCR)."
+      - name: SEVONPEND
+        bitOffset: 4
+        bitWidth: 1
+        description: "Send event on any new pending interrupt."
+  - name: CCR
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: high
+    description: "Configuration and control. FUN_0020c648 does `CCR |= 0x210`, i.e. enables DIV_0_TRP and STKALIGN (so the exception frame is 8-byte aligned, which matters for later cores and for AAPCS)."
+    fields:
+      - name: NONBASETHRDENA
+        bitOffset: 0
+        bitWidth: 1
+        description: "Allow thread mode at execution priority 0 or below."
+      - name: USERSETMPEND
+        bitOffset: 1
+        bitWidth: 1
+        description: "Allow unprivileged writes to STIR."
+      - name: UNALIGN_TRP
+        bitOffset: 3
+        bitWidth: 1
+        description: "Trap unaligned accesses."
+      - name: DIV_0_TRP
+        bitOffset: 4
+        bitWidth: 1
+        description: "Trap divide-by-zero. Set by the RPM (0x10 of the 0x210 mask)."
+      - name: BFHFNMIGN
+        bitOffset: 8
+        bitWidth: 1
+        description: "Ignore bus faults during HardFault/NMI."
+      - name: STKALIGN
+        bitOffset: 9
+        bitWidth: 1
+        description: "8-byte align the exception stack frame. Set by the RPM (0x200 of the 0x210 mask)."
+  - name: SHPR1
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: high
+    description: "Priorities of exceptions 4..6 (MemManage, BusFault, UsageFault), one byte each. Written 0 -> all three at priority 0x00 (highest)."
+    fields:
+      - name: PRI_4
+        bitOffset: 0
+        bitWidth: 8
+        description: "MemManage priority."
+      - name: PRI_5
+        bitOffset: 8
+        bitWidth: 8
+        description: "BusFault priority."
+      - name: PRI_6
+        bitOffset: 16
+        bitWidth: 8
+        description: "UsageFault priority."
+  - name: SHPR2
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: high
+    description: "Priority of exception 11 (SVCall), bits[31:24]. Written 0xC0000000 by a shift of the CCR pointer value (0xE000ED18 << 27), so SVCall runs at priority 0xC0."
+    fields:
+      - name: PRI_11
+        bitOffset: 24
+        bitWidth: 8
+        description: "SVCall priority = 0xC0."
+  - name: SHPR3
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: high
+    description: "Priorities of PendSV (bits[23:16]) and SysTick (bits[31:24]). Written 0xFFFF0080 -> PendSV = 0x00, SysTick = 0xFF. Both exceptions have no handler in the vector table; the priorities are set anyway by the generic init."
+    fields:
+      - name: PRI_14
+        bitOffset: 16
+        bitWidth: 8
+        description: "PendSV priority = 0x00."
+      - name: PRI_15
+        bitOffset: 24
+        bitWidth: 8
+        description: "SysTick priority = 0xFF (lowest)."
+  - name: SHCSR
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: high
+    description: "System handler control and state. Written 0x00070000 -> MEMFAULTENA, BUSFAULTENA and USGFAULTENA on (the three configurable faults become real exceptions instead of escalating to HardFault). Read again by the fatal-error dump."
+    fields:
+      - name: MEMFAULTACT
+        bitOffset: 0
+        bitWidth: 1
+        description: "MemManage handler active (read-only)."
+      - name: BUSFAULTACT
+        bitOffset: 1
+        bitWidth: 1
+        description: "BusFault handler active (read-only)."
+      - name: USGFAULTACT
+        bitOffset: 3
+        bitWidth: 1
+        description: "UsageFault handler active (read-only)."
+      - name: SVCALLACT
+        bitOffset: 7
+        bitWidth: 1
+        description: "SVCall active (read-only)."
+      - name: MEMFAULTENA
+        bitOffset: 16
+        bitWidth: 1
+        description: "Enable the MemManage fault. Set by the RPM."
+      - name: BUSFAULTENA
+        bitOffset: 17
+        bitWidth: 1
+        description: "Enable the BusFault fault. Set by the RPM."
+      - name: USGFAULTENA
+        bitOffset: 18
+        bitWidth: 1
+        description: "Enable the UsageFault fault. Set by the RPM."
+  - name: CFSR
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: high
+    description: "Configurable fault status (MMFSR/HFSR/UFSR packed). Never written by rpm.elf; read by the fatal-error dump FUN_00200060 as a whole word. Bit meanings are architectural and are not repeated here to avoid inventing names for a register the firmware only dumps."
+  - name: HFSR
+    offset: 0x02C
+    size: 32
+    access: rw
+    confidence: high
+    description: "HardFault status: VECTTBL[1], FORCED[30], DEBUGEVT[31]. Read by the fatal-error dump; never written."
+  - name: DFSR
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: high
+    description: "Debug fault status (HALTED, BKPT, DWTTRAP, VCATCH, EXTERNAL). Read by the fatal-error dump."
+  - name: MMFAR
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: high
+    description: "MemManage fault address. Read by the fatal-error dump."
+  - name: BFAR
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: high
+    description: "BusFault address. Read by the fatal-error dump."
+  - name: AFSR
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: high
+    description: "Auxiliary fault status (implementation defined). Not referenced by rpm.elf."
+  - name: MPU_TYPE
+    offset: 0x090
+    size: 32
+    access: r
+    confidence: high
+    description: "MPU type: DREGION[15:8] = number of regions, SEPARATE[0]. Not read by rpm.elf, which never enables the MPU."
+    fields:
+      - name: SEPARATE
+        bitOffset: 0
+        bitWidth: 1
+        description: "0 = unified MPU."
+      - name: DREGION
+        bitOffset: 8
+        bitWidth: 8
+        description: "Number of MPU regions (8 on a standard Cortex-M3)."
+  - name: MPU_CTRL
+    offset: 0x094
+    size: 32
+    access: rw
+    confidence: high
+    description: "MPU control. Never written by rpm.elf — there is no MPU protection in the RPM firmware at all (the RPM APU/VMIDMT blocks at 0x87000/0x88000 in its own window are not programmed either)."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "MPU enable."
+      - name: HFNMIENA
+        bitOffset: 1
+        bitWidth: 1
+        description: "Keep the MPU enabled in HardFault/NMI."
+      - name: PRIVDEFENA
+        bitOffset: 2
+        bitWidth: 1
+        description: "Default map for privileged code."
+  - name: MPU_RNR
+    offset: 0x098
+    size: 32
+    access: rw
+    confidence: high
+    description: "MPU region number. Unused."
+    fields:
+      - name: REGION
+        bitOffset: 0
+        bitWidth: 8
+        description: "Region selector."
+  - name: MPU_RBAR
+    offset: 0x09C
+    size: 32
+    access: rw
+    confidence: high
+    description: "MPU region base address. Unused."
+    fields:
+      - name: REGION
+        bitOffset: 0
+        bitWidth: 4
+        description: "Region number (when VALID is set)."
+      - name: VALID
+        bitOffset: 4
+        bitWidth: 1
+        description: "Update RNR from REGION."
+      - name: ADDR
+        bitOffset: 5
+        bitWidth: 27
+        description: "Base address >> 5."
+  - name: MPU_RASR
+    offset: 0x0A0
+    size: 32
+    access: rw
+    confidence: high
+    description: "MPU region attribute and size. Unused."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Region enable."
+      - name: SIZE
+        bitOffset: 1
+        bitWidth: 5
+        description: "Region size = 2^(SIZE+1) bytes."
+      - name: SRD
+        bitOffset: 8
+        bitWidth: 8
+        description: "Sub-region disable."
+      - name: AP
+        bitOffset: 24
+        bitWidth: 3
+        description: "Access permissions."
+      - name: XN
+        bitOffset: 28
+        bitWidth: 1
+        description: "Execute-never."

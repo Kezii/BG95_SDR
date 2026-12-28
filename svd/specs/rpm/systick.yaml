@@ -1,0 +1,84 @@
+peripheral: RPM_SYSTICK
+core: rpm
+base: 0xE000E010
+size: 0x00000010
+group: timer
+description: >
+  Cortex-M3 SysTick. **The RPM firmware does not use it**: no instruction in
+  rpm.elf references 0xE000E010/0xE000E014/0xE000E018 (checked by xref), the
+  SysTick and PendSV vector slots of the image's table both hold the 0xB569
+  "no handler" sentinel, and the 56-bit QTimer frame 0 (RPM_QTMR_F0, phys
+  0x283000) is read as the time base in 40+ functions instead. The block is
+  modelled anyway because it is architectural and a replacement RPM could use
+  it as its embassy-time driver.
+confidence: high
+evidence:
+  - "ARMv7-M architecture: SysTick CTRL 0xE000E010, LOAD 0xE000E014, VAL 0xE000E018, CALIB 0xE000E01C"
+  - "rpm.elf: no cross-reference to 0xE000E010, 0xE000E014 or 0xE000E018 (Ghidra reference query over the whole program)"
+  - "rpm.elf vector table @0x290200 (VTOR target 0x90200): slots 14 (PendSV) and 15 (SysTick) both contain 0x0000B569, the 'unhandled' sentinel value used by FUN_0020c648"
+  - "Time base is QTimer frame 0 instead: `uVar2 = *(u32*)0x83000; uVar3 = *(u32*)0x83004 & 0xffffff` appears in FUN_002077e4, FUN_0020c538, FUN_0020887c, FUN_0020ab00 and ~36 more"
+registers:
+  - name: CTRL
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    description: "SysTick control and status. Unused by the shipping RPM."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Counter enable."
+      - name: TICKINT
+        bitOffset: 1
+        bitWidth: 1
+        description: "Assert the SysTick exception when the counter reaches 0."
+      - name: CLKSOURCE
+        bitOffset: 2
+        bitWidth: 1
+        description: "0 = external reference clock, 1 = processor clock."
+      - name: COUNTFLAG
+        bitOffset: 16
+        bitWidth: 1
+        description: "Reads 1 if the counter wrapped since the last read; cleared by reading."
+  - name: LOAD
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    description: "Reload value (24-bit); the counter reloads with this when it reaches 0."
+    fields:
+      - name: RELOAD
+        bitOffset: 0
+        bitWidth: 24
+        description: "Reload value."
+  - name: VAL
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    description: "Current counter value (24-bit); any write clears it to 0, which also clears COUNTFLAG."
+    fields:
+      - name: CURRENT
+        bitOffset: 0
+        bitWidth: 24
+        description: "Current value."
+  - name: CALIB
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: high
+    description: "Skew/ten-millisecond calibration. Content is implementation-defined; not read by rpm.elf."
+    fields:
+      - name: TENMS
+        bitOffset: 0
+        bitWidth: 24
+        description: "Ten-millisecond calibration value."
+      - name: SKEW
+        bitOffset: 30
+        bitWidth: 1
+        description: "1 if TENMS is not exact."
+      - name: NOREF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 if no external reference clock is provided."

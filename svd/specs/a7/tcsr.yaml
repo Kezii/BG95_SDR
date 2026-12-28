@@ -1,0 +1,218 @@
+peripheral: TCSR
+core: a7
+base: 0x01900000
+size: 0x00100000
+group: sysctrl
+description: >
+  CORE_TOP_CSR — the top-level control/status block: hardware mutexes, the
+  TCSR_REGS window (XPU/VMIDMT interrupt enables, boot-mode latches, reset
+  debug, SoC version, MSS halt handshakes) and the TCSR APU window.
+  The DAL region is 0x01900000 + 0x100000 and splits into three sub-regions
+  (maps.json): TCSR_TCSR_MUTEX +0x5000 (size 0x20000, i.e. 32 mutex pages at
+  0x1000 stride), TCSR_REGS_APU1132_16 +0x36000 (size 0xA00) and
+  TCSR_TCSR_REGS +0x37000 (size 0x21000). All three are modelled here as one
+  peripheral because the register offsets do not overlap and SVD has no way to
+  express "container plus leaves"; the APU window carries no register access
+  in any image, so it appears only as a described extent, not as a register.
+  Who touches it: the SBL1 boot path (boot-mode detection, SoC version) and
+  the TZ monitor (mutexes, XPU/VMIDMT interrupt enables, the reset-debug
+  entry, MSS halt/reset handshakes). The A7 apps image does not access this
+  block at all.
+  Names come from the msm8909 reference map
+  (msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm,
+  A: addresses) where the same absolute address exists there; the msm8909
+  TCSR_REGS base is also CORE_TOP_CSR + 0x37000, so the window and the
+  offsets line up exactly for every register the firmware touches.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 35 'CORE_TOP_CSR' phys 0x01900000 size 0x100000; sub-regions @0x81647848: TCSR_TCSR_MUTEX +0x5000 size 0x20000, TCSR_REGS_APU1132_16 +0x36000 size 0xA00, TCSR_TCSR_REGS +0x37000 size 0x21000"
+  - "msm8909 hwio.cmm has the identical split: TCSR_TCSR_REGS_REG_BASE = CORE_TOP_CSR_BASE + 0x37000; TCSR_MUTEX_REG_0..9 at A:0x1905000..0x190E000 (0x1000 stride); TCSR_SOC_HW_VERSION A:0x194D000; TCSR_MSSQ6_HALTREQ/HALTACK A:0x194F000/0x194F004; TCSR_MSS_NC_HALTREQ/HALTACK A:0x1951000/0x1951004"
+  - "tz.elf (thumb) mutex lock/release at 0x081F2A520-0x081F2A7A0 and XPU interrupt enables at 0x081EFF4C6-0x081EFF4DE; TZ halt/reset handshakes at 0x081EF84B0-0x081EF84F0"
+  - "sbl1_main.elf (thumb) 0x08609202-0x08609252 and 0x08609282 (BOOT_MISC_DETECT / TZ_WONCE_3) and 0x086068C4 / 0x08609DA6 (SOC_HW_VERSION)"
+  - "firehose.elf (ARM) 0x08C211D0-0x08C21210 reads/writes BOOT_MISC_DETECT and reads SOC_HW_VERSION — the same two registers the SBL1 path uses"
+  - "NOT modelled: the TCSR APU window (base+0x36000, 0xA00, 'TCSR_REGS_APU1132_16') — an XPU/APU permission block with no observed register access and no layout in the reference map"
+registers:
+  - name: TCSR_MUTEX_REG
+    offset: 0x05000
+    dim: 32
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081F2A532-0x081F2A548: mutex_id = *(0x81F615F0); addr = 0x1905000 + (mutex_id << 12); str 0 to release. 0x081F2A78E-0x081F2A798: str 8, read back, uxtb, compare with 8 = the lock. 0x081F2A730-0x081F2A746 and 0x081EDC65A-0x081EDC678 (second user, TCSR_MUTEX_REG_8 at 0x190D000) use the same page formula. DAL sub-region size 0x20000 / 0x1000 = 32 pages"
+    description: >
+      One hardware mutex per 4 KB page (32 pages inside the TCSR_MUTEX
+      sub-region). Protocol as implemented by this build: write a non-zero
+      owner value, read the word back, and treat "read == written" as
+      acquired; write 0 to release. A free mutex reads 0. The reader compares
+      only the low byte (uxtb), so in practice the owner id is 8 bits wide.
+      The index is a byte in RAM (0x81F615F0 in tz.elf), so the same code
+      reaches mutex 0 (0x1905000, lock/release path) and mutex 8 (0x190D000,
+      the second user).
+    fields:
+      - name: OWNER_ID
+        bitOffset: 0
+        bitWidth: 8
+        description: "Owner value written by the last successful locker (TZ compares the low byte only); 0 = unlocked"
+  - name: TCSR_SS_VMIDMT_CLIENT_NON_SEC_INTR_ENABLE
+    offset: 0x39050
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EFF4DE: 'str r2,[r1]' with r1 = 0x1939050 and r2 = -1 (all ones); the three neighbours are written in the same four-instruction burst"
+    description: "Per-client VMIDMT (SMMU) non-secure interrupt enable bitmap. TZ writes all ones before enabling the SMMU translation."
+  - name: TCSR_SS_VMIDMT_CFG_NON_SEC_INTR_ENABLE
+    offset: 0x390d0
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EFF4D6: 'str r2,[r1,#0x80]' with r1 = 0x1939050 and r2 = -1 → 0x19390D0"
+    description: "Configuration-VMIDMT non-secure interrupt enable bitmap (all ones from TZ)."
+  - name: TCSR_SS_VMIDMT_CLIENT_SEC_INTR_ENABLE
+    offset: 0x39450
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EFF4DA: 'str r2,[r1,#0x400]' with r1 = 0x1939050 and r2 = -1 → 0x1939450"
+    description: "Per-client VMIDMT secure interrupt enable bitmap (all ones from TZ)."
+  - name: TCSR_SS_VMIDMT_CFG_SEC_INTR_ENABLE
+    offset: 0x394d0
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EFF4D2: 'str r2,[r1,#0x480]' with r1 = 0x1939050 and r2 = -1 → 0x19394D0"
+    description: "Configuration-VMIDMT secure interrupt enable bitmap (all ones from TZ)."
+  - name: TCSR_TIMEOUT_SLAVE_GLB_EN
+    offset: 0x3c000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081F07FB6/0x081F07FBA: ldr from 0x193C000 then 'movs r1,#1; str r1,[r0]' (global enable), guarded by a one-time check"
+    description: "Global enable for the bus-timeout slave (the watchdog that flags a hung NoC transaction). TZ sets it to 1 once at boot."
+    fields:
+      - name: TIMEOUT_SLAVE_GLB_EN
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = bus-timeout detection enabled globally"
+  - name: TCSR_TZ_WONCE
+    offset: 0x3d000
+    dim: 16
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081F1E192-0x081F1E19E writes a packed status word to 0x193D00C (index 3); tz.elf 0x081ED6448-0x081ED645A writes the magic 0x00ABCDEF to 0x193D010 (index 4); sbl1_main.elf 0x08609282 reads 0x193D00C; firehose.elf 0x08606A5E reads it too"
+    description: >
+      Sixteen 32-bit "write once" scratch/resume latches that survive a warm
+      reset. The boot chain uses them as a reset-reason mailbox: SBL1 reads
+      index 3, TZ writes a packed status word to index 3 and the magic
+      0x00ABCDEF to index 4, so a reset cause can be carried across a reboot.
+    fields:
+      - name: TZ_WONCE_VALUE
+        bitOffset: 0
+        bitWidth: 32
+        description: "Free-form 32-bit value; TZ stores a status word (index 3) and the magic 0x00ABCDEF (index 4)"
+  - name: TCSR_BOOT_MISC_DETECT
+    offset: 0x3d100
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x086091DE-0x08609250: ldr 0x193D100, 'tst r0,#0x30', OR 0x10, 'bfi r1,r2,#0,#4' (write 1 to bits 0-3), BIC 0x10, OR 0x20; firehose.elf 0x08C211D0-0x08C21210 and tz.elf 0x0862107A-0x086210A2 use the same address"
+    description: >
+      Boot-mode / miscellaneous detection latch. The boot chain reads bits 4-5
+      and drives bits 0-3 and 4-5 as a handshake while it decides the boot
+      path; the individual flags are not named by anything in this workspace,
+      so only the bits that are demonstrably read or written are claimed.
+    fields:
+      - name: DETECT_MODE
+        bitOffset: 0
+        bitWidth: 4
+        description: "4-bit mode field; SBL1 writes 1 here (bfi) during boot-mode detection"
+      - name: FLAG_BIT4
+        bitOffset: 4
+        bitWidth: 1
+        description: "Tested in a 0x30 mask and set/cleared again later — a handshake line, semantics unknown"
+      - name: FLAG_BIT5
+        bitOffset: 5
+        bitWidth: 1
+        description: "Tested in a 0x30 mask and set later — semantics unknown"
+  - name: TCSR_RESET_DEBUG_SW_ENTRY
+    offset: 0x40000
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EF6FB4-0x081EF6FBC: 'mov r0,#0x1940000; mov r1,#0; str r1,[r0]' inside the reset-debug arming sequence that also writes GCC_RESET_DEBUG"
+    description: "Software entry point used by the reset-debug path; TZ clears it to 0 when it configures the reset capture."
+  - name: TCSR_REG_E0F4
+    offset: 0x450f4
+    size: 32
+    access: rw
+    confidence: low
+    evidence: "tz.elf 0x081EF82D6/0x081EF82DC: ldr 0x19450F4 then str 0, inside the MSS shutdown path (same function that clears the MSS branch clocks and writes GCC_MSS_RESTART); the msm8909 TCSR_REGS map has no register at +0xE0F4, so the name is address-derived"
+    description: >
+      A 32-bit latch in the TCSR_REGS window that TZ reads and then clears
+      while shutting the modem DSP down. It behaves like a sticky
+      "halt/acknowledge" flag, but nothing in the images names it.
+  - name: TCSR_SOC_HW_VERSION
+    offset: 0x4d000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "sbl1_main.elf 0x086068C4 and 0x08609DA6 read 0x194D000; firehose.elf 0x086040A0-0x086040A4 and tz.elf 0x0862106E / 0x081EDF64C read it; the value selects the SoC variant in all three"
+    description: >
+      SoC hardware version (major/minor/family/metal fields). This is how the
+      boot chain distinguishes MDM9205 variants before it applies any
+      chip-specific configuration.
+    fields:
+      - name: SOC_VERSION
+        bitOffset: 0
+        bitWidth: 32
+        description: "Packed version word (the boot code compares it against constants); field split not recovered"
+  - name: TCSR_MSSQ6_HALTREQ
+    offset: 0x4f000
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EF84B4-0x081EF84BC: 'movt r8,#0x194; movs r0,#1; str r0,[r8]' → 0x194F000 = 1"
+    description: "Hold request for the Q6 (modem DSP) core. TZ asserts it and then polls the acknowledge below."
+    fields:
+      - name: HALTREQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = request the Q6 to halt"
+  - name: TCSR_MSSQ6_HALTACK
+    offset: 0x4f004
+    size: 32
+    access: r
+    confidence: high
+    evidence: "tz.elf 0x081EF84C0-0x081EF84D2: 'ldr r0,[r8,#4]; tst r0,#1; bne done' in a retry loop bounded to 3 iterations"
+    description: "Halt acknowledge from the Q6 core; bit0 = halted. TZ waits for it with a 3-iteration timeout."
+    fields:
+      - name: HALTACK
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = the Q6 has acknowledged the halt request"
+  - name: TCSR_MSS_NC_HALTREQ
+    offset: 0x51000
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EF84D4-0x081EF84E2: 'mov.w r0,#0x2000; str r1,[r8,r0]' with r8 = 0x194F000, r1 = 1 → 0x1951000"
+    description: "Hold request for the MSS non-core (NoC/NOC-side) logic; asserted right after the Q6 halt request."
+    fields:
+      - name: HALTREQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = request the MSS non-core logic to halt"
+  - name: TCSR_MSS_NC_HALTACK
+    offset: 0x51004
+    size: 32
+    access: r
+    confidence: high
+    evidence: "tz.elf 0x081EF84E6-0x081EF84EE: 'ldr r0,[r6]; tst r0,#1; bne done' with r6 = 0x1951004, same retry loop as the Q6 handshake"
+    description: "Halt acknowledge for the MSS non-core logic; bit0 = halted."
+    fields:
+      - name: HALTACK
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = the MSS non-core logic has acknowledged the halt request"

@@ -1,0 +1,112 @@
+# VMID mappers ("VMIDMT") of the A7 view: four PCNOC_SNOC ones plus the two
+# MSS ones.  Same IP family, same 0x1000 window; only the number of stream-match
+# slots differs (SMR_4 vs SMR_128 in the DAL sub-region names).
+peripheral: VMIDMT_PCNOC_SNOC_1
+core: a7
+base: 0x00094000
+size: 0x1000
+group: security
+description: >
+  VMID mapper / stream-to-VMID table (Qualcomm "VMIDMT", the SMMU-class block
+  that tags AXI transactions with a VMID before they reach the MPUs).  Six
+  instances: VMIDMT_MSS_NAV_CE and VMIDMT_MSS_Q6 implement 4 stream-match slots
+  (DAL name "VMIDMT_SMR_4_SSD3_SID3_MA8"), the four PCNOC_SNOC instances
+  implement 128 ("VMIDMT_SMR_128_SSD7_SID7_MA128").  The register map below is
+  the SMMU-500-class layout carried over from the IP family: control at 0x000,
+  global fault address/status at 0x040/0x048, the SMR array at 0x800 (8-byte
+  stride) and the S2CR array at 0xC00 (4-byte stride).  That the arrays fit a
+  0x1000 window for 128 slots (0x800 + 128*8 = 0xC00, 0xC00 + 128*4 = 0xE00)
+  independently supports the layout, but no decompiled function in apps/qdsp/tz
+  touches these blocks, so the offsets are IP-family knowledge, not observed.
+  Only the first four SMR/S2CR slots are modelled, because that is the count
+  every one of the six instances has; the four PCNOC_SNOC blocks continue the
+  same arrays up to slot 127.  Bitfield layout of the fault registers is NOT
+  recovered: tz.elf only tells us that its handler prints "VMIDMT INTR0:0x%X"
+  and "MID: 0x%X AVMID: 0x%X", i.e. that MID/AVMID live somewhere in the fault
+  registers.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entries 16/18 (0x816476cc, 0x816476f4): VMIDMT_MSS_NAV_CE_CFG / VMIDMT_MSS_Q6_CFG _VMIDMT_SMR_4_SSD3_SID3_MA8, phys 0x8c000 / 0x90000, size 0x1000"
+  - "apps.elf DAL BaseMap entries 20-23 (0x8164771c..0x81647758): VMIDMT_PCNOC_SNOC_1..4_CFG _VMIDMT_SMR_128_SSD7_SID7_MA128, phys 0x94000-0x9a000, size 0x1000"
+  - "IP family: SMMU-500 register layout (sCR0 0x000, sGFAR 0x040, sGFSR 0x048, sGFSYNR0/1 0x050/0x054, sSMR[n] 0x800+8n, sS2CR[n] 0xC00+4n); carried over, not verified against this image"
+  - "tz.elf strings: 'VMIDMT INTR0:0x%X', 'SPI VMIDMT ERR Client/CFG Sec/Non Sec', 'MID: 0x%X AVMID: 0x%X' → fault registers + error IRQ exist, offsets not recoverable from the string data"
+  - "arithmetic: 128 SMR at 0x800+8n and 128 S2CR at 0xC00+4n fit exactly inside the 0x1000 window the DAL table gives all six instances"
+instances:
+  - name: VMIDMT_MSS_NAV_CE
+    base: 0x0008c000
+    size: 0x1000
+    description: "VMID mapper in front of the NAV/CE masters; 4 stream-match slots (SMR_4, 3-bit SID)."
+  - name: VMIDMT_MSS_Q6
+    base: 0x00090000
+    size: 0x1000
+    description: "VMID mapper in front of the Hexagon (MSS_Q6) masters; 4 stream-match slots (SMR_4, 3-bit SID)."
+  - name: VMIDMT_PCNOC_SNOC_1
+    base: 0x00094000
+    size: 0x1000
+    description: "VMID mapper on PCNOC→SNOC path 1; 128 stream-match slots (SMR_128, 7-bit SID)."
+  - name: VMIDMT_PCNOC_SNOC_2
+    base: 0x00096000
+    size: 0x1000
+    description: "VMID mapper on PCNOC→SNOC path 2; 128 stream-match slots (SMR_128, 7-bit SID)."
+  - name: VMIDMT_PCNOC_SNOC_3
+    base: 0x00098000
+    size: 0x1000
+    description: "VMID mapper on PCNOC→SNOC path 3; 128 stream-match slots (SMR_128, 7-bit SID)."
+  - name: VMIDMT_PCNOC_SNOC_4
+    base: 0x0009a000
+    size: 0x1000
+    description: "VMID mapper on PCNOC→SNOC path 4; 128 stream-match slots (SMR_128, 7-bit SID)."
+registers:
+  - name: VMIDMT_CR0
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "SMMU-500 sCR0; IP-family layout, not observed in this image"
+    description: "Control register 0 (enable, fault-IRQ routing, VMID tagging mode). Field layout not recovered."
+  - name: VMIDMT_GFAR
+    offset: 0x040
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "SMMU-500 sGFAR; IP-family layout, not observed in this image"
+    description: "Global fault address: address of the transaction that raised the last global fault."
+  - name: VMIDMT_GFSR
+    offset: 0x048
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "SMMU-500 sGFSR; tz.elf prints 'VMIDMT INTR0:0x%X' and MID/AVMID for this class of block"
+    description: "Global fault status, write-1-to-clear. Carries the fault class plus the MID/AVMID that the TZ handler prints. Bitfields not recovered."
+  - name: VMIDMT_GFSYNR0
+    offset: 0x050
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "SMMU-500 sGFSYNR0; IP-family layout, not observed in this image"
+    description: "Global fault syndrome 0 (stream ID / SS bits of the faulting transaction). Field layout not recovered."
+  - name: VMIDMT_GFSYNR1
+    offset: 0x054
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "SMMU-500 sGFSYNR1; IP-family layout, not observed in this image"
+    description: "Global fault syndrome 1 (SMR / VMID of the faulting transaction). Field layout not recovered."
+  - name: VMIDMT_SMR%s
+    offset: 0x800
+    dim: 4
+    dimIncrement: 0x8
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "SMMU-500 sSMR[n] at 0x800+8n; the PCNOC_SNOC instances carry 128 slots per their DAL sub-region name (SMR_128), the two MSS instances 4 (SMR_4)"
+    description: "Stream-match register n: matches an incoming stream ID and selects the S2CR slot / VMID. Only slots 0..3 are modelled; the four PCNOC_SNOC instances continue to slot 127."
+  - name: VMIDMT_S2CR%s
+    offset: 0xC00
+    dim: 4
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "SMMU-500 sS2CR[n] at 0xC00+4n; same 128-slot window fits inside the 0x1000 block"
+    description: "Stream-to-context register n: VMID, security state and bypass/deny policy for the stream matched by SMR[n]. Only slots 0..3 are modelled."

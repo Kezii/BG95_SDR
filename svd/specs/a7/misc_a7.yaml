@@ -1,0 +1,90 @@
+# Base-only A7 blocks: no register layout was recoverable for any of these, so
+# they are emitted as one shared family with an empty register list (the SVD
+# generator needs one YAML per peripheral, and `instances:` gives one peripheral
+# per entry with identical — here empty — registers).  Each instance carries its
+# own evidence inside its description, because the generator only reads
+# name/base/size/description from an instance.  Block-level documentation only,
+# like GCC/SPMI/PRNG in the rest of this SVD.
+peripheral: RBCPR_WRAPPER
+core: a7
+base: 0x00048000
+size: 0x1000
+group: core
+description: >
+  A7-reachable blocks documented at base+size only.  No decompiled function in
+  the apps/qdsp images performs an MMIO access to any of them (grepped for each
+  base as a standalone literal in tagged_output/ghidra_export_re_bg95_{apps,
+  qdsp,qdsp_qdsp6sw_2} — the only hit is the message RAM at 0x60000), and the
+  msm8909 reference header carries only the GCC clock/reset bits for them, not
+  their register files — so the honest entry is base, size and what is known
+  about ownership.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap @0x8164758c (identity-mapped, fixed_va == phys) — per-entry addresses cited in each instance description"
+  - "qdsp6sw_2.elf DAL BaseMap @0x80184798 for the blocks the A7 table does not carry (BOOT_ROM)"
+  - "grep of tagged_output/ghidra_export_re_bg95_{apps,qdsp,qdsp_qdsp6sw_2}: no MMIO access to 0x48000, 0x60000, 0x100000, 0x6000000, 0x7700000, 0x8000000"
+instances:
+  - name: RBCPR_WRAPPER
+    base: 0x00048000
+    size: 0x1000
+    description: >
+      RBCPR (core power reduction) wrapper — DAL BaseMap entry 10
+      (table 0x8164758c +10*0x14 = 0x81647654), phys 0x48000 size 0x1000.
+      apps.elf holds only the design name "RBCPR_WRAPPER" and the CPR-cold
+      mitigation messages; the CPR is programmed by the RPM over the message RAM
+      (rpm.elf's clock table drives gcc_rbcpr_clk / gcc_rbcpr_ahb_clk), never
+      directly by the A7.
+  - name: RPM_SS_MSG_RAM
+    base: 0x00060000
+    size: 0x3000
+    description: >
+      RPM shared message RAM, 12 KiB — a memory block, not a register file
+      (DAL BaseMap entry 12, 0x8164767c, phys 0x60000 size 0x3000; the A7 side
+      uses it via xport_rpm.c:10, uint xport_rpm_table_base = 0x60000; smem.c:392
+      maps it with maybe_smem_map_region(0x60000, 0x3000), confirming the size
+      in code).  The A7
+      writes GLINK message descriptors here and kicks the RPM; it is also the
+      DSP↔RPM transport (DSP VA 0xE0460000).  Modelled so the range appears in
+      the SVD; no registers by construction.
+  - name: BOOT_ROM
+    base: 0x00100000
+    size: 0x00100000
+    description: >
+      Boot ROM, 1 MiB — qdsp6sw_2.elf DAL BaseMap @0x8018489c, phys 0x100000
+      size 0x100000, present in the DSP table but not in the A7 one (the A7
+      reaches it only through its MPU).  Its sub-region is
+      BOOT_ROM_MPU1032_3_M20L12_AHB at +0xff000, size 0x380 = 0x200 + 3*0x80 —
+      the third MPU variant in this chip (MPU1032 vs MPU1132) and an independent
+      confirmation of the 0x200-header / 0x80-descriptor split used by
+      mpu_2r..mpu_32r.  ROM contents are not register-mapped; the MPU is not
+      emitted here because this family carries no registers.
+  - name: A7SS_L2
+    base: 0x08000000
+    size: 0x00040000
+    description: >
+      A7 cluster L2 cache controller, 256 KiB window — DAL BaseMap entry 44
+      (0x816478fc), phys 0x8000000 size 0x40000, no sub-regions.  No register
+      layout recovered; the PL310-class map is architectural but nothing in this
+      image programs it, so it is not emitted.
+  - name: QDSS_SOC_DBG
+    base: 0x06000000
+    size: 0x01000000
+    description: >
+      QDSS / SoC debug container, 16 MiB — DAL BaseMap entry 39 (0x81647898),
+      phys 0x6000000 size 0x1000000, no sub-regions on the A7 side.  The DSP's
+      APSS-view HWIO table (@0x80338790) enumerates ~50 sub-blocks inside it:
+      A7SS debug, APCS CTI, TPDM, DCC, the MSS Q6 ETM/ISDB/CTI at +0x800000 and
+      the QDSS core (APB, CSR, STM, DL_SLV, 16 CTIs, TPDA, funnels, ETR/ETB,
+      NDPBAM, SPDM, VMIDETR/VMIDDAP).  Base-only on purpose: no trace-register
+      layout was recovered and the block is not useful for bare-metal bring-up.
+  - name: ULTAUDIO_CORE
+    base: 0x07700000
+    size: 0x00020000
+    description: >
+      Ultra-audio / LPASS core window, 128 KiB — DAL BaseMap entry 40
+      (0x816478ac), phys 0x7700000 size 0x20000.  The DSP DAL table
+      (@0x801849a0) splits it into ULTAUDIO_CSR +0x0 0x3000, LPASS_CSR +0x100
+      0xf00, LPASS_CSR_VFR +0x1000, LPASS_CSR_IO +0x2000, AHBI_TIME +0x5000,
+      AVTIMER/sync wrapper +0x6000, LPA_IF_ULTAUDIO +0x8000 and LPASS_LPM
+      +0x18000.  Base-only: no register layout recovered, and the A7 stock
+      firmware does not program it (audio is owned by the DSP).

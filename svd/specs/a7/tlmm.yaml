@@ -1,0 +1,745 @@
+peripheral: TLMM
+core: a7
+base: 0x01000000
+size: 0x00400000
+group: gpio
+description: >
+  Top Level Mode Mux (pad/pin controller), 157 GPIOs. One 4 KB page per pin
+  holding GPIO_CFG / GPIO_IN_OUT / GPIO_INTR_CFG / GPIO_INTR_STATUS. The
+  global control block sits at +0x100000 (clock gate, global interrupt-enable
+  disable, MPM wakeup mask, per-EE direct-connect interrupt configuration and
+  the pad drive/pull calibration registers), the banked fast-access GPIO view
+  (OUT/IN/OE plus set/clear aliases, 32 pins per bank) at +0x200000, and the
+  TLMM XPU ("TLMM_MPU1132_16_M22L12_AHB": per-EE partition read/write access
+  windows and their start/end ranges) at +0x300000.  GPIO_CFG / GPIO_IN_OUT
+  bit positions are proven from the stock driver; the interrupt fields, the
+  global block and the XPU are the msm8909 IP-family layout and are labelled
+  as such below.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 33 (table 0x8164758c, +33*0x14): TLMM phys 0x01000000 size 0x00400000"
+  - "apps.elf DAL sub-region list @0x81646b90: TLMM_CSR +0x0 size 0x300000; TLMM_MPU1132_16_M22L12_AHB +0x300000 size 0xa00"
+  - "apps.elf DAL sub-region list @0x81646b90: TLMM_CSR +0x0 size 0x300000; TLMM_MPU1132_16_M22L12_AHB +0x300000 size 0xa00 (XPU register table below ends at +0x3006dc, inside 0xa00)"
+  - "ramdump_20261126/DDRCS0.BIN @0x8165b92c (daltlmm.c global 'desc_table_base') = 0x01000000, and @0x8165b928 ('desc_table_size') = 0x3f named pin descriptors: the driver's per-pin page base is the identity-mapped block base (no hwio_get_va shadow to resolve; the DDR dump holds no TLMM MMIO pages)"
+  - "tagged_output/..._apps/daltlmm.c (maybe_set_desc_entry_attr / maybe_set_desc_valid_flag / maybe_extract_desc_entry_key) and daltlmm_gpio.c (maybe_set_desc_state_bit): RMW of the words at 'base + idx*0x1000 + 0' and '... + 4' -> 0x1000 page stride, first two words are CFG and IN_OUT"
+  - "msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm: HWIO_TLMM_GPIO_CFG0..9 = 0x1000000 + n*0x1000 (pin 0 at block base, 4 KB stride), GPIO_IN_OUT +4, GPIO_INTR_CFG +8, GPIO_INTR_STATUS +0xc; global block +0x100000; banked GPIO_OUT/IN/OE +0x200000; XPU +0x300000 - the register column below is that table, offset by 0x1000000"
+registers:
+  # ---- per-pin pages: pin n = 0x01000000 + 0x1000*n ------------------------
+  - name: GPIO_CFG
+    offset: 0x000
+    dim: 80
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bit positions proven by daltlmm.c: maybe_process_packed_desc_cmd composes 'pull<<0 | func<<2 | drive<<6 | oe<<9' and maybe_extract_desc_entry_key reads them back with masks 0x3, 0x3f>>2, 0x1ff>>6, 0x3ff>>9; pin 0 at block base and the 0x1000 stride from ramdump desc_table_base=0x01000000 plus the hwio.cmm HWIO_TLMM_GPIO_CFG0 address"
+    description: "Per-pin configuration: output enable, drive strength, function select, pull. Pin n at 0x01000000 + 0x1000*n."
+    fields:
+      - name: PULL
+        bitOffset: 0
+        bitWidth: 2
+        description: "Pad pull. Positions proven (mask 3); the code meanings 0=none, 1=pull-down, 2=keeper, 3=pull-up are the IP-family encoding and were not exercised by this firmware"
+        values:
+          - name: NO_PULL
+            value: 0
+            description: "No pull"
+          - name: PULL_DOWN
+            value: 1
+            description: "Pull down"
+          - name: KEEPER
+            value: 2
+            description: "Bus keeper"
+          - name: PULL_UP
+            value: 3
+            description: "Pull up"
+      - name: FUNC_SEL
+        bitOffset: 2
+        bitWidth: 4
+        description: "Function select: 0 = plain GPIO, 1-15 = alternate functions (per pin and per board; the pin-mux table for the BG95 board is NOT recovered). Width proven by the driver's 0x3f>>2 mask"
+      - name: DRV_STRENGTH
+        bitOffset: 6
+        bitWidth: 3
+        description: "Output drive strength code 0-7. Width proven (mask 0x1ff>>6); the mA per code is IP/board specific and not recovered (the Quectel AT path limits the value to 0-7)"
+      - name: GPIO_OE
+        bitOffset: 9
+        bitWidth: 1
+        description: "Output enable: 1 = pad drives GPIO_OUT, 0 = input/high-Z. daltlmm_set_pin_valid writes it when a pin is committed as an output and daltlmm_get_entry_handle reads it back"
+  - name: GPIO_IN_OUT
+    offset: 0x004
+    dim: 80
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "daltlmm_gpio.c maybe_set_desc_state_bit: RMW '& 3 | 2' to set and '& 1' to clear at page+4, i.e. bit0 = input sample, bit1 = output value; hwio.cmm HWIO_TLMM_GPIO_IN_OUTn +4"
+    description: "Per-pin input/output data. Bit0 is the sampled pad level, bit1 the driven value (valid when GPIO_CFG.GPIO_OE=1)."
+    fields:
+      - name: GPIO_IN
+        bitOffset: 0
+        bitWidth: 1
+        description: "Pad level as sampled (1 = high). Read path of the driver (tlmm_gpio_read -> tlmm_validate_descriptor) depends on this word"
+      - name: GPIO_OUT
+        bitOffset: 1
+        bitWidth: 1
+        description: "Output value driven on the pad when GPIO_CFG.GPIO_OE=1; cleared by the sleep-config teardown"
+  - name: GPIO_INTR_CFG
+    offset: 0x008
+    dim: 80
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/dsp/qemu/dev/mdm9205_tlmm_misc.h: MDM9205 has 80 GPIOs; GPIO_INTR_CFG bitfields proven for MSM8909/MDM9205 TLMM"
+    description: "Per-pin interrupt configuration (80 MDM9205 GPIOs): enable, polarity, detection, raw status, target processor, and direct-connect enable."
+    fields:
+      - name: INTR_EN
+        bitOffset: 0
+        bitWidth: 1
+        description: "Interrupt enable for this pin (1 = enabled)"
+      - name: POL_CTL
+        bitOffset: 1
+        bitWidth: 1
+        description: "Interrupt polarity (0 = active low/falling, 1 = active high/rising)"
+      - name: DECT_CTL
+        bitOffset: 2
+        bitWidth: 2
+        description: "Interrupt detection type"
+        values:
+          - name: LEVEL
+            value: 0
+          - name: POS_EDGE
+            value: 1
+          - name: NEG_EDGE
+            value: 2
+          - name: DUAL_EDGE
+            value: 3
+      - name: RAW_STATUS_EN
+        bitOffset: 4
+        bitWidth: 1
+        description: "Raw status enable"
+      - name: TARGET_PROC
+        bitOffset: 5
+        bitWidth: 3
+        description: "Target processor summary IRQ routing (0=LPASS, 1=RPM, 3=APPS, 4=MSS, 7=NONE)"
+      - name: DIR_CONN_EN
+        bitOffset: 8
+        bitWidth: 1
+        description: "Route pin through TLMM direct-connect interrupt line"
+  - name: GPIO_INTR_STATUS
+    offset: 0x00C
+    dim: 80
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "fourth word of the per-pin page (hwio.cmm HWIO_TLMM_GPIO_INTR_STATUSn = 0x1000000 + n*0x1000 + 0xc); write-1-to-clear semantics are the msm8909/msm8916 pinctrl-msm behaviour, not observed in these images"
+    description: "Per-pin interrupt status (write 1 to clear on this IP family). Bit0 is the only implemented bit."
+    fields:
+      - name: GPIO_INTR_STATUS
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = the pin's interrupt condition is pending; write 1 to clear (IP family)"
+  # ---- global control block: +0x100000 --------------------------------------
+  - name: TLMM_CLK_GATE_EN
+    offset: 0x100000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_CLK_GATE_EN_ADDR = 0x1100000; bit layout not recovered"
+    description: "TLMM clock gate override (global block starts at +0x100000, i.e. pin page 256)."
+  - name: TLMM_IE_CTRL_DISABLE
+    offset: 0x100004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_IE_CTRL_DISABLE_ADDR = 0x1100004; bit layout not recovered"
+    description: "Global disable of the pin interrupt-enable (IE) control path: gates the GPIO_INTR_CFG enable for all pins."
+  - name: TLMM_MPM_WAKEUP_INT_EN
+    offset: 0x100008
+    dim: 2
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_MPM_WAKEUP_INT_EN_0/_1_ADDR = 0x1100008/0x110000c: two 32-bit masks = one bit per pin"
+    description: "Per-pin mask of GPIOs allowed to wake the MPM (index 0 = pins 0-31, index 1 = pins 32-63)."
+  - name: TLMM_DIR_CONN_INTR_CFG_MSS
+    offset: 0x101000
+    dim: 2
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_DIR_CONN_INTR0..1_CFG_MSS = 0x1101000/0x1101004"
+    description: "Direct-connect interrupt configuration for the MSS execution environment (2 registers). IP-family layout: 16 pins per register, 2 bits per pin (0 = disabled, 1 = positive edge, 2 = negative edge, 3 = both edges) - unverified here."
+  - name: TLMM_DIR_CONN_INTR_CFG_APSS
+    offset: 0x102000
+    dim: 8
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hwio.cmm HWIO_TLMM_DIR_CONN_INTR0..7_CFG_APSS = 0x1102000..0x110201c; fields verified in sim/dsp/qemu/dev/mdm9205_tlmm_misc.h (8 direct-connect lines)"
+    description: "Direct-connect interrupt configuration for APSS/MSS (8 lines at PA 0x01102000 + n*4)."
+    fields:
+      - name: GPIO_SEL
+        bitOffset: 0
+        bitWidth: 8
+        description: "Selected GPIO number (0..79; 0xFF = none)"
+      - name: POL_HIGH
+        bitOffset: 8
+        bitWidth: 1
+        description: "1 = active high, 0 = active low"
+      - name: ENABLE
+        bitOffset: 9
+        bitWidth: 1
+        description: "1 = direct-connect line enabled"
+  - name: TLMM_DIR_CONN_INTR_CFG_RPM
+    offset: 0x103000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_DIR_CONN_INTR0_CFG_RPM = 0x1103000: only one register for the RPM EE"
+    description: "Direct-connect interrupt configuration for the RPM execution environment (1 register)."
+  - name: TLMM_DIR_CONN_INTR_CFG_LPA_DSP
+    offset: 0x104000
+    dim: 6
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_DIR_CONN_INTR0..5_CFG_LPA_DSP = 0x1104000..0x1104014"
+    description: "Direct-connect interrupt configuration for the low-power-audio DSP execution environment (6 registers)."
+  - name: TLMM_DIR_CONN_INTR_CFG_SENSORS
+    offset: 0x105000
+    dim: 10
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_DIR_CONN_INTR0..9_CFG_SENSORS = 0x1105000..0x1105024; 10 registers is the widest set, consistent with 10*16 = 160 pin slots for the 157 GPIOs"
+    description: "Direct-connect interrupt configuration for the sensor (SLPI) execution environment, 10 registers - the only EE whose set covers the whole pin range."
+  - name: TLMM_DIR_CONN_INTR_CFG_WCSS
+    offset: 0x106000
+    dim: 2
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_DIR_CONN_INTR0..1_CFG_WCSS = 0x1106000/0x1106004"
+    description: "Direct-connect interrupt configuration for the WCSS (Wi-Fi/BT) execution environment (2 registers)."
+  - name: TLMM_MODE_PULL_CTL
+    offset: 0x107000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_MODE_PULL_CTL_ADDR = 0x1107000; layout not recovered"
+    description: "Mode-based pull control: keeps the pad pull defined while the pin is switched to a non-GPIO function (part of the pad calibration group)."
+  - name: TLMM_RFFE_CTL
+    offset: 0x108000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_RFFE_CTL_ADDR = 0x1108000; layout not recovered"
+    description: "RFFE bus pin control (RFFE clock/data pads)."
+  - name: TLMM_SDC2_HDRV_PULL_CTL
+    offset: 0x109000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_SDC2_HDRV_PULL_CTL_ADDR = 0x1109000"
+    description: "SDC2 pad group drive/pull calibration (half-drive and pull strength for the eMMC/SD pads)."
+  - name: TLMM_SDC1_HDRV_PULL_CTL
+    offset: 0x10A000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_SDC1_HDRV_PULL_CTL_ADDR = 0x110a000"
+    description: "SDC1 pad group drive/pull calibration."
+  - name: TLMM_PMIC_HDRV_PULL_CTL
+    offset: 0x10B000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_PMIC_HDRV_PULL_CTL_ADDR = 0x110b000"
+    description: "PMIC interface (SPMI/PSHOLD) pad group drive/pull calibration."
+  - name: TLMM_JTAG_HDRV_CTL
+    offset: 0x10C000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_JTAG_HDRV_CTL_ADDR = 0x110c000"
+    description: "JTAG pad group drive control."
+  - name: TLMM_RESOUT_HDRV_CTL
+    offset: 0x10D000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_RESOUT_HDRV_CTL_ADDR = 0x110d000"
+    description: "RESOUT_N pad drive control."
+  - name: TLMM_SPARE
+    offset: 0x10E000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_SPARE_ADDR = 0x110e000"
+    description: "Spare register in the TLMM global block (purpose not documented in the reference table)."
+  - name: TLMM_GPIO_HS_I2C_CTL
+    offset: 0x10F000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_HS_I2C_CTL_ADDR = 0x110f000"
+    description: "High-speed I2C pad control (drive/pull for the I2C pads)."
+  - name: TLMM_INT_JTAG_CTL
+    offset: 0x110000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_INT_JTAG_CTL_ADDR = 0x1110000"
+    description: "Internal JTAG control."
+  - name: TLMM_ETM_MODE
+    offset: 0x110004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_ETM_MODE_ADDR = 0x1110004"
+    description: "ETM trace mode control for the debug pads."
+  - name: TLMM_DBG_BUS_OUT_SEL
+    offset: 0x110008
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_DBG_BUS_OUT_SEL_ADDR = 0x1110008"
+    description: "Debug bus output select."
+  - name: TLMM_CHIP_MODE
+    offset: 0x11000C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_CHIP_MODE_ADDR = 0x111000c"
+    description: "Chip mode strap status (boot straps sampled on the pads)."
+  - name: TLMM_HW_REVISION_NUMBER
+    offset: 0x110010
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_HW_REVISION_NUMBER_ADDR = 0x1110010"
+    description: "TLMM IP revision number - the register to read first on hardware to confirm this register map."
+  - name: TLMM_PERIPH_CHAR_TEST_MODE
+    offset: 0x110014
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_PERIPH_CHAR_TEST_MODE_ADDR = 0x1110014"
+    description: "Characterisation/test mode control."
+  - name: TLMM_PBL_DEBUG
+    offset: 0x110018
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_PBL_DEBUG_ADDR = 0x1110018"
+    description: "PBL (boot ROM) debug pin control."
+  - name: TLMM_EBI2_EMMC_GPIO_CFG
+    offset: 0x111000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_EBI2_EMMC_GPIO_CFG_ADDR = 0x1111000"
+    description: "EBI2/eMMC boot-mode GPIO configuration (pins sampled as the boot device select)."
+  # ---- banked fast-access GPIO view: +0x200000 -----------------------------
+  - name: TLMM_GPIO_OUT
+    offset: 0x200000
+    dim: 4
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_OUT_0..3_ADDR = 0x1200000..0x120000c: 4 banks of 32 pins (the reference table lists 4 banks only, i.e. pins 0-127)"
+    description: "Banked fast-access output value: one bit per pin, bank b covers pins 32*b..32*b+31. Mirror of GPIO_IN_OUT.GPIO_OUT; pins 128-156 have no bank bit in the reference table."
+  - name: TLMM_GPIO_OUT_CLR
+    offset: 0x200020
+    dim: 4
+    dimIncrement: 4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_OUT_CLR_0..3_ADDR = 0x1200020..0x120002c"
+    description: "Write-1-to-clear alias for TLMM_GPIO_OUT (atomic clear, no read-modify-write)."
+  - name: TLMM_GPIO_OUT_SET
+    offset: 0x200040
+    dim: 4
+    dimIncrement: 4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_OUT_SET_0..3_ADDR = 0x1200040..0x120004c"
+    description: "Write-1-to-set alias for TLMM_GPIO_OUT."
+  - name: TLMM_GPIO_IN
+    offset: 0x200060
+    dim: 4
+    dimIncrement: 4
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_IN_0..3_ADDR = 0x1200060..0x120006c"
+    description: "Banked pad input sample, one bit per pin (read-only mirror of GPIO_IN_OUT.GPIO_IN)."
+  - name: TLMM_GPIO_OE
+    offset: 0x200080
+    dim: 4
+    dimIncrement: 4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_OE_0..3_ADDR = 0x1200080..0x120008c"
+    description: "Banked output enable, one bit per pin (mirror of GPIO_CFG.GPIO_OE)."
+  - name: TLMM_GPIO_OE_CLR
+    offset: 0x2000A0
+    dim: 4
+    dimIncrement: 4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_OE_CLR_0..3_ADDR = 0x12000a0..0x12000ac"
+    description: "Write-1-to-clear alias for TLMM_GPIO_OE."
+  - name: TLMM_GPIO_OE_SET
+    offset: 0x2000C0
+    dim: 4
+    dimIncrement: 4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_GPIO_OE_SET_0..3_ADDR = 0x12000c0..0x12000cc"
+    description: "Write-1-to-set alias for TLMM_GPIO_OE."
+  # ---- TLMM XPU / MPU: +0x300000 (per-EE access windows) -------------------
+  - name: TLMM_XPU_IDR0
+    offset: 0x300074
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_IDR0_ADDR = 0x1300074; the whole XPU window is the DAL sub-region TLMM_MPU1132_16_M22L12_AHB (+0x300000, size 0xa00)"
+    description: "XPU identification register 0."
+  - name: TLMM_XPU_IDR1
+    offset: 0x300078
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_IDR1_ADDR = 0x1300078"
+    description: "XPU identification register 1 (number of partitions / EE slots)."
+  - name: TLMM_XPU_REV
+    offset: 0x30007C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_REV_ADDR = 0x130007c"
+    description: "XPU revision."
+  - name: TLMM_XPU_SCR
+    offset: 0x300000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SCR_ADDR = 0x1300000"
+    description: "XPU software control register."
+  - name: TLMM_XPU_SWDR
+    offset: 0x300004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SWDR_ADDR = 0x1300004"
+    description: "XPU software data register (scratch, survives block reset)."
+  - name: TLMM_XPU_CR
+    offset: 0x300080
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_CR_ADDR = 0x1300080"
+    description: "XPU control register (access-check enables for the slave port)."
+  - name: TLMM_XPU_MCR
+    offset: 0x300100
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_MCR_ADDR = 0x1300100"
+    description: "XPU master control register (access-check enables for the master port)."
+  - name: TLMM_XPU_SEAR0
+    offset: 0x300040
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SEAR0_ADDR = 0x1300040"
+    description: "Slave error address register."
+  - name: TLMM_XPU_SESR
+    offset: 0x300048
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SESR_ADDR = 0x1300048"
+    description: "Slave error status (which EE/VMID and which permission caused the fault)."
+  - name: TLMM_XPU_SESRRESTORE
+    offset: 0x30004C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SESRRESTORE_ADDR = 0x130004c"
+    description: "Slave error status, saved copy (restored across power collapse)."
+  - name: TLMM_XPU_SESYNR0
+    offset: 0x300050
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SESYNR0_ADDR = 0x1300050"
+    description: "Slave error syndrome 0."
+  - name: TLMM_XPU_SESYNR1
+    offset: 0x300054
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SESYNR1_ADDR = 0x1300054"
+    description: "Slave error syndrome 1."
+  - name: TLMM_XPU_SESYNR2
+    offset: 0x300058
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_SESYNR2_ADDR = 0x1300058"
+    description: "Slave error syndrome 2."
+  - name: TLMM_XPU_MEAR0
+    offset: 0x300140
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_MEAR0_ADDR = 0x1300140"
+    description: "Master error address register."
+  - name: TLMM_XPU_MESR
+    offset: 0x300148
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_MESR_ADDR = 0x1300148"
+    description: "Master error status."
+  - name: TLMM_XPU_MESRRESTORE
+    offset: 0x30014C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_MESRRESTORE_ADDR = 0x130014c"
+    description: "Master error status, saved copy."
+  - name: TLMM_XPU_MESYNR0
+    offset: 0x300150
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_MESYNR0_ADDR = 0x1300150"
+    description: "Master error syndrome 0."
+  - name: TLMM_XPU_MESYNR1
+    offset: 0x300154
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_MESYNR1_ADDR = 0x1300154"
+    description: "Master error syndrome 1."
+  - name: TLMM_XPU_MESYNR2
+    offset: 0x300158
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_MESYNR2_ADDR = 0x1300158"
+    description: "Master error syndrome 2."
+  - name: TLMM_XPU_PRTN_RACR_SSHADOW
+    offset: 0x300008
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_RACR_SSHADOW_ADDR = 0x1300008"
+    description: "Saved (power-collapse) copy of the default partition read access control."
+  - name: TLMM_XPU_PRTN_WACR_SSHADOW
+    offset: 0x30000C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_WACR_SSHADOW_ADDR = 0x130000c"
+    description: "Saved copy of the default partition write access control."
+  - name: TLMM_XPU_PRTN_START_SSHADOW0
+    offset: 0x300010
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_START_SSHADOW0_ADDR = 0x1300010"
+    description: "Saved copy of the default partition start address 0."
+  - name: TLMM_XPU_PRTN_END_SSHADOW0
+    offset: 0x300018
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_END_SSHADOW0_ADDR = 0x1300018"
+    description: "Saved copy of the default partition end address 0."
+  - name: TLMM_XPU_PRTN_RACR_SHADOW
+    offset: 0x300088
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_RACR_SHADOW_ADDR = 0x1300088"
+    description: "Shadow of the default partition read access control (live copy)."
+  - name: TLMM_XPU_PRTN_WACR_SHADOW
+    offset: 0x30008C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_WACR_SHADOW_ADDR = 0x130008c"
+    description: "Shadow of the default partition write access control (live copy)."
+  - name: TLMM_XPU_PRTN_START_SHADOW0
+    offset: 0x300090
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_START_SHADOW0_ADDR = 0x1300090"
+    description: "Shadow of the default partition start address 0 (live copy)."
+  - name: TLMM_XPU_PRTN_END_SHADOW0
+    offset: 0x300098
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRTN_END_SHADOW0_ADDR = 0x1300098"
+    description: "Shadow of the default partition end address 0 (live copy)."
+  - name: TLMM_XPU_RPU_ACR0
+    offset: 0x3000A0
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_RPU_ACR0_ADDR = 0x13000a0"
+    description: "RPU (region protection unit) access control 0."
+  - name: TLMM_XPU_EAR0
+    offset: 0x3000C0
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_EAR0_ADDR = 0x13000c0"
+    description: "Error address register (client-side fault capture)."
+  - name: TLMM_XPU_ESR
+    offset: 0x3000C8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_ESR_ADDR = 0x13000c8"
+    description: "Error status register."
+  - name: TLMM_XPU_ESRRESTORE
+    offset: 0x3000CC
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_ESRRESTORE_ADDR = 0x13000cc"
+    description: "Error status, saved copy."
+  - name: TLMM_XPU_ESYNR0
+    offset: 0x3000D0
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_ESYNR0_ADDR = 0x13000d0"
+    description: "Error syndrome 0."
+  - name: TLMM_XPU_ESYNR1
+    offset: 0x3000D4
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_ESYNR1_ADDR = 0x13000d4"
+    description: "Error syndrome 1."
+  - name: TLMM_XPU_ESYNR2
+    offset: 0x3000D8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_ESYNR2_ADDR = 0x13000d8"
+    description: "Error syndrome 2."
+  - name: TLMM_XPU_UMR_RACR
+    offset: 0x3000E0
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_UMR_RACR_ADDR = 0x13000e0"
+    description: "Unmapped-region read access control."
+  - name: TLMM_XPU_UMR_WACR
+    offset: 0x3000E4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_UMR_WACR_ADDR = 0x13000e4"
+    description: "Unmapped-region write access control."
+  - name: TLMM_XPU_UMR_CNTL
+    offset: 0x3000F0
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_UMR_CNTL_ADDR = 0x13000f0"
+    description: "Unmapped-region control."
+  - name: TLMM_XPU_PRT_RACR0
+    offset: 0x300200
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_RACR0 = 0x1300200 + n*0x80: one 32-bit read-access vector per execution environment (10 partitions in the reference table)"
+    description: "Per-EE (partition) read access control: bit per VMID, one register per partition index 0-9."
+  - name: TLMM_XPU_PRT_WACR0
+    offset: 0x300220
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_WACR0 = 0x1300220 + n*0x80"
+    description: "Per-EE write access control: bit per VMID, one register per partition index 0-9."
+  - name: TLMM_XPU_PRT_START0
+    offset: 0x300240
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_START0 = 0x1300240 + n*0x80"
+    description: "Start address of the protected window of partition n (the 'TLMM_MPU window' proper); encoding follows the XPU address granularity."
+  - name: TLMM_XPU_PRT_END0
+    offset: 0x300248
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_END0 = 0x1300248 + n*0x80"
+    description: "End address of the protected window of partition n."
+  - name: TLMM_XPU_PRT_SCR
+    offset: 0x300250
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_SCR = 0x1300250 + n*0x80"
+    description: "Per-partition control register (enable/permission defaults)."
+  - name: TLMM_XPU_PRT_MCR
+    offset: 0x300254
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_MCR = 0x1300254 + n*0x80"
+    description: "Per-partition master control register."
+  - name: TLMM_XPU_PRT_CNTL0
+    offset: 0x300258
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_CNTL0 = 0x1300258 + n*0x80"
+    description: "Per-partition access control word 0 (VMID enable and per-EE client bits)."
+  - name: TLMM_XPU_PRT_CNTL1
+    offset: 0x30025C
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_TLMM_XPU_PRT0..9_CNTL1 = 0x130025c + n*0x80"
+    description: "Per-partition access control word 1."

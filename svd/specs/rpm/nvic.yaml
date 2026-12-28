@@ -1,0 +1,167 @@
+peripheral: RPM_NVIC
+core: rpm
+base: 0xE000E100
+size: 0x00000C00
+group: interrupt
+description: >
+  Cortex-M3 NVIC, the ARMv7-M architectural interrupt controller in the private
+  peripheral bus. This file models the NVIC register block only
+  (0xE000E100..0xE000E4EF, plus the implementation-defined hole up to
+  0xE000ECFF that the block size spans); the SCB (0xE000ED00), SysTick
+  (0xE000E010), the NVIC software-trigger register (0xE000EF00) and the
+  SCnSCB ACTLR/ICTR pair (0xE000E000) are separate peripherals in sibling
+  files, because SVD cannot express one 4 KB region as four non-overlapping
+  peripherals any other way.
+  The RPM implements **64 interrupt lines**: FUN_0020db84 rejects any software
+  interrupt number above 0x3f, and the init code only ever uses ISER0/ISER1
+  (0xE000E100/0xE000E104), so 16 IPR words (IPR0..IPR15) cover all of them;
+  ICTR is still read at run time by the firmware as the authoritative count.
+  All registers here are architecturally defined by ARMv7-M, so the layout is
+  `high`; the *use* the RPM makes of each one is quoted from rpm.elf.
+confidence: high
+evidence:
+  - "ARMv7-M architecture: NVIC ISER 0xE000E100, ICER 0xE000E180, ISPR 0xE000E200, ICPR 0xE000E280, IABR 0xE000E300, IPR 0xE000E400 — each banked 32 interrupts per word"
+  - "rpm.elf FUN_0020db84 @0x20db84: `if (param_1 > 0x3f) fatal; *(u32*)0xE000EF00 = param_1` -> the device has 64 NVIC lines (IRQ0..63)"
+  - "rpm.elf FUN_0020c648 @0x20c72c..0x20c754: for every vector slot whose handler != 0xB569 (the 'no handler' sentinel) writes 1<<n into NVIC->ISER0/ISER1 at 0xE000E100/0xE000E104"
+  - "rpm.elf FUN_0020c648 @0x20c6e8..0x20c6f2: writes 0xFFFFFFFF to every NVIC->IPR word (base 0xE000E400, count = (ICTR&0x1f+1)*32/4) and then masks byte 1 of IPR12 (0xE000E430) & 0xFFFF00FF"
+  - "rpm.elf FUN_0020c12c @0x20c246/0x20c25c: reads + saves ISER0/ISER1, writes 0xFFFFFFFF to ICER0/ICER1 (0xE000E180/0xE000E184) before the RPM sleeps, restores after wake; FUN_0020c12c also writes ICER1=0x400 then ISER1=0x400 (IRQ42)"
+  - "rpm.elf FUN_0021a084 @0x21a11a..0x21a17a: ICER then ISER writes for IRQ23 (0x800000 in ISER0) and IRQ56 (0x1000000 in ISER1)"
+  - "rpm.elf FUN_0021a7ac / FUN_00217cc4 / FUN_0020c370: further ISER1/ICER1 writes (runtime enable/disable of IRQs >= 32)"
+interrupts:
+  - name: IRQ3
+    value: 3
+    confidence: high
+    description: "Runtime vector slot: FUN_0021a084 writes the shared trap handler 0x1a061 into table+0x4c (0x9024c). Source/peripheral not identified."
+  - name: IRQ5
+    value: 5
+    confidence: high
+    description: "Runtime vector slot: FUN_0021a084 writes the shared trap handler 0x1a061 into table+0x54 (0x90254). Source not identified."
+  - name: IRQ7
+    value: 7
+    confidence: high
+    description: "Runtime vector slot: FUN_0021a084 writes 0x1a061 into table+0x5c (0x9025c)."
+  - name: IRQ8
+    value: 8
+    confidence: high
+    description: "Handler 0x1d131 is present in the image's vector table at 0x290260 (RPM VA 0x90260). Source not identified."
+  - name: IRQ9
+    value: 9
+    confidence: high
+    description: "Handler 0x1a589 is present in the image's vector table at 0x290264. Source not identified."
+  - name: IRQ11
+    value: 11
+    confidence: high
+    description: "Handler 0x1d131 at 0x29026c."
+  - name: IRQ12
+    value: 12
+    confidence: high
+    description: "Handler 0x1a19d at 0x290270 (a one-argument call into the 0xe7 fatal path)."
+  - name: IRQ15
+    value: 15
+    confidence: high
+    description: "Runtime vector slot: FUN_0021a084 writes 0x1a061 into table+0x7c (0x9027c)."
+  - name: IRQ17
+    value: 17
+    confidence: high
+    description: "Runtime vector slot: FUN_0021a084 writes 0x1a061 into table+0x84 (0x90284)."
+  - name: IRQ18
+    value: 18
+    confidence: high
+    description: "Runtime vector slot: 0x1a061 at table+0x88."
+  - name: IRQ19
+    value: 19
+    confidence: high
+    description: "Runtime vector slot: 0x1a061 at table+0x8c."
+  - name: IRQ20
+    value: 20
+    confidence: high
+    description: "Runtime vector slot: 0x1a061 at table+0x90."
+  - name: IRQ23
+    value: 23
+    confidence: high
+    description: "Enabled at boot (vector slot 0x9029c holds 0x1a061) and re-armed by FUN_0021a084 via ISER0 bit 23. One of only two lines the boot path actually enables."
+  - name: IRQ26
+    value: 26
+    confidence: high
+    description: "Handler 0x1d131 is present in the image's vector table at 0x2902a8 (slot 42)."
+  - name: IRQ27
+    value: 27
+    confidence: high
+    description: "Handler 0x1a589 at 0x2902ac (slot 43)."
+  - name: IRQ42
+    value: 42
+    confidence: high
+    description: "Masked then unmasked around the RPM sleep sequence (NVIC->ICER1 then ISER1, bit 10 = 0x400) in FUN_0020c12c. Most plausible role is the RPM wake-up source; not proven."
+  - name: IRQ56
+    value: 56
+    confidence: high
+    description: "Enabled at boot (vector slot 0x90320 holds 0x1a061) and re-armed by FUN_0021a084 via ISER1 bit 24. The only line above 32 the image's own table populates."
+registers:
+  - name: ISER0
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt set-enable, IRQ0..31. Write 1 to enable (read-back is the enable state). The RPM enables bits here for every IRQ that has a handler in its vector table."
+  - name: ISER1
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt set-enable, IRQ32..63. ISER1 bit 24 (IRQ56) and bit 10 (IRQ42) are the ones the firmware touches."
+  - name: ICER0
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt clear-enable, IRQ0..31 (write 1 to disable)."
+  - name: ICER1
+    offset: 0x084
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt clear-enable, IRQ32..63. FUN_0020c12c writes 0xFFFFFFFF here (all off) before entering the sleep/WFI path."
+  - name: ISPR0
+    offset: 0x100
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt set-pending, IRQ0..31. Not referenced by rpm.elf."
+  - name: ISPR1
+    offset: 0x104
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt set-pending, IRQ32..63. Not referenced by rpm.elf."
+  - name: ICPR0
+    offset: 0x180
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt clear-pending, IRQ0..31."
+  - name: ICPR1
+    offset: 0x184
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt clear-pending, IRQ32..63."
+  - name: IABR0
+    offset: 0x200
+    size: 32
+    access: r
+    confidence: high
+    description: "Interrupt active bit, IRQ0..31. Not referenced by rpm.elf."
+  - name: IABR1
+    offset: 0x204
+    size: 32
+    access: r
+    confidence: high
+    description: "Interrupt active bit, IRQ32..63."
+  - name: IPR%s
+    offset: 0x300
+    dim: 16
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    description: "Interrupt priority registers, one byte per IRQ: IPR0 covers IRQ0..3 ... IPR15 covers IRQ60..63. The init routine fills every word with 0xFFFFFFFF (each IRQ at priority 0xFF, the lowest) and afterwards clears byte 1 of IPR12 (IRQ49) to priority 0x00."

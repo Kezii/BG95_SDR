@@ -1,0 +1,15 @@
+[package]
+name = "bg95-embassy-usb"
+version = "0.1.0"
+edition = "2021"
+description = "BG95-M3 / MDM9205 Synopsys DWC3 USB 2.0 HS Embassy USB driver"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[features]
+default = []
+# QEMU mdm9205_dwc3 simulation mode (disables real-silicon wait_status_nrdy).
+sim = []
+
+[dependencies]
+critical-section = "1.2"

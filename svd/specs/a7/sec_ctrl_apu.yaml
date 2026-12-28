@@ -1,0 +1,137 @@
+peripheral: SEC_CTRL_APU
+core: a7
+base: 0x000AE000
+size: 0x00000B80
+group: security
+description: >
+  XPU2 access-protection unit for the SECURITY_CONTROL (QFPROM) block: the
+  'SEC_CTRL_APU_APU1132_19' leaf of the SECURITY_CONTROL container. It decides
+  which masters (by VMID) may read or write which region of the fuse
+  controller — i.e. it is the gating point for "can the non-secure A7 read
+  OOM_CALIB/OEM rows at all". The sub-block name is identical to the msm8909
+  one (APU1132, 19 VMIDs), and the register file is the generic XPU2 one, so
+  the offsets transfer from the msm8909 map (where the same block sits at
+  SECURITY_CONTROL+0x7000); the bit assignment inside RACR/WACR is NOT
+  recovered (presumably one bit per VMID, 0..18). Modelled because a bare-metal
+  driver that wants direct QFPROM or PRNG/CE access has to know that this unit
+  exists and where its error/status registers are; changing it is the secure
+  world's job and will fault if attempted from the non-secure world.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 24 'SECURITY_CONTROL' sub-region 'SEC_CTRL_APU_APU1132_19' offset 0xe000 size 0xb80 (@0x81646940)"
+  - "msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, module HWIO_SEC_CTRL_APU_XPU (base 0x5f000 = the 8909 SECURITY_CONTROL +0x7000): SCR +0x0, SWDR +0x4, IDR0 +0x74, IDR1 +0x78, REV +0x7c, CR +0x80, EAR0 +0xc0, ESR +0xc8, MCR +0x100, MEAR0 +0x140, MESR +0x148, RG0..RG9 at +0x200 + n*0x80 (RACR0 +0x0, WACR0 +0x20, SCR +0x50, MCR +0x54); identical sub-block name and VM count, so the offsets are used here at one level of removal"
+  - "The same XPU2 register file is used by every other APU on this SoC (PCNOC/IMEM/MSS_Q6 etc. in the DAL map), which is why a driver can identify this block by reading XPU_IDR0/IDR1/REV"
+registers:
+  - name: APU_SCR
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_SCR at 8909 SECURITY_CONTROL+0x7000; XPU2 generic layout"
+    description: "Security control register (VMID/masters enable, client-port config). Bit assignment not recovered."
+  - name: APU_SWDR
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_SWDR"
+    description: "Software data register used to unlock protected registers. Bit assignment not recovered."
+  - name: APU_IDR0
+    offset: 0x074
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_IDR0"
+    description: "Block identification register 0 (XPU2 revision/configuration flags). Encoding unknown; read it to fingerprint the unit."
+  - name: APU_IDR1
+    offset: 0x078
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_IDR1"
+    description: "Block identification register 1 (number of VMIDs / regions / address-decode bits). Encoding unknown."
+  - name: APU_REV
+    offset: 0x07C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_REV"
+    description: "XPU revision."
+  - name: APU_CR
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_CR"
+    description: "Control (enable/interrupt configuration). Bit assignment not recovered."
+  - name: APU_EAR0
+    offset: 0x0C0
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_EAR0"
+    description: "Error address 0: address that caused the last access violation."
+  - name: APU_ESR
+    offset: 0x0C8
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_ESR"
+    description: "Error status (violation type, master, region). Write-1-to-clear on this IP family; bit assignment not recovered."
+  - name: APU_MCR
+    offset: 0x100
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_MCR"
+    description: "Master control register (VMID/masters enable). Bit assignment not recovered."
+  - name: APU_MEAR0
+    offset: 0x140
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_MEAR0"
+    description: "Master error address 0."
+  - name: APU_MESR
+    offset: 0x148
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_MESR"
+    description: "Master error status."
+  - name: APU_RG_RACR0
+    offset: 0x200
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_RG0_RACR0..RG9_RACR0 at +0x200 + n*0x80"
+    description: "Read access control per region (one 32-bit word per region, one bit per VMID, 19 VMIDs). Bit assignment not recovered."
+  - name: APU_RG_WACR0
+    offset: 0x220
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_RG0_WACR0..RG9_WACR0"
+    description: "Write access control per region (one bit per VMID). Bit assignment not recovered."
+  - name: APU_RG_SCR
+    offset: 0x250
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_RG0_SCR..RG9_SCR"
+    description: "Per-region security control (region enable and APU ownership). Bit assignment not recovered."
+  - name: APU_RG_MCR
+    offset: 0x254
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_APU_XPU_RG0_MCR..RG9_MCR"
+    description: "Per-region master control. Bit assignment not recovered."

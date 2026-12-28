@@ -1,0 +1,39 @@
+[package]
+name = "bg95-a7"
+version = "0.1.0"
+edition = "2021"
+description = "BG95-M3 Cortex-A7 firmware image (entry, MMU, clocks, PMIC, UART, embassy)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[[bin]]
+name = "bg95-a7"
+path = "src/main.rs"
+
+[features]
+default = []
+# Console on UART0_DM (0x078AF000, the only port the QEMU board attaches a
+# chardev to) with a non-blocking TF write, and no GCC/TLMM/PMIC/MPU access
+# (those blocks are unmodelled in sim/a7 and would be external aborts).
+sim = ["bg95-embassy-usb/sim"]
+# Volatile (zero-flash) PBL EDL/Sahara SRAM image: links into Boot IMEM
+# (0x08C16000) + stock XBL_SEC (0x08600000), runs in Non-Secure SVC (SCR.NS=1,
+# SCR.EA=1) using APCS QTMR F0 (RO) + DWC3 USB 2.0 HS polled mode.
+edl = []
+# Opt-in Secure-World EDL hardware bring-up (direct PMIC_ARB / GCC_MSS / QDSP6SS /
+# CCS RFFE MMIO — requires SCR.NS=0, NOT available under stock XBL_SEC NS-SVC).
+edl-secure-world = ["edl"]
+
+[dependencies]
+bg95-pac = { path = "../../pac/bg95-pac" }
+bg95-embassy-time = { path = "../../crates/bg95-embassy-time" }
+bg95-embassy-usb = { path = "../../crates/bg95-embassy-usb" }
+bg95-hal = { path = "../../hal/bg95-hal" }
+bg95-rf = { path = "../../rf" }
+# critical-section-single-core: aarch32-cpu provides the `critical-section`
+# impl (CPSR I-bit mask); without it `critical_section::with` does not link.
+aarch32-cpu = { version = "0.1", features = ["critical-section-single-core"] }
+embassy-executor = { version = "0.10", features = ["platform-cortex-ar", "executor-thread"] }
+embassy-time = { version = "0.5", features = ["tick-hz-1_000_000"] }
+embassy-time-driver = "0.2"
+critical-section = "1.2"

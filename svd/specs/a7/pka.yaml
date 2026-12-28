@@ -1,0 +1,25 @@
+# PKA wrapper: public-key accelerator register file + XPU2.  Block only.
+peripheral: PKA_WRAPPER
+core: a7
+base: 0x07900000
+size: 0x00071100
+group: crypto
+description: >
+  Public-key accelerator (RSA/ECC) wrapper.  The DAL table gives two leaves:
+  PKA_WRAPPER_REGS at +0x0 (0x48040 bytes — the accelerator register file, the
+  PKHA command/data window plus its APU) and PKA_WRAPPER_XPU2 at +0x70000
+  (0x480 bytes).  Emitted at block level with no registers on purpose: the
+  accelerator is driven from TZ (tz.elf carries the design names "PKA_APU" and
+  "PKA_WRAPPER"), no decompiled apps/qdsp function touches 0x07900000 as a
+  standalone literal, and the msm8909 reference tree in this workspace ships no
+  PKA register definitions at all (zero matches for "PKA" in its 18k-line HWIO
+  header).  The
+  XPU2 leaf is 0x480 = 0x200 + 5*0x80, i.e. it would fit the same descriptor
+  layout as the other MPU/XPU files, but that is arithmetic, not a recovered
+  layout, so it is not emitted as registers.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 42 (0x816478d4): PKA_WRAPPER phys 0x07900000 size 0x71100, sub-regions PKA_WRAPPER_REGS +0x0 size 0x48040, PKA_WRAPPER_XPU2 +0x70000 size 0x480"
+  - "qdsp6sw_2.elf DAL BaseMap @0x801849c8: same block, same sub-region offsets (the DSP knows the APSS PKA layout)"
+  - "tz.elf strings: 'PKA_APU' and 'PKA_WRAPPER' design names → TZ owns the APU in front of the accelerator"
+  - "grep of tagged_output/ghidra_export_re_bg95_{apps,qdsp}: no 0x07900000 literal; msm8909 amss_device hwio header has 0 matches for PKA (no register map to carry over)"

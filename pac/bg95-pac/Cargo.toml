@@ -1,0 +1,14 @@
+[package]
+name = "bg95-pac"
+version = "0.1.0"
+edition = "2021"
+description = "BG95-M3 / MDM9205 PAC: one crate, A7 / DSP / RPM views (generated from custom_firmware/svd)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+vcell = "0.1"
+critical-section = { version = "1.1", optional = true }
+
+[features]
+critical-section = ["dep:critical-section"]

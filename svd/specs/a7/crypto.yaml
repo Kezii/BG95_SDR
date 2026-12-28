@@ -1,0 +1,504 @@
+peripheral: CRYPTO0
+core: a7
+base: 0x00700000
+size: 0x00040000
+group: crypto
+description: >
+  Crypto Engine (CE) complex. The CE core (AES / DES / SHA / DRBG, register
+  page at +0x3A000, 0x6000) and its BAM DMA (register pages from +0x4000,
+  size 0x24000) live inside this 256 KB aperture, together with an XPU2
+  (+0x2000) and a VMIDMT (+0x0) that gate access to them. Register offsets are
+  the ones the vendor HWIO map gives for the same block on msm8909 (whose
+  CRYPTO0 CE sits at exactly +0x3A000 and whose BAM at +0x4000 with the same
+  sub-block sizes, so the offsets are directly transferable), and the BAM half
+  is independently corroborated by this build's own BAM driver in the modem PD.
+  IMPORTANT: apps.elf does NOT drive the CE directly — every crypto and
+  randomness request in this build goes through TrustZone (ssl_tzcrypto_services
+  .c -> qseecom / TZ SC, and tzbsp_prng_getdata for the PRNG), and the RAM dump
+  shows the CE/BAM bases only inside TZ's own driver state. A bare-metal A7
+  driver therefore has to program this block as the secure world would, and
+  must first make the XPU2/VMIDMT entries allow it. The same CE IP also exists
+  in the modem subsystem (MSS_CRYPTO at 0xEC1FA000), 0x6000, with an identical
+  BAM at 0xEC1C4000.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 32 'CRYPTO0_CRYPTO_TOP' phys 0x00700000 size 0x40000; sub-regions @0x81646b54: CRYPTO0_CRYPTO +0x3a000 size 0x6000, CRYPTO0_CRYPTO_BAM +0x4000 size 0x24000, BAM_XPU2 +0x2000, BAM_VMIDMT +0x0"
+  - "DSP view: qdsp6sw.elf MSS table: MSS_CRYPTO_TOP +0x1c0000, MSS_CRYPTO +0x1fa000 (0x6000), MSS_CRYPTO_BAM +0x1c4000 (0x24000) — identical sub-block sizes and offsets"
+  - "RAM dump DDRCS0.BIN (base 0x80000000) @0x81f3d580 (next to the 'CE1_driver' string): 0x0073a000, 0x00704000 — TZ's crypto driver state holds the CE base as 0x73a000 and the BAM base as 0x704000, confirming both leaves at runtime; @0x81f4d9b0 the same TZ data holds the range 0x0073a000..0x0073b000 (first CE page) as a protected range"
+  - "CE register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, module HWIO_CRYPTO0_CRYPTO (0x73a000-0x73ffff): VERSION +0x0, DATA_IN0..3 +0x10, DATA_OUT0..3 +0x20, STATUS +0x100, GOPROC +0x120, ENCR_SEG_CFG +0x200, AUTH_SEG_CFG +0x300, CONFIG +0x400, GOPROC_QC_KEY +0x1000, GOPROC_OEM_KEY +0x2000, ENCR_KEY0..7 +0x3000, pipe keys +0x4000, DEBUG_ENABLE +0x5000, PWR_CTRL +0x5008 (all relative to +0x3a000 here)"
+  - "BAM register offsets: same hwio.cmm module HWIO_CRYPTO0_CRYPTO_BAM (0x704000-0x727fff): BAM_CTRL +0x0, DESC_CNT_TRSHLD +0x8, IRQ_STTS +0x14, IRQ_CLR +0x18, IRQ_EN +0x1c, TIMER +0x40, TIMER_CTRL +0x44, CNFG_BITS +0x7c, REVISION +0x1000, SW_VERSION +0x1004, NUM_PIPES +0x1008, TEST_BUS_SEL +0x1010, AHB_MASTER_ERR_* +0x1024..0x102c, TRUST_REG +0x2000, IRQ_SRCS_EE0..7 +0x3000..+0xe000 (step 0x1000), P_CTRL0..7 +0x13000..+0x1e000 (step 0x1000) — all relative to the BAM base"
+  - "BAM layout corroborated by this build: tagged_output/...qdsp6sw_2/bamcore.c reads base+0x0 (enable bit 1), +0x40/+0x44 (timer), +0x7c (CNFG_BITS), +0x1000 (revision, low byte = version), +0x1008 (num pipes), +0x1010/+0x1014, +0x1024/+0x1028/+0x102c, +0x3000..+0x3008 (EE0 IRQ_SRCS/MSK/UNMASKED) and +0x13000.. (per-pipe page) — the same BAM-NDP register file as the map above"
+  - "interrupts: 'crypto_core_irq[0]' = 73 and 'crypto_bam_irq[0]' = 74 in the modem interrupt table @0x801810a0"
+  - "NOT modelled: the VMIDMT page at +0x0 and the XPU2 page at +0x2000 (both access-control only); the CE key-material pages (ENCR_PIPE*/AUTH_PIPE*/XTS/ODD at +0x3e000..+0x3efff) are written by the TZ driver but their per-pipe field split is not needed to read the ring"
+interrupts:
+  - name: CRYPTO_CORE
+    value: 73
+    confidence: medium
+    description: "'crypto_core_irq[0]' in the modem interrupt-name table; assumed to be the GIC SPI id"
+  - name: CRYPTO_BAM
+    value: 74
+    confidence: medium
+    description: "'crypto_bam_irq[0]' in the same table"
+registers:
+  # ---- CE (CRYPTO0_CRYPTO @ +0x3a000) -------------------------------------
+  - name: CE_VERSION
+    offset: 0x3A000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_VERSION @ 0x73a000 (= block+0x3a000); IP-family offset — no CE access exists in apps.elf"
+    description: "CE hardware version. Read first to identify the engine revision; field split not recovered."
+  - name: CE_DATA_IN
+    offset: 0x3A010
+    dim: 4
+    dimIncrement: 0x4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_DATA_IN0..3 @ 0x73a010..0x73a01c"
+    description: "Message input words (4 x 32 bit) for the 'small data' / key-load path."
+  - name: CE_DATA_OUT
+    offset: 0x3A020
+    dim: 4
+    dimIncrement: 0x4
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_DATA_OUT0..3 @ 0x73a020..0x73a02c"
+    description: "Message output words (4 x 32 bit) for the 'small data' path."
+  - name: CE_STATUS
+    offset: 0x3A100
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_STATUS @ 0x73a100"
+    description: >
+      Engine status: per-engine busy/available bits. The bit assignment is not
+      recovered from any file in this workspace, so no fields are claimed —
+      a driver must not guess here, use CE_ENGINES_AVAIL for capability
+      discovery and poll this word for zero (idle) before starting a new
+      descriptor.
+  - name: CE_STATUS2
+    offset: 0x3A104
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_STATUS2 @ 0x73a104"
+    description: "Second status word (extended engine/pipe status). Bit assignment unknown."
+  - name: CE_ENGINES_AVAIL
+    offset: 0x3A108
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENGINES_AVAIL @ 0x73a108"
+    description: "Bitmask of the hash/cipher engines present in this instance. Bit assignment unknown."
+  - name: CE_FIFO_SIZES
+    offset: 0x3A10C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_FIFO_SIZES @ 0x73a10c"
+    description: "Encoded input/output FIFO depths. Encoding unknown."
+  - name: CE_SEG_SIZE
+    offset: 0x3A110
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_SEG_SIZE @ 0x73a110"
+    description: "Largest scatter/gather segment the CE accepts (max transfer size). Value semantics unknown beyond 'segment length limit'."
+  - name: CE_GOPROC
+    offset: 0x3A120
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_GOPROC @ 0x73a120"
+    description: >
+      'Go' register that starts a CE descriptor (per-pipe), plus the
+      authentication/cipher mode encoding. Field split not recovered; do not
+      write it from a guessed layout.
+  - name: CE_CONFIG
+    offset: 0x3A400
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_CONFIG @ 0x73a400"
+    description: "Global CE configuration (clock/power/endianness). Bit assignment unknown."
+  - name: CE_ENCR_SEG_CFG
+    offset: 0x3A200
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_SEG_CFG @ 0x73a200"
+    description: "Cipher segment configuration: algorithm (AES/DES/…), mode (ECB/CBC/CTR/XTS/CCM), key size, direction. Bit assignment not recovered."
+  - name: CE_ENCR_SEG_SIZE
+    offset: 0x3A204
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_SEG_SIZE @ 0x73a204"
+    description: "Cipher segment length in bytes (0 means 2^32, per CE convention — unverified here)."
+  - name: CE_ENCR_SEG_START
+    offset: 0x3A208
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_SEG_START @ 0x73a208"
+    description: "Physical address of the cipher segment."
+  - name: CE_ENCR_CNTR
+    offset: 0x3A20C
+    dim: 4
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_CNTR0_IV0..CNTR3_IV3 @ 0x73a20c..0x73a218"
+    description: "Counter/IV words 0..3 (dual purpose: counter for CTR/CCM, IV for CBC/XTS)."
+  - name: CE_ENCR_CNTR_MASK
+    offset: 0x3A21C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_CNTR_MASK @ 0x73a21c"
+    description: "Counter increment mask (which words/bytes of the counter are incremented)."
+  - name: CE_ENCR_CCM_INIT_CNTR
+    offset: 0x3A220
+    dim: 4
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_CCM_INIT_CNTR0..3 @ 0x73a220..0x73a22c"
+    description: "AES-CCM initial counter words 0..3."
+  - name: CE_ENCR_XTS_DU_SIZE
+    offset: 0x3A230
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_XTS_DU_SIZE @ 0x73a230"
+    description: "XTS data-unit size (bytes) used for the tweak calculation."
+  - name: CE_ENCR_CNTR_MASK0
+    offset: 0x3A23C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_CNTR_MASK0 @ 0x73a23c"
+    description: "Per-word counter mask 0 (the map also has MASK1/MASK2 at 0x73a238/0x73a234, not modelled)."
+  - name: CE_AUTH_SEG_CFG
+    offset: 0x3A300
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_SEG_CFG @ 0x73a300"
+    description: "Authentication segment configuration: hash algorithm (SHA1/256/…), HMAC mode, key source. Bit assignment not recovered."
+  - name: CE_AUTH_SEG_SIZE
+    offset: 0x3A304
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_SEG_SIZE @ 0x73a304"
+    description: "Authentication segment length in bytes."
+  - name: CE_AUTH_SEG_START
+    offset: 0x3A308
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_SEG_START @ 0x73a308"
+    description: "Physical address of the authentication segment."
+  - name: CE_AUTH_IV
+    offset: 0x3A310
+    dim: 8
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_IV0..7 @ 0x73a310..0x73a32c"
+    description: "Authentication IV / nonce words 0..7 (SHA-3 / HMAC-IV use)."
+  - name: CE_AUTH_INFO_NONCE
+    offset: 0x3A350
+    dim: 4
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_INFO_NONCE0..3 @ 0x73a350..0x73a35c"
+    description: "HKDF 'info' / nonce words 0..3."
+  - name: CE_AUTH_BYTECNT0
+    offset: 0x3A390
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_BYTECNT0 @ 0x73a390 (BYTECNT1 @ 0x73a394)"
+    description: "Authentication byte counter, low word (BYTECNT1 at +0x3a394 not modelled)."
+  - name: CE_AUTH_EXP_MAC
+    offset: 0x3A3A0
+    dim: 8
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_EXP_MAC0..7 @ 0x73a3a0..0x73a3bc"
+    description: "Expected / computed MAC words 0..7."
+  - name: CE_GOPROC_QC_KEY
+    offset: 0x3B000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_GOPROC_QC_KEY @ 0x73b000"
+    description: "Go register for the Qualcomm-key (hardware-fused) key path."
+  - name: CE_GOPROC_OEM_KEY
+    offset: 0x3C000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_GOPROC_OEM_KEY @ 0x73c000"
+    description: "Go register for the OEM (QFPROM PK-hash derived) key path."
+  - name: CE_ENCR_KEY
+    offset: 0x3D000
+    dim: 8
+    dimIncrement: 0x4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_KEY0..7 @ 0x73d000..0x73d01c"
+    description: "Cipher key words 0..7 (256-bit AES key). Write-only: reads return zero."
+  - name: CE_ENCR_XTS_KEY
+    offset: 0x3D020
+    dim: 8
+    dimIncrement: 0x4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_ENCR_XTS_KEY0..7 @ 0x73d020..0x73d03c"
+    description: "XTS tweak key words 0..7. Write-only."
+  - name: CE_AUTH_KEY
+    offset: 0x3D040
+    dim: 10
+    dimIncrement: 0x4
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_AUTH_KEY0..9 @ 0x73d040..0x73d064"
+    description: "Authentication key words 0..9. Write-only."
+  - name: CE_DEBUG_ENABLE
+    offset: 0x3F000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_DEBUG_ENABLE @ 0x73f000"
+    description: "Debug bus enable. Not needed by a driver."
+  - name: CE_DEBUG
+    offset: 0x3F004
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_DEBUG @ 0x73f004"
+    description: "Debug bus data."
+  - name: CE_PWR_CTRL
+    offset: 0x3F008
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_PWR_CTRL @ 0x73f008"
+    description: "Local power/collapse control for the CE. Must not be touched unless the power sequence is known."
+  # ---- BAM (CRYPTO0_CRYPTO_BAM @ +0x4000) --------------------------------
+  - name: BAM_CTRL
+    offset: 0x4000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_CTRL @ 0x704000; bamcore.c reads the same word and tests bit 1 as the enable ('BAM not enable')"
+    description: "BAM control: bit 1 enables the BAM. Reset must be 0 before descriptors are submitted."
+    fields:
+      - name: ENABLE
+        bitOffset: 1
+        bitWidth: 1
+        description: "1 = BAM enabled (bamcore_check: 'BAM not enable' when (*bam_base & 2) == 0)"
+  - name: BAM_DESC_CNT_TRSHLD
+    offset: 0x4008
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_DESC_CNT_TRSHLD @ 0x704008"
+    description: "Outstanding-descriptor threshold that drives the BAM IRQ."
+  - name: BAM_IRQ_STTS
+    offset: 0x4014
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_IRQ_STTS @ 0x704014; bamcore.c uses the same block layout for its own BAM"
+    description: "BAM interrupt status (top level). Bit assignment not recovered."
+  - name: BAM_IRQ_CLR
+    offset: 0x4018
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_IRQ_CLR @ 0x704018"
+    description: "Write-1-to-clear for BAM_IRQ_STTS."
+  - name: BAM_IRQ_EN
+    offset: 0x401C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_IRQ_EN @ 0x70401c"
+    description: "BAM interrupt enable mask."
+  - name: BAM_TIMER
+    offset: 0x4040
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_TIMER @ 0x704040; bamcore.c reads +0x40 for its debug block"
+    description: "BAM free-running timer."
+  - name: BAM_TIMER_CTRL
+    offset: 0x4044
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_TIMER_CTRL @ 0x704044"
+    description: "BAM timer control (enable / prescaler)."
+  - name: BAM_CNFG_BITS
+    offset: 0x407C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_CNFG_BITS @ 0x70407c; bamcore.c also snapshots +0x7c"
+    description: "BAM configuration bits (endianness, address withholding, IRQ behaviour). Bit assignment not recovered."
+  - name: BAM_REVISION
+    offset: 0x5000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_REVISION @ 0x705000; bamcore.c reads the same word at +0x1000 of the BAM base and decodes the low byte as the version"
+    description: "BAM revision. Low byte = BAM version; the other fields (number of EEs, options, major version) are decoded by bamcore_check but their masks are not documented here."
+    fields:
+      - name: BAM_VERSION
+        bitOffset: 0
+        bitWidth: 8
+        description: "BAM version low byte (bamcore_check compares it against its supported-version table)"
+  - name: BAM_SW_VERSION
+    offset: 0x5004
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_SW_VERSION @ 0x705004"
+    description: "BAM software (RTL) version."
+  - name: BAM_NUM_PIPES
+    offset: 0x5008
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_NUM_PIPES @ 0x705008; bamcore.c reads +0x1008 and keeps the low byte"
+    description: "Number of BAM pipes implemented."
+    fields:
+      - name: NUM_PIPES
+        bitOffset: 0
+        bitWidth: 8
+        description: "Pipe count as used by bamcore.c ((value & 0xff))"
+  - name: BAM_TEST_BUS_SEL
+    offset: 0x5010
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_TEST_BUS_SEL @ 0x705010; bamcore.c does a masked field-write of 0x7f here"
+    description: "Test-bus selector; bits 0-6 select the observable internal bus (bamcore.c writes 0x7f-masked values while dumping each pipe)."
+  - name: BAM_TEST_BUS_REG
+    offset: 0x5014
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_TEST_BUS_REG @ 0x705014; bamcore.c reads it once per selector value 0..0x30"
+    description: "Test-bus read port selected by BAM_TEST_BUS_SEL."
+  - name: BAM_AHB_MASTER_ERR_CTRLS
+    offset: 0x5024
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_AHB_MASTER_ERR_CTRLS @ 0x705024; bamcore.c snapshots +0x1024"
+    description: "AHB master error reporting control."
+  - name: BAM_TRUST_REG
+    offset: 0x6000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_TRUST_REG @ 0x706000"
+    description: "BAM trust/security configuration: which EE may use which pipe and whether descriptors are checked. This is the register that decides whether a non-secure A7 pipe can run at all."
+  - name: BAM_P_TRUST_REG
+    offset: 0x6020
+    dim: 8
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_P_TRUST_REG0..7 @ 0x706020..0x70603c"
+    description: "Per-pipe trust override words 0..7."
+  - name: BAM_IRQ_SRCS_EE
+    offset: 0x7000
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_IRQ_SRCS_EE0..7 @ 0x707000..0x70e000 (step 0x1000); bamcore.c reads EE0 at base+0x3000..0x3008"
+    description: "Per-EE aggregated BAM interrupt sources; MSK and UNMASKED companions at +0x4/+0x8 of each EE page (not modelled separately)."
+  - name: BAM_PIPE_ATTR_EE
+    offset: 0x700C
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_PIPE_ATTR_EE0..7 @ 0x70700c..0x70e00c"
+    description: "Pipe-to-EE attribute word per execution environment."
+  - name: BAM_P_CTRL
+    offset: 0x17000
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_P_CTRL0..7 @ 0x717000..0x71e000 (step 0x1000); bamcore.c reads base+0x13000+pipe*0x1000"
+    description: "Per-pipe control: pipe enable and producer/consumer direction plus descriptor-fetch attributes. Bit assignment not recovered."
+  - name: BAM_P_RST
+    offset: 0x17004
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_P_RST0..7 @ 0x717004..0x71e004"
+    description: "Per-pipe reset."
+  - name: BAM_P_HALT
+    offset: 0x17008
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_P_HALT0..7 @ 0x717008..0x71e008"
+    description: "Per-pipe halt/unhalt (stalls the pipe at the next descriptor boundary)."
+  - name: BAM_P_IRQ_STTS
+    offset: 0x17010
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_P_IRQ_STTS0..7 @ 0x717010..0x71e010"
+    description: "Per-pipe interrupt status."
+  - name: BAM_P_IRQ_CLR
+    offset: 0x17014
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_P_IRQ_CLR0..7 @ 0x717014..0x71e014"
+    description: "Per-pipe interrupt clear (write-1-to-clear)."
+  - name: BAM_P_IRQ_EN
+    offset: 0x17018
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_CRYPTO0_CRYPTO_BAM_P_IRQ_EN0..7 @ 0x717018..0x71e018"
+    description: "Per-pipe interrupt enable mask."

@@ -1,0 +1,30 @@
+peripheral: MSS_VSTMR_DACC
+core: mss
+base: 0xEC1B2000
+size: 0x00001000
+group: rf
+description: >
+  MSS TXDAC calibration / VSTMR auxiliary window at PA 0x041B2000 (DSP VA
+  0xEC1B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Companion to
+  UNIV_STMR (PA 0x04328800, VA 0xEC328800) which hosts the proven 19.2 MHz
+  24-bit packed-time VSTMR port (+0x300) and 32-source file (+0x304).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO BaseMap @0x803383e8: PA 0x041B2000 size 0x1000 (DSP VA 0xEC1B2000)"
+  - "sim/dsp/qemu/dev/mdm9205_rf_subsys.h MDM9205_RF_DACC_BASE = 0x041B2000"
+  - "sim/dsp/qemu/dev/mdm9205_vstmr.h: 19.2 MHz XO / 30.72 MHz LTE Ts grid"
+registers:
+  - name: DACC_CTRL
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "mdm9205_rf_subsys.h region D (PA 0x041B2000) TXDAC/VSTMR control word"
+    description: "TXDAC / calibration control register."
+  - name: DACC_STATUS
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "mdm9205_rf_subsys.h region D (PA 0x041B2000) calibration status"
+    description: "TXDAC calibration ready/status register."

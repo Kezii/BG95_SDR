@@ -1,0 +1,12 @@
+# BG95SDR (Quectel BG95-M3 / MDM9205) USB permissions for non-root access
+# Install to /etc/udev/rules.d/99-bg95sdr.rules and reload with:
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# BG95SDR volatile/custom Embassy USB 2.0 HS SDR device
+SUBSYSTEM=="usb", ATTR{idVendor}=="2c7c", ATTR{idProduct}=="0795", MODE="0660", GROUP="uucp", TAG+="uaccess", TEST=="power/control", ATTR{power/control}="on"
+
+# Stock Quectel BG95-M3 composite USB mode (disable autosuspend to avoid USB L2 resume lockup)
+SUBSYSTEM=="usb", ATTR{idVendor}=="2c7c", ATTR{idProduct}=="0700", MODE="0660", GROUP="uucp", TAG+="uaccess", TEST=="power/control", ATTR{power/control}="on"
+
+# Qualcomm PBL EDL / Sahara 9008 mode
+SUBSYSTEM=="usb", ATTR{idVendor}=="05c6", ATTR{idProduct}=="9008", MODE="0660", GROUP="uucp", TAG+="uaccess", TEST=="power/control", ATTR{power/control}="on"

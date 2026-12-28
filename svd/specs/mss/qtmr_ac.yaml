@@ -1,0 +1,18 @@
+peripheral: MSS_QTMR_AC
+core: mss
+base: 0xEC120000
+size: 0x00001000
+group: timer
+description: >
+  QTimer frame controller ("timer AC") for the DSP island: distributes the timer
+  clock to MSS_QTMR_F0..F2 and holds the per-frame broadcast control.  The
+  address is proven (it is the base the QuRT timer code keeps in
+  maybe_qtimer_base_addr, and frame 0 at +0x1000 is read directly), but no
+  register inside the AC page is addressed by either image, so the layout is NOT
+  recovered and nothing is published.  Same situation as the A7's QTMR_AC
+  (svd/specs/a7/qtmr_ac.yaml).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8 entry 7: MSS_QDSP6SS_QTMR_AC offset 0x120000 size 0x1000 → VA 0xEC120000"
+  - "qdsp6sw.elf globals.c:1085 'maybe_timer_base_addr = (void *)0xec120000'; qdsp6sw_2/globals.c:391 'maybe_qtimer_base_addr = 0xec120000' — the AC block is the timer base, the frames start at +0x1000"
+  - "negative result: no 0xEC12000x MMIO read/write in either tagged_output DSP export; only the base pointer literal exists"

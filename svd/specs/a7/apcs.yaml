@@ -1,0 +1,97 @@
+peripheral: APCS_GLB
+core: a7
+base: 0x0B010000
+size: 0x00001000
+group: core
+description: >
+  APCS global/boot control: the cold and warm boot address of the applications
+  core, the AArch32/AArch64 and remap enables that go with it, the TCM start
+  address, and the secure-mode lock bit. This is the block SBL writes to start
+  (and restart) the A7, so it is the one to look at for "reset / boot address"
+  rather than APCS_GCC. The msm8909 HWIO tree calls the same 4 KB page
+  APCS_KPSS_CFG; this firmware's DAL map calls it APCS_GLB. The other APCS
+  leaves are separate specs: apcs_acc.yaml (power/cluster control),
+  apcs_saw2.yaml (power collapse / AVS), apcs_gcc.yaml (clock + IPC mailbox),
+  apcs_wdt.yaml (watchdog).
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-region APCS_GLB +0x10000 size 0x1000 (maps.json a7.regions['A7SS'])"
+  - "msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 422-425: HWIO_APCS_CFG_SECURE @0xb010000, APCS_START_ADDR_SEC @0xb010004, APCS_START_ADDR_NSEC @0xb010008, APCS_TCM_START_ADDR @0xb010010 — identical absolute offsets in the same A7SS layout"
+  - "msm8909_2015-09-01_amss_device/boot_images/core/storage/tools/deviceprogrammer/src/bsp/msmhwioreg_8909.h module APCS_KPSS_CFG (base A7SS+0x10000): same four registers plus the field masks used below"
+registers:
+  - name: APCS_CFG_SECURE
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    description: "Secure lock for the global control registers (msm8909: GLB_CTL). Once set, the boot-address registers below are secure-only."
+    fields:
+      - name: GLB_CTL
+        bitOffset: 0
+        bitWidth: 1
+        description: "Lock the APCS global/boot control registers to secure mode."
+  - name: APCS_START_ADDR_SEC
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    description: "Secure-world boot address of the applications core: this is where the A7 starts fetching after reset in secure state (used by SBL/TZ)."
+    fields:
+      - name: START_ADDR
+        bitOffset: 16
+        bitWidth: 16
+        description: "Boot address bits [31:16] (the low 16 bits of the vector address are zero, i.e. 64 KB granularity)."
+      - name: ENABLE_128
+        bitOffset: 2
+        bitWidth: 1
+        description: "Boot the core in AArch64 instead of AArch32."
+      - name: VINITHI
+        bitOffset: 1
+        bitWidth: 1
+        description: "Value of VINITHI for the core: high vectors (0xFFFF0000) when set."
+      - name: REMAP_EN
+        bitOffset: 0
+        bitWidth: 1
+        description: "Remap enable: present the boot ROM/remap window at address 0 for the core."
+  - name: APCS_START_ADDR_NSEC
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    description: "Non-secure-world boot address of the applications core (same encoding as APCS_START_ADDR_SEC)."
+    fields:
+      - name: START_ADDR
+        bitOffset: 16
+        bitWidth: 16
+        description: "Boot address bits [31:16], 64 KB granularity."
+      - name: ENABLE_128
+        bitOffset: 2
+        bitWidth: 1
+        description: "Boot the core in AArch64."
+      - name: VINITHI
+        bitOffset: 1
+        bitWidth: 1
+        description: "High vectors when set."
+      - name: REMAP_EN
+        bitOffset: 0
+        bitWidth: 1
+        description: "Remap enable."
+  - name: APCS_TCM_START_ADDR
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    description: "TCM (tightly-coupled memory) base used by the APCS boot path, plus per-core TCM redirect enables."
+    fields:
+      - name: TCM_START_ADDR
+        bitOffset: 19
+        bitWidth: 13
+        description: "TCM start address bits [31:19]."
+      - name: TCM_REDIRECT_EN_1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Redirect core 1's TCM accesses to the TCM region."
+      - name: TCM_REDIRECT_EN_0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Redirect core 0's TCM accesses to the TCM region."

@@ -1,0 +1,28 @@
+peripheral: RPM_NVIC_STIR
+core: rpm
+base: 0xE000EF00
+size: 0x00000004
+group: interrupt
+description: >
+  ARMv7-M NVIC Software Trigger Interrupt Register. It sits at the top of the
+  4 KB system control space (0xE000EF00), i.e. *above* the SCB block, so it has
+  to be a peripheral of its own: SVD cannot put it inside RPM_NVIC
+  (0xE000E100..0xE000ECFF) without overlapping RPM_SCB (0xE000ED00..0xE000EDFF).
+  The RPM uses it (FUN_0020db84) to raise an NVIC line from software, guarding
+  the argument against the device's 64 lines.
+confidence: high
+evidence:
+  - "ARMv7-M architecture: STIR at 0xE000EF00, bits[8:0] = INTID, bits[23:16] read as 0"
+  - "rpm.elf FUN_0020db84 @0x20db84: `if (0x3f < param_1) fatal(); *(u32*)0xE000EF00 = param_1;` — used as the RPM's self-IPI"
+registers:
+  - name: STIR
+    offset: 0x000
+    size: 32
+    access: w
+    confidence: high
+    description: "Write INTID[8:0] to pend that interrupt. The RPM checks INTID <= 0x3f first (64 lines), so bits[8:6] are always written 0."
+    fields:
+      - name: INTID
+        bitOffset: 0
+        bitWidth: 9
+        description: "Interrupt to pend; the RPM only ever passes 0..0x3f."

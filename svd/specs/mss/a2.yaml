@@ -1,0 +1,110 @@
+peripheral: A2
+core: mss
+base: 0xEC320800
+size: 0x00000400
+group: dsp
+description: >
+  A2 coprocessor control page (the modem's audio/floating-point helper core).
+  One register is proven: 0x374 is read once per subframe by the LTE L1 code and
+  stored into its per-subframe capture buffer, i.e. it is a monitoring/status
+  word, not a control register.  The A2 program/data RAM (A2_MEM) is a separate
+  window in mtc_windows.yaml.  The A2 interrupt set is known from the QuRT
+  interrupt table, which is the useful part of this block for a port.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: A2 +0x320800 size 0x400 → VA 0xEC320800; A2_MEM +0x322000 (0x2000)"
+  - "tagged_output/..._qdsp/lte_ml1_tti.c:2802: uVar30 = *(u32*)0xEC320B74, then stored into the subframe capture array"
+  - "tagged_output/..._qdsp_qdsp6sw_2/lte_LL1_rxfe_main.c:17540: uVar23 = DAT_ec320b74, same use"
+  - "interrupts: 'a2_tmr_irq[0..3]' = 174..177, 'a2_decob_irq' = 178, 'a2_dma0..4_irq' = 198..202 (modem interrupt table @0x801810a0)"
+interrupts:
+  - name: A2_TMR_IRQ0
+    value: 174
+    confidence: medium
+    description: "'a2_tmr_irq[0]' in the modem interrupt-name table @0x801810a0"
+  - name: A2_TMR_IRQ1
+    value: 175
+    confidence: medium
+    description: "'a2_tmr_irq[1]' in the same table"
+  - name: A2_TMR_IRQ2
+    value: 176
+    confidence: medium
+    description: "'a2_tmr_irq[2]' in the same table"
+  - name: A2_TMR_IRQ3
+    value: 177
+    confidence: medium
+    description: "'a2_tmr_irq[3]' in the same table"
+  - name: A2_DECOB_IRQ
+    value: 178
+    confidence: medium
+    description: "'a2_decob_irq' in the same table"
+  - name: A2_DMA0_IRQ
+    value: 198
+    confidence: medium
+    description: "'a2_dma0_irq' in the same table"
+  - name: A2_DMA1_IRQ
+    value: 199
+    confidence: medium
+    description: "'a2_dma1_irq' in the same table"
+  - name: A2_DMA2_IRQ
+    value: 200
+    confidence: medium
+    description: "'a2_dma2_irq' in the same table"
+  - name: A2_DMA3_IRQ
+    value: 201
+    confidence: medium
+    description: "'a2_dma3_irq' in the same table"
+  - name: A2_DMA4_IRQ
+    value: 202
+    confidence: medium
+    description: "'a2_dma4_irq' in the same table"
+registers:
+  - name: UL_TASKQ_BASE
+    offset: 0x340
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/dsp/qemu/dev/mdm9205_a2.h MDM9205_A2_OFF_UL_TASKQ_BASE = 0x0B40 (A2+0x340)"
+    description: "A2 uplink task queue ring base address."
+  - name: UL_TASKQ_SIZE
+    offset: 0x344
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_a2.h MDM9205_A2_OFF_UL_TASKQ_SIZE = 0x0B44"
+    description: "A2 uplink task queue size."
+  - name: UL_TASKQ_WR_IDX
+    offset: 0x348
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_a2.h MDM9205_A2_OFF_UL_TASKQ_WR_IDX = 0x0B48"
+    description: "A2 uplink task queue write index."
+  - name: UL_TASKQ_RD_IDX
+    offset: 0x34C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_a2.h MDM9205_A2_OFF_UL_TASKQ_RD_IDX = 0x0B4C"
+    description: "A2 uplink task queue read index."
+  - name: DL_TASKQ_BASE
+    offset: 0x360
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_a2.h MDM9205_A2_OFF_DL_TASKQ_BASE = 0x0B60"
+    description: "A2 downlink task queue ring base address."
+  - name: A2_MON_374
+    offset: 0x374
+    size: 32
+    access: r
+    confidence: high
+    evidence: "lte_ml1_tti.c:2802 and lte_LL1_rxfe_main.c:17540 read 0xEC320B74 once per subframe"
+    description: >
+      A2 monitor/status word sampled by the LTE L1 subframe loop.
+  - name: A2_IDLE_STATUS_3A4
+    offset: 0x3A4
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_a2.h: A2+0x3A4 (PA 0x04320BA4) polled by FW with mask 0x7 == 0 when idle"
+    description: "A2 hardware idle/busy status register (bits [2:0] == 0 when idle)."

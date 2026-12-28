@@ -1,0 +1,132 @@
+peripheral: APCS_WDT
+core: a7
+base: 0x0B017000
+size: 0x00001000
+group: core
+description: >
+  APCS watchdog ("KPSS WDT"): a bark/bite watchdog for the applications
+  cluster. BARK_TIME is the warning threshold (an interrupt, optionally
+  unmasked through CTL), BITE_TIME the reset threshold; STATUS exposes the live
+  count and whether the counter already expired, and RESET/CTL arm or kick it.
+  The bite path resets the APSS (through PSHOLD on the PMIC side), so a
+  bare-metal image that does not kick this will reboot roughly BITE_TIME after
+  the boot chain hands over. Split out of apcs.yaml because its register set is
+  unrelated to the other APCS leaves.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-region APCS_WDT +0x17000 size 0x1000 (maps.json a7.regions['A7SS'])"
+  - "msm8909_2015-09-01_amss_device/boot_images/core/storage/tools/deviceprogrammer/src/bsp/msmhwioreg_8909.h module APCS_KPSS_WDT (base A7SS+0x17000, i.e. exactly 0xB017000): WDOG_SECURE 0x00, RESET 0x04, CTL 0x08, STATUS 0x0C, BARK_TIME 0x10, BITE_TIME 0x14, TEST_LOAD_STATUS 0x18, TEST_LOAD 0x1C, TEST 0x20 — offsets and field masks below are taken from it"
+  - "msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 227-235: HWIO_APCS_WDOG_* @0xb017000..0xb017020, same nine registers"
+  - "The running apps image has its own software dog daemon (HALdog.c/dog.c) but no MMIO poke to 0xB017xxx was found in the decompiled export, so the field *semantics* are IP-header-derived (medium), the offsets are double-sourced (high)"
+registers:
+  - name: APCS_WDOG_SECURE
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    description: "Secure lock for the watchdog registers."
+    fields:
+      - name: WDT
+        bitOffset: 0
+        bitWidth: 1
+        description: "Lock the watchdog control registers to secure mode."
+  - name: APCS_WDOG_RESET
+    offset: 0x004
+    size: 32
+    access: wo
+    confidence: high
+    description: "Write-only kick/reset of the watchdog counter (write 1 to reload the counter from the bark/bite configuration)."
+    fields:
+      - name: RESET
+        bitOffset: 0
+        bitWidth: 1
+        description: "Self-clearing: writing 1 resets the watchdog counter."
+  - name: APCS_WDOG_CTL
+    offset: 0x008
+    size: 32
+    access: wo
+    confidence: high
+    description: "Watchdog enable and bark-interrupt control."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Start the watchdog counter."
+      - name: UNMASKED_INT_ENABLE
+        bitOffset: 1
+        bitWidth: 1
+        description: "Raise the bark interrupt even when the CPU interrupt is masked."
+  - name: APCS_WDOG_STATUS
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: high
+    description: "Watchdog status: live counter value plus expired and frozen flags."
+    fields:
+      - name: EXPIRED_STATUS
+        bitOffset: 0
+        bitWidth: 1
+        description: "Set when the counter already reached the bite threshold."
+      - name: COUNT
+        bitOffset: 1
+        bitWidth: 20
+        description: "Current watchdog counter value (bits [20:1] of the register)."
+      - name: FROZEN
+        bitOffset: 31
+        bitWidth: 1
+        description: "Counter is frozen (debug halt)."
+  - name: APCS_WDOG_BARK_TIME
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    description: "Bark (warning interrupt) threshold, in watchdog clock ticks."
+    fields:
+      - name: DATA
+        bitOffset: 0
+        bitWidth: 20
+        description: "Bark threshold value."
+  - name: APCS_WDOG_BITE_TIME
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: high
+    description: "Bite (reset) threshold, in watchdog clock ticks."
+    fields:
+      - name: DATA
+        bitOffset: 0
+        bitWidth: 20
+        description: "Bite threshold value."
+  - name: APCS_WDOG_TEST_LOAD_STATUS
+    offset: 0x018
+    size: 32
+    access: r
+    confidence: high
+    description: "Handshake status for a test load of the watchdog counter."
+    fields:
+      - name: SYNC_STATUS
+        bitOffset: 0
+        bitWidth: 1
+        description: "Test-load has been synchronised into the watchdog clock domain."
+  - name: APCS_WDOG_TEST_LOAD
+    offset: 0x01C
+    size: 32
+    access: wo
+    confidence: high
+    description: "Write-only trigger for a test load (engineering/diagnostic path)."
+    fields:
+      - name: LOAD
+        bitOffset: 0
+        bitWidth: 1
+        description: "Writing 1 loads the counter with APCS_WDOG_TEST.LOAD_VALUE."
+  - name: APCS_WDOG_TEST
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: high
+    description: "Test-load value for the watchdog counter (diagnostic path; do not touch in production)."
+    fields:
+      - name: LOAD_VALUE
+        bitOffset: 0
+        bitWidth: 20
+        description: "Counter value injected by APCS_WDOG_TEST_LOAD."

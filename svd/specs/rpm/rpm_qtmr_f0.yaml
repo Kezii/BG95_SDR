@@ -1,0 +1,46 @@
+peripheral: RPM_QTMR_F0
+core: rpm
+base: 0x00083000
+size: 0x00001000
+group: timer
+interrupts:
+  - name: RPM_QTMR0_IRQ
+    value: 50
+    confidence: high
+    description: "RPM QTimer Frame 0 NVIC IRQ 50 (proven @ rpm.elf 0x17d6a ISER1 bit 18)"
+description: >
+  QTimer frame 0 of the RPM — **the RPM's only time base**. Forty-odd functions
+  take a 56-bit timestamp by reading 0x83000 and masking 0x83004 with 0xFFFFFF;
+  it is the clock behind every timeout, the software-timer wheel
+  (FUN_002077e4) and the per-IRQ latency accounting (FUN_0020887c).
+  Frame-internal offsets are the ones this image proves: counter low/high at
+  0x00/0x04, compare low/high at 0x20/0x24, arm at 0x2C (the compare half is
+  only exercised on frame 1, see rpm_qtmr_f1.yaml; note it does not match the
+  older CNT 0x0 / CMP 0x4 layout that svd/specs/a7/qtmr.yaml models). Only the
+  two counter registers are declared here because only those two are ever
+  touched on this frame.
+  The frame is unlocked for access by CNTACR0 = 0x21 in RPM_QTMR_AC.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 28 sub-region RPM_F0_QTMR_V1_F0 +0x83000 size 0x1000 (phys 0x00283000)"
+  - "rpm.elf: `uVar2 = *(u32*)0x83000; uVar3 = *(u32*)0x83004 & 0xffffff` in 40 functions, e.g. FUN_002077e4 @0x2077f8, FUN_0020c538 @0x20c57a, FUN_0020887c @0x2088da, FUN_0020c12c @0x20c154, FUN_0020de40 @0x20df86"
+  - "rpm.elf FUN_002077e4 @0x207866: the software timer wheel writes the next expiry into 0x84020/0x84024 and arms 0x8402c — i.e. frame 1 is the compare/IRQ frame of the same counter"
+  - "No other address in 0x83000..0x83FFF is accessed anywhere in rpm.elf"
+registers:
+  - name: CNT_LO
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    description: "Low 32 bits of the free-running 56-bit counter. Read as the first half of a 64-bit read (low, then high, then a borrow re-check in the callers); the firmware never writes it."
+  - name: CNT_HI
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: high
+    description: "High part of the counter. Only bits[23:0] are valid — every reader in the image masks this with 0x00FFFFFF, which is what makes the counter 56 bits wide."
+    fields:
+      - name: CNT
+        bitOffset: 0
+        bitWidth: 24
+        description: "Upper 24 bits of the 56-bit counter (the only valid bits of this word)."

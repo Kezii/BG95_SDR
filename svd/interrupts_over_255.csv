@@ -1,0 +1,10 @@
+core,peripheral,name,value
+a7,QGIC2,bam_irq_0,270
+a7,QGIC2,crc_error_int,281
+a7,QGIC2,rpm_ipc_28,258
+a7,QGIC2,rpm_ipc_29,259
+a7,QGIC2,rpm_ipc_30,275
+a7,QGIC2,rpm_ipc_31,276
+a7,QGIC2,rpm_wdog_expired_irq,269
+a7,QGIC2,task_done_int,280
+a7,QGIC2,to_error_int,274

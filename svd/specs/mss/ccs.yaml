@@ -1,0 +1,38 @@
+peripheral: MTC_CCS
+core: mss
+base: 0xEC300000
+size: 0x0000C000
+group: dsp
+description: >
+  CCS ("co-processor store") window — the modem's shared message/config store
+  between the DSP and the protocol stack.  The HWIO table gives the CCS container
+  as 0x20000 bytes starting here, and its first 0xC000 bytes are the PDMEM alias;
+  the window is used as memory, so no register page is documented for it.  The
+  two offsets published here are the exception: QuRT's interrupt code declares
+  32-bit words at exactly 0xEC30AC08 and 0xEC30AC0C, and the group-3 service loop
+  walks the pair at <status base>+8 and +0xC, clearing each non-zero word and
+  calling the corresponding handler.  That makes them the latched status words of
+  the group-3 sources, read through the PDMEM/CCS windowing.
+confidence: medium
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: CCS +0x300000 size 0x20000, PDMEM +0x300000 size 0xc000"
+  - "tagged_output/..._qdsp_qdsp6sw_2/qurtos_intr.c:52,54 declare DAT_ec30ac08 / DAT_ec30ac0c; the group-3 loop reads <base>+8 and +0xC, writes 0, then calls the handler (assert if none)"
+  - "tagged_output/..._qdsp/dsp/ipc_ring.c:60,62: same two addresses referenced from the IPC ring path"
+registers:
+  - name: CCS_STAT_AC08
+    offset: 0xAC08
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "qurtos_intr.c:52 (declared 0xec30ac08; first word of the two-word group-3 status pair); ipc_ring.c:60"
+    description: >
+      Latched status word 0 of the group-3 interrupt sources: tested for
+      non-zero, cleared by writing 0, then the handler indexed by the word is
+      invoked.  Bit-to-source mapping unknown.
+  - name: CCS_STAT_AC0C
+    offset: 0xAC0C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "qurtos_intr.c:54 (declared 0xec30ac0c, second word of the same pair); ipc_ring.c:62"
+    description: "Second latched status word of the same pair; same clear-then-dispatch behaviour."

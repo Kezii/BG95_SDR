@@ -1,0 +1,187 @@
+peripheral: QTMR_F0
+core: a7
+base: 0x0B021000
+size: 0x00001000
+group: timer
+instances:
+  - name: QTMR_F0
+    base: 0x0B021000
+    description: "APCS_F0_QTMR_V1 — QTimer frame 0 (v1 register set). This is the frame the stock tick driver uses: QTIMER_FRAME=0 at runtime."
+  - name: QTMR_F1
+    base: 0x0B023000
+    description: "APCS_F1_QTMR_V1 — QTimer frame 1 (v1 register set)."
+  - name: QTMR_F2
+    base: 0x0B024000
+    description: "APCS_F2_QTMR_V1 — QTimer frame 2 (v1 register set)."
+  - name: QTMR_F3
+    base: 0x0B025000
+    description: "APCS_F3_QTMR_V1 — QTimer frame 3 (v1 register set)."
+  - name: QTMR_F4
+    base: 0x0B026000
+    description: "APCS_F4_QTMR_V1 — QTimer frame 4 (v1 register set)."
+  - name: QTMR_F5
+    base: 0x0B027000
+    description: "APCS_F5_QTMR_V1 — QTimer frame 5 (v1 register set)."
+  - name: QTMR_F6
+    base: 0x0B028000
+    description: "APCS_F6_QTMR_V1 — QTimer frame 6 (v1 register set)."
+  - name: QTMR_F7
+    base: 0x0B029000
+    description: "APCS_F7_QTMR_V1 — QTimer frame 7 (v1 register set). Present in the DAL table but not in the msm8909 HWIO table, which stops at F6; same 4 KB layout by stride."
+description: >
+  Qualcomm QTimer v1 frame ("APCS QTimer frame"): a 4 KB page containing the
+  ARMv7 generic-timer register set as Qualcomm implements it in this IP block —
+  a physical counter (CNTPCT) and a virtual counter (CNTVCT = CNTPCT minus
+  CNTVOFF, where CNTVOFF is sourced from the QTMR_AC per-frame offset), each
+  with its own CVAL/TVAL/CTL compare+timer trio, plus CNTFRQ at +0x10 and
+  CNTPL0ACR. There is no separate CNTP_LOAD: the ARM generic-timer "load"
+  function is CNTP_TVAL here (the value the timer down-counts from). Each frame
+  is an independent 32-bit up-counter; a 64-bit read is CNTxCT_LO/HI inside one
+  frame, not two frames. The V2 register set at 0xB022000 (see qtmr_v2.yaml)
+  is the same page minus CNTPL0ACR and CNTVOFF. The identical block exists on
+  the DSP (MSS QDSP6SS_QTMR_F0..F2 at 0xEC121000..0xEC123000) and in the RPM
+  (RPM F0/F1 at 0x283000/0x284000).
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-regions @0x816474c0: APCS_F0_QTMR_V1 +0x21000, APCS_F0_QTMR_V2 +0x22000, APCS_F1..F7_QTMR_V1 +0x23000..+0x29000, each size 0x1000 (addresses high confidence; the +0x22000 page is modelled separately in qtmr_v2.yaml)"
+  - "Register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, HWIO_APCS_F0_QTMR_V1_CNTPCT_LO_ADDR @0xb021000 … CNTV_CTL @0xb02103c, VERSION @0xb021fd0 — an HWIO address list of the same IP family whose absolute addresses are identical to this block"
+  - "Runtime proof (reports/live/ramdump_20261126/DDRCS0.BIN, DalTimetick dev struct @0x8165e66c): +0x70=0x0B021000 QTIMER_BASE, +0x74=0 QTIMER_FRAME, +0x78=0x0B020000 QTIMER_AC base, +0x7c=8 QTIMER_CNT_VIRTUAL_OFFSET, +0x80=0x10 QTIMER_CVAL_VIRTUAL_OFFSET, +0x60=0x0124F800 (19.2 MHz value read from frame+0x10), +0x9c=0x26 QTIMER_INTVECTNUM"
+  - "tagged_output/ghidra_export_re_bg95_apps/DalTimetick.c:60-131: dal_timetick_init reads those props, then does dev[0x60] = *(u32 *)(frame_base + 0x10) and *(u32 *)(ac_base + frame*4 + 0x40) = 0x3f; maybe_dal_timer_get_current_tick() reads *(u32 *)(frame_base + dev[0x7c])"
+  - "QTimer is the ARMv7 generic-timer memory-mapped interface clone, so CNTx_CTL bit semantics are the architectural ENABLE/IMASK/ISTATUS ones (field meaning medium: not re-derived instruction-by-instruction)"
+interrupts:
+  - name: QTIMER_FRAME0
+    value: 38
+    confidence: low
+    evidence: "runtime QTIMER_INTVECTNUM=38 (0x26) in the DalTimetick dev struct; svd/interrupts.csv entry 38 is named APCS_sysIPCInterrupt[14] in the modem table, so either the apps QuRT numbering differs from the GIC SPI space or this is a DAL/QuRT vector rather than an SPI — do not trust without a hardware session"
+interrupts_on: QTMR_F0
+registers:
+  - name: CNTPCT_LO
+    offset: 0x000
+    size: 32
+    access: r
+    confidence: medium
+    description: "Physical counter, low 32 bits (free-running, 19.2 MHz class; low half of the 64-bit CNTPCT)."
+  - name: CNTPCT_HI
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: medium
+    description: "Physical counter, high 32 bits."
+  - name: CNTVCT_LO
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: high
+    description: "Virtual counter, low 32 bits. This is the register the stock DAL timetick reads (QTIMER_CNT_VIRTUAL_OFFSET = 8 at runtime)."
+    evidence: "runtime: DalTimetick dev+0x7c = 8 and maybe_dal_timer_get_current_tick() reads *(u32*)(frame_base + 8); hwio.cmm HWIO_APCS_F0_QTMR_V1_CNTVCT_LO_ADDR @0xb021008"
+  - name: CNTVCT_HI
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: medium
+    description: "Virtual counter, high 32 bits (high half of the 64-bit tick the driver reads as two words)."
+  - name: CNTFRQ
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    description: "Counter frequency in Hz. 19200000 (0x0124F800) at runtime; writable only from secure PL1 on the ARM generic timer, so treat as read-only from a non-secure A7 image."
+    evidence: "DalTimetick.c reads *(u32*)(frame_base + 0x10) into the tick-rate field; runtime dev+0x60 = 0x0124F800 = 19.2 MHz; hwio.cmm HWIO_APCS_F0_QTMR_V1_CNTFRQ_ADDR @0xb021010"
+  - name: CNTPL0ACR
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: medium
+    description: "PL0 access control for this frame (which counters/compare registers an unprivileged PL0 reader may touch). Architectural CNTPL0ACR naming; bit layout not verified. Not implemented in the V2 page."
+  - name: CNTVOFF_LO
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual counter offset, low 32 bits: CNTVCT = CNTPCT - CNTVOFF for this frame. Also mirrored per frame in QTMR_AC. Not implemented in the V2 page."
+  - name: CNTVOFF_HI
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual counter offset, high 32 bits. Not implemented in the V2 page."
+  - name: CNTP_CVAL_LO
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer compare value, low 32 bits (frame raises its interrupt when CNTPCT reaches CNTP_CVAL)."
+  - name: CNTP_CVAL_HI
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer compare value, high 32 bits."
+  - name: CNTP_TVAL
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer value (the down-counter reload value; this is what other SoCs call CNTP_LOAD — QTimer v1 has no separate load register)."
+  - name: CNTP_CTL
+    offset: 0x02C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer control/status. Architectural ARM generic-timer bit assignment."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the physical timer (1 = running)."
+      - name: IMASK
+        bitOffset: 1
+        bitWidth: 1
+        description: "Mask the timer interrupt (1 = masked, status still updates)."
+      - name: ISTATUS
+        bitOffset: 2
+        bitWidth: 1
+        description: "Timer condition met (read-only status; 1 while CNTPCT >= CNTP_CVAL)."
+  - name: CNTV_CVAL_LO
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer compare value, low 32 bits."
+  - name: CNTV_CVAL_HI
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer compare value, high 32 bits."
+  - name: CNTV_TVAL
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer value (down-counter reload value)."
+  - name: CNTV_CTL
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer control/status. Architectural ARM generic-timer bit assignment."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the virtual timer."
+      - name: IMASK
+        bitOffset: 1
+        bitWidth: 1
+        description: "Mask the virtual timer interrupt."
+      - name: ISTATUS
+        bitOffset: 2
+        bitWidth: 1
+        description: "Virtual timer condition met (read-only status)."
+  - name: VERSION
+    offset: 0xFD0
+    size: 32
+    access: r
+    confidence: medium
+    description: "QTimer frame IP version register (hwio.cmm: HWIO_APCS_F0_QTMR_V1_VERSION @0xb021fd0). Value not read in this image."

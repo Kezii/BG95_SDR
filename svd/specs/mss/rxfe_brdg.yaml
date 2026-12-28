@@ -1,0 +1,55 @@
+peripheral: RXFE_BRDG
+core: mss
+base: 0xEC37F000
+size: 0x00000100
+group: rf
+description: >
+  RXFE bridge (AXI/AHB slave window of the receive front-end).  Two offsets are
+  proven by literal MMIO: +0x40 is written with 0 from three different chains of
+  the RF state machine, +0x48 is read and reduced to bits 1:0 and 17:16 when a TX
+  buffer is published.  The rest of the page is unaccessed.  Kept as its own
+  peripheral (rather than as an instance of RXFE_TOP_CFG) because the register
+  sets do not coincide.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 47: RXFE_BRDG +0x37f000 size 0x100 -> VA 0xEC37F000"
+  - "apps.elf DAL BaseMap entry 38 sub-region list carries the same RXFE_BRDG +0x37f000"
+  - "interrupts: 'rxfe_wrt_trig0/1_irq' = 139/140 and 'rxfe_wb/nbpwr' = 13/146/147 in the modem table @0x801810a0 — ownership not resolvable to a single sub-block"
+registers:
+  - name: BRDG_CTRL_040
+    offset: 0x040
+    size: 32
+    access: w
+    confidence: high
+    evidence: >
+      Written 0 from three independent paths: rflm_ccs_msg.c:797
+      (maybe_rflm_ccs_handle_chain_event, `Ramec37f040 = 0` then abort),
+      lte_ml1_tti.c:1414 (lte_ml1_tti_tick_handler) and lte_ml1_meas.c:1047
+      (maybe_lte_ml1_process_meas_scratch).  Instructions 0x8008AE4C/0x800A032C/
+      0x80094F20 all `assign R2, ##0xec37f040`.
+    description: >
+      Bridge control/hold word.  Every observed write is the constant 0, always on
+      an error or abort path of the RF/ML1 state machine, so this looks like a
+      fault-latch release; semantics not established.
+  - name: BRDG_STATUS_048
+    offset: 0x048
+    size: 32
+    access: r
+    confidence: high
+    evidence: >
+      rflm_ccs_slot.c:7313 (maybe_rflm_ccs_notify_tx_buffer_ready)
+      `ipc_field2_lo = Ramec37f048;` then `ipc_field2_lo & 0x30003` is passed in an
+      IPC ring message; instruction 0x800C5EF0 `memw R2, (##0xec37f048)`.
+    description: >
+      Bridge status word latched alongside the TX buffer address when a TX buffer
+      is published.  The code extracts bits 1:0 (mask 0x3) and bits 17:16
+      (mask 0x30000); the remaining bits are not looked at.
+    fields:
+      - name: FIELD_1_0
+        bitOffset: 0
+        bitWidth: 2
+        description: "Extracted with mask 0x3 and forwarded in the TX-buffer IPC message"
+      - name: FIELD_17_16
+        bitOffset: 16
+        bitWidth: 2
+        description: "Extracted with mask 0x30000 in the same message"

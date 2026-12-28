@@ -1,0 +1,12 @@
+[package]
+name = "bg95-embassy-time"
+version = "0.1.0"
+edition = "2021"
+description = "BG95-M3 / MDM9205 Embassy time drivers (ARMv7-A CNTP and memory-mapped QTimer F0)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+embassy-time-driver = "0.2"
+embassy-time-queue-utils = "0.3"
+critical-section = "1.2"

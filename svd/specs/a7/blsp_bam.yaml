@@ -1,0 +1,574 @@
+peripheral: BLSP1_BAM
+core: a7
+base: 0x07884000
+size: 0x00023000
+group: dma
+description: >
+  Qualcomm BAM (Bus Access Manager) of BLSP1: a DMA engine with 10 pipes, 8
+  execution environments and a 2-bit "descriptor FIFO / data FIFO / event
+  destination" register set per pipe.  The BLSP UARTs and QUPs are its clients
+  (UART RX/TX data movers, QUP MX_OUTPUT/MX_INPUT data-mover path, QUP SPI/I2C
+  block mode), so this is the block a bare-metal driver needs for high-throughput
+  serial: program a pipe (direction, FIFO sizes, descriptor FIFO base, event
+  destination), arm it by writing BAM_P_EVNT_REG, then only touch the peripheral
+  FIFOs on the event/completion.  Layout: core registers at +0x0000 and
+  +0x1000, execution-environment windows at +0x3000 + 0x1000*ee, pipe windows at
+  +0x13000 + 0x1000*pipe.  The 0xA000-byte gap between the EE windows and the
+  pipe windows is unimplemented.  The pipe/EE window layout and most of the
+  offsets below are taken from the AP firmware's own BAM driver
+  (bam_core.c / bam_pipe.c, which use exactly these offsets), so they are
+  observed rather than inferred; a few field names are the IP-family names.
+confidence: high
+evidence:
+  - "svd/maps.json a7 entry 'BLSP1_BLSP' (DAL BaseMap @0x816478c0) phys 0x07880000 size 0x39000; sub-region BLSP1_BLSP_BAM at +0x4000 size 0x23000 (the other two leaves are BLSP1_BLSP_BAM_VMIDMT +0x0 0x1000 and BLSP1_BLSP_BAM_XPU2 +0x2000 0x2000, not modelled here)"
+  - "Register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 2050-2123+: HWIO_BLSP1_BLSP_BAM_BAM_CTRL_ADDR A:0x7884000, DESC_CNT_TRSHLD 0x7884008, IRQ_STTS 0x7884014, IRQ_CLR 0x7884018, IRQ_EN 0x788401c, TIMER 0x7884040, CNFG_BITS 0x788407c, REVISION 0x7885000, SW_VERSION 0x7885004, NUM_PIPES 0x7885008, TEST_BUS_SEL 0x7885010, TEST_BUS_REG 0x7885014, AHB_MASTER_ERR_* 0x7885024..0x7885104, TRUST_REG 0x7886000, IRQ_SRCS_EE0 0x7887000 (+IRQ_SRCS_MSK/UNMASKED/PIPE_ATTR at +4/+8/+c), IRQ_SRCS 0x7887010, P_CTRL0 0x7897000 (stride 0x1000, 10 pipes), P_SI_CNTXT_0 0x7897838, P_DESC_FIFO_MSB 0x7897914, P_EVNT_DEST_MSB 0x7897934"
+  - "Firmware proof of the same offsets: tagged_output/ghidra_export_re_bg95_apps/bam_core.c:777-809 (bam_dump_registers reads 0x0, 0x1000, 0x8, 0x14, 0x18, 0x1c, 0x1024, 0x1028, 0x102c, 0x1008, 0x7c, 0x1004 and bank*0x1000+0x3000..0x300c), bam_core.c:710-715 (TEST_BUS_SEL 0x1010 / TEST_BUS_REG 0x1014, 7-bit selector), bam_pipe.c:852-894 (pipe_id*0x1000+0x13000/13008/13010/13014/13018/13024/13028 and +0x13800/13804/13808/1380c/13810/13814/13818/1381c/13820/13824/13828/1382c/13830/13834/13838), bam_core.c:1052 and 1186 (NUM_PIPES bits[15:14] read as EE count), bam_core.c:1184 (NUM_PIPES bits[7:0])"
+  - "Field masks used by the firmware: BAM_P_CTRL bit1 = pipe enable (bam_core.c:1397-1398 writes and reads it back), bits[20:16] = source type (bam_core.c:1341), BAM_P_HALT bits[3:2] and bit3 (bam_pipe.c:2521,2537), BAM_P_PRDCR_SDBND bits[19:16] (bam_pipe.c:2384), BAM_P_CNSMR_SDBND bits[19:16]/bit20/bit23 (bam_pipe.c:2467,2485,2504), BAM_P_SW_OFSTS bits[15:0] (bam_pipe.c:2367), BAM_P_EVNT_REG bits[15:0] offset + mode<<16 (bam_pipe.c:2336), BAM_P_FIFO_SIZES bits[15:0]/[31:16] (bam_core.c:1381,1389), BAM_IRQ_SRCS_MSK_EE bit31 = EE interrupt enable (bam_core.c:1072-1077)"
+  - "Runtime: reports/live/ramdump_20261126/DDRCS0.BIN contains 0x07884000 at 0x8032facc/0x815ad3dc-class config records (DAL device-config window table @0x81f4dcac starts the BLSP leaf windows with {0x07884000,0x07885000}), and the string table at 0x81f3f7ad defines the DevCfg property 'BLSP1_BLSP_BAM_BASE' (its value is the BAM base above)"
+  - "Pipe/EE window semantics are the BAM IP layout (DMA descriptor FIFO, producer/consumer side-band, event register); field *names* that the firmware does not use are conventional, the bit positions are the ones the firmware tests"
+registers:
+  - name: BAM_CTRL
+    offset: 0x0000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:777 reads reg_base+0x0; hwio.cmm BAM_CTRL A:0x7884000"
+    description: "BAM global control. The AP firmware only reads it for coredumps — the boot chain leaves the BAM enabled"
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "BAM enable (IP layout: must be 1 before any pipe works); bit position not re-verified in this image"
+      - name: SW_RESET
+        bitOffset: 1
+        bitWidth: 1
+        description: "Self-clearing software reset of the whole BAM (IP layout, not exercised by this firmware)"
+  - name: BAM_DESC_CNT_TRSHLD
+    offset: 0x0008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:781 reads reg_base+0x8 during coredump; hwio.cmm BAM_DESC_CNT_TRSHLD A:0x7884008"
+    description: "Global descriptor-count threshold that drives the BAM-level interrupt. Field split not recovered"
+  - name: BAM_IRQ_STTS
+    offset: 0x0014
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_core.c:783 and bam_core.c:1324 (bam_get_int_status reads 0x14, returns status & mask); hwio.cmm BAM_IRQ_STTS A:0x7884014"
+    description: "BAM-level interrupt status (aggregate of the EE interrupts plus AHB error)"
+  - name: BAM_IRQ_CLR
+    offset: 0x0018
+    size: 32
+    access: w
+    confidence: high
+    evidence: "bam_core.c:785 reads and bam_core.c:1078 writes 0x18 with the status value = acknowledge; hwio.cmm BAM_IRQ_CLR A:0x7884018"
+    description: "Write back the value read from BAM_IRQ_STTS to acknowledge it"
+  - name: BAM_IRQ_EN
+    offset: 0x001C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:787; hwio.cmm BAM_IRQ_EN A:0x788401c"
+    description: "BAM-level interrupt enables, bit-for-bit with BAM_IRQ_STTS"
+  - name: BAM_TIMER
+    offset: 0x0040
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_TIMER_ADDR A:0x7884040"
+    description: "BAM inactivity/timeout counter value"
+  - name: BAM_TIMER_CTRL
+    offset: 0x0044
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_TIMER_CTRL_ADDR A:0x7884044"
+    description: "BAM timeout counter control (enable / reload value)"
+  - name: BAM_CNFG_BITS
+    offset: 0x007C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:797 reads 0x7c; hwio.cmm BAM_CNFG_BITS A:0x788407c"
+    description: "Miscellaneous BAM configuration bits (descriptor-cache / AHB behaviour). Field split not recovered"
+  - name: BAM_REVISION
+    offset: 0x1000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_core.c:1177-1210 (bamcore_check) decodes bits[7:0], [11:8], [13:12], 14, 15, 16, 17, 18, 19, 20, [22:21], 23, [31:24]; hwio.cmm BAM_REVISION A:0x7885000"
+    description: "BAM revision + capability bitmap. The driver accepts versions 6..0xb, 0x13..0x1a and 0x20..0x27 (bits[7:0]) and stores the other bit groups as feature flags — the individual flag names are not documented here, so they are not modelled as fields"
+  - name: BAM_SW_VERSION
+    offset: 0x1004
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_core.c:799; hwio.cmm BAM_SW_VERSION A:0x7885004"
+    description: "BAM software-interface version"
+  - name: BAM_NUM_PIPES
+    offset: 0x1008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_core.c:1184-1186 reads bits[7:0] as the pipe count and bits[15:14] as the EE count; hwio.cmm BAM_NUM_PIPES A:0x7885008; the HWIO table instantiates 10 pipe windows"
+    description: "Implemented pipe and EE counts"
+    fields:
+      - name: NUM_PIPES
+        bitOffset: 0
+        bitWidth: 8
+        description: "Number of implemented pipes (10 per the vendor register table)"
+      - name: NB_EES
+        bitOffset: 14
+        bitWidth: 2
+        description: "Number of execution environments (read by bamcore_is_busy(); a value of 1 marks the single-EE BAMs)"
+  - name: BAM_TEST_BUS_SEL
+    offset: 0x1010
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:710 bam_reg_set_field(bam_base,0x1010,0x7f,0,reg_index) then reads 0x1014 — a 7-bit selector; hwio.cmm BAM_TEST_BUS_SEL A:0x7885010"
+    description: "Test-bus selector (0..0x2f) used by the firmware to dump the pipe/EE register banks"
+    fields:
+      - name: SEL
+        bitOffset: 0
+        bitWidth: 7
+        description: "Test-bus index; the driver sweeps 0..0x2f"
+  - name: BAM_TEST_BUS_REG
+    offset: 0x1014
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_core.c:711 reads reg_base+0x1014; hwio.cmm BAM_TEST_BUS_REG A:0x7885014"
+    description: "Test-bus data for the index in BAM_TEST_BUS_SEL"
+  - name: BAM_AHB_MASTER_ERR_CTRLS
+    offset: 0x1024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:789; hwio.cmm BAM_AHB_MASTER_ERR_CTRLS A:0x7885024"
+    description: "AHB master error capture control/status"
+  - name: BAM_AHB_MASTER_ERR_ADDR
+    offset: 0x1028
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_core.c:791; hwio.cmm BAM_AHB_MASTER_ERR_ADDR A:0x7885028"
+    description: "Address of the last AHB master error"
+  - name: BAM_AHB_MASTER_ERR_DATA
+    offset: 0x102C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_core.c:793; hwio.cmm BAM_AHB_MASTER_ERR_DATA A:0x788502c"
+    description: "Data of the last AHB master error"
+  - name: BAM_AHB_MASTER_ERR_LSB_ADDR
+    offset: 0x1100
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_AHB_MASTER_ERR_LSB_ADDR A:0x7885100"
+    description: "Low 32 bits of the 64-bit AHB error address (when the BAM addresses 64-bit space)"
+  - name: BAM_AHB_MASTER_ERR_MSB_ADDR
+    offset: 0x1104
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_AHB_MASTER_ERR_MSB_ADDR A:0x7885104"
+    description: "High 32 bits of the AHB error address"
+  - name: BAM_TRUST_REG
+    offset: 0x2000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_TRUST_REG_ADDR A:0x7886000"
+    description: "TrustZone/EE trust control: which execution environment may write which configuration block. The AP firmware does not touch it (TZ sets it up)"
+  - name: BAM_IRQ_SRCS
+    offset: 0x3010
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_IRQ_SRCS_ADDR A:0x7887010"
+    description: "Aggregate of all pipe interrupt sources (EE0 view)"
+  - name: BAM_IRQ_SRCS_MSK
+    offset: 0x3014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_IRQ_SRCS_MSK_ADDR A:0x7887014"
+    description: "Masked aggregate of all pipe interrupt sources"
+  - name: BAM_IRQ_SRCS_UNMASKED
+    offset: 0x3018
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_IRQ_SRCS_UNMASKED_ADDR A:0x7887018"
+    description: "Unmasked aggregate of all pipe interrupt sources"
+  - name: BAM_IRQ_SRCS_EE
+    offset: 0x3000
+    size: 32
+    access: r
+    dim: 8
+    dimIncrement: 0x1000
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_IRQ_SRCS_EE0_ADDR A:0x7887000 .. EE7 0x788e000 (stride 0x1000); bam_core.c:805 reads bank*0x1000+0x3000"
+    description: "Per-execution-environment interrupt source bitmap: one bit per pipe"
+  - name: BAM_IRQ_SRCS_MSK_EE
+    offset: 0x3004
+    size: 32
+    access: rw
+    dim: 8
+    dimIncrement: 0x1000
+    confidence: high
+    evidence: "hwio.cmm ..._IRQ_SRCS_MSK_EE0_ADDR A:0x7887004; bam_core.c:1060-1077 sets bit31 and bam_core.c:1420 clears a per-pipe bit of this register"
+    description: "Masked interrupt sources for one EE. Writing bit 31 enables interrupts for that EE; bits 0..9 correspond to pipes 0..9"
+    fields:
+      - name: EE_IRQ_EN
+        bitOffset: 31
+        bitWidth: 1
+        description: "Master interrupt enable for this execution environment (set by maybe_bam_set_channel_irq_mode)"
+  - name: BAM_IRQ_SRCS_UNMASKED_EE
+    offset: 0x3008
+    size: 32
+    access: r
+    dim: 8
+    dimIncrement: 0x1000
+    confidence: high
+    evidence: "hwio.cmm ..._IRQ_SRCS_UNMASKED_EE0_ADDR A:0x7887008; bam_core.c:807 reads bank*0x1000+0x3008"
+    description: "Unmasked interrupt sources for one EE"
+  - name: BAM_PIPE_ATTR_EE
+    offset: 0x300C
+    size: 32
+    access: rw
+    dim: 8
+    dimIncrement: 0x1000
+    confidence: high
+    evidence: "hwio.cmm ..._PIPE_ATTR_EE0_ADDR A:0x788700c; bam_core.c:1151 reads bit31, bam_core.c:809 reads the word"
+    description: "Pipe attributes owned by this EE (which pipes this EE may control)"
+    fields:
+      - name: PIPE_ATTR_VALID
+        bitOffset: 31
+        bitWidth: 1
+        description: "Bit 31 — read by maybe_bam_channel_is_active()-class helpers as the 'EE has pipe attributes' flag"
+  - name: BAM_P_CTRL
+    offset: 0x13000
+    size: 32
+    access: rw
+    dim: 10
+    dimIncrement: 0x1000
+    confidence: high
+    evidence: "bam_pipe.c:852 (reads +0x13000), bam_core.c:1341 (src type, mask 0x1f0000 shift 0x10), bam_core.c:1371-1374 and 1397-1398 (bits 3 and 5 from pipe_cfg, then bit1 = enable, read back to verify); hwio.cmm BAM_P_CTRL0 A:0x7897000, BAM_P_CTRL9 A:0x78a0000"
+    description: "Per-pipe control: enable plus the pipe's direction/source configuration. Bits 0..5 are programmed from the pipe's ctrl flags (their individual meanings were not recovered), bits[20:16] are the source type"
+    fields:
+      - name: ENABLE
+        bitOffset: 1
+        bitWidth: 1
+        description: "Pipe enable; the firmware sets it last and reads it back to confirm the pipe came up"
+      - name: CFG_3
+        bitOffset: 3
+        bitWidth: 2
+        description: "Written from pipe_cfg byte[1] during bamcore_pipe_init (direction/lock class of setting); name not recovered"
+      - name: CFG_5
+        bitOffset: 5
+        bitWidth: 1
+        description: "Written from pipe_cfg byte[5] during bamcore_pipe_init; name not recovered"
+      - name: SRC_TYPE
+        bitOffset: 16
+        bitWidth: 5
+        description: "Source type of the pipe (0 = peripheral, 1 = system memory, per the BAM IP layout)"
+  - name: BAM_P_RST
+    offset: 0x13004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1363-1366 writes 1 then 0 to pipe_id*0x1000+0x13004; hwio.cmm BAM_P_RST0 A:0x7897004"
+    description: "Pipe reset: write 1, wait, write 0"
+    fields:
+      - name: RESET
+        bitOffset: 0
+        bitWidth: 1
+        description: "Pipe software reset"
+  - name: BAM_P_HALT
+    offset: 0x13008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:852-854 reads +0x13008; bam_pipe.c:2521 reads bits[3:2] ('desc active'), bam_pipe.c:2537 reads bit3 ('ZLT acked'); hwio.cmm BAM_P_HALT0 A:0x7897008"
+    description: "Pipe halt/status: whether the pipe is halted and how much work is outstanding"
+    fields:
+      - name: DESC_ACTIVE
+        bitOffset: 2
+        bitWidth: 2
+        description: "Descriptor-FIFO activity level (read as ((reg >> 2) & 3))"
+      - name: ZLT_ACKED
+        bitOffset: 3
+        bitWidth: 1
+        description: "Zero-length-transfer acknowledged (read by maybe_bam_pipe_zlt_acked)"
+  - name: BAM_P_IRQ_STTS
+    offset: 0x13010
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:2318 reads +0x13010; hwio.cmm BAM_P_IRQ_STTS0 A:0x7897010"
+    description: "Per-pipe interrupt status (descriptor done, error, ...)"
+  - name: BAM_P_IRQ_CLR
+    offset: 0x13014
+    size: 32
+    access: w
+    confidence: high
+    evidence: "bam_pipe.c:2319 writes the status back to +0x13014; hwio.cmm BAM_P_IRQ_CLR0 A:0x7897014"
+    description: "Write back BAM_P_IRQ_STTS to acknowledge"
+  - name: BAM_P_IRQ_EN
+    offset: 0x13018
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_pipe.c:2242, 2293-2300; hwio.cmm BAM_P_IRQ_EN0 A:0x7897018"
+    description: "Per-pipe interrupt enables"
+  - name: BAM_P_TIMER
+    offset: 0x1301C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:2435 reads pipe*0x1000+0x1301c; hwio.cmm BAM_P_TIMER0 A:0x789701c"
+    description: "Per-pipe inactivity timer value"
+  - name: BAM_P_TIMER_CTRL
+    offset: 0x13020
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_pipe.c:2401-2429: writes 16-bit value to pipe*0x1000+0x13020 and toggles bit31; hwio.cmm BAM_P_TIMER_CTRL0 A:0x7897020"
+    description: "Per-pipe timer control: 16-bit reload value plus the run/reset bits"
+    fields:
+      - name: TIMER_VALUE
+        bitOffset: 0
+        bitWidth: 16
+        description: "Timer reload/threshold value"
+      - name: TIMER_RST
+        bitOffset: 31
+        bitWidth: 1
+        description: "Timer reset/run strobe — maybe_bam_pipe_timer_reset() clears then sets this bit"
+  - name: BAM_P_PRDCR_SDBND
+    offset: 0x13024
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:2384 reads bits[19:16] ('pipe has data'); bam_pipe.c:862 also reads it; hwio.cmm BAM_P_PRDCR_SDBND0 A:0x7897024"
+    description: "Producer side-band: the producer's progress and how many descriptors it has queued"
+    fields:
+      - name: SDBND
+        bitOffset: 0
+        bitWidth: 16
+        description: "Producer side-band address/count value"
+      - name: DESC_COUNT
+        bitOffset: 16
+        bitWidth: 4
+        description: "Number of descriptors the producer has queued (bit 16 of this field is what bam_pipe_has_data() tests)"
+  - name: BAM_P_CNSMR_SDBND
+    offset: 0x13028
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:864, 2467 (bits[19:16]), 2485 (bit20 = pipe-enabled indicator), 2504 (bit23 = descriptor not acked); hwio.cmm BAM_P_CNSMR_SDBND0 A:0x7897028"
+    description: "Consumer side-band: what the consumer has retired, plus the pipe state flags the driver polls"
+    fields:
+      - name: SDBND
+        bitOffset: 0
+        bitWidth: 16
+        description: "Consumer side-band address/count value"
+      - name: DESC_RETIRED
+        bitOffset: 16
+        bitWidth: 4
+        description: "Descriptors the consumer has retired"
+      - name: PIPE_ENABLED
+        bitOffset: 20
+        bitWidth: 1
+        description: "Read by bamcore_check_enabled()-class helpers as the pipe-active indicator"
+      - name: DESC_NOT_ACKED
+        bitOffset: 23
+        bitWidth: 1
+        description: "Set while a descriptor is outstanding (bam_pipe_halt_flush uses it to decide whether a flush is needed)"
+  - name: BAM_P_SW_OFSTS
+    offset: 0x13800
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:2367 reads bits[15:0] as the consumer event offset; bam_pipe.c:870 reads it; hwio.cmm BAM_P_SW_OFSTS0 A:0x7897800"
+    description: "Software (consumer) offset inside the pipe's event/descriptor ring"
+    fields:
+      - name: OFST
+        bitOffset: 0
+        bitWidth: 16
+        description: "Consumer offset, in bytes, into the ring"
+  - name: BAM_P_PSM_CNTXT_1
+    offset: 0x13804
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:888 reads +0x13804; hwio.cmm BAM_P_PSM_CNTXT_1_0 A:0x7897804"
+    description: "PSM (pipe state machine) context word 1 — diagnostic only"
+  - name: BAM_P_PSM_CNTXT_2
+    offset: 0x13808
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:890 reads +0x13808; hwio.cmm BAM_P_PSM_CNTXT_2_0 A:0x7897808"
+    description: "PSM context word 2 — diagnostic only"
+  - name: BAM_P_PSM_CNTXT_3
+    offset: 0x1380C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:892 reads +0x1380c; hwio.cmm BAM_P_PSM_CNTXT_3_0 A:0x789780c"
+    description: "PSM context word 3 — diagnostic only"
+  - name: BAM_P_PSM_CNTXT_4
+    offset: 0x13810
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:894 reads +0x13810; hwio.cmm BAM_P_PSM_CNTXT_4_0 A:0x7897810"
+    description: "PSM context word 4 — diagnostic only"
+  - name: BAM_P_PSM_CNTXT_5
+    offset: 0x13814
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:896 reads +0x13814; hwio.cmm BAM_P_PSM_CNTXT_5_0 A:0x7897814"
+    description: "PSM context word 5 — diagnostic only"
+  - name: BAM_P_EVNT_REG
+    offset: 0x13818
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_pipe.c:2336 writes desc_count & 0xffff | mode<<0x10 to pipe*0x1000+0x13818 (bam_pipe_trigger_transfer) and bam_pipe.c:2351 reads bits[15:0] as the producer offset; hwio.cmm BAM_P_EVNT_REG0 A:0x7897818"
+    description: "Pipe event register: writing it is the 'go' command for a transfer — the written value is both the producer offset and the count of descriptors to fetch"
+    fields:
+      - name: PRODUCER_OFST
+        bitOffset: 0
+        bitWidth: 16
+        description: "Producer offset in the ring (or number of descriptors, depending on the pipe mode)"
+      - name: MODE
+        bitOffset: 16
+        bitWidth: 2
+        description: "Descriptor-fetch mode written by bam_pipe_trigger_transfer() as mode<<16"
+  - name: BAM_P_DESC_FIFO
+    offset: 0x1381C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1376 writes pipe_cfg[3] to pipe*0x1000+0x1381c; bam_pipe.c:876 reads it; hwio.cmm BAM_P_DESC_FIFO0 A:0x789781c"
+    description: "Descriptor FIFO base address (32-bit, or the low half of the 64-bit address — see BAM_P_DESC_FIFO_LSB/MSB)"
+  - name: BAM_P_FIFO_SIZES
+    offset: 0x13820
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1381 writes bits[15:0] = descriptor FIFO size, bam_core.c:1389 writes bits[31:16] = data FIFO/ring size; bam_pipe.c:880 reads it; hwio.cmm BAM_P_FIFO_SIZES0 A:0x7897820"
+    description: "FIFO sizes for this pipe, in bytes"
+    fields:
+      - name: DESC_FIFO_SIZE
+        bitOffset: 0
+        bitWidth: 16
+        description: "Descriptor FIFO size"
+      - name: DATA_FIFO_SIZE
+        bitOffset: 16
+        bitWidth: 16
+        description: "Data FIFO (ring) size"
+  - name: BAM_P_DATA_FIFO
+    offset: 0x13824
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1385 writes pipe_cfg[8] to pipe*0x1000+0x13824; hwio.cmm BAM_P_DATA_FIFO0 A:0x7897824"
+    description: "Data FIFO base address (low half)"
+  - name: BAM_P_EVNT_GEN_TRSHLD
+    offset: 0x13828
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1375 writes the 16-bit threshold to pipe*0x1000+0x13828; bam_pipe.c:878 reads it; hwio.cmm BAM_P_EVNT_GEN_TRSHLD0 A:0x7897828"
+    description: "Number of descriptors the pipe buffers before it raises its event/threshold interrupt"
+  - name: BAM_P_EVNT_DEST
+    offset: 0x1382C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1390 writes (ring address low + (high<<12) + 0x13818) to pipe*0x1000+0x1382c; bam_pipe.c:866 reads it; hwio.cmm BAM_P_EVNT_DEST0 A:0x789782c"
+    description: "Address the pipe writes its event/completion records to (low half)"
+  - name: BAM_P_DF_CNTXT
+    offset: 0x13830
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:882 reads +0x13830; hwio.cmm BAM_P_DF_CNTXT_0 A:0x7897830"
+    description: "Descriptor-FIFO context word — diagnostic only"
+  - name: BAM_P_RETR_CNTXT
+    offset: 0x13834
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:884 reads +0x13834; hwio.cmm BAM_P_RETR_CNTXT_0 A:0x7897834"
+    description: "Retirement context word — diagnostic only"
+  - name: BAM_P_SI_CNTXT
+    offset: 0x13838
+    size: 32
+    access: r
+    confidence: high
+    evidence: "bam_pipe.c:886 reads +0x13838; hwio.cmm BAM_P_SI_CNTXT_0 A:0x7897838"
+    description: "Side-band/interface context word — diagnostic only"
+  - name: BAM_P_PSM_CNTXT_3_LSB
+    offset: 0x13900
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_P_PSM_CNTXT_3_LSB0_ADDR A:0x7897900"
+    description: "Low 32 bits of the 64-bit PSM context word 3"
+  - name: BAM_P_PSM_CNTXT_3_MSB
+    offset: 0x13904
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_P_PSM_CNTXT_3_MSB0_ADDR A:0x7897904"
+    description: "High 32 bits of the 64-bit PSM context word 3"
+  - name: BAM_P_DESC_FIFO_LSB
+    offset: 0x13910
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_P_DESC_FIFO_LSB0_ADDR A:0x7897910"
+    description: "Low 32 bits of the 64-bit descriptor FIFO address (64-bit-addressing BAM variant)"
+  - name: BAM_P_DESC_FIFO_MSB
+    offset: 0x13914
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1378 writes 0 to pipe*0x1000+0x13914 when the pipe is busy (clears the upper address); hwio.cmm BAM_P_DESC_FIFO_MSB0 A:0x7897914"
+    description: "High 32 bits of the descriptor FIFO address"
+  - name: BAM_P_DATA_FIFO_LSB
+    offset: 0x13920
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_P_DATA_FIFO_LSB0_ADDR A:0x7897920"
+    description: "Low 32 bits of the 64-bit data FIFO address"
+  - name: BAM_P_DATA_FIFO_MSB
+    offset: 0x13924
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1387 writes 0 to pipe*0x1000+0x13924 when the pipe is busy; hwio.cmm BAM_P_DATA_FIFO_MSB0 A:0x7897924"
+    description: "High 32 bits of the data FIFO address"
+  - name: BAM_P_EVNT_DEST_LSB
+    offset: 0x13930
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hwio.cmm HWIO_BLSP1_BLSP_BAM_BAM_P_EVNT_DEST_LSB0_ADDR A:0x7897930"
+    description: "Low 32 bits of the 64-bit event destination address"
+  - name: BAM_P_EVNT_DEST_MSB
+    offset: 0x13934
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "bam_core.c:1393 writes 0 to pipe*0x1000+0x13934 when the pipe is busy; hwio.cmm BAM_P_EVNT_DEST_MSB0 A:0x7897934"
+    description: "High 32 bits of the event destination address"

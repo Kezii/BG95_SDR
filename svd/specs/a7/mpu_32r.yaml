@@ -1,0 +1,39 @@
+# MPU1132 region-descriptor file — 32-region instances.
+# size = 0x200 + 32 * 0x80 = 0x1200.
+peripheral: BIMC_MPU
+core: a7
+base: 0x00031000
+size: 0x1200
+group: security
+description: >
+  Qualcomm MPU1132 register file: 0x200-byte control/status header followed by
+  N 0x80-byte region descriptors (see mpu_2r.yaml for the derivation).  0x1200 =
+  0x200 + 32*0x80 matches the MPU1132_32 suffix.  Both instances are 32-region
+  MPUs: BIMC_MPU guards DDR through the BIMC, PCNOC_SNOC_MPU guards the
+  peripheral-NOC to system-NOC path.  Descriptor and header field layout are NOT
+  recovered (TZ-owned).
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 8 (0x8164762c): BIMC_MPU_MPU1132_32_M31L10_AHB phys 0x00031000 size 0x1200"
+  - "apps.elf DAL BaseMap entry 19 (0x81647708): PCNOC_SNOC_MPU_MPU1132_32_M31L10_AHB phys 0x00092000 size 0x1200"
+  - "arithmetic: 0x1200 - 0x200 = 0x1000 = 32 * 0x80, matching the MPU1132_32 name suffix"
+  - "tz.elf strings: 'BIMC_DDR_MPU', 'BIMC_Q6_MPU' design names → the DDR/BIMC MPUs are TZ-programmed; no register offsets in the string data"
+registers:
+  - name: MPU_REGION%s
+    offset: 0x200
+    dim: 32
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "array base/stride derived from the block size (0x1200 = 0x200 + 32*0x80); descriptor field layout not recovered"
+    description: "Start of region descriptor n (0x80-byte record). Only the first word is modelled; the permission/limit words inside the record are not recovered."
+instances:
+  - name: BIMC_MPU
+    base: 0x00031000
+    size: 0x1200
+    description: "32-region MPU on the BIMC (DDR) path."
+  - name: PCNOC_SNOC_MPU
+    base: 0x00092000
+    size: 0x1200
+    description: "32-region MPU on the PCNOC→SNOC path."

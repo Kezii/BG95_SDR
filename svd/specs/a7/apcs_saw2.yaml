@@ -1,0 +1,132 @@
+peripheral: APCS_SAW2
+core: a7
+base: 0x0B009000
+size: 0x00001000
+group: core
+description: >
+  SAW2 (Sub-system power manager / Adaptive Voltage Scaling wrapper) for the
+  A7 cluster: it sequences power collapse through a scripted SPM sequence
+  (SPM_CTL/SPM_DLY + SPM_SLP_SEQ_ENTRY table), holds the AVS control/limit
+  registers, and reports PMIC and SPM state. SPM_CTL bit 0 (SPM_EN) is the
+  master enable; with it cleared the core never enters its SPM-driven low-power
+  mode, which is the safe default for a bare-metal bring-up. The msm8909 HWIO
+  tree names this exact page APCS_BANKED_SAW2 and omits VCTL/AVS_CTL/AVS_*,
+  which are the per-core (alias-bank) registers there — those are declared at
+  low confidence because a single-core part may implement the plain SAW2
+  layout where they do exist (as in the APCS_L2_SAW2 copy at 0xB012000).
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-region APCS_SAW2 +0x9000 size 0x1000 (maps.json a7.regions['A7SS'])"
+  - "msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 277-297: HWIO_APCS_BANKED_SAW2_* @0xb009000 (SECURE 0x00, ID 0x04, CFG 0x08, SPM_STS 0x0C, AVS_STS 0x10, PMIC_STS 0x14, RST 0x18, SPM_CTL 0x30, SPM_DLY 0x34, SPM_STS2 0x38, SPM_SLP_SEQ_ENTRY_0..9 0x400..0x424, VERSION 0xFD0)"
+  - "Lines 245-276 of the same file give the APCS_L2_SAW2 copy at 0xb012000 with the same map plus VCTL 0x1C, AVS_CTL 0x20, AVS_LIMIT 0x24, AVS_DLY 0x28, AVS_HYSTERESIS 0x2C — source of the low-confidence entries"
+  - "Name-derived semantics only: no SAW2 access appears in the decompiled apps export, and the msm8909 tree carries no field masks for this block (Linux spm2/saw2 driver conventions were not used as evidence)"
+registers:
+  - name: SAW2_SECURE
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Secure lock for the SAW2 register set."
+  - name: SAW2_ID
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: medium
+    description: "SAW2 IP identification/version word (read it to tell SAW2 v2 from v3)."
+  - name: SAW2_CFG
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SAW2 configuration; bit 0 is the SPM enable used by the msm spm driver convention."
+    fields:
+      - name: SPM_EN
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the SPM sequencer for this core (IP convention, not verified here)."
+  - name: SAW2_SPM_STS
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: medium
+    description: "SPM state: current sequencer state and completed power mode."
+  - name: SAW2_AVS_STS
+    offset: 0x010
+    size: 32
+    access: r
+    confidence: medium
+    description: "AVS (adaptive voltage scaling) status: current voltage step / sensor result."
+  - name: SAW2_PMIC_STS
+    offset: 0x014
+    size: 32
+    access: r
+    confidence: medium
+    description: "PMIC interface status: last voltage command sent over the SPMI/PMIC path and its ack."
+  - name: SAW2_RST
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SAW2 reset control (write 1 to reset the sequencer state machine)."
+  - name: SAW2_VCTL
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: low
+    description: "Voltage control word (PMIC voltage step + command). Present in the plain/L2 SAW2 layout; the msm8909 banked view at this exact address does not implement it."
+  - name: SAW2_AVS_CTL
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: low
+    description: "AVS control (enable, mode, sensor select). Present in the plain/L2 SAW2 layout only."
+  - name: SAW2_AVS_LIMIT
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: low
+    description: "AVS voltage limits (min/max step). Plain/L2 SAW2 layout only."
+  - name: SAW2_AVS_DLY
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: low
+    description: "AVS measurement delay. Plain/L2 SAW2 layout only."
+  - name: SAW2_AVS_HYSTERESIS
+    offset: 0x02C
+    size: 32
+    access: rw
+    confidence: low
+    description: "AVS hysteresis. Plain/L2 SAW2 layout only."
+  - name: SAW2_SPM_CTL
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SPM sequence control: enables the sequencer, selects the power mode to enter and which SPM events (core clock off, PMIC sleep, reset) are acted on. Bits not decoded — read-modify-write only if you know the value you found."
+  - name: SAW2_SPM_DLY
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SPM sequence delays (time to wait in each step before continuing / before the PMIC is told to sleep)."
+  - name: SAW2_SPM_STS2
+    offset: 0x038
+    size: 32
+    access: r
+    confidence: medium
+    description: "Second SPM status word (extended sequencer state)."
+  - name: SAW2_SPM_SLP_SEQ_ENTRY
+    offset: 0x400
+    dim: 10
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SPM sleep/wake script: ten 32-bit entries, each a (command, argument) pair executed in order when the core enters or leaves its low-power mode."
+  - name: SAW2_VERSION
+    offset: 0xFD0
+    size: 32
+    access: r
+    confidence: medium
+    description: "SAW2 IP version register (hwio.cmm HWIO_APCS_BANKED_SAW2_VERSION @0xb009fd0)."

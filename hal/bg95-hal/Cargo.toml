@@ -1,0 +1,16 @@
+[package]
+name = "bg95-hal"
+version = "0.1.0"
+edition = "2021"
+description = "BG95-M3 core drivers (UART_DM, GIC, QTimer, L2VIC) and embassy-time drivers"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+bg95-pac = { path = "../../pac/bg95-pac" }
+bg95-embassy-time = { path = "../../crates/bg95-embassy-time" }
+bg95-embassy-usb = { path = "../../crates/bg95-embassy-usb" }
+embassy-time-driver = "0.2"
+embassy-time-queue-utils = "0.3"
+critical-section = "1.2"
+embedded-io = "0.6"

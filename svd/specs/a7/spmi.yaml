@@ -1,0 +1,275 @@
+peripheral: SPMI_CFG_TOP
+core: a7
+base: 0x02000000
+size: 0x01C00000
+group: pmic
+description: >
+  PMIC arbiter + SPMI master window ("PMIC_ARB" in the DAL BaseMap, 1.75 MiB). It contains,
+  at the offsets named by the DAL sub-region list: SPMI_CFG_TOP +0x0 (0xd000), SPMI_GENI_CFG
+  +0xa000 (0x700), SPMI_CFG +0xa700 (0x1a00), PMIC_ARB_MPU +0xe000, PMIC_ARB_CORE +0xf000
+  (0x1000), PMIC_ARB_CORE_REGISTERS +0x400000 (0x800000) = the per-channel command/status/data
+  pages, PMIC_ARB_CORE_REGISTERS_OBS +0xc00000 (0x800000) = the observed (read-reply) pages,
+  and SPMI_PIC +0x1800000 (0x200000) = the SPMI peripheral interrupt controller.
+  A PMIC slave register access is: pick the arbiter channel pre-assigned to (slave id,
+  register address high byte); write up to 8 payload bytes into that channel's TX data
+  registers; write the command word (byte count-1 | address<<4 | port flag<<26 | direction<<27)
+  to ARB_CH_CMD; poll ARB_CH_STATUS bit0; for a read take the reply bytes from the OBS page
+  (ARB_CH_OBS_DATA0/1).
+  Channel-page arithmetic (comment, not a register): the page a channel lives in is
+  base + (owner << 12) + (channel << 15), i.e. every channel owns a 0x8000 page and
+  the 4 KiB sub-page at owner*0x1000 inside it is one execution environment's copy;
+  256 channel pages fit the 0x800000 command window at +0x400000 and the 0x800000
+  observed window at +0xc00000.  `owner` is the SPMI DAL property of that name.
+  This build *does* use the arbiter from the A7: the app's SPMI DAL
+  (spmi_dal.c) and therefore the PMIC driver (pmic.c / pm_app.c / pm_comm.c) and VADC run real
+  SPMI transactions over these registers — the earlier note that "the stock A7 code only talks
+  to the PMIC through RPM messages" is wrong. The RPM image carries the same driver
+  (identical channel layout, rpm.elf 0x00205e18), so both cores speak to the arbiter the same
+  way; neither the A7 nor the RPM image contains the arbiter channel-assignment registers,
+  which are written by SBL1 / read from NV.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 37 'PMIC_ARB' phys 0x02000000 size 0x01c00000; sub-regions @0x81646c50: SPMI_CFG_TOP +0x0 size 0xd000, SPMI_GENI_CFG +0xa000 size 0x700, SPMI_CFG +0xa700 size 0x1a00, PMIC_ARB_MPU1132_25 +0xe000, PMIC_ARB_CORE +0xf000 size 0x1000, PMIC_ARB_CORE_REGISTERS +0x400000 size 0x800000, PMIC_ARB_CORE_REGISTERS_OBS +0xc00000 size 0x800000, SPMI_PIC +0x1800000 size 0x200000"
+  - "qdsp6sw.elf HWIO table @0x803383e8 entry 0/1: PMIC_ARB_CORE_REGISTERS offset 0x00400000, OBS 0x00c00000 (same layout as the A7 view)"
+  - "apps.elf 0x81540520 maybe_spi_master_xfer (disassembly): page = *(u32*)bus_desc + owner<<12 + channel<<15 (the code reuses the names ch for owner and port for channel); CMD write at page+0x400000, TX data words at page+0x400010/0x400014, status at page+0x400008, read-request page+0xc00000, RX data words at page+0xc00018/0xc0001c; command = (dir<<27)|(portflag<<26)|((addr&0xff)<<4)|(len-1)"
+  - "apps.elf 0x815401c8 (poll) and 0x815404c2 (maybe_read_spmi_status_regs): status bit0 handshake, bits 1/2/3 error decode (0 -> 5, 2 -> 6, 3 -> 7), 400 x 1 ms timeout; on error dumps base+0xb000, base+0xa02c, base+0xa028 (the last one's bit0 also feeds the timeout/deny branch)"
+  - "rpm.elf 0x00205e18: same builder (base + owner<<12 + channel<<15, +0x400000/+0xc00000, data +0x10/+0x14, status +0x8 bit0, same bit27/26/addr/len encoding) — independent confirmation on a second core"
+  - "apps.elf 0x8152ccd8 spmi_dal_scan_channel_interrupts (disassembly): pending bitmap base+0x1900000+owner*0x1000+periph*4 (bit per channel); per-channel page base+0x1800000+channel*0x1000, status at +0x4, ack (read-modify-write of bits[7:0]) at +0x8"
+  - "'Spmi Log' / 'SPMI Fatal: Timeout while executing SPMI transaction' / 'SPMI Fatal: SPMI bus busy' in apps.elf and rpm.elf; DAL node DALDEVICEID_SPMI_DEVICE opened by pm_comm.c and vadc.c; arbiter base and EE/owner index come from the SPMI DAL properties 'pmic_arb_base_addr' / 'owner' / 'spmi_devices' (rpm.elf string pool 0x295df3, apps.elf 'spmi_devices')"
+  - "Channel-assignment registers (which slave+peripheral each channel is bound to) are at PMIC_ARB_CORE+0x800 (offset 0xF800, 64 channels): ch 0 = PID 0xC0 VREGMGR/VBUS (INT_RT_STS +0x10 bit 0), ch 5 = PID 0x08 PON, ch 9 = PID 0x31 VADC1_USR, ch 14 = PID 0x60 RTC_RW, ch 15 = PID 0x61 RTC_ALARM, ch 55 = PID 0x01 REVID (sim/a7/machine/mdm9205_a7_pmic.h)"
+interrupts:
+  - name: SPMI_PIC_IRQ
+    value: 222
+    confidence: high
+    description: "SPMI PIC aggregated interrupt (GIC INTID 222 / 0xDE, apps.elf 0x81645010, delivers PID 0xC0 VBUS cable detect & RTC alarm IRQs)"
+registers:
+  - name: PMIC_ARB_CHAN_TBL
+    offset: 0xF800
+    dim: 64
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/a7/machine/mdm9205_a7_pmic.h MDM9205_PMIC_ARB_CHAN_TBL_OFF = 0xF800 (64 channels, USID [19:16], PID [15:8]; ch 0 = PID 0xC0 VBUS)"
+    description: "PMIC arbiter v2 channel assignment table (64 entries, PA 0x0200F800). Maps arbiter channel index to SPMI (USID, PID)."
+    fields:
+      - name: PID
+        bitOffset: 8
+        bitWidth: 8
+        description: "SPMI peripheral ID (e.g. 0x01 REVID, 0x08 PON, 0x31 VADC1, 0x60 RTC, 0xC0 VREGMGR/VBUS)"
+      - name: USID
+        bitOffset: 16
+        bitWidth: 4
+        description: "SPMI slave ID (0 = primary PME9205)"
+  - name: SPMI_GENI_STAT
+    offset: 0xA028
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf poll routine 0x815401c8 reads base+0xa028 and tests bit 0 when the channel status shows no done bit; also read into the error dump by 0x815404c2"
+    description: >
+      SPMI serial-engine status inside SPMI_GENI_CFG (0xA000+0x700). Only bit 0 is used by this
+      build: it discriminates "transaction refused/denied" from "timeout" in the channel
+      error decode. Register name is address-derived; no field beyond bit 0 is known.
+    fields:
+      - name: PENDING
+        bitOffset: 0
+        bitWidth: 1
+        description: "Set = the engine reports an interrupt/pending condition (build uses it only to choose error code 2 over 8)"
+  - name: SPMI_GENI_ERRSTAT
+    offset: 0xA02C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x815404c2 (disassembly: movw r2,#0xb000 ... add.w r0,r0,#0xa000; ldr r2,[r0,#0x2c]) — read only into the SPMI error-log buffer"
+    description: >
+      Error/status word of the SPMI serial engine, read into the SPMI error dump on a failed
+      transaction (spmi_execute_xfer error path). Contents not decoded.
+  - name: SPMI_CFG_ERRSTAT
+    offset: 0xB000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x815404c2: movw r2,#0xb000; ldr r2,[r2,r0] — first word of the SPMI error dump (inside the SPMI_CFG sub-region 0xa700+0x1a00)"
+    description: >
+      SPMI controller error/status word read on a failed transaction. Contents not decoded;
+      offset lands in the SPMI_CFG sub-region, so the name is sub-region derived.
+  - name: ARB_CH%s_CMD
+    offset: 0x400000
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "apps.elf 0x815405e6 / rpm.elf 0x00205fba: str to page+0x400000 with ((dir<<27)|(portflag<<26)|((addr&0xff)<<4)|(len-1)), page = base + owner*0x1000 + channel*0x8000. 256 channels is the window size 0x800000 / 0x8000."
+    description: >
+      PMIC arbiter channel command (write side), one page per channel; the low 12 bits of the
+      4 KiB page hold 8 owner sub-pages (owner*0x1000) of which this build uses the one from its
+      SPMI 'owner' property. Writing this register issues a write/read command on the channel
+      (the channel is pre-bound to one slave id + peripheral, so the command does not carry the
+      slave id).
+    fields:
+      - name: LEN_MINUS_1
+        bitOffset: 0
+        bitWidth: 4
+        description: "Number of payload bytes minus one (this build sends 1..8 bytes)"
+      - name: ADDR
+        bitOffset: 4
+        bitWidth: 8
+        description: >
+          Register address byte inside the channel's SPMI peripheral. The builder writes
+          (address_low_byte + running_byte_position) & 0xff, so this is the PMIC register
+          address low byte for the first chunk of a transfer.
+      - name: PORT_FLAG
+        bitOffset: 26
+        bitWidth: 1
+        description: "Set from the DAL 'spmi_port' argument of the transfer (0 in every call seen); exact meaning not established"
+      - name: DIR
+        bitOffset: 27
+        bitWidth: 1
+        description: "0 = write (payload taken from TX data registers), 1 = read (reply lands in the OBS page)"
+        values:
+          - name: WRITE
+            value: 0
+          - name: READ
+            value: 1
+  - name: ARB_CH%s_STATUS
+    offset: 0x400008
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x815401c8: polls page+0x400008 (write path) / page+0xc00008 (read path) while the value is 0, 400 tries x 1 ms; then decodes bits 0,1,2,3"
+    description: >
+      Channel handshake/status. Bit 0 set = command finished; the build decodes bit 3 first
+      (error), then bit 1 / bit 2 as additional failure codes. Bits above 3 unused here.
+    fields:
+      - name: DONE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Command complete / channel not busy (polled until set)"
+      - name: ERR1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Set together with DONE = failure code 5 (SPMI 'bus busy' style failure); semantics not decoded"
+      - name: ERR2
+        bitOffset: 2
+        bitWidth: 1
+        description: "Set with DONE and without bit 1 = failure code 6; semantics not decoded"
+      - name: ERR3
+        bitOffset: 3
+        bitWidth: 1
+        description: "Hard error (failure code 7), checked before the other bits"
+  - name: ARB_CH%s_TX_DATA0
+    offset: 0x400010
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "apps.elf 0x81540114 maybe_write_entry_data: str to page+0x400010 (bytes 0..3), page+0x400014 (bytes 4..7)"
+    description: "Channel TX payload word 0 (little endian, bytes 0-3 of the up-to-8-byte command payload). Write-only in this build."
+  - name: ARB_CH%s_TX_DATA1
+    offset: 0x400014
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "apps.elf 0x81540114: second str to page+0x400014 when the payload exceeds 4 bytes"
+    description: "Channel TX payload word 1 (bytes 4-7). Written only when the payload is longer than 4 bytes."
+  - name: ARB_CH%s_OBS_CMD
+    offset: 0xC00000
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "apps.elf 0x815405d8 and rpm.elf 0x00205f86: read-request command written to page+0xc00000 in the OBS window, same encoding as ARB_CH_CMD"
+    description: >
+      Read-request command of the observed (reply) page. Same bit layout as ARB_CH_CMD; the
+      arbiter puts the bytes read back from the slave in ARB_CH_OBS_DATA0/1. The 0xc00000 window
+      is the DAL 'PMIC_ARB_CORE_REGISTERS_OBS' sub-region.
+  - name: ARB_CH%s_OBS_STATUS
+    offset: 0xC00008
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x815401f8: ldr of page+0xc00008 in the poll loop of the read path"
+    description: "Handshake/status of the observed page, same bit meanings as ARB_CH_STATUS."
+  - name: ARB_CH%s_OBS_DATA0
+    offset: 0xC00018
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x81540170 maybe_read_mmio_bytes: ldr page+0xc00018 (bytes 0..3), page+0xc0001c (bytes 4..7)"
+    description: "Reply byte 0-3 read back from the PMIC slave, little endian."
+  - name: ARB_CH%s_OBS_DATA1
+    offset: 0xC0001C
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x81540170: second ldr page+0xc0001c when more than 4 reply bytes are requested"
+    description: "Reply byte 4-7."
+  - name: SPMI_PIC_CH%s_ACC_ENABLE
+    offset: 0x1800000
+    dim: 64
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/a7/machine/mdm9205_a7_pmic.h MDM9205_SPMI_PIC_OFF (0x03800000) + ch*0x1000 + 0x000"
+    description: "SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."
+  - name: SPMI_PIC_CH%s_STATUS
+    offset: 0x1800004
+    dim: 512
+    dimIncrement: 0x1000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x8152ccd8: ldr [channel_base+0x4] then uxtb -> per-bit interrupt status passed to spmi_dal_isr_dispatch; channel_base = base + channel*0x1000, channels 0..511 (SPMI_PIC size 0x200000 / 0x1000)"
+    description: >
+      SPMI peripheral-interrupt status of one SPMI channel (slave+peripheral pair), bit per
+      interrupt number inside that peripheral. The build reads the word and uses bits 7:0.
+    fields:
+      - name: IRQ_STATUS
+        bitOffset: 0
+        bitWidth: 8
+        description: "One bit per peripheral interrupt number; dispatched to the registered ISR for the channel"
+  - name: SPMI_PIC_CH%s_ACK
+    offset: 0x1800008
+    dim: 512
+    dimIncrement: 0x1000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "apps.elf 0x8152cd18-0x8152cd24: read word at channel_base+0x8, clear bits[7:0], OR in the status byte read from +0x4, write back"
+    description: >
+      Interrupt acknowledge/clear for the channel: the build writes back the status bits it just
+      serviced (write-1-to-clear style), preserving bits above 7.
+    fields:
+      - name: IRQ_ACK
+        bitOffset: 0
+        bitWidth: 8
+        description: "Bits to clear in SPMI_PIC_CH_STATUS"
+  - name: SPMI_PIC_PEND%s
+    offset: 0x1900000
+    dim: 8
+    dimIncrement: 0x1000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "apps.elf 0x8152ccf2-0x8152ccfa: ldr base + owner*0x1000 + periph*4 + 0x1900000, then walks bits 0..31; channel = bit + periph*32"
+    description: >
+      Aggregated pending bitmap: one word per SPMI peripheral index, 32 channels per word
+      (bit = channel & 31, word index = channel >> 5, at +4 per word), inside the SPMI_PIC
+      window; %s here is the owner/EE index (0..7), matching the owner sub-page stride of the
+      arbiter channel pages. Only the first word (peripheral 0) is modelled; add the +4 stride
+      in the driver.

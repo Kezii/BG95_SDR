@@ -1,0 +1,57 @@
+peripheral: QDSP6SS_L2VIC
+core: mss
+base: 0xEC110000
+size: 0x00001000
+group: interrupt
+description: >
+  Hexagon L2 interrupt controller (VIC) — the DSP's own aggregator in front of
+  the GIC.  The interrupt *numbers* used by the DSP are enumerated in
+  reports/17 §4 (QuRT devcfg table @qdsp6sw_2.elf 0x801810a0); of the 4 KB
+  register page only four offsets are addressed by the image.  They are used by
+  QuRT's scheduler, not by a driver: 0x400 is written on every thread switch,
+  0x480 when a thread/resource is woken or a DMA channel is (re)armed, and 0x500
+  is read back immediately afterwards as a status word.  The offsets and the
+  access direction are proven; whether these are VIC interrupt
+  enable/status/mailbox registers or a Q6 dispatch page inside the same 4 KB is
+  NOT settled, so the names stay address-derived.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8 entry 6: MSS_QDSP6V67SS_L2VIC offset 0x110000 size 0x1000 → VA 0xEC110000"
+  - "apps.elf DAL BaseMap entry 38 sub-regions: MSS_QDSP6V67SS_L2VIC +0x110000 size 0x1000"
+  - "tagged_output/..._qdsp_qdsp6sw_2/qurtos_syscall.c:68,70: Ramec110400 = thread field, then reads 0xEC110500 as the hardware status"
+  - "tagged_output/..._qdsp_qdsp6sw_2/qurtos_sem.c:73, qurtos_sched.c:1158,1243: 0xEC110480 written with the woken resource/channel id"
+  - "tagged_output/..._qdsp/dsp/dma_ring.c:144,197,198,257,342: same 0xEC110400/0x480/0x500 triple from the DMA ring path"
+registers:
+  - name: L2VIC_180
+    offset: 0x180
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "qdsp6sw_2/init.c:95 (declared at 0xec110180) — referenced once by QuRT init, no surviving access in the decompiled body"
+    description: "Address-derived; referenced during QuRT boot. Role unknown."
+  - name: L2VIC_DISPATCH_400
+    offset: 0x400
+    size: 32
+    access: w
+    confidence: high
+    evidence: "qurtos_syscall.c:68 writes the thread field on each context switch; dma_ring.c:197 writes the same value from the DMA path"
+    description: >
+      Written with a 32-bit thread/context field on every thread switch
+      (QuRT dispatch).  Consistent with a "current context id" register.
+  - name: L2VIC_WAKE_480
+    offset: 0x480
+    size: 32
+    access: w
+    confidence: high
+    evidence: "qurtos_sem.c:73 (resource id), qurtos_sched.c:1158,1243 (remote wake value), dma_ring.c:144,257,342 (saturated value / bit index / channel id)"
+    description: >
+      Wakes/arms an entity: written with a resource id, a bit index, a channel
+      id or a saturated counter depending on the caller.  Write-only in every
+      observed path.
+  - name: L2VIC_STATUS_500
+    offset: 0x500
+    size: 32
+    access: r
+    confidence: high
+    evidence: "qurtos_syscall.c:70 reads it right after the 0x400 write and returns it as 'hw_status'; dma_ring.c:198 takes a 'dma_status_snapshot' of it"
+    description: "Status word read back after the 0x400/0x480 writes. Bit meanings unknown."

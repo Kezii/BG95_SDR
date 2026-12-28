@@ -1,0 +1,8 @@
+[build]
+target = "armv7a-none-eabi"
+
+[target.armv7a-none-eabi]
+# The target's default linker flavour is gnu-cc; `arm-none-eabi-gcc` is the
+# driver for it.  (`rust-lld` would need -Clinker-flavor=gnu-lld, which is
+# unstable.)  See bg95-a7/build.rs for the -T/-nostdlib flags.
+linker = "arm-none-eabi-gcc"

@@ -1,0 +1,52 @@
+peripheral: MCDMA
+core: mss
+base: 0xEC320400
+size: 0x00000400
+group: dsp
+instances:
+  - name: MCDMA
+    size: 0x400
+    base: 0xEC320400
+    description: "MTC DMA engine control page — six interrupt sources are attached to it (see below)"
+  - name: MCDMA_TS_TRIF
+    size: 0x600
+    base: 0xEC324000
+    description: "MCDMA trace interface (0x600 bytes)"
+description: >
+  The modem's DMA engine for the MTC/DSP sample paths.  Its interrupt set is
+  known from the QuRT interrupt table (ch0..ch3 done, vbuf done, error), but no
+  register inside the 0x400 control page is addressed directly by either DSP
+  image: the DMA rings in the firmware go through the L2VIC wake registers and
+  the MTC_DBG config word instead (dma_ring.c).  Published with base+size and
+  the interrupt list; no register offsets are invented.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MCDMA +0x320400 (0x400), MCDMA_TS_TRIF +0x324000 (0x600)"
+  - "tagged_output/..._qdsp/dsp/dma_ring.c:144,197,257,342,414: the DMA paths touch 0xEC110400/0x480/0x500 and 0xEC320C58, never 0xEC3204xx"
+  - "interrupts: 'mcdma_ch0..ch3_done' = 120..123, 'mcdma_vbuf_done' = 124, 'mcdma_error_irq' = 125 (modem interrupt table @0x801810a0)"
+interrupts_on: MCDMA
+interrupts:
+  - name: MCDMA_CH0_DONE
+    value: 120
+    confidence: medium
+    description: "'mcdma_ch0_done' in the modem interrupt-name table @0x801810a0"
+  - name: MCDMA_CH1_DONE
+    value: 121
+    confidence: medium
+    description: "'mcdma_ch1_done' in the same table"
+  - name: MCDMA_CH2_DONE
+    value: 122
+    confidence: medium
+    description: "'mcdma_ch2_done' in the same table"
+  - name: MCDMA_CH3_DONE
+    value: 123
+    confidence: medium
+    description: "'mcdma_ch3_done' in the same table"
+  - name: MCDMA_VBUF_DONE
+    value: 124
+    confidence: medium
+    description: "'mcdma_vbuf_done' in the same table"
+  - name: MCDMA_ERROR
+    value: 125
+    confidence: medium
+    description: "'error_irq' next to the mcdma entries in the same table"

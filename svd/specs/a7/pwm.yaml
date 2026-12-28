@@ -1,0 +1,30 @@
+peripheral: PDM_WEB_PWM
+core: a7
+base: 0x000C0000
+size: 0x0000C000
+group: clock
+instances:
+  - name: PDM_WEB_PWM
+    base: 0x000C0000
+    size: 0x0000C000
+    description: "PWM sub-block (0xC000 bytes) of PDM_PERPH_WEB."
+  - name: PDM_WEB_TCXO4
+    base: 0x000D0000
+    size: 0x00004000
+    description: "TCXO4 sub-block (0x4000 bytes): the fourth TCXO buffer / sleep-clock hand-off at the top of PDM_PERPH_WEB."
+description: >
+  One of the two leaves of PDM_PERPH_WEB.  Structurally: PWM is 0xC000 bytes at
+  +0x0 and TCXO4 0x4000 bytes at +0x10000, so the region is fully accounted
+  for.  The names say what the windows are for (a PWM generator and the fourth
+  TCXO buffer); no register offset, reset value or bitfield for either leaf was
+  recovered from the BG95 images — the A7 reaches the region only through
+  DAL/clock driver calls and the msm8909 tree here carries no hwio header for
+  PDM_PERPH_WEB.  Both leaves are emitted with base+size and no registers on
+  purpose: a plausible-looking PWM/TCXO4 map would be invention, and this block
+  drives clocks and the XO buffer, where a wrong write is not something a reboot
+  necessarily undoes.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 26 'PDM_PERPH_WEB' phys 0x000c0000 size 0x14000, sub-regions @0x81647794: PDM_WEB_PWM +0x0 (0xc000), PDM_WEB_TCXO4 +0x10000 (0x4000)"
+  - "the literals 0x000c0000 / 0x000d0000 do occur in the shipped images (apps, sbl1, sbl1_tz, tz, rpm) but no decompiled function in ghidra/decomp/* references either address, and no DAL device named PDM/PWM/TCXO is opened by the A7 code, so no register offset could be attributed"
+  - "msm8909_2015-09-01_amss_device: no hwio header for PDM_PERPH_WEB / PWM / TCXO4 anywhere in boot_images, modem_proc, rpm_proc or common — nothing exists to carry over as IP-family layout"

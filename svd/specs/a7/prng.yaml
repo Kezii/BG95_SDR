@@ -1,0 +1,154 @@
+peripheral: PRNG_CM
+core: a7
+base: 0x000E0000
+size: 0x00001000
+group: crypto
+instances:
+  - name: PRNG_CM
+    base: 0x000E0000
+    description: "Control-module window (DAL sub-region PRNG_CM_CM_PRNG_CM)."
+  - name: PRNG_TZ
+    base: 0x000E1000
+    description: "TrustZone window (PRNG_TZ_TZ_PRNG_TZ); this is the window the secure world's tzbsp_prng_getdata path is bound to."
+  - name: PRNG_MSA
+    base: 0x000E2000
+    description: "MSA window (PRNG_MSA_MSA_PRNG_SUB)."
+  - name: PRNG_EE2
+    base: 0x000E3000
+    description: "Execution-environment window 2 (PRNG_EE2_EE2_PRNG_SUB)."
+  - name: PRNG_EE3
+    base: 0x000E4000
+    description: "Execution-environment window 3 (PRNG_SUB)."
+  - name: PRNG_EE4
+    base: 0x000E5000
+    description: "Execution-environment window 4 (PRNG_SUB)."
+  - name: PRNG_EE5
+    base: 0x000E6000
+    description: "Execution-environment window 5 (PRNG_SUB)."
+  - name: PRNG_EE6
+    base: 0x000E7000
+    description: "Execution-environment window 6 (PRNG_SUB)."
+  - name: PRNG_EE7
+    base: 0x000E8000
+    description: "Execution-environment window 7 (PRNG_SUB)."
+  - name: PRNG_EE8
+    base: 0x000E9000
+    description: "Execution-environment window 8 (PRNG_SUB)."
+  - name: PRNG_EE9
+    base: 0x000EA000
+    description: "Execution-environment window 9 (PRNG_SUB)."
+  - name: PRNG_EE10
+    base: 0x000EB000
+    description: "Execution-environment window 10 (PRNG_SUB)."
+  - name: PRNG_EE11
+    base: 0x000EC000
+    description: "Execution-environment window 11 (PRNG_SUB)."
+  - name: PRNG_EE12
+    base: 0x000ED000
+    description: "Execution-environment window 12 (PRNG_SUB)."
+  - name: PRNG_EE13
+    base: 0x000EE000
+    description: "Execution-environment window 13 (PRNG_SUB)."
+  - name: PRNG_EE14
+    base: 0x000EF000
+    description: "Execution-environment window 14 (PRNG_SUB)."
+description: >
+  Qualcomm hardware PRNG. The top aperture (PRNG_PRNG_TOP, 0xE0000, 64 KB) is
+  split into sixteen 4 KB execution-environment windows: CM (control module),
+  TZ (secure world), MSA, and EE2..EE14. Each window is modelled with the
+  register set of the PRNG IP family (read 32 bits from PRNG_DATA_OUT when
+  PRNG_STATUS.DATA_AVAIL is set; enable with PRNG_CONFIG.HW_ENABLE). CAVEATS:
+  the 16-window split itself is proven by the DAL sub-region list, but no
+  access to any window was found in apps.elf — the A7 build obtains randomness
+  through TrustZone (ssl_tzcrypto_services.c -> tzbsp_prng_getdata), never by
+  touching this block — and the offsets inside a window are carried over from
+  the single-PRNG map of the msm8909 reference tree plus the open msm-rng
+  driver, i.e. they are IP-family, not observed on this part. Register names
+  keep the "RNG_" prefix used by the request that produced this file (the
+  reference map spells the same registers PRNG_DATA_OUT / PRNG_STATUS /
+  PRNG_LFSR_CFG / PRNG_CONFIG); no "RNG_CFG", "RNG_DATA" or "RNG_DATA_IN"
+  register can be attached to an offset from anything in this workspace. The
+  IP has no clock register of its own: its AHB clock and reset are in GCC
+  (GCC_PRNG_BCR +0x13000 / GCC_PRNG_AHB_CBCR +0x13004, branch-vote bits
+  PRNG_AHB_CLK_ENA in the RPM/APCS vote registers).
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 27 'PRNG_PRNG_TOP' phys 0x000e0000 size 0x10000; sub-regions @0x81646854: PRNG_CM_CM_PRNG_CM +0x0, PRNG_TZ_TZ_PRNG_TZ +0x1000, PRNG_MSA_MSA_PRNG_SUB +0x2000, PRNG_EE2..EE14 +0x3000..+0xf000 (each 0x1000, all named *_PRNG_SUB)"
+  - "DSP view: qdsp6sw_2.elf QuRT DAL table (maps.json 'mss_dal', table @0x80184798) entry 'PRNG_PRNG_TOP': phys 0x000e0000, size 0x10000, fixed VA 0xe0ce0000"
+  - "RAM dump DDRCS0.BIN (base 0x80000000) @0x81f3d580, next to the 'CE1_driver' string: 0x0073a000, 0x00704000, 0x00000000, 0x000e1000 — the TZ crypto driver state holds the PRNG base as 0x000e1000, i.e. the secure world uses the TZ window, not CM/EE0"
+  - "Register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm PRNG block (A:0x22000): PRNG_DATA_OUT +0x0, PRNG_STATUS +0x4, PRNG_HW_VERSION +0x8, PRNG_ENTROPY_CNTR +0x10, PRNG_GEN_CNTR +0x18, PRNG_LFSR_CFG +0x100, PRNG_CONFIG +0x104, PRNG_GEN_WORDS +0x118"
+  - "Field semantics: open-source msm-rng driver (same IP on 8974/8916/8996): PRNG_STATUS_DATA_AVAIL = bit 0 of +0x4, PRNG_CONFIG_HW_ENABLE = bit 1 of +0x104"
+  - "Clocks: hwio.cmm HWIO_GCC_PRNG_BCR A:0x1813000, HWIO_GCC_PRNG_AHB_CBCR A:0x1813004, HWIO_GCC_PRNG_XPU_CFG_AHB_CBCR A:0x1817008, branch-vote bits PRNG_AHB_CLK_ENA in GCC_{RPM,APCS,APCS_TZ}_CLOCK_{BRANCH,SLEEP}_ENA_VOTE"
+  - "NOT modelled: no image or reference header in this workspace contains the names RNG_CFG / RNG_STATUS / RNG_DATA / RNG_DATA_IN (the alternate naming of the per-EE RNG variant), so no offset can be attached to them; the names used here are the ones the reference hwio map and the public driver agree on"
+registers:
+  - name: RNG_DATA_OUT
+    offset: 0x000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "msm8909 hwio.cmm PRNG_DATA_OUT @ block+0x0; same offset in the public msm-rng driver (PRNG_DATA_OUT 0x0) — IP-family layout, not observed in this image"
+    description: >
+      One 32-bit word of random data. Read only when PRNG_STATUS.DATA_AVAIL is
+      set; the FIFO depth is one word in this IP generation.
+  - name: RNG_STATUS
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "msm8909 hwio.cmm PRNG_STATUS @ block+0x4; bit 0 = DATA_AVAIL per the public msm-rng driver"
+    description: "Status: bit 0 indicates that RNG_DATA_OUT holds a valid word."
+    fields:
+      - name: DATA_AVAIL
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = a random word is available in RNG_DATA_OUT (public msm-rng: PRNG_STATUS_DATA_AVAIL)"
+  - name: RNG_HW_VERSION
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "msm8909 hwio.cmm PRNG_HW_VERSION @ block+0x8 — IP-family offset, not observed in this image"
+    description: >
+      Hardware version of the PRNG. Read this first to identify the exact IP
+      revision; the field split is not recovered, so no fields are claimed.
+  - name: RNG_ENTROPY_CNTR
+    offset: 0x010
+    size: 32
+    access: r
+    confidence: low
+    evidence: "msm8909 hwio.cmm PRNG_ENTROPY_CNTR @ block+0x10; a diagnostic counter, semantics unverified"
+    description: "Entropy-sample counter (diagnostic). Field layout not recovered."
+  - name: RNG_GEN_CNTR
+    offset: 0x018
+    size: 32
+    access: r
+    confidence: low
+    evidence: "msm8909 hwio.cmm PRNG_GEN_CNTR @ block+0x18; a diagnostic counter, semantics unverified"
+    description: "Generated-word counter (diagnostic). Field layout not recovered."
+  - name: RNG_LFSR_CFG
+    offset: 0x100
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "msm8909 hwio.cmm PRNG_LFSR_CFG @ block+0x100; same offset in the public msm-rng driver, which programs the ring-oscillator clock divider here"
+    description: >
+      LFSR / ring-oscillator configuration. The public driver writes the clock
+      selection in bits 16-19; the remaining bits are unknown, so only that
+      field is claimed.
+    fields:
+      - name: CLOCKS
+        bitOffset: 16
+        bitWidth: 4
+        description: "Ring-oscillator clock divider (public msm-rng: PRNG_LFSR_CFG_CLOCKS, bits 16-19)"
+  - name: RNG_CONFIG
+    offset: 0x104
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "msm8909 hwio.cmm PRNG_CONFIG @ block+0x104; bit 1 = HW_ENABLE per the public msm-rng driver"
+    description: "Main configuration: hardware generation enable."
+    fields:
+      - name: HW_ENABLE
+        bitOffset: 1
+        bitWidth: 1
+        description: "1 = PRNG hardware generation enabled (public msm-rng: PRNG_CONFIG_HW_ENABLE)"

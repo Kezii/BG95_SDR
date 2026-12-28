@@ -1,0 +1,23 @@
+peripheral: DECOB
+core: mss
+base: 0xEC350500
+size: 0x000000C1
+group: rf
+description: >
+  LTE decoder output block.  The HWIO size (0xC1) is a register extent, not a
+  page: 0xC1 = last register offset + width, i.e. 0xBD + 4, so the block is a
+  single register file.  Deliberately carries no registers: neither qdsp6sw.elf
+  nor qdsp6sw_2.elf performs a literal MMIO access in 0xEC35xxxx (searched both
+  the decompiled export and the instruction stream, and searched the ELF for the
+  little-endian constant of the base address), so any offset here would be
+  invented.  The turbo decoder lives in tdec.yaml.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 55: DECOB +0x350500 size 0xc1 -> VA 0xEC350500"
+  - "apps.elf DAL BaseMap entry 38 'MSS_TOP' sub-region list carries DECOB +0x350500"
+  - "negative evidence: no operand matching 'ec350' in qdsp6sw.elf's instruction stream; no 00 05 35 ec byte pattern in the ELF (no VA table entry)"
+interrupts:
+  - name: A2_DECOB
+    value: 178
+    confidence: medium
+    description: "'a2_decob_irq' in the modem interrupt table @0x801810a0 (a2_tmr_irq[0..3] = 174..177 follow it)"

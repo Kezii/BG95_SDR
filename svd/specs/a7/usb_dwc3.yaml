@@ -1,0 +1,647 @@
+peripheral: USB_DWC3
+core: a7
+base: 0x01A00000
+size: 0x00200000
+group: usb
+description: >
+  USB20S — Synopsys DWC3 USB controller in device (peripheral) mode plus the
+  Qualcomm glue around it.  The peripheral is declared with the whole 2 MB
+  USB20S window so that one SVD peripheral can hold both the DWC3 core
+  (+0x0..0xCD00) and the glue blocks, which the DAL map reports as separate
+  sub-regions: USB30_DBM_REGFILE +0xF8000 (0x400), USB30_QSCRATCH +0xF8800
+  (0x400), USB30_QSRAM_REGS +0xFC000 (0x100) and USB30_BAM +0x104000
+  (0x17000).  DBM and QSCRATCH carry observed registers below; QSRAM and BAM
+  have no observed register accesses and are not modelled.  Everything in
+  0x0..0xF8000 that is not listed is either DWC3 address space we have no
+  evidence for or plain RAM/FIFO aperture.  Device mode only: the firmware
+  programs the SuperSpeed PIPE block (GUSB3PIPECTL) but never brings it up.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 36 'USB20S' phys 0x01a00000 size 0x200000; sub-regions @0x81646c08: DWC_USB3 +0x0 size 0xcd00, USB30_QSCRATCH +0xf8800 size 0x400, USB30_QSRAM_REGS +0xfc000 size 0x100, USB30_DBM_REGFILE +0xf8000 size 0x400, USB30_BAM +0x104000 size 0x17000"
+  - "apps.elf DCD driver, decompiled with source-name recovery (dcd_snps.c, dcd_snps_eps.c, dcd_snps_xfers.c, dcd_snps_intr.c, hsu_lpm_snps.c, hsu_config_selector.c)"
+  - "sim/a7/machine/mdm9205_dwc3.h: silicon-measured GSNPSID=0x5533320A, GHWPARAMS3=0x08210084 (16 EPs, 8 IN EPs), GCTL reset=0x00102001, QSCRATCH HS_PHY_CTRL (0x01AF8810) bits 20/28 VBUS valid, GIC IRQ 75 (usb20s_ee1_irq)"
+interrupts:
+  - name: USB20S_EE1
+    value: 75
+    confidence: high
+    description: "DWC3 core device/event interrupt (GIC INTID 75 / SPI 43, usb20s_ee1_irq)"
+registers:
+  # ------------------------------------------------------------------ global
+  - name: GSBUSCFG0
+    offset: 0xC100
+    size: 32
+    access: rw
+    reset: 0x0000000E
+    confidence: high
+    evidence: "snps_dcd_ops_config_core writes 0xE to 0x01a0c100 (literal @0x8153c098 is the 0x01a0c000 base, access is [base+0x100])"
+    description: "Global SoC bus configuration 0 (AXI/AHB burst and cache attributes); the firmware writes 0xE once at core configuration time."
+  - name: GSBUSCFG1
+    offset: 0xC104
+    size: 32
+    access: rw
+    reset: 0x00001000
+    confidence: high
+    evidence: "snps_dcd_ops_enable read-modify-writes 0x01a0c104 with mask 0xfffff0ff (clears bits 11:8) before starting the core (literal @0x8152162c); mdm9205_dwc3.h reset 0x1000"
+    description: "Global SoC bus configuration 1."
+  - name: GTXTHRCFG
+    offset: 0xC108
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "Synopsys DWC3 databook + sim/a7/machine/mdm9205_dwc3.h DWC3_GTXTHRCFG = 0xC108"
+    description: "Global TX threshold control."
+  - name: GRXTHRCFG
+    offset: 0xC10C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "Synopsys DWC3 databook + sim/a7/machine/mdm9205_dwc3.h DWC3_GRXTHRCFG = 0xC10C"
+    description: "Global RX threshold control."
+  - name: GCTL
+    offset: 0xC110
+    size: 32
+    access: rw
+    reset: 0x00102001
+    confidence: high
+    evidence: "hsu_init_snps_usb: 0x01a0c110 = (v & 0xffffcfff) | 0x2000 (PRTCAPDIR=2, device); snps_dcd_ops_config_core: &0xfffffe3f then |0x102000; maybe_hsu_conf_sel_usb_phy_reset: |0x800 then &0xfffff7ff (core soft reset pulse); snps_dcd_ops_disable: |=1"
+    description: "Global control: core soft reset, PHY soft resets, port capability direction, clock gating."
+    fields:
+      - name: DSBLCLKGTNG
+        bitOffset: 0
+        bitWidth: 1
+        description: "Disable clock gating (databook bit 0; the disable path sets it while tearing the core down)"
+      - name: CORESOFTRESET
+        bitOffset: 11
+        bitWidth: 1
+        description: "Core soft reset (databook bit 11).  Set then cleared by maybe_hsu_conf_sel_usb_phy_reset with 100 ms delays - the observed sequence matches the databook."
+      - name: PRTCAPDIR
+        bitOffset: 12
+        bitWidth: 2
+        description: "Port capability direction; the firmware writes 2 (device) in hsu_init_snps_usb and snps_dcd_ops_config_core."
+        values:
+          - name: HOST
+            value: 1
+          - name: DEVICE
+            value: 2
+          - name: DRAM_DRD
+            value: 3
+  - name: GSTS
+    offset: 0xC118
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "databook offset; not accessed anywhere in apps.elf/sbl1 (the DCD driver polls DSTS and the command registers instead)"
+    description: "Global status (core idle, DMA busy, queue flush).  Databook layout only; bits not verified on this silicon."
+  - name: GSNPSID
+    offset: 0xC120
+    size: 32
+    access: r
+    reset: 0x5533320A
+    confidence: high
+    evidence: "snps_dcd_read_general_params reads 0x01a0c120; MDM9205 silicon census GSNPSID = 0x5533320A (DWC_usb3 3.20a)"
+    description: "Synopsys IP ID/release number (MDM9205 silicon: 0x5533320A = DWC_usb3 3.20a)."
+  - name: GGPIO
+    offset: 0xC124
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "sim/a7/machine/mdm9205_dwc3.h DWC3_GGPIO = 0xC124"
+    description: "Global general purpose input/output register."
+  - name: GUID
+    offset: 0xC128
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "sim/a7/machine/mdm9205_dwc3.h DWC3_GUID = 0xC128"
+    description: "User-defined ID."
+  - name: GUCTL
+    offset: 0xC12C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "sim/a7/machine/mdm9205_dwc3.h DWC3_GUCTL = 0xC12C"
+    description: "Global user control register."
+  - name: GHWPARAMS3
+    offset: 0xC14C
+    size: 32
+    access: r
+    reset: 0x08210084
+    confidence: high
+    evidence: "snps_dcd_read_general_params + MDM9205 silicon census GHWPARAMS3 = 0x08210084 (NUM_EPS=16, NUM_IN_EPS=8)"
+    description: "Hardware parameter register 3 (MDM9205 silicon: 0x08210084 -> 16 total EPs, 8 IN EPs)."
+    fields:
+      - name: NUM_EPS
+        bitOffset: 12
+        bitWidth: 6
+        description: "Total number of device endpoints; the driver stores it and requires >= 2"
+      - name: NUM_IN_EPS
+        bitOffset: 18
+        bitWidth: 5
+        description: "Number of IN endpoints; must be non-zero and smaller than NUM_EPS"
+  - name: GHWPARAMS_164
+    offset: 0xC164
+    size: 32
+    access: r
+    confidence: low
+    evidence: "read (never written) in hsu_lpm_snps_enter, literal @0x813aa564 = 0x01a0c164"
+    description: "Read-only parameter/status word consulted on the LPM (suspend) path.  Purpose unknown; it sits in the databook's GHWPARAMS block but the access pattern does not match a documented parameter field."
+  - name: GUSB2PHYCFG0
+    offset: 0xC200
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hsu_lpm_snps_set_hs_phy_suspend_L2_transition accesses 0x01a0c200 as [base+0x200] with bit 6 (0x40) and bit 8 (0x100) and clears bits 14/16/25 before each set; the function comments name them suspendusb20 and enblslpm"
+    description: "USB2 PHY configuration for PHY instance 0 (UTMI+ internal PHY)."
+    fields:
+      - name: SUSPENDUSB20
+        bitOffset: 6
+        bitWidth: 1
+        description: "Suspend the USB2 PHY (databook SUSPHY); set/cleared by the L2-transition path"
+      - name: ENBLSLPM
+        bitOffset: 8
+        bitWidth: 1
+        description: "Enable LPM/suspend signalling to the PHY (databook ENBLSLPM); set/cleared together with SUSPENDUSB20"
+      - name: PHYSOFTRST
+        bitOffset: 31
+        bitWidth: 1
+        description: "PHY soft reset (databook).  Not observed: this image never touches bit 31 of 0xC200."
+  - name: GUSB3PIPECTL0
+    offset: 0xC2C0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hsu_init_snps_usb and maybe_hsu_conf_sel_usb_phy_reset read-modify-write 0x01a0c2c0 clearing bit 18 (0xfffbffff) and, in the reset path, also bit 22 (0xffbfffff)"
+    description: "PIPE control for the SuperSpeed PHY instance.  The product is USB 2.0 high-speed, so the SS PHY is only ever held off here; the databook names the bits (SuspendEnable / P3 entry control) but the mapping of bits 18/22 on this core revision is unverified."
+  - name: GTXFIFOSIZ
+    offset: 0xC300
+    size: 32
+    access: rw
+    confidence: medium
+    dim: 8
+    dimIncrement: 0x4
+    evidence: "databook: GTXFIFOSIZ(n) = 0xC300 + 4n, n = IN endpoint index; not accessed in this image (the DCD driver sizes FIFOs through the DBM latch instead)"
+    description: "Transmit FIFO size/depth per IN endpoint (array, 4-byte stride).  Databook layout; write once before DCTL.RUN_STOP=1.  Dimension 8 is the DWC3 device default, not this core's actual endpoint count - read GHWPARAMS3."
+  - name: GRXFIFOSIZ
+    offset: 0xC380
+    size: 32
+    access: rw
+    confidence: medium
+    dim: 8
+    dimIncrement: 0x4
+    evidence: "databook: GRXFIFOSIZ(n) = 0xC380 + 4n; not accessed in this image"
+    description: "Receive FIFO size/depth (array, 4-byte stride).  Databook layout, unverified here."
+  - name: GEVNTADRLO
+    offset: 0xC400
+    size: 32
+    dim: 4
+    dimIncrement: 0x10
+    access: rw
+    confidence: high
+    evidence: "maybe_mmio_desc_set_data writes 0x01a0c400 + n*0x10; mdm9205_dwc3.h supports 4 event buffers"
+    description: "Event buffer address, low 32 bits (event buffer n at +0x10*n)."
+  - name: GEVNTADRHI
+    offset: 0xC404
+    size: 32
+    dim: 4
+    dimIncrement: 0x10
+    access: rw
+    confidence: high
+    evidence: "maybe_mmio_desc_set_data writes 0 to 0x01a0c404 + n*0x10 immediately after GEVNTADRLO"
+    description: "Event buffer address, high 32 bits."
+  - name: GEVNTSIZ
+    offset: 0xC408
+    size: 32
+    dim: 4
+    dimIncrement: 0x10
+    access: rw
+    confidence: high
+    evidence: "maybe_udc_ep_set_fifo_size: [0x01a0c408 + n*0x10] = (size & 0xffff) | (old & 0x80000000)"
+    description: "Event buffer size and interrupt masking."
+    fields:
+      - name: EVENTSIZ
+        bitOffset: 0
+        bitWidth: 16
+        description: "Event buffer size in bytes (low 16 bits are the size field)"
+      - name: EVNTINTRPTMASK
+        bitOffset: 31
+        bitWidth: 1
+        description: "When set, the core does not assert the event interrupt"
+  - name: GEVNTCOUNT
+    offset: 0xC40C
+    size: 32
+    dim: 4
+    dimIncrement: 0x10
+    access: rw
+    confidence: high
+    evidence: "maybe_snps_dcd_clear_ep_status writes [0x01a0c40c + n*0x10]; maybe_dcd_snps_ep_status_read reads and masks 0xffff"
+    description: "Event buffer byte count. Writing consumed bytes decrements the count and re-arms IRQ."
+    fields:
+      - name: EVNTCOUNT
+        bitOffset: 0
+        bitWidth: 16
+        description: "Valid bytes in the event buffer; write consumed byte count to clear"
+  - name: GFLADJ
+    offset: 0xC630
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "databook offset 0xC630; not accessed in this image"
+    description: "Global frame length adjustment (SOF/ITP interval trimming, 30 MHz reference).  Databook layout, unverified here; needed if the reference clock is not exactly 30 MHz."
+  # ------------------------------------------------------------------ device
+  - name: DCFG
+    offset: 0xC700
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_ops_set_address_state: *0x01a0c700 = (*0x01a0c700 & 0xfffffc07) | (addr & 0x7f) << 3; snps_dcd_ops_config_core: &0xffc1fc00 | speed | 0x420000 (LPMCap + one buffer); dcd_snps_configure_ep: &0xfffe0fff | (ep & 0x1f) << 12; snps_dcd_ops_disable: 0"
+    description: "Device configuration: speed, device address, buffer count, LPM capability."
+    fields:
+      - name: DEVSPD
+        bitOffset: 0
+        bitWidth: 3
+        description: "Device speed.  The firmware writes 4 when its speed state is superspeed and 0 otherwise (snps_dcd_ops_config_core), so on this USB2 part it is normally 0 = high speed."
+        values:
+          - name: HIGH_SPEED
+            value: 0
+          - name: FULL_SPEED
+            value: 1
+          - name: LOW_SPEED
+            value: 2
+          - name: SUPER_SPEED
+            value: 4
+      - name: DEVADDR
+        bitOffset: 3
+        bitWidth: 7
+        description: "USB device address; the set-address path writes bits 9:3 and the bus-reset path clears them (mask 0xfffffc07)"
+      - name: NUMP
+        bitOffset: 17
+        bitWidth: 5
+        description: "Number of receive buffers (databook NUMP).  config_core sets bit 17, i.e. NUMP=1, via the 0x420000 constant."
+      - name: LPMCAP
+        bitOffset: 22
+        bitWidth: 1
+        description: "LPM capability; set by config_core (0x420000)."
+  - name: DCTL
+    offset: 0xC704
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_ops_vbus_connect sets bit 31 (RUN_STOP) on connect and snps_dcd_handle_disconnect clears it; snps_dcd_reset_core sets bit 30 and polls it until the hardware clears it (self-clearing = CSFTRST); snps_dcd_ops_enable writes bits 28:24 = 7 (HIRDTHRES) and bit 23; snps_dcd_ops_set_test_mode writes (v & 0xffffffe1) | (mode & 0xf) << 1; the LPM/inactivity paths also RMW bits 5..8, 9, 10 and 12"
+    description: "Device control.  RUN_STOP and CSFTRST are proven by the observed set/self-clear behaviour; the remaining field boundaries are the databook ones."
+    fields:
+      - name: TSTCTRL
+        bitOffset: 1
+        bitWidth: 4
+        description: "Test mode selector (databook TSTCTRL); written as (mode & 0xf) << 1 by snps_dcd_ops_set_test_mode"
+      - name: RUN_STOP
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = device attached (D+ pull-up on), 0 = detached.  Set on VBUS connect, cleared on disconnect/bus reset."
+      - name: CSFTRST
+        bitOffset: 30
+        bitWidth: 1
+        description: "Device controller soft reset; self-clearing, polled for up to 1 s by snps_dcd_reset_core"
+      - name: HIRDTHRES
+        bitOffset: 24
+        bitWidth: 5
+        description: "HIRD threshold; snps_dcd_ops_enable writes 7 here."
+  - name: DEVTEN
+    offset: 0xC708
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_config_interrupts writes 0x277 to 0x01a0c708; exact Synopsys DWC3 DEVTEN bit positions verified in sim/a7/machine/mdm9205_dwc3.h"
+    description: "Device event enable (bit k enables DEVT event type k)."
+    fields:
+      - name: DISSCONNEVTEN
+        bitOffset: 0
+        bitWidth: 1
+      - name: USBRSTEVTEN
+        bitOffset: 1
+        bitWidth: 1
+      - name: CONNECTDONEEVTEN
+        bitOffset: 2
+        bitWidth: 1
+      - name: ULSTCNGEN
+        bitOffset: 3
+        bitWidth: 1
+      - name: WKUPEVTEN
+        bitOffset: 4
+        bitWidth: 1
+      - name: HIBERREQEVTEN
+        bitOffset: 5
+        bitWidth: 1
+      - name: U3L2L1SUSPEN
+        bitOffset: 6
+        bitWidth: 1
+      - name: SOFTEVTEN
+        bitOffset: 7
+        bitWidth: 1
+      - name: ERRTICERREVTEN
+        bitOffset: 9
+        bitWidth: 1
+      - name: CMDCMPLTEN
+        bitOffset: 10
+        bitWidth: 1
+      - name: EVNTOVERFLOWEN
+        bitOffset: 11
+        bitWidth: 1
+  - name: DSTS
+    offset: 0xC70C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hsu_lpm_snps_get_curr_speed_from_hw + sim/a7/machine/mdm9205_dwc3.h DWC3_DSTS"
+    description: "Device status: negotiated speed, SOF frame number, RX FIFO empty, link state, and halt status."
+    fields:
+      - name: CONNECTSPD
+        bitOffset: 0
+        bitWidth: 3
+        description: "Negotiated speed (0=High-Speed, 1=Full-Speed, 4=SuperSpeed)"
+      - name: SOFFN
+        bitOffset: 3
+        bitWidth: 14
+        description: "Frame/microframe number of received SOF"
+      - name: RXFIFOEMPTY
+        bitOffset: 17
+        bitWidth: 1
+        description: "1 = RX FIFO empty"
+      - name: USBLNKST
+        bitOffset: 18
+        bitWidth: 4
+        description: "USB link state (0=U0/ON, 3=U3/Suspend, 5=Rx.Detect, 14=Reset)"
+      - name: DEVCTRLHLT
+        bitOffset: 22
+        bitWidth: 1
+        description: "1 = device controller halted (RUN_STOP=0)"
+  - name: DGCMDPAR
+    offset: 0xC710
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_write_general_command writes the parameter to 0x01a0c710 (literal @0x81537768) and then the command to 0x01a0c714"
+    description: "Device generic command parameter."
+  - name: DGCMD
+    offset: 0xC714
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_write_general_command writes 0x01a0c714 and polls bit 10 (CMDACT) for up to 10 ms with (v & 0xfffffd0f) << 21"
+    description: "Device generic command.  CMDACT (bit 10) is proven by the polling loop; CMDTYPE/PARAM are databook."
+    fields:
+      - name: CMDTYPE
+        bitOffset: 0
+        bitWidth: 4
+        description: "Command type (databook: 1 = SetEndPoint? etc.); not exercised in this image's generic-command path beyond the raw value passed in"
+      - name: PARAM
+        bitOffset: 4
+        bitWidth: 4
+        description: "Command parameter (databook)"
+      - name: CMDACT
+        bitOffset: 10
+        bitWidth: 1
+        description: "Command active; set by software, cleared by hardware on completion (polled)"
+  - name: DALEPENA
+    offset: 0xC720
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_dalepna_set_ep: *0x01a0c720 |= 1 << ep; snps_dcd_unconfig_ep: *0x01a0c720 &= ~(1 << ep) (literal @0x8153b398 = 0x01a0c720, used by snps_dcd_enable_ep0/snps_dcd_disable_ep0)"
+    description: "Endpoint enable bitmap, one bit per physical endpoint.  NOTE: offset 0xC720 is what this image uses, while the 1.94a databook puts DALEPENA at 0xC718 - this core evidently has an extra register at 0xC71C.  Use 0xC720, and do not trust 0xC718 blindly."
+  # -------------------------------------------------------------- ep commands
+  - name: DEPCMDPAR2
+    offset: 0xC800
+    size: 32
+    access: rw
+    confidence: high
+    dim: 32
+    dimIncrement: 0x10
+    evidence: "snps_dcd_write_ep_command writes cmd_data3 to 0x01a0c800 + ep*0x10, cmd_data2 to +4, cmd_data1 to +8 and the command word to +0xC"
+    description: "Endpoint command parameter 2, one slot per physical endpoint (0x10 stride; DEPCMDPAR1 at +0x4, DEPCMDPAR0 at +0x8, DEPCMD at +0xC)."
+  - name: DEPCMDPAR1
+    offset: 0xC804
+    size: 32
+    access: rw
+    confidence: high
+    dim: 32
+    dimIncrement: 0x10
+    evidence: "same function: 0x01a0c804 + ep*0x10 written with cmd_data2"
+    description: "Endpoint command parameter 1, one slot per physical endpoint."
+  - name: DEPCMDPAR0
+    offset: 0xC808
+    size: 32
+    access: rw
+    confidence: high
+    dim: 32
+    dimIncrement: 0x10
+    evidence: "same function: 0x01a0c808 + ep*0x10 written with cmd_data1"
+    description: "Endpoint command parameter 0, one slot per physical endpoint."
+  - name: DEPCMD
+    offset: 0xC80C
+    size: 32
+    access: rw
+    confidence: high
+    dim: 32
+    dimIncrement: 0x10
+    evidence: "snps_dcd_write_ep_command + sim/a7/machine/mdm9205_dwc3.h DWC3_DEPCMD (CMDTYP 1..9, CMDIOC bit 8, CMDACT bit 10, HIPRI_FORCERM bit 11, STATUS [15:12], PARAM/RSC_IDX [31:16])"
+    description: "Endpoint command, one slot per physical endpoint (0x10 stride). STARTTRANSFER takes PAR0=TDAddrHi, PAR1=TDAddrLo."
+    fields:
+      - name: CMDTYP
+        bitOffset: 0
+        bitWidth: 4
+        description: "Endpoint command type (1..9)"
+        values:
+          - name: SETEPCONFIG
+            value: 1
+          - name: SETTRANSFRESOURCE
+            value: 2
+          - name: GETEPSTATE
+            value: 3
+          - name: SETSTALL
+            value: 4
+          - name: CLEARSTALL
+            value: 5
+          - name: STARTTRANSFER
+            value: 6
+          - name: UPDATETRANSFER
+            value: 7
+          - name: ENDTRANSFER
+            value: 8
+          - name: DEPSTARTCFG
+            value: 9
+      - name: CMDIOC
+        bitOffset: 8
+        bitWidth: 1
+        description: "Command interrupt on complete (generates DEPEVT_EPCMDCMPLT)"
+      - name: CMDACT
+        bitOffset: 10
+        bitWidth: 1
+        description: "Command active; software sets 1, hardware clears on completion"
+      - name: HIPRI_FORCERM
+        bitOffset: 11
+        bitWidth: 1
+        description: "High priority / ForceRM (used with ENDTRANSFER)"
+      - name: CMDSTATUS
+        bitOffset: 12
+        bitWidth: 4
+        description: "Command completion status (0 = success)"
+      - name: PARAM_RSC_IDX
+        bitOffset: 16
+        bitWidth: 16
+        description: "Command parameter / returned XferRscIdx in bits [22:16]"
+  - name: DEPXFERCFG
+    offset: 0xCC00
+    size: 32
+    access: rw
+    confidence: medium
+    dim: 8
+    dimIncrement: 0x4
+    evidence: "databook: DEPXFERCFG(n) = 0xCC00 + 4n; not accessed in this image"
+    description: "Endpoint transfer resource configuration (burst/transfer sizing), one word per endpoint.  Databook layout, unverified; not needed for a first enumeration (the endpoint commands configure the transfer in DEPCMD/DEPCMDPAR)."
+  - name: DTXFSTS
+    offset: 0xCD00
+    size: 32
+    access: r
+    confidence: low
+    dim: 8
+    dimIncrement: 0x4
+    evidence: "no read of 0xCD00 in this image; the only accesses in that window are writes to 0x01a0cd04/0xcd20/0xcd3c and a read of 0xcd10, all inside hsu_conf_sel_usb_rumi_bu_init (the RUMI/emulation path that checks the UTMI clock is 60 MHz +/- 500 kHz)"
+    description: "Transmit FIFO status per IN endpoint (databook: bytes free and FIFO-not-empty).  Offset AND layout are unverified: the 0xCD00 window is the one the emulation-only RUMI init pokes at 0xCD04..0xCD3C, which is consistent with a per-endpoint array but proves nothing.  Verify against GSNPSID before relying on it."
+  # ------------------------------------------------------------ QSCRATCH glue
+  - name: QSCRATCH_008
+    offset: 0xF8808
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_dbm_gen_cfg_init: *0x01af8808 |= 2; hsu_clkmgr_select_utmi_clk: sets bit 8, then bit 0, then bit 3, then clears bit 8 (literal @0x813aa9fe0 / 0x815215b4)"
+    description: "QSCRATCH general configuration.  Bit 1 is set when the DBM path is initialised; the UTMI clock selection sequence sets bit 8, waits 100 ms, sets bit 0, waits, sets bit 3, waits, then clears bit 8 (so bit 8 gates the other two).  Mnemonic beyond the offset is not recovered."
+  - name: QSCRATCH_00C
+    offset: 0xF880C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_ops_enable writes 0 to 0x01af880c (literal @0x81521654) right before enabling endpoint 0"
+    description: "QSCRATCH glue register cleared during DCD enable; purpose unknown."
+  - name: QSCRATCH_010
+    offset: 0xF8810
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_ops_vbus_connect (apps.elf 0x815203d4..0x815203e4): *0x01af8810 |= 0x100000 (bit 20 UTMI_OTG_VBUS_VALID) then |= 0x10000000 (bit 28 SW_SESSVLD_SEL); cleared on disconnect"
+    description: "QSCRATCH HS_PHY_CTRL (PA 0x01AF8810): USB 2.0 HS PHY VBUS/session override control."
+    fields:
+      - name: UTMI_OTG_VBUS_VALID
+        bitOffset: 20
+        bitWidth: 1
+        description: "Assert UTMI OTG VBUS valid to DWC3 core"
+      - name: SW_SESSVLD_SEL
+        bitOffset: 28
+        bitWidth: 1
+        description: "Select software VBUS session-valid override"
+  - name: QSCRATCH_SS_PHY_CTRL
+    offset: 0xF8830
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/a7/machine/mdm9205_dwc3.h DWC3_QSCRATCH_SS_PHY_CTRL = 0xF8830 (PA 0x01AF8830), bit 24 LANE0_PWR_PRESENT"
+    description: "QSCRATCH SS_PHY_CTRL (PA 0x01AF8830): SuperSpeed PHY lane power present."
+    fields:
+      - name: LANE0_PWR_PRESENT
+        bitOffset: 24
+        bitWidth: 1
+        description: "Lane 0 VBUS/power present indicator"
+  - name: QSCRATCH_058
+    offset: 0xF8858
+    size: 32
+    access: r
+    confidence: high
+    evidence: "snps_dcd_intr reads 0x01af8858 and tests bits 0x10, 0x20 and 0x1000000 (literal @0x8153a7a4)"
+    description: "Interrupt status read by the device interrupt handler and written back unchanged (a read/clear status register): bit 4 and bit 5 are the two events it distinguishes (it sets its own status bits 2 and 3 accordingly, and reads 0xF88F8 when both are set), and bit 24 makes it clear DCTL bits 8:5 and then set bit 8."
+  - name: QSCRATCH_05C
+    offset: 0xF885C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hsu_init_snps_usb: *0x01af885c = 0; then |= 0x10; then |= 0x20 (literal @0x813500fc)"
+    description: "Interrupt enable/clear companion of QSCRATCH_058: the init path clears it and then enables the same two sources (bits 4 and 5) that the handler tests."
+  - name: QSCRATCH_0F8
+    offset: 0xF88F8
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hsu_lpm_snps_enter and snps_dcd_intr read 0x01af88f8 (literal @0x813aa560 and @0x8153a7a8)"
+    description: "Status register consulted before LPM entry and from the interrupt handler; bit meanings not recovered."
+  - name: QSCRATCH_0FC
+    offset: 0xF88FC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_ops_gsi_general_cfg: *0x01af88fc |= 0x1000; |= 0x100000; &= 0xffefffff; |= 1 (literal @0x815215ac)"
+    description: "GSI general configuration: bit 12, bit 20 (pulsed) and bit 0 are used by the GSI enable sequence."
+  # ------------------------------------------------------------- DBM regfile
+  - name: DBM_EPCMD
+    offset: 0xF8000
+    size: 32
+    access: rw
+    confidence: high
+    dim: 4
+    dimIncrement: 0x4
+    evidence: "snps_dcd_abort_dbm_ep writes *(u32*)(0x01af8000 + n*4) = (byte << 1) for n < 4"
+    description: "DBM per-endpoint abort/command word (4 slots).  Written with a shifted byte value when an endpoint is aborted; field layout not recovered."
+  - name: DBM_CFG_080
+    offset: 0xF8080
+    size: 32
+    access: rw
+    confidence: high
+    dim: 4
+    dimIncrement: 0x4
+    evidence: "snps_dcd_ops_dbm_init writes *(u32*)(0x01af8080 + n*4) from its per-endpoint table"
+    description: "DBM per-endpoint configuration word, 4 slots, written by DBM init."
+  - name: DBM_CFG_100
+    offset: 0xF8100
+    size: 32
+    access: rw
+    confidence: high
+    dim: 4
+    dimIncrement: 0x8
+    evidence: "snps_dcd_ops_dbm_init writes *(u32*)(0x01af8100 + n*8) (8-byte stride, unlike the 0x80 block)"
+    description: "DBM per-endpoint configuration, 4 slots with an 8-byte stride.  Pair of DBM_CFG_080; the second word of each slot is not written here."
+  - name: DBM_CFG_200
+    offset: 0xF8200
+    size: 32
+    access: rw
+    confidence: high
+    dim: 2
+    dimIncrement: 0x4
+    evidence: "snps_dcd_ops_dbm_init: *0x01af8200 |= 0xf and *(0x01af8204) |= 0xf"
+    description: "DBM enable/config pair: bits 3:0 are set in both words when the DBM is initialised."
+  - name: DBM_RESET
+    offset: 0xF820C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_dbm_reset: *0x01af820c |= 0x80000000; delay 1 s; &= 0x7fffffff; then polls the register until it reads 0"
+    description: "DBM reset: bit 31 is set, the driver waits 1 s, clears it, and then busy-polls the whole register until it reads 0 (it traps if that takes more than 100 iterations)."
+  - name: DBM_CFG_210
+    offset: 0xF8210
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_ops_set_address_state: *(u32*)(0x01af8000 + 0x210) |= 1 when the negotiated speed is 4, else &= ~1"
+    description: "Bit 0 follows 'negotiated speed == 4' (superspeed), i.e. some SS-only enable; no other bit is touched."
+  - name: DBM_EPCFG
+    offset: 0xF8260
+    size: 32
+    access: rw
+    confidence: high
+    dim: 3
+    dimIncrement: 0x4
+    evidence: "maybe_dcd_snps_latch_ep_params: p[0] = desc_ptr, p[1] = 0, p[2] = fifo_size at 0x01af8260/64/68"
+    description: "Latched endpoint parameters: transfer descriptor pointer, a zero word, and the FIFO size.  Written as a 3-word group right before the endpoint command that uses them."
+  - name: DBM_EPXFER
+    offset: 0xF8298
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "snps_dcd_prepare_trb_for_infinite_transfer_mode and snps_dcd_ops_abort_ep read-modify-write 0x01af8298 (literal @0x81520da8 / 0x81537c3c)"
+    description: "Transfer/abort control used for infinite (circular) transfers and endpoint abort; field layout not recovered."

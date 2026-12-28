@@ -1,0 +1,30 @@
+peripheral: O_TX_WMORE_TS_TRIF
+core: mss
+base: 0xEC38A200
+size: 0x00000400
+group: rf
+description: >
+  TX observation / watermark trace window.  Despite the name, what the firmware
+  actually does here is a 23-word block write: the uplink TX configuration block
+  (the RAM array at ul_tx_regs[0x3c] downwards) is copied descending into
+  0xEC38A300..0xEC38A358 on every UL subframe, from two independent call sites.
+  So this page is a write-only mirror of the UL TX config, not a readback
+  register.  No read of this page exists anywhere in either image.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 37: O_TX_WMORE_TS_TRIF +0x38a200 size 0x400 -> VA 0xEC38A200"
+  - "tagged_output/..._qdsp/lte_ml1_ulm_rfmgr_if.c:855-866: mmio_dst = &UNK_ec38a358, reg_src = ul_tx_regs + 0x3c, 0x17 iterations, `*mmio_dst = *reg_src`, both pointers decremented"
+  - "tagged_output/..._qdsp/rflm_tick.c:1623: copy_words_descending(tmp + 0xf0, 0, &UNK_ec38a358, 0x17) — signature is (src_end, start_index, dst_end, total_words), so the MMIO address is the destination"
+registers:
+  - name: WMORE_SHADOW_100%s
+    offset: 0x100
+    size: 32
+    dim: 23
+    dimIncrement: 0x4
+    access: w
+    confidence: high
+    description: >
+      23-word UL TX configuration shadow, filled descending from +0x158 down to
+      +0x100 (the source is ul_tx_regs[0x3C] downwards, i.e. the same struct word
+      order, reversed).  Written per subframe by both the ML1 UL manager and the
+      RFLM tick handler.  Never read back.

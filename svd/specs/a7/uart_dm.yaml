@@ -1,0 +1,421 @@
+peripheral: UART0_DM
+core: a7
+base: 0x078AF000
+size: 0x00000200
+group: serial
+instances:
+  - name: UART0_DM
+    base: 0x078AF000
+    description: "BLSP1 UART_DM instance 0 (0x07880000 + 0x2f000)"
+  - name: UART1_DM
+    base: 0x078B0000
+    description: "BLSP1 UART_DM instance 1 (0x07880000 + 0x30000)"
+  - name: UART2_DM
+    base: 0x078B1000
+    description: "BLSP1 UART_DM instance 2 (0x07880000 + 0x31000)"
+  - name: UART3_DM
+    base: 0x078B2000
+    description: "BLSP1 UART_DM instance 3 (0x07880000 + 0x32000)"
+description: >
+  Qualcomm UART_DM ("Data Mover") serial port as instantiated in BLSP1.  The
+  block is 0x200 bytes and identical in all four instances (the DAL sub-region
+  sizes are all 0x200).  Register names and offsets come from the vendor HWIO
+  address list for this exact block (msm8909 `hwio.cmm`, whose absolute
+  addresses coincide with this DAL sub-region), so the offsets are observed
+  facts; the bit layout of most registers is the UART_DM IP-family layout and is
+  NOT re-derived from this image.  Three address groups exist: the legacy
+  aliases at 0x008 / 0x010 / 0x014 (named `CSR_SR_DEPRECATED`,
+  `CR_MISR_DEPRECATED`, `IMR_ISR_DEPRECATED` by the vendor table) and the
+  current registers at 0x0A0..0x0B4; the current set is what is modelled here.
+  The data-mover path is DMRX/NO_CHARS_FOR_TX/BADR/DMEN plus the BLSP BAM pipes
+  (see blsp_bam.yaml).  The same IP appears twice inside the modem subsystem
+  (MSS_UIM0_UART_DM 0x4190000 / DSP 0xEC190000, MSS_CXM_UART_DM 0x41a0000 /
+  DSP 0xEC1A0000), so a driver written here is reusable from the DSP side.
+  Note: this block has no RDST or DMACR register (those belong to the later
+  GENI/QUP-UART generation); the vendor table for this block ends at UIM_*.
+confidence: high
+evidence:
+  - "svd/maps.json a7 entry 'BLSP1_BLSP' (DAL BaseMap @0x816478c0) phys 0x07880000 size 0x39000; sub-regions: UART0_DM +0x2f000, UART1_DM +0x30000, UART2_DM +0x31000, UART3_DM +0x32000 (each size 0x200)"
+  - "Register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 2577-2663: HWIO_BLSP1_BLSP_UART0_UART_DM_MR1_ADDR A:0x78af000, MR2 0x78af004, CSR_SR_DEPRECATED 0x78af008, CR_MISR_DEPRECATED 0x78af010, IMR_ISR_DEPRECATED 0x78af014, IPR 0x78af018 … CSR 0x78af0a0, SR 0x78af0a4, CR 0x78af0a8, MISR 0x78af0ac, IMR 0x78af0b0, ISR 0x78af0b4 … HW_VERSION 0x78af0d8, GENERICS 0x78af0dc, TF 0x78af100 (16 words) … RF 0x78af140 (16 words) … UIM_IRQ_IMR_CLR 0x78af1a0 — same block, same base, vendor-generated address list"
+  - "UART1 block in the same table (lines 2664-2750) is offset-for-offset identical to UART0; UART2/UART3 are the same IP at the next two DAL pages (not listed in the msm8909 table, which only instantiates two BLSP1 UARTs)"
+  - "Runtime: reports/live/ramdump_20261126/DDRCS0.BIN @0x81f4dcf8..0x81f4dd30 (DAL device-config window records {start,end,index}): {0x078af000,0x078b0000}=UART0, {0x078b0000,0x078b1000}=UART1, {0x078b1000,0x078b2000}=UART2, {0x078b2000,0x078b3000}=UART3, then {0x078b5000,0x078b6000}..=QUP0..3; a mapped instance context at 0x8189970c and 0x81899744 holds 0x078af000, i.e. hwio_get_va() is the identity on this core"
+  - "DSP view (qdsp6sw.elf MSS table @0x803383e8): MSS_UIM0_UART_DM +0x190000 size 0x1c0, MSS_CXM_UART_DM +0x1a0000 size 0x200; hwio.cmm HWIO_MSS_UIM0_UART_DM_MR1_ADDR A:0x4190000"
+  - "Field bit positions: UART_DM IP layout (MR1/MR2/SR/CR/IMR/ISR/DMEN as in every Qualcomm UART_DM generation). No UART_DM register access appears anywhere in tagged_output/ghidra_export_re_bg95_apps/*.c (the AP firmware gets its base from the DevCfg property 'UartBase' in qup_uart.c:100 and the HAL below that is not in the image), so no field is verified against this firmware: treat all bit positions as medium/low"
+interrupts_on: UART0_DM
+interrupts:
+  - name: UART0_DM_INTR
+    value: 87
+    confidence: medium
+    description: "'uart0_dm_intr' entry in the modem interrupt-name table (qdsp6sw_2.elf @0x801810a0); assumed to be the GIC SPI id"
+registers:
+  - name: MR1
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_MR1_ADDR A:0x78af000 (offset high); field bits from the UART_DM IP layout"
+    description: "Mode register 1: character framing (word length, parity). The stop-bit and loopback bits are not recovered — treat MR1 as 'write the standard 8N1 value, read back is meaningless'"
+    fields:
+      - name: WORD_LEN
+        bitOffset: 4
+        bitWidth: 2
+        description: "0=5, 1=6, 2=7, 3=8 data bits"
+      - name: PARITY_EN
+        bitOffset: 1
+        bitWidth: 1
+      - name: PARITY_EVEN
+        bitOffset: 0
+        bitWidth: 1
+  - name: MR2
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_MR2_ADDR A:0x78af004 (offset high); field bits from the UART_DM IP layout"
+    description: "Mode register 2: CTS/RTS auto flow control mode select"
+    fields:
+      - name: CTS_CTL
+        bitOffset: 0
+        bitWidth: 2
+        description: "Clear-to-send handshake mode"
+      - name: RFR_CTL
+        bitOffset: 2
+        bitWidth: 2
+        description: "Request-to-send / flow-control mode"
+  - name: IPR
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_IPR_ADDR A:0x78af018"
+    description: "Stale-interrupt / interrupt-programming register. Field layout not recovered (no access in this firmware) — held at reset value by the stock port"
+  - name: TFWR
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_TFWR_ADDR A:0x78af01c"
+    description: "TX FIFO watermark: the TX-ready interrupt (and TX DMA request) is raised when the TX FIFO level drops to this value"
+  - name: RFWR
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_RFWR_ADDR A:0x78af020"
+    description: "RX FIFO watermark: RX-ready interrupt / RX DMA request threshold"
+  - name: HCR
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_HCR_ADDR A:0x78af024"
+    description: "Hardware flow-control (RTS/CTS) hysteresis/threshold register. Field layout not recovered"
+  - name: DMRX
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_DMRX_ADDR A:0x78af034"
+    description: "RX data-mover max count: how many bytes the BAM pipe may move for the current RX descriptor. Written before arming the RX pipe"
+  - name: DMEN
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_DMEN_ADDR A:0x78af03c"
+    description: "Data-mover enable: selects which directions use the BAM/DMA request interface instead of the CPU FIFO interface. Bit split not recovered"
+  - name: NO_CHARS_FOR_TX
+    offset: 0x040
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_NO_CHARS_FOR_TX_ADDR A:0x78af040"
+    description: "Number of characters the TX data mover will move for the descriptor it is given (TX counterpart of DMRX)"
+  - name: BADR
+    offset: 0x044
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_BADR_ADDR A:0x78af044"
+    description: "TX buffer address used when the TX data mover is driven directly from a buffer address (legacy single-buffer DMA mode)"
+  - name: TESTSL
+    offset: 0x048
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_TESTSL_ADDR A:0x78af048"
+    description: "Test/loopback select. Production drivers leave it at reset"
+  - name: TXFS
+    offset: 0x04C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_TXFS_ADDR A:0x78af04c"
+    description: "TX FIFO state: one bit per TX FIFO slot telling whether that slot is occupied"
+  - name: RXFS
+    offset: 0x050
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_RXFS_ADDR A:0x78af050"
+    description: "RX FIFO state: one bit per RX FIFO slot telling whether that slot is occupied"
+  - name: MISR_MODE
+    offset: 0x060
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_MISR_MODE_ADDR A:0x78af060"
+    description: "MISR (multi-input signature register) mode select for the built-in BER/PRBS test path"
+  - name: MISR_RESET
+    offset: 0x064
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_MISR_RESET_ADDR A:0x78af064"
+    description: "MISR reset (self-clearing)"
+  - name: MISR_EXPORT
+    offset: 0x068
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_MISR_EXPORT_ADDR A:0x78af068"
+    description: "MISR export strobe"
+  - name: MISR_VAL
+    offset: 0x06C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_MISR_VAL_ADDR A:0x78af06c"
+    description: "MISR signature value"
+  - name: SIM_CFG
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_SIM_CFG_ADDR A:0x78af080"
+    description: "SIM/ISO-7816 interface configuration (this block can also drive a UIM port — see the UIM_* registers at 0x180)"
+  - name: CSR
+    offset: 0x0A0
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_CSR_ADDR A:0x78af0a0 (the 0x008 alias is marked CSR_SR_DEPRECATED)"
+    description: "Core control/status (write side of the CSR/SR pair): clock/sampling enables. Field layout not recovered — leave at reset"
+  - name: SR
+    offset: 0x0A4
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_SR_ADDR A:0x78af0a4 (the 0x008 alias is marked CSR_SR_DEPRECATED); field bits from the UART_DM IP layout"
+    description: "Status register (read side of the current pair). The stock driver polls TX_READY/TX_EMT before pushing a word into TF"
+    fields:
+      - name: RX_READY
+        bitOffset: 0
+        bitWidth: 1
+        description: "A character is available in the RX FIFO"
+      - name: TX_READY
+        bitOffset: 2
+        bitWidth: 1
+        description: "TX FIFO can accept a character"
+      - name: TX_EMT
+        bitOffset: 3
+        bitWidth: 1
+        description: "Transmitter FIFO and shift register empty"
+      - name: RX_FULL
+        bitOffset: 4
+        bitWidth: 1
+        description: "RX FIFO full (bit position medium: not re-derived from this image)"
+  - name: CR
+    offset: 0x0A8
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_CR_ADDR A:0x78af0a8 (the 0x010 alias is marked CR_MISR_DEPRECATED); field bits from the UART_DM IP layout"
+    description: "Command register (write-only): enable and self-clearing reset of the RX/TX paths. Must be written before TF/RF are usable"
+    fields:
+      - name: ENABLE_RX
+        bitOffset: 0
+        bitWidth: 1
+      - name: ENABLE_TX
+        bitOffset: 2
+        bitWidth: 1
+      - name: RESET_RX
+        bitOffset: 4
+        bitWidth: 1
+        description: "Self-clearing RX block reset"
+      - name: RESET_TX
+        bitOffset: 6
+        bitWidth: 1
+        description: "Self-clearing TX block reset"
+  - name: MISR
+    offset: 0x0AC
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_MISR_ADDR A:0x78af0ac (the 0x010 alias is marked CR_MISR_DEPRECATED)"
+    description: "MISR status (read side of the CR/MISR address pair)"
+  - name: IMR
+    offset: 0x0B0
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_IMR_ADDR A:0x78af0b0 (the 0x014 alias is marked IMR_ISR_DEPRECATED)"
+    description: "Interrupt mask register: one bit per ISR source; 1 = masked on this IP. Write side of the IMR/ISR pair"
+  - name: ISR
+    offset: 0x0B4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_ISR_ADDR A:0x78af0b4 (the 0x014 alias is marked IMR_ISR_DEPRECATED)"
+    description: "Interrupt status, bit-for-bit with IMR; write 1 to clear the served sources"
+  - name: IRDA
+    offset: 0x0B8
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_IRDA_ADDR A:0x78af0b8"
+    description: "IrDA (SIR) mode control"
+  - name: RX_TOTAL_SNAP
+    offset: 0x0BC
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_RX_TOTAL_SNAP_ADDR A:0x78af0bc (the 0x038 alias is marked IRDA_RX_TOTAL_SNAP_DEPRECATED)"
+    description: "Snapshotted count of characters received in the current RX transaction (data-mover bookkeeping)"
+  - name: WWT_TIMEOUT
+    offset: 0x0C0
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_WWT_TIMEOUT_ADDR A:0x78af0c0"
+    description: "Wake-up/watchdog timeout used by the data mover when a transfer stalls"
+  - name: CLK_CTRL
+    offset: 0x0C4
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_CLK_CTRL_ADDR A:0x78af0c4"
+    description: "UART internal clock control (oversampling / divider select). The bus clock itself comes from GCC and is owned by the RPM, not by this block"
+  - name: BCR
+    offset: 0x0C8
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_BCR_ADDR A:0x78af0c8"
+    description: "Bit-clock-rate register: the RX oversampling divisor; must be consistent with CLK_CTRL for the chosen baud rate"
+  - name: RX_TRANS_CTRL
+    offset: 0x0CC
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_RX_TRANS_CTRL_ADDR A:0x78af0cc"
+    description: "RX transaction control for the data-mover path (stale-timeout / packing selects)"
+  - name: DMRX_DBG
+    offset: 0x0D0
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_DMRX_DBG_ADDR A:0x78af0d0"
+    description: "Debug view of the RX data-mover counter"
+  - name: FSM_STATUS
+    offset: 0x0D4
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_FSM_STATUS_ADDR A:0x78af0d4"
+    description: "RX/TX state-machine status (debug)"
+  - name: HW_VERSION
+    offset: 0x0D8
+    size: 32
+    access: r
+    confidence: high
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_HW_VERSION_ADDR A:0x78af0d8 — reading it is the reliable way to prove which UART_DM generation this die carries"
+    description: "Hardware version of the UART_DM core. Read it first on bring-up; the field layout above is version-dependent"
+  - name: GENERICS
+    offset: 0x0DC
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_GENERICS_ADDR A:0x78af0dc"
+    description: "Generic/spare control bits (IP integration hooks)"
+  - name: TF
+    offset: 0x100
+    size: 32
+    access: w
+    dim: 16
+    dimIncrement: 4
+    confidence: high
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_TF_ADDR A:0x78af100 .. TF_16 0x78af13c — 16 consecutive 32-bit TX FIFO slots (the 0x070..0x07c aliases are marked TF_RF_DEPRECATED)"
+    description: "TX FIFO: write one word per character (16-slot FIFO in this generation). Poll SR.TX_READY first; the register file is write-only"
+  - name: RF
+    offset: 0x140
+    size: 32
+    access: r
+    dim: 16
+    dimIncrement: 4
+    confidence: high
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_RF_ADDR A:0x78af140 .. RF_16 0x78af17c — 16 consecutive 32-bit RX FIFO slots"
+    description: "RX FIFO: read one word per character. Poll SR.RX_READY first; reading an empty FIFO is undefined"
+  - name: UIM_CFG
+    offset: 0x180
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_CFG_ADDR A:0x78af180"
+    description: "UIM (SIM card) interface configuration — present because the same UART_DM core is used as MSS_UIM0/1/2 in the modem subsystem. Unused for plain serial"
+  - name: UIM_CMD
+    offset: 0x184
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_CMD_ADDR A:0x78af184"
+    description: "UIM command (activate/deactivate/data direction)"
+  - name: UIM_IO_STATUS
+    offset: 0x188
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_IO_STATUS_ADDR A:0x78af188"
+    description: "UIM pin/IO status"
+  - name: UIM_IRQ_ISR
+    offset: 0x18C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_IRQ_ISR_ADDR A:0x78af18c"
+    description: "UIM interrupt status"
+  - name: UIM_IRQ_MISR
+    offset: 0x190
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_IRQ_MISR_ADDR A:0x78af190"
+    description: "UIM masked interrupt status"
+  - name: UIM_IRQ_CLR
+    offset: 0x194
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_IRQ_CLR_ADDR A:0x78af194"
+    description: "UIM interrupt clear (write 1 to clear)"
+  - name: UIM_IRQ_IMR
+    offset: 0x198
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_IRQ_IMR_ADDR A:0x78af198"
+    description: "UIM interrupt mask"
+  - name: UIM_IRQ_IMR_SET
+    offset: 0x19C
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_IRQ_IMR_SET_ADDR A:0x78af19c"
+    description: "Atomic set of UIM interrupt mask bits (no read-modify-write needed)"
+  - name: UIM_IRQ_IMR_CLR
+    offset: 0x1A0
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "hwio.cmm: HWIO_BLSP1_BLSP_UART0_UART_DM_UIM_IRQ_IMR_CLR_ADDR A:0x78af1a0"
+    description: "Atomic clear of UIM interrupt mask bits"

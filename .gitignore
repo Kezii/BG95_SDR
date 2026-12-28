@@ -1,0 +1,25 @@
+# Rust / Cargo build outputs
+target/
+**/*.rs.bk
+
+# CMake / SoapySDR / EDL stub build outputs
+soapy_bg95_usb/build/
+dsp/edl_stub/build/
+
+# Packaged firmware binaries & Arch package build artifacts
+packaging/out/
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar.*
+
+# Python bytecode
+**/__pycache__/
+*.py[cod]
+
+# Local device NAND backups, proprietary vendor blobs & personal notes
+nand_backup_*/
+*.mbn
+*.bin
+!packaging/selftest/
+prog_firehose_*.elf
+STATUS_AND_RECOVERY.md

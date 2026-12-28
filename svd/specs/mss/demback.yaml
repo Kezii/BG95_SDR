@@ -1,0 +1,51 @@
+peripheral: DEMBACK_COMMON
+core: mss
+base: 0xEC340000
+size: 0x00000100
+group: rf
+description: >
+  Demodulator back-end common registers.  One offset is proven by literal MMIO:
+  +0x04 is loaded (32-bit) and reduced to its low nibble in an unattributed
+  routine of qdsp6sw.elf.  That single access is the only MMIO the demodulator
+  back-end receives from either PD — the rest of DEMBACK (bridge, LTE demod,
+  CCHP radio window, sample buffers, scheduler trace interface) is accessed only
+  through DMA, so it is modelled without registers in demback_blocks.yaml.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entries 48..56: DEMBACK_TOP +0x340000 (0x20000), DEMBACK_COMMON +0x340000 (0x100), DEMBACK_BRDG +0x340100 (0x100), LTE_DEMBACK +0x341000 (0x50), CCHP_TOP_RIF_MMAP +0x342000 (0x2c), DB_BUF +0x344000 (0x4000), LTE_DEMBACK_SCH_TRIF +0x349000 (0x300)"
+  - "apps.elf DAL BaseMap entry 38 'MSS_TOP' sub-region list carries identical offsets"
+  - "instruction 0x8009DE20 `immext #0xec340000` + 0x8009DE24 `memw R2, (##0xec340004)` followed by `and R22,R2,#0xf` — a 32-bit load, xref to 0xec340004 from 0x8009de24"
+interrupts:
+  - name: DEMBACK_SCH_DESCR_DONE
+    value: 179
+    confidence: medium
+    description: "'demback_sch_descr_done_evt' in the modem interrupt table @0x801810a0"
+  - name: DEMBACK_SCH_DEINT_DONE
+    value: 180
+    confidence: medium
+    description: "'demback_sch_deint_done_irq' in the same table"
+  - name: DEMBACK_CCHP_ENGINE_DONE
+    value: 181
+    confidence: medium
+    description: "'demback_cchp_engine_done_evt' in the same table"
+registers:
+  - name: DB_COMMON_004
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: high
+    evidence: >
+      qdsp6sw.elf instruction pair 0x8009DE20 `immext #0xec340000` / 0x8009DE24
+      `memw R2, (##0xec340004)`, immediately followed by `and R22,R2,#0xf`.  Ghidra
+      reports a READ reference at 0xec340004 from 0x8009de24.  The containing
+      routine was not recovered as a function by the decompiler, so the access is
+      not attributed to any named driver.
+    description: >
+      Status/argument word of the demod back-end, of which only bits 3:0 are
+      consumed.  Single access, so only address and width are proven; the meaning
+      of the nibble is unknown.
+    fields:
+      - name: FIELD_3_0
+        bitOffset: 0
+        bitWidth: 4
+        description: "Only bits 3:0 are used (mask 0xf); semantics unknown"

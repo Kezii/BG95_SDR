@@ -1,0 +1,128 @@
+peripheral: QTMR_F0_V2
+core: a7
+base: 0x0B022000
+size: 0x00001000
+group: timer
+description: >
+  APCS_F0_QTMR_V2 — the second QTimer page of frame 0, using the "V2" register
+  set: identical to the V1 page (qtmr.yaml) except that CNTPL0ACR (+0x14) and
+  CNTVOFF_LO/HI (+0x18/+0x1C) are not implemented, so the physical and virtual
+  counters of this page are not offset by a writable CNTVOFF. It is an
+  independent 4 KB timer page at its own address, not an alias of
+  0xB021000 — both pages have their own counters, compare registers and
+  VERSION register.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-region APCS_F0_QTMR_V2 +0x22000 size 0x1000 (maps.json a7.regions['A7SS'])"
+  - "Register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, HWIO_APCS_F0_QTMR_V2_* @0xb022000 (CNTPCT_LO) … @0xb022fd0 (VERSION); the V2 list omits CNTPL0ACR and CNTVOFF, which is why this page is a separate spec file (the generator shares one register list across instances)"
+registers:
+  - name: CNTPCT_LO
+    offset: 0x000
+    size: 32
+    access: r
+    confidence: medium
+    description: "Physical counter, low 32 bits."
+  - name: CNTPCT_HI
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: medium
+    description: "Physical counter, high 32 bits."
+  - name: CNTVCT_LO
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: medium
+    description: "Virtual counter, low 32 bits (no writable CNTVOFF on this page)."
+  - name: CNTVCT_HI
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: medium
+    description: "Virtual counter, high 32 bits."
+  - name: CNTFRQ
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Counter frequency in Hz (19.2 MHz expected, as on frame 0 V1; not read on this page in this image)."
+  - name: CNTP_CVAL_LO
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer compare value, low 32 bits."
+  - name: CNTP_CVAL_HI
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer compare value, high 32 bits."
+  - name: CNTP_TVAL
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer value / reload value (the CNTP_LOAD equivalent)."
+  - name: CNTP_CTL
+    offset: 0x02C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer control/status (architectural ENABLE/IMASK/ISTATUS bit assignment)."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the physical timer."
+      - name: IMASK
+        bitOffset: 1
+        bitWidth: 1
+        description: "Mask the timer interrupt."
+      - name: ISTATUS
+        bitOffset: 2
+        bitWidth: 1
+        description: "Timer condition met (read-only)."
+  - name: CNTV_CVAL_LO
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer compare value, low 32 bits."
+  - name: CNTV_CVAL_HI
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer compare value, high 32 bits."
+  - name: CNTV_TVAL
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer value / reload value."
+  - name: CNTV_CTL
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer control/status (architectural ENABLE/IMASK/ISTATUS bit assignment)."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the virtual timer."
+      - name: IMASK
+        bitOffset: 1
+        bitWidth: 1
+        description: "Mask the virtual timer interrupt."
+      - name: ISTATUS
+        bitOffset: 2
+        bitWidth: 1
+        description: "Virtual timer condition met (read-only)."
+  - name: VERSION
+    offset: 0xFD0
+    size: 32
+    access: r
+    confidence: medium
+    description: "QTimer frame IP version (hwio.cmm: HWIO_APCS_F0_QTMR_V2_VERSION @0xb022fd0)."

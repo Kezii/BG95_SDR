@@ -1,0 +1,35 @@
+peripheral: MSS_CRYPTO_BAM
+core: mss
+base: 0xEC1C4000
+size: 0x00024000
+group: crypto
+description: >
+  Modem Crypto Engine BAM-NDP DMA engine at PA 0x041C4000 (DSP VA 0xEC1C4000,
+  size 0x24000). Split from crypto.yaml so MSS_CRYPTO (0xEC1FA000) carries the
+  exact CE register file without colliding with the BAM register layout.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_CRYPTO_BAM +0x1c4000 (0x24000)"
+  - "sim/dsp/qemu/dev/mdm9205_crypto_bam.h: BAM pipe descriptor rings feeding MSS_CE"
+registers:
+  - name: BAM_CTRL
+    offset: 0x0000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "Qualcomm BAM-NDP control register (+0x0000)"
+    description: "BAM global control (bit 0 SW_RST, bit 1 BAM_EN)."
+  - name: BAM_REVISION
+    offset: 0x0004
+    size: 32
+    access: r
+    confidence: high
+    evidence: "Qualcomm BAM-NDP revision register (+0x0004)"
+    description: "BAM hardware revision."
+  - name: BAM_NUM_PIPES
+    offset: 0x000C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "Qualcomm BAM-NDP pipe count register (+0x000C)"
+    description: "Number of BAM DMA pipes."

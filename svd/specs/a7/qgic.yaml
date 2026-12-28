@@ -1,0 +1,1401 @@
+peripheral: QGIC2
+core: a7
+base: 0x0B000000
+size: 0x00006000
+group: interrupt
+description: >
+  APCS QGIC2, the Cortex-A7 GIC-400 ("qgic2" in Qualcomm's device trees). The DAL
+  sub-region APCS_QGIC2 is a 0x6000 window at the base of A7SS. Layout as proven by
+  this firmware: distributor (GICD) at +0x0000, CPU interface (GICC) at +0x2000,
+  GICC_DIR page at +0x3000, virtual-interface control (GICH) at +0x4000, virtual CPU
+  interface (GICV) at +0x5000. Note that the distributor is at +0x0000, NOT at the
+  +0x1000 of the generic GIC-400 TRM page layout: apps.elf's ARM IRQ entry reads
+  GICC_IAR from 0x0B00200C but disables/re-enables the source through GICD_ICENABLER
+  = 0x0B000180 and GICD_ISENABLER = 0x0B000100, i.e. the distributor block starts at
+  0x0B000000, and GICD_IGROUPR = 0x0B000080 appears in the APSS register table at
+  apps.elf 0x8165201c. The window size (0x6000 = six 4 KB pages) then fits
+  GICD/GICC/GICC_DIR/GICH/GICV exactly; a GICV_DIR page would land at 0x0B006000,
+  outside the mapped region, so it is not modelled. The 0x0B001000 page is listed by
+  both tz.elf (0x81f4b57c: 0x0B000000, 0x0B002000, 0x0B001000, 0x0B004000) and
+  sbl1_main.elf/firehose.elf (0x8611694 / 0x860ee70) next to the GIC bases but no register in it is
+  ever accessed; it is left out rather than guessed at (most likely a secure/non-secure
+  alias of the distributor). Register offsets inside each block are the architectural
+  GIC-400 ones; bitfields are from the GIC-400/GICv2 architecture (Medium
+  confidence only where noted). Interrupt ids below come from the A7's own
+  DAL INTERRUPT_CONFIG_DATA table, not from the DSP's 153-entry table - see the
+  interrupts evidence, the two tables disagree and only the A7 one is in GIC id form
+  (the DSP table even lists the three QTimer IRQs as ids 2/3/4, which are SGIs, so it
+  is a QuRT/Q6 numbering, not a GIC SPI map).
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 'A7SS' phys 0x0b000000 size 0x200000; sub-region APCS_QGIC2 +0x0 offset size 0x6000 (maps.json, table @0x81647924)"
+  - "apps.elf IRQ entry 0x8157d724: IAR 0x0b00200c, GICD_ICENABLER 0x0b000180, GICC_EOIR 0x0b002010, GICD_ISENABLER 0x0b000100 (literal pool 0x8157d7b4)"
+  - "apps.elf rodata 0x8165201c: 0x0b000080 = GICD_IGROUPR, inside the APSS region/attribute table"
+  - "tz.elf 0x81f4b57c and sbl1_main.elf 0x8611694: page list {0x0b000000, 0x0b002000, 0x0b001000, 0x0b004000} = GICD, GICC, (unused page), GICH"
+  - "interrupt ids: apps.elf rodata 0x81645d08..0x81646247, 112 ascending 12-byte {u32 id, u32 flags=0xa0, char* name} triplets terminated by 0x7fffffff - the exact shape DALInterruptController.c walks (piVar4[i*3], byte at +4, name at +8) after reading the 'INTERRUPT_CONFIG_DATA' property of param set 0x2000004 (strings at apps.elf 0x815451c8, 0x815adfb6); 0xa0 is the value the driver writes into every entry as its default (DALInterruptController.c:153)"
+  - "GIC-400 architecture (ARM DDI 0478): register offsets, bitfields, GICH/GICV layout"
+
+registers:
+  - name: GICD_CTLR
+    offset: 0x0000
+    access: rw
+    confidence: high
+    description: "Distributor control. Bit0/bit1 are EnableGrp0/EnableGrp1 in the secure view and EnableGrp1/EnableGrp1A in the non-secure view of the same register."
+    evidence: "architectural GICD offset 0x000; distributor base 0x0B000000 proven by the ISENABLER/ICENABLER accesses at 0x0B000100/0x0B000180"
+    fields:
+      - name: EnableGrp0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable forwarding of Group 0 interrupts (secure view) / EnableGrp1 in the non-secure view"
+      - name: EnableGrp1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Enable forwarding of Group 1 interrupts (secure view) / EnableGrp1A in the non-secure view"
+  - name: GICD_TYPER
+    offset: 0x0004
+    access: r
+    confidence: high
+    description: "Distributor type: number of implemented interrupt lines, CPU targets, whether the security extensions and the LPIs/message-based SPIs exist. Not read anywhere in the images, so ITLinesNumber is unknown (the build's own interrupt table reaches id 281, so ITLinesNumber >= 8 (288 ids))."
+    evidence: "architectural GICD offset 0x004 (value not recoverable statically)"
+    fields:
+      - name: ITLinesNumber
+        bitOffset: 0
+        bitWidth: 5
+        description: "Number of 32-interrupt groups minus 1: implemented ids = 32*(n+1)"
+      - name: CPUNumber
+        bitOffset: 5
+        bitWidth: 3
+        description: "Number of CPU targets minus 1"
+      - name: SecurityExtn
+        bitOffset: 10
+        bitWidth: 1
+        description: "1 = the GIC implements the security extensions (GICD_IGROUPR/NSACR present)"
+      - name: LSPI
+        bitOffset: 11
+        bitWidth: 1
+        description: "1 = the GIC supports SETSPI_NSR/CLRSPI_NSR message-based SPIs"
+  - name: GICD_IIDR
+    offset: 0x0008
+    access: r
+    confidence: high
+    description: "Distributor implementer/product identification."
+    evidence: "architectural GICD offset 0x008"
+    fields:
+      - name: ProductID
+        bitOffset: 0
+        bitWidth: 8
+        description: "Implementation-defined product identifier"
+      - name: Version
+        bitOffset: 8
+        bitWidth: 4
+        description: "Implementation-defined version"
+      - name: Implementer
+        bitOffset: 12
+        bitWidth: 12
+        description: "JEP106 implementer code (0x43B = ARM)"
+      - name: Revision
+        bitOffset: 24
+        bitWidth: 8
+        description: "Implementation-defined revision"
+  - name: GICD_IGROUPR
+    offset: 0x0080
+    dim: 32
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Interrupt group: one bit per interrupt, 1 = Group 1 (non-secure), 0 = Group 0."
+    evidence: "offset 0x080 seen as an absolute address (0x0B000080) in the APSS region table at apps.elf 0x8165201c"
+    fields:
+      - name: IRQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit n of word k is interrupt id k*32+n; the whole array covers ids 0..1023"
+  - name: GICD_ISENABLER
+    offset: 0x0100
+    dim: 32
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Set-enable: write 1 to bit n to enable interrupt id k*32+n; reading returns the enable state. This is the register the A7 IRQ entry re-enables the source in after EOIR."
+    evidence: "absolute 0x0B000100 in the literal pool at apps.elf 0x8157d7c0, used by the IRQ entry 0x8157d77c-0x8157d790 as ISENABLER[(id>>5)] = 1<<(id&31)"
+    fields:
+      - name: IRQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit n of word k is interrupt id k*32+n; the whole array covers ids 0..1023"
+  - name: GICD_ICENABLER
+    offset: 0x0180
+    dim: 32
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Clear-enable: write 1 to bit n to disable interrupt id k*32+n."
+    evidence: "absolute 0x0B000180 in the literal pool at apps.elf 0x8157d7b8, used by the IRQ entry 0x8157d738-0x8157d758 to mask the source before dispatch"
+    fields:
+      - name: IRQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit n of word k is interrupt id k*32+n; the whole array covers ids 0..1023"
+  - name: GICD_ISPENDR
+    offset: 0x0200
+    dim: 32
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Set-pending: write 1 to force interrupt id k*32+n pending; reading gives the raw pending state. A live dump of this register is the one-shot way to settle the SPI assignment."
+    evidence: "architectural GICD offset; the DAL interrupt controller keeps its pending bitmap at the same 0x200 stride from its register base (DALInterruptController.c set_irq_pending_bit/is_interrupt_pending)"
+    fields:
+      - name: IRQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit n of word k is interrupt id k*32+n; the whole array covers ids 0..1023"
+  - name: GICD_ICPENDR
+    offset: 0x0280
+    dim: 32
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Clear-pending: write 1 to remove the pending state of interrupt id k*32+n."
+    evidence: "architectural GICD offset; mirrored by the DAL controller 0x280 mask array (DALInterruptController.c maybe_init_all_0x280_enable_masks)"
+    fields:
+      - name: IRQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit n of word k is interrupt id k*32+n; the whole array covers ids 0..1023"
+  - name: GICD_ISACTIVER
+    offset: 0x0300
+    dim: 32
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Set-active: write 1 to mark interrupt id k*32+n active."
+    evidence: "architectural GICD offset 0x300 (the TZ image 0x81f11f9c hit for 0x0B000300 was a misaligned read inside a Thumb-2 instruction, not an access)"
+    fields:
+      - name: IRQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit n of word k is interrupt id k*32+n; the whole array covers ids 0..1023"
+  - name: GICD_ICACTIVER
+    offset: 0x0380
+    dim: 32
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Clear-active: write 1 to mark interrupt id k*32+n inactive."
+    evidence: "architectural GICD offset"
+    fields:
+      - name: IRQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit n of word k is interrupt id k*32+n; the whole array covers ids 0..1023"
+  - name: GICD_IPRIORITYR
+    offset: 0x0400
+    dim: 256
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Byte-per-interrupt priority, 0 = highest. Id = k*4 + byte index; only the upper bits are implemented (GICD_TYPER is not readable statically). 256 words cover ids 0..1023."
+    evidence: "architectural GICD offset 0x400; the DAL controller also keeps its 0xc00 trigger/priority byte array in this shape"
+    fields:
+      - name: Priority
+        bitOffset: 0
+        bitWidth: 8
+        description: "Priority of the interrupt in byte (k*4) of the word"
+  - name: GICD_ITARGETSR
+    offset: 0x0800
+    dim: 256
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Byte-per-interrupt CPU target mask. On this single-cluster A7 only bit0 (CPU0) is meaningful; ids 0..31 are read-only zero (banked per CPU)."
+    evidence: "architectural GICD offset 0x800"
+    fields:
+      - name: CPUTargets
+        bitOffset: 0
+        bitWidth: 8
+        description: "One bit per CPU target; bit0 = CPU0"
+  - name: GICD_ICFGR
+    offset: 0x0C00
+    dim: 64
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Configuration: 2 bits per interrupt (16 per word), bit[2n] = 0 level-sensitive / 1 edge-triggered, bit[2n+1] reserved. Ids 0..31 are fixed (SGIs are edge, PPIs are implementation-defined and read-only)."
+    evidence: "architectural GICD offset 0xC00; the DAL controller keeps the same 2-bit-per-IRQ layout at 0xC00 (DALInterruptController.c maybe_gpp_set_pin_cfg_bit / maybe_check_ctrl_status_bit1)"
+    fields:
+      - name: Int_config
+        bitOffset: 0
+        bitWidth: 2
+        description: "Trigger type of interrupt id (k*16 + field index)"
+        values:
+          - name: LEVEL
+            value: 0
+            description: "Level-sensitive"
+          - name: EDGE
+            value: 1
+            description: "Edge-triggered"
+  - name: GICD_SGIR
+    offset: 0x0F00
+    access: wo
+    confidence: high
+    description: "Software generated interrupt (SGI) request. Writing this raises an SGI on the listed CPUs. Not used by the images (no 0x0B000F00 access was found; the 0x0B000F00 hit at apps.elf 0x816... is data)."
+    evidence: "architectural GICD offset 0xF00"
+    fields:
+      - name: SGIINTID
+        bitOffset: 0
+        bitWidth: 4
+        description: "SGI number 0..15"
+      - name: NSATT
+        bitOffset: 15
+        bitWidth: 1
+        description: "0 = group determined by GICD_IGROUPR, 1 = Group 1"
+      - name: CPUTargetList
+        bitOffset: 16
+        bitWidth: 8
+        description: "One bit per target CPU"
+      - name: TargetListFilter
+        bitOffset: 24
+        bitWidth: 2
+        description: "0 = use CPUTargetList, 1 = all CPUs except self, 2 = self only"
+        values:
+          - name: LIST
+            value: 0
+            description: "CPUs listed in CPUTargetList"
+          - name: ALL_OTHERS
+            value: 1
+            description: "All CPUs except the requesting one"
+          - name: SELF
+            value: 2
+            description: "Only the requesting CPU"
+  - name: GICD_CPENDSGIR
+    offset: 0x0F10
+    dim: 4
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Clear-pending for SGIs: byte c of word k clears SGI n pending state on CPU (k*4+c)."
+    evidence: "architectural GICD offset 0xF10"
+    fields:
+      - name: SGI_pending
+        bitOffset: 0
+        bitWidth: 8
+        description: "One bit per SGI 0..7 for the corresponding CPU"
+  - name: GICD_SPENDSGIR
+    offset: 0x0F20
+    dim: 4
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: "Set-pending for SGIs: byte c of word k sets SGI n pending state on CPU (k*4+c)."
+    evidence: "architectural GICD offset 0xF20"
+    fields:
+      - name: SGI_pending
+        bitOffset: 0
+        bitWidth: 8
+        description: "One bit per SGI 0..7 for the corresponding CPU"
+  - name: GICC_CTLR
+    offset: 0x2000
+    access: rw
+    confidence: high
+    description: "CPU interface control. Bit0 EnableGrp0, bit1 EnableGrp1, bit2 AckCtl, bit3 FIQEn, bit4 CBPR, bit5 EOImode. With EOImode = 0 a write to GICC_EOIR both drops the priority and deactivates the interrupt, which is what the firmware relies on (it never touches GICC_DIR)."
+    evidence: "CPU interface base 0x0B002000 proven by GICC_IAR = 0x0B00200C in the IRQ entry; CTLR at +0x000 is architectural"
+    fields:
+      - name: EnableGrp0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable Group 0 (secure) interrupts on this CPU interface"
+      - name: EnableGrp1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Enable Group 1 interrupts on this CPU interface"
+      - name: AckCtl
+        bitOffset: 2
+        bitWidth: 1
+        description: "1 = GICC_IAR returns the group of the acknowledged interrupt in bit 13"
+      - name: FIQEn
+        bitOffset: 3
+        bitWidth: 1
+        description: "1 = Group 0 delivered as FIQ, 0 = as IRQ"
+      - name: CBPR
+        bitOffset: 4
+        bitWidth: 1
+        description: "Common binary point: 1 = GICC_BPR applies to both groups"
+      - name: EOImode
+        bitOffset: 5
+        bitWidth: 1
+        description: "1 = EOIR only drops priority, GICC_DIR must deactivate"
+        values:
+          - name: DROP_AND_DEACTIVATE
+            value: 0
+            description: "EOIR drops priority and deactivates"
+          - name: DROP_ONLY
+            value: 1
+            description: "EOIR drops priority only; GICC_DIR deactivates"
+  - name: GICC_PMR
+    offset: 0x2004
+    access: rw
+    confidence: high
+    description: "Priority mask: interrupts with a numerically lower priority value than this field are signalled to the CPU. 0x00 masks everything, 0xFF forwards all priorities."
+    evidence: "architectural GICC offset 0x004 (CPU interface base 0x0B002000)"
+    fields:
+      - name: Priority
+        bitOffset: 0
+        bitWidth: 8
+        description: "Priority threshold"
+  - name: GICC_BPR
+    offset: 0x2008
+    access: rw
+    confidence: high
+    description: "Binary point between the group priority and the subpriority fields of GICC_RPR; contributes to the preemption decision. 0 = no subpriority."
+    evidence: "architectural GICC offset 0x008"
+    fields:
+      - name: BinaryPoint
+        bitOffset: 0
+        bitWidth: 3
+        description: "Number of least-significant priority bits treated as subpriority"
+  - name: GICC_IAR
+    offset: 0x200C
+    access: r
+    confidence: high
+    description: "Interrupt acknowledge: reading it returns the highest-priority pending interrupt and marks it active. The A7 IRQ entry reads this as the very first thing (0x8157d724-0x8157d734) and masks the id with 0x3FF."
+    evidence: "absolute 0x0B00200C in the literal pool at apps.elf 0x8157d7b4, read at 0x8157d728 and split into id[9:0] / CPUID[12:10]"
+    fields:
+      - name: InterruptID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Acknowledged interrupt id (1020..1023 = spurious)"
+      - name: CPUID
+        bitOffset: 10
+        bitWidth: 3
+        description: "CPU that requested the interrupt"
+  - name: GICC_EOIR
+    offset: 0x2010
+    access: wo
+    confidence: high
+    description: "End of interrupt: write the value read from GICC_IAR to signal completion. The A7 IRQ entry writes id|CPUID<<10 here after running the handler (0x8157d774-0x8157d778)."
+    evidence: "absolute 0x0B002010 in the literal pool at apps.elf 0x8157d7bc, written at 0x8157d778"
+    fields:
+      - name: InterruptID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Id being completed (same value as returned by GICC_IAR)"
+      - name: CPUID
+        bitOffset: 10
+        bitWidth: 3
+        description: "CPU interface that acknowledged it"
+  - name: GICC_RPR
+    offset: 0x2014
+    access: r
+    confidence: high
+    description: "Running priority: the priority of the highest-priority active interrupt on this CPU interface; an interrupt preempts only if its priority is lower than this value."
+    evidence: "architectural GICC offset 0x014"
+    fields:
+      - name: Priority
+        bitOffset: 0
+        bitWidth: 8
+        description: "Current running priority"
+  - name: GICC_HPPIR
+    offset: 0x2018
+    access: r
+    confidence: high
+    description: "Highest priority pending interrupt (without acknowledging it). If an interrupt of sufficient priority is pending, reading GICC_IAR returns this id."
+    evidence: "architectural GICC offset 0x018"
+    fields:
+      - name: InterruptID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Highest priority pending id"
+      - name: CPUID
+        bitOffset: 10
+        bitWidth: 3
+        description: "CPU target of that interrupt"
+  - name: GICC_APR
+    offset: 0x201C
+    access: rw
+    confidence: high
+    description: "Active priority registers: one bit per priority level, set while an interrupt of that priority is active. Only APR0 (offsets 0x1C..0x1F for up to 32 priority levels) is modelled as one word."
+    evidence: "architectural GICC offset 0x01C"
+    fields:
+      - name: ActivePriority
+        bitOffset: 0
+        bitWidth: 32
+        description: "Bit p = an interrupt of priority p is active"
+  - name: GICC_IIDR
+    offset: 0x20FC
+    access: r
+    confidence: high
+    description: "CPU interface identification; ArchitectureVersion should read 2 (GICv2) on a GIC-400. Not read anywhere in the images."
+    evidence: "architectural GICC offset 0x0FC"
+    fields:
+      - name: ProductID
+        bitOffset: 0
+        bitWidth: 8
+        description: "Product identifier"
+      - name: ArchitectureVersion
+        bitOffset: 8
+        bitWidth: 4
+        description: "0x2 = GICv2"
+      - name: Implementer
+        bitOffset: 12
+        bitWidth: 12
+        description: "JEP106 implementer (0x43B = ARM)"
+      - name: Revision
+        bitOffset: 24
+        bitWidth: 8
+        description: "Revision"
+  - name: GICC_DIR
+    offset: 0x3000
+    access: wo
+    confidence: medium
+    description: "Deactivate interrupt. Only useful when GICC_CTLR.EOImode = 1; with the stock EOImode = 0 the firmware's GICC_EOIR write already deactivates, and no access to this page was found. Modelled because the GIC-400 defines it at GICC+0x1000, which lands at 0x0B003000 inside the 0x6000 window."
+    evidence: "architectural GIC-400 GICC_DIR = CPU interface + 0x1000; no 0x0B003xxx access in apps.elf/tz.elf/sbl1 (value inferred from the window size, not observed)"
+    fields:
+      - name: InterruptID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Id to deactivate"
+      - name: CPUID
+        bitOffset: 10
+        bitWidth: 3
+        description: "CPU interface that owns the active state"
+  - name: GICH_HCR
+    offset: 0x4000
+    access: rw
+    confidence: medium
+    description: "Hypervisor control: enables the virtual CPU interface and the maintenance interrupts. Required to use GICH_LR/GICV at all."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: En
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the virtual CPU interface"
+      - name: UIE
+        bitOffset: 1
+        bitWidth: 1
+        description: "Underflow maintenance interrupt enable"
+      - name: LRENPIE
+        bitOffset: 2
+        bitWidth: 1
+        description: "List register empty, no pending, interrupt enable"
+      - name: NPIE
+        bitOffset: 3
+        bitWidth: 1
+        description: "No pending interrupt enable"
+      - name: VGrp0EIE
+        bitOffset: 4
+        bitWidth: 1
+        description: "Group 0 enable maintenance interrupt"
+      - name: VGrp0DIE
+        bitOffset: 5
+        bitWidth: 1
+        description: "Group 0 disable maintenance interrupt"
+      - name: VGrp1EIE
+        bitOffset: 6
+        bitWidth: 1
+        description: "Group 1 enable maintenance interrupt"
+      - name: VGrp1DIE
+        bitOffset: 7
+        bitWidth: 1
+        description: "Group 1 disable maintenance interrupt"
+      - name: EOICount
+        bitOffset: 27
+        bitWidth: 5
+        description: "Number of EOIs expected before the EOI maintenance interrupt is raised"
+  - name: GICH_VTR
+    offset: 0x4004
+    access: r
+    confidence: medium
+    description: "Virtual interface type: how many list registers GICH_LRn implements."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: ListRegs
+        bitOffset: 0
+        bitWidth: 6
+        description: "Number of implemented list registers minus 1 (0x0F = 16 LRs)"
+      - name: PRIbits
+        bitOffset: 29
+        bitWidth: 3
+        description: "Number of implemented virtual priority bits minus 1"
+  - name: GICH_VMCR
+    offset: 0x4008
+    access: rw
+    confidence: medium
+    description: "Virtual machine control: the guest-visible copy of GICC_CTLR and GICC_PMR."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: VENG0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Guest Group 0 enable"
+      - name: VENG1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Guest Group 1 enable"
+      - name: VACKCTL
+        bitOffset: 2
+        bitWidth: 1
+        description: "Guest AckCtl"
+      - name: VFIQEn
+        bitOffset: 3
+        bitWidth: 1
+        description: "Guest FIQEn"
+      - name: VCBPR
+        bitOffset: 4
+        bitWidth: 1
+        description: "Guest CBPR"
+      - name: VEOIm
+        bitOffset: 9
+        bitWidth: 1
+        description: "Guest EOImode"
+      - name: VPMR
+        bitOffset: 24
+        bitWidth: 8
+        description: "Guest priority mask"
+  - name: GICH_MISR
+    offset: 0x4010
+    access: r
+    confidence: medium
+    description: "Maintenance interrupt status, one bit per maintenance event enabled in GICH_HCR."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: EOI
+        bitOffset: 0
+        bitWidth: 1
+        description: "EOI maintenance interrupt"
+      - name: U
+        bitOffset: 1
+        bitWidth: 1
+        description: "Underflow"
+      - name: LRENP
+        bitOffset: 2
+        bitWidth: 1
+        description: "List register empty, no pending"
+      - name: NP
+        bitOffset: 3
+        bitWidth: 1
+        description: "No pending"
+      - name: VGrp0E
+        bitOffset: 4
+        bitWidth: 1
+        description: "Group 0 enable"
+      - name: VGrp0D
+        bitOffset: 5
+        bitWidth: 1
+        description: "Group 0 disable"
+      - name: VGrp1E
+        bitOffset: 6
+        bitWidth: 1
+        description: "Group 1 enable"
+      - name: VGrp1D
+        bitOffset: 7
+        bitWidth: 1
+        description: "Group 1 disable"
+  - name: GICH_EISR0
+    offset: 0x4020
+    access: r
+    confidence: medium
+    description: "EOI status for list registers 0..31: bit n set when the guest wrote EOIR for the interrupt held in that list register."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: EOI
+        bitOffset: 0
+        bitWidth: 32
+        description: "One bit per list register"
+  - name: GICH_EISR1
+    offset: 0x4024
+    access: r
+    confidence: medium
+    description: "EOI status for list registers 32..63: bit n set when the guest wrote EOIR for the interrupt held in that list register."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: EOI
+        bitOffset: 0
+        bitWidth: 32
+        description: "One bit per list register"
+  - name: GICH_ELRSR0
+    offset: 0x4030
+    access: r
+    confidence: medium
+    description: "Empty list register status for list registers 0..31: bit n set when that list register holds no valid interrupt."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: Empty
+        bitOffset: 0
+        bitWidth: 32
+        description: "One bit per list register"
+  - name: GICH_ELRSR1
+    offset: 0x4034
+    access: r
+    confidence: medium
+    description: "Empty list register status for list registers 32..63: bit n set when that list register holds no valid interrupt."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: Empty
+        bitOffset: 0
+        bitWidth: 32
+        description: "One bit per list register"
+  - name: GICH_APR
+    offset: 0x40F0
+    access: rw
+    confidence: medium
+    description: "Active priority register of the virtual interface: same meaning as GICC_APR for the interrupts the hypervisor has injected."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: ActivePriority
+        bitOffset: 0
+        bitWidth: 32
+        description: "Bit p = a virtual interrupt of priority p is active"
+  - name: GICH_LR0
+    offset: 0x4100
+    dim: 16
+    dimIncrement: 0x4
+    access: rw
+    confidence: medium
+    description: "List registers 0..15: each entry describes one virtual interrupt (id, target CPU, priority, state). GICH_VTR.ListRegs says how many are implemented; 16 is the GIC-400 maximum."
+    evidence: "GIC-400 virtualization block: GICH page 0x0B004000 is listed as one of the four GIC pages in tz.elf 0x81f4b57c / sbl1_main.elf 0x8611694; the register layout inside it is the architectural GICv2 one and was not exercised by any image"
+    fields:
+      - name: VirtualID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Interrupt id presented to the guest"
+      - name: PhysicalID
+        bitOffset: 10
+        bitWidth: 10
+        description: "Physical interrupt id mapped to this LR (HW = 1)"
+      - name: CPUID
+        bitOffset: 20
+        bitWidth: 3
+        description: "CPU target for the virtual interrupt"
+      - name: Priority
+        bitOffset: 23
+        bitWidth: 5
+        description: "Virtual priority"
+      - name: State
+        bitOffset: 28
+        bitWidth: 2
+        description: "State of the virtual interrupt"
+        values:
+          - name: INVALID
+            value: 0
+            description: "No virtual interrupt"
+          - name: PENDING
+            value: 1
+            description: "Pending"
+          - name: ACTIVE
+            value: 2
+            description: "Active"
+          - name: ACTIVE_PENDING
+            value: 3
+            description: "Active and pending"
+      - name: Group
+        bitOffset: 30
+        bitWidth: 1
+        description: "0 = Group 0, 1 = Group 1"
+      - name: HW
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = the LR is a physical interrupt mapped to the guest"
+  - name: GICV_CTLR
+    offset: 0x5000
+    access: rw
+    confidence: medium
+    description: "Virtual CPU interface control, same encoding as GICC_CTLR but visible to the guest (the hypervisor writes GICH_VMCR, the guest sees the value here)."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: EnableGrp0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Guest Group 0 enable"
+      - name: EnableGrp1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Guest Group 1 enable"
+      - name: AckCtl
+        bitOffset: 2
+        bitWidth: 1
+        description: "Guest AckCtl"
+      - name: FIQEn
+        bitOffset: 3
+        bitWidth: 1
+        description: "Guest FIQEn"
+      - name: CBPR
+        bitOffset: 4
+        bitWidth: 1
+        description: "Guest CBPR"
+      - name: EOImode
+        bitOffset: 5
+        bitWidth: 1
+        description: "Guest EOImode"
+  - name: GICV_PMR
+    offset: 0x5004
+    access: rw
+    confidence: medium
+    description: "Virtual priority mask, mirrors GICH_VMCR.VPMR."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: Priority
+        bitOffset: 0
+        bitWidth: 8
+        description: "Guest priority threshold"
+  - name: GICV_BPR
+    offset: 0x5008
+    access: rw
+    confidence: medium
+    description: "Virtual binary point, mirrors GICH_VMCR.VCBPR."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: BinaryPoint
+        bitOffset: 0
+        bitWidth: 3
+        description: "Guest binary point"
+  - name: GICV_IAR
+    offset: 0x500C
+    access: r
+    confidence: medium
+    description: "Virtual acknowledge: returns the highest priority pending virtual interrupt and marks the corresponding list register active."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: InterruptID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Acknowledged virtual id (1023 = spurious)"
+      - name: CPUID
+        bitOffset: 10
+        bitWidth: 3
+        description: "CPU that acknowledged"
+  - name: GICV_EOIR
+    offset: 0x5010
+    access: wo
+    confidence: medium
+    description: "Virtual end of interrupt: drops the virtual priority and sets the matching bit in GICH_EISR."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: InterruptID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Virtual id being completed"
+      - name: CPUID
+        bitOffset: 10
+        bitWidth: 3
+        description: "Acknowledging CPU"
+  - name: GICV_RPR
+    offset: 0x5014
+    access: r
+    confidence: medium
+    description: "Virtual running priority."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: Priority
+        bitOffset: 0
+        bitWidth: 8
+        description: "Current virtual running priority"
+  - name: GICV_HPPIR
+    offset: 0x5018
+    access: r
+    confidence: medium
+    description: "Highest priority pending virtual interrupt."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: InterruptID
+        bitOffset: 0
+        bitWidth: 10
+        description: "Highest priority pending virtual id"
+      - name: CPUID
+        bitOffset: 10
+        bitWidth: 3
+        description: "CPU target"
+  - name: GICV_APR
+    offset: 0x501C
+    access: rw
+    confidence: medium
+    description: "Virtual active priority register."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: ActivePriority
+        bitOffset: 0
+        bitWidth: 32
+        description: "Bit p = a virtual interrupt of priority p is active"
+  - name: GICV_IIDR
+    offset: 0x50FC
+    access: r
+    confidence: medium
+    description: "Virtual CPU interface identification."
+    evidence: "GIC-400 virtualization block: GICV page 0x0B005000 inferred from the GIC-400 layout (GICV follows GICH) and from the 0x6000 window, which is exactly six 4 KB pages; no image ever accesses 0x0B005xxx, so this is the least certain part of the block. GICV_DIR (GICV+0x1000 = 0x0B006000) is outside the window"
+    fields:
+      - name: ProductID
+        bitOffset: 0
+        bitWidth: 8
+        description: "Product identifier"
+      - name: ArchitectureVersion
+        bitOffset: 8
+        bitWidth: 4
+        description: "0x2 = GICv2"
+      - name: Implementer
+        bitOffset: 12
+        bitWidth: 12
+        description: "JEP106 implementer"
+      - name: Revision
+        bitOffset: 24
+        bitWidth: 8
+        description: "Revision"
+interrupts:
+  - name: mss_a2_bam_irq
+    value: 61
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d08: {u32 61, u32 0xa0, char* 'mss_a2_bam_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "mss_a2_bam_irq (GIC id 61, APSS view; not present in the DSP 153-entry table)"
+  - name: nAXIERRIRQ_int
+    value: 62
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d14: {u32 62, u32 0xa0, char* 'nAXIERRIRQ_int'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "nAXIERRIRQ_int (GIC id 62, APSS view; not present in the DSP 153-entry table)"
+  - name: summary_irq_mdio
+    value: 64
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d20: {u32 64, u32 0xa0, char* 'summary_irq_mdio'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "summary_irq_mdio (GIC id 64, APSS view; not present in the DSP 153-entry table)"
+  - name: pka_core_irq_tz
+    value: 65
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d2c: {u32 65, u32 0xa0, char* 'pka_core_irq_tz'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "pka_core_irq_tz (GIC id 65, APSS view; not present in the DSP 153-entry table)"
+  - name: pka_core_irq_hv
+    value: 66
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d38: {u32 66, u32 0xa0, char* 'pka_core_irq_hv'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "pka_core_irq_hv (GIC id 66, APSS view; not present in the DSP 153-entry table)"
+  - name: pka_core_irq_ee
+    value: 67
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d44: {u32 67, u32 0xa0, char* 'pka_core_irq_ee'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "pka_core_irq_ee (GIC id 67, APSS view; not present in the DSP 153-entry table)"
+  - name: qdss_tpda_gerr_irq
+    value: 68
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d50: {u32 68, u32 0xa0, char* 'qdss_tpda_gerr_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "qdss_tpda_gerr_irq (GIC id 68, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_lpa_dsp_5
+    value: 71
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d5c: {u32 71, u32 0xa0, char* 'dir_conn_irq_lpa_dsp[5]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_lpa_dsp[5] (GIC id 71, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_lpa_dsp_4
+    value: 72
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d68: {u32 72, u32 0xa0, char* 'dir_conn_irq_lpa_dsp[4]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_lpa_dsp[4] (GIC id 72, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_power_event_irq
+    value: 74
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d74: {u32 74, u32 0xa0, char* 'usb20s_power_event_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_power_event_irq (GIC id 74, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_ee1_irq
+    value: 75
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d80: {u32 75, u32 0xa0, char* 'usb20s_ee1_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 236 for the same name (different numbering space)"
+    description: "usb20s_ee1_irq (GIC id 75, APSS view; DSP table gives 236 for the same name (different numbering space))"
+  - name: cri_cm_irq_tz
+    value: 76
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d8c: {u32 76, u32 0xa0, char* 'cri_cm_irq_tz'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "cri_cm_irq_tz (GIC id 76, APSS view; not present in the DSP 153-entry table)"
+  - name: cri_cm_irq_hyp
+    value: 77
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645d98: {u32 77, u32 0xa0, char* 'cri_cm_irq_hyp'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "cri_cm_irq_hyp (GIC id 77, APSS view; not present in the DSP 153-entry table)"
+  - name: qpic_irq
+    value: 78
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645da4: {u32 78, u32 0xa0, char* 'qpic_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 248 for the same name (different numbering space)"
+    description: "qpic_irq (GIC id 78, APSS view; DSP table gives 248 for the same name (different numbering space))"
+  - name: dir_conn_irq_lpa_dsp_2
+    value: 106
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645db0: {u32 106, u32 0xa0, char* 'dir_conn_irq_lpa_dsp[2]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 63 for the same name (different numbering space)"
+    description: "dir_conn_irq_lpa_dsp[2] (GIC id 106, APSS view; DSP table gives 63 for the same name (different numbering space))"
+  - name: dir_conn_irq_lpa_dsp_1
+    value: 107
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645dbc: {u32 107, u32 0xa0, char* 'dir_conn_irq_lpa_dsp[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 62 for the same name (different numbering space)"
+    description: "dir_conn_irq_lpa_dsp[1] (GIC id 107, APSS view; DSP table gives 62 for the same name (different numbering space))"
+  - name: tsync
+    value: 115
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645dc8: {u32 115, u32 0xa0, char* 'tsync'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "tsync (GIC id 115, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_lpa_dsp_0
+    value: 117
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645dd4: {u32 117, u32 0xa0, char* 'dir_conn_irq_lpa_dsp[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 61 for the same name (different numbering space)"
+    description: "dir_conn_irq_lpa_dsp[0] (GIC id 117, APSS view; DSP table gives 61 for the same name (different numbering space))"
+  - name: dir_conn_irq_sensors_7
+    value: 118
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645de0: {u32 118, u32 0xa0, char* 'dir_conn_irq_sensors[7]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[7] (GIC id 118, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_6
+    value: 119
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645dec: {u32 119, u32 0xa0, char* 'dir_conn_irq_sensors[6]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[6] (GIC id 119, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_5
+    value: 120
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645df8: {u32 120, u32 0xa0, char* 'dir_conn_irq_sensors[5]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[5] (GIC id 120, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_4
+    value: 121
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e04: {u32 121, u32 0xa0, char* 'dir_conn_irq_sensors[4]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[4] (GIC id 121, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_3
+    value: 122
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e10: {u32 122, u32 0xa0, char* 'dir_conn_irq_sensors[3]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[3] (GIC id 122, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_2
+    value: 123
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e1c: {u32 123, u32 0xa0, char* 'dir_conn_irq_sensors[2]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[2] (GIC id 123, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_1
+    value: 124
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e28: {u32 124, u32 0xa0, char* 'dir_conn_irq_sensors[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 42 for the same name (different numbering space)"
+    description: "dir_conn_irq_sensors[1] (GIC id 124, APSS view; DSP table gives 42 for the same name (different numbering space))"
+  - name: dir_conn_irq_sensors_0
+    value: 125
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e34: {u32 125, u32 0xa0, char* 'dir_conn_irq_sensors[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 41 for the same name (different numbering space)"
+    description: "dir_conn_irq_sensors[0] (GIC id 125, APSS view; DSP table gives 41 for the same name (different numbering space))"
+  - name: peripheral_irq_4
+    value: 127
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e40: {u32 127, u32 0xa0, char* 'peripheral_irq[4]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[4] (GIC id 127, APSS view; not present in the DSP 153-entry table)"
+  - name: peripheral_irq_5
+    value: 128
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e4c: {u32 128, u32 0xa0, char* 'peripheral_irq[5]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[5] (GIC id 128, APSS view; not present in the DSP 153-entry table)"
+  - name: peripheral_irq_6
+    value: 129
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e58: {u32 129, u32 0xa0, char* 'peripheral_irq[6]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[6] (GIC id 129, APSS view; not present in the DSP 153-entry table)"
+  - name: peripheral_irq_7
+    value: 130
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e64: {u32 130, u32 0xa0, char* 'peripheral_irq[7]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[7] (GIC id 130, APSS view; not present in the DSP 153-entry table)"
+  - name: peripheral_irq_0
+    value: 139
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e70: {u32 139, u32 0xa0, char* 'peripheral_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[0] (GIC id 139, APSS view; not present in the DSP 153-entry table)"
+  - name: peripheral_irq_1
+    value: 140
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e7c: {u32 140, u32 0xa0, char* 'peripheral_irq[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[1] (GIC id 140, APSS view; not present in the DSP 153-entry table)"
+  - name: peripheral_irq_2
+    value: 151
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e88: {u32 151, u32 0xa0, char* 'peripheral_irq[2]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[2] (GIC id 151, APSS view; not present in the DSP 153-entry table)"
+  - name: peripheral_irq_3
+    value: 152
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645e94: {u32 152, u32 0xa0, char* 'peripheral_irq[3]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "peripheral_irq[3] (GIC id 152, APSS view; not present in the DSP 153-entry table)"
+  - name: qpic_nandc_wr_er_done_irq
+    value: 160
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645ea0: {u32 160, u32 0xa0, char* 'qpic_nandc_wr_er_done_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 54 for the same name (different numbering space)"
+    description: "qpic_nandc_wr_er_done_irq (GIC id 160, APSS view; DSP table gives 54 for the same name (different numbering space))"
+  - name: qpic_nandc_op_done_irq
+    value: 161
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645eac: {u32 161, u32 0xa0, char* 'qpic_nandc_op_done_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 53 for the same name (different numbering space)"
+    description: "qpic_nandc_op_done_irq (GIC id 161, APSS view; DSP table gives 53 for the same name (different numbering space))"
+  - name: qpic_lcdc_irq
+    value: 163
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645eb8: {u32 163, u32 0xa0, char* 'qpic_lcdc_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 55 for the same name (different numbering space)"
+    description: "qpic_lcdc_irq (GIC id 163, APSS view; DSP table gives 55 for the same name (different numbering space))"
+  - name: qpic_bam_irq_0
+    value: 164
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645ec4: {u32 164, u32 0xa0, char* 'qpic_bam_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "qpic_bam_irq[0] (GIC id 164, APSS view; not present in the DSP 153-entry table)"
+  - name: o_tcsr_s1lm_modem_to_apps_intr
+    value: 165
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645ed0: {u32 165, u32 0xa0, char* 'o_tcsr_s1lm_modem_to_apps_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_tcsr_s1lm_modem_to_apps_intr (GIC id 165, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_hs_phy_irq
+    value: 166
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645edc: {u32 166, u32 0xa0, char* 'usb20s_hs_phy_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 237 for the same name (different numbering space)"
+    description: "usb20s_hs_phy_irq (GIC id 166, APSS view; DSP table gives 237 for the same name (different numbering space))"
+  - name: usb2phy_irq
+    value: 168
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645ee8: {u32 168, u32 0xa0, char* 'usb2phy_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb2phy_irq (GIC id 168, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_bam_irq_0
+    value: 175
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645ef4: {u32 175, u32 0xa0, char* 'usb20s_bam_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 246 for the same name (different numbering space)"
+    description: "usb20s_bam_irq[0] (GIC id 175, APSS view; DSP table gives 246 for the same name (different numbering space))"
+  - name: usb20s_bam_irq_1
+    value: 176
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f00: {u32 176, u32 0xa0, char* 'usb20s_bam_irq[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_bam_irq[1] (GIC id 176, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_bam_irq_2
+    value: 177
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f0c: {u32 177, u32 0xa0, char* 'usb20s_bam_irq[2]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_bam_irq[2] (GIC id 177, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_bam_irq_3
+    value: 178
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f18: {u32 178, u32 0xa0, char* 'usb20s_bam_irq[3]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_bam_irq[3] (GIC id 178, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_bam_irq_4
+    value: 179
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f24: {u32 179, u32 0xa0, char* 'usb20s_bam_irq[4]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_bam_irq[4] (GIC id 179, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_bam_irq_5
+    value: 180
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f30: {u32 180, u32 0xa0, char* 'usb20s_bam_irq[5]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_bam_irq[5] (GIC id 180, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_bam_irq_6
+    value: 181
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f3c: {u32 181, u32 0xa0, char* 'usb20s_bam_irq[6]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_bam_irq[6] (GIC id 181, APSS view; not present in the DSP 153-entry table)"
+  - name: usb20s_bam_irq_7
+    value: 182
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f48: {u32 182, u32 0xa0, char* 'usb20s_bam_irq[7]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "usb20s_bam_irq[7] (GIC id 182, APSS view; not present in the DSP 153-entry table)"
+  - name: audio_out0_irq
+    value: 192
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f54: {u32 192, u32 0xa0, char* 'audio_out0_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "audio_out0_irq (GIC id 192, APSS view; not present in the DSP 153-entry table)"
+  - name: summary_irq_sensors
+    value: 193
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f60: {u32 193, u32 0xa0, char* 'summary_irq_sensors'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 43 for the same name (different numbering space)"
+    description: "summary_irq_sensors (GIC id 193, APSS view; DSP table gives 43 for the same name (different numbering space))"
+  - name: channel3_apps_hv_trans_done_irq
+    value: 196
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f6c: {u32 196, u32 0xa0, char* 'channel3_apps_hv_trans_done_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "channel3_apps_hv_trans_done_irq (GIC id 196, APSS view; not present in the DSP 153-entry table)"
+  - name: ee3_apps_hv_spmi_periph_irq
+    value: 197
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f78: {u32 197, u32 0xa0, char* 'ee3_apps_hv_spmi_periph_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "ee3_apps_hv_spmi_periph_irq (GIC id 197, APSS view; not present in the DSP 153-entry table)"
+  - name: qdss_etrbytecnt_irq
+    value: 198
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f84: {u32 198, u32 0xa0, char* 'qdss_etrbytecnt_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 249 for the same name (different numbering space)"
+    description: "qdss_etrbytecnt_irq (GIC id 198, APSS view; DSP table gives 249 for the same name (different numbering space))"
+  - name: qdss_usb_trace_bam_irq_0
+    value: 199
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f90: {u32 199, u32 0xa0, char* 'qdss_usb_trace_bam_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "qdss_usb_trace_bam_irq[0] (GIC id 199, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_4
+    value: 200
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645f9c: {u32 200, u32 0xa0, char* 'rpm_ipc[4]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[4] (GIC id 200, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_5
+    value: 201
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645fa8: {u32 201, u32 0xa0, char* 'rpm_ipc[5]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[5] (GIC id 201, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_6
+    value: 202
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645fb4: {u32 202, u32 0xa0, char* 'rpm_ipc[6]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[6] (GIC id 202, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_7
+    value: 203
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645fc0: {u32 203, u32 0xa0, char* 'rpm_ipc[7]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[7] (GIC id 203, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_24
+    value: 204
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645fcc: {u32 204, u32 0xa0, char* 'rpm_ipc[24]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[24] (GIC id 204, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_25
+    value: 205
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645fd8: {u32 205, u32 0xa0, char* 'rpm_ipc[25]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[25] (GIC id 205, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_26
+    value: 206
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645fe4: {u32 206, u32 0xa0, char* 'rpm_ipc[26]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[26] (GIC id 206, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_27
+    value: 207
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645ff0: {u32 207, u32 0xa0, char* 'rpm_ipc[27]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[27] (GIC id 207, APSS view; not present in the DSP 153-entry table)"
+  - name: rbif_irq_0
+    value: 208
+    confidence: medium
+    evidence: "apps.elf rodata 0x81645ffc: {u32 208, u32 0xa0, char* 'rbif_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rbif_irq[0] (GIC id 208, APSS view; not present in the DSP 153-entry table)"
+  - name: rbif_irq_1
+    value: 209
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646008: {u32 209, u32 0xa0, char* 'rbif_irq[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rbif_irq[1] (GIC id 209, APSS view; not present in the DSP 153-entry table)"
+  - name: rbif_irq_2
+    value: 210
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646014: {u32 210, u32 0xa0, char* 'rbif_irq[2]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rbif_irq[2] (GIC id 210, APSS view; not present in the DSP 153-entry table)"
+  - name: o_bimc_intr_1
+    value: 211
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646020: {u32 211, u32 0xa0, char* 'o_bimc_intr[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_bimc_intr[1] (GIC id 211, APSS view; not present in the DSP 153-entry table)"
+  - name: secure_wdog_bark_irq
+    value: 213
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164602c: {u32 213, u32 0xa0, char* 'secure_wdog_bark_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "secure_wdog_bark_irq (GIC id 213, APSS view; not present in the DSP 153-entry table)"
+  - name: tsens_max_min_int
+    value: 214
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646038: {u32 214, u32 0xa0, char* 'tsens_max_min_int'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "tsens_max_min_int (GIC id 214, APSS view; not present in the DSP 153-entry table)"
+  - name: o_bimc_intr_0
+    value: 215
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646044: {u32 215, u32 0xa0, char* 'o_bimc_intr[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_bimc_intr[0] (GIC id 215, APSS view; not present in the DSP 153-entry table)"
+  - name: tsens_upper_lower_int
+    value: 216
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646050: {u32 216, u32 0xa0, char* 'tsens_upper_lower_int'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "tsens_upper_lower_int (GIC id 216, APSS view; not present in the DSP 153-entry table)"
+  - name: o_ocimem_nonsec_irq
+    value: 217
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164605c: {u32 217, u32 0xa0, char* 'o_ocimem_nonsec_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_ocimem_nonsec_irq (GIC id 217, APSS view; not present in the DSP 153-entry table)"
+  - name: channel1_apps_trustzone_trans_done_irq
+    value: 218
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646068: {u32 218, u32 0xa0, char* 'channel1_apps_trustzone_trans_done_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "channel1_apps_trustzone_trans_done_irq (GIC id 218, APSS view; not present in the DSP 153-entry table)"
+  - name: channel0_apps_hlos_trans_done_irq
+    value: 219
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646074: {u32 219, u32 0xa0, char* 'channel0_apps_hlos_trans_done_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "channel0_apps_hlos_trans_done_irq (GIC id 219, APSS view; not present in the DSP 153-entry table)"
+  - name: spmi_protocol_irq
+    value: 220
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646080: {u32 220, u32 0xa0, char* 'spmi_protocol_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "spmi_protocol_irq (GIC id 220, APSS view; not present in the DSP 153-entry table)"
+  - name: ee1_apps_trustzone_spmi_periph_irq
+    value: 221
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164608c: {u32 221, u32 0xa0, char* 'ee1_apps_trustzone_spmi_periph_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "ee1_apps_trustzone_spmi_periph_irq (GIC id 221, APSS view; not present in the DSP 153-entry table)"
+  - name: ee0_apps_hlos_spmi_periph_irq
+    value: 222
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646098: {u32 222, u32 0xa0, char* 'ee0_apps_hlos_spmi_periph_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "ee0_apps_hlos_spmi_periph_irq (GIC id 222, APSS view; not present in the DSP 153-entry table)"
+  - name: spdmo_offline_irq
+    value: 223
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460a4: {u32 223, u32 0xa0, char* 'spdmo_offline_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 82 for the same name (different numbering space)"
+    description: "spdmo_offline_irq (GIC id 223, APSS view; DSP table gives 82 for the same name (different numbering space))"
+  - name: spdmo_realtime_irq_1
+    value: 224
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460b0: {u32 224, u32 0xa0, char* 'spdmo_realtime_irq[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "spdmo_realtime_irq[1] (GIC id 224, APSS view; not present in the DSP 153-entry table)"
+  - name: pcnoc_sbm_mainFault
+    value: 226
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460bc: {u32 226, u32 0xa0, char* 'pcnoc_sbm_mainFault'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "pcnoc_sbm_mainFault (GIC id 226, APSS view; not present in the DSP 153-entry table)"
+  - name: o_tcsr_xpu2_sec_summary_intr
+    value: 227
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460c8: {u32 227, u32 0xa0, char* 'o_tcsr_xpu2_sec_summary_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_tcsr_xpu2_sec_summary_intr (GIC id 227, APSS view; not present in the DSP 153-entry table)"
+  - name: o_tcsr_xpu2_non_sec_summary_intr
+    value: 228
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460d4: {u32 228, u32 0xa0, char* 'o_tcsr_xpu2_non_sec_summary_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_tcsr_xpu2_non_sec_summary_intr (GIC id 228, APSS view; not present in the DSP 153-entry table)"
+  - name: o_timeout_slave_kpss_summary_intr
+    value: 229
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460e0: {u32 229, u32 0xa0, char* 'o_timeout_slave_kpss_summary_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_timeout_slave_kpss_summary_intr (GIC id 229, APSS view; not present in the DSP 153-entry table)"
+  - name: o_tcsr_vmidmt_client_sec_summary_intr
+    value: 230
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460ec: {u32 230, u32 0xa0, char* 'o_tcsr_vmidmt_client_sec_summary_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_tcsr_vmidmt_client_sec_summary_intr (GIC id 230, APSS view; not present in the DSP 153-entry table)"
+  - name: o_tcsr_vmidmt_client_non_sec_summary_intr
+    value: 231
+    confidence: medium
+    evidence: "apps.elf rodata 0x816460f8: {u32 231, u32 0xa0, char* 'o_tcsr_vmidmt_client_non_sec_summary_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_tcsr_vmidmt_client_non_sec_summary_intr (GIC id 231, APSS view; not present in the DSP 153-entry table)"
+  - name: o_tcsr_vmidmt_cfg_sec_summary_intr
+    value: 232
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646104: {u32 232, u32 0xa0, char* 'o_tcsr_vmidmt_cfg_sec_summary_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_tcsr_vmidmt_cfg_sec_summary_intr (GIC id 232, APSS view; not present in the DSP 153-entry table)"
+  - name: o_tcsr_vmidmt_cfg_non_sec_summary_intr
+    value: 233
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646110: {u32 233, u32 0xa0, char* 'o_tcsr_vmidmt_cfg_non_sec_summary_intr'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "o_tcsr_vmidmt_cfg_non_sec_summary_intr (GIC id 233, APSS view; not present in the DSP 153-entry table)"
+  - name: crypto_core_irq_0
+    value: 236
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164611c: {u32 236, u32 0xa0, char* 'crypto_core_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 73 for the same name (different numbering space)"
+    description: "crypto_core_irq[0] (GIC id 236, APSS view; DSP table gives 73 for the same name (different numbering space))"
+  - name: crypto_core_irq_1
+    value: 237
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646128: {u32 237, u32 0xa0, char* 'crypto_core_irq[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "crypto_core_irq[1] (GIC id 237, APSS view; not present in the DSP 153-entry table)"
+  - name: crypto_bam_irq_0
+    value: 238
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646134: {u32 238, u32 0xa0, char* 'crypto_bam_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); DSP table gives 74 for the same name (different numbering space)"
+    description: "crypto_bam_irq[0] (GIC id 238, APSS view; DSP table gives 74 for the same name (different numbering space))"
+  - name: crypto_bam_irq_1
+    value: 239
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646140: {u32 239, u32 0xa0, char* 'crypto_bam_irq[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "crypto_bam_irq[1] (GIC id 239, APSS view; not present in the DSP 153-entry table)"
+  - name: summary_irq_apss
+    value: 240
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164614c: {u32 240, u32 0xa0, char* 'summary_irq_apss'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "summary_irq_apss (GIC id 240, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_7
+    value: 241
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646158: {u32 241, u32 0xa0, char* 'dir_conn_irq_apss[7]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[7] (GIC id 241, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_6
+    value: 242
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646164: {u32 242, u32 0xa0, char* 'dir_conn_irq_apss[6]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[6] (GIC id 242, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_5
+    value: 243
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646170: {u32 243, u32 0xa0, char* 'dir_conn_irq_apss[5]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[5] (GIC id 243, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_4
+    value: 244
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164617c: {u32 244, u32 0xa0, char* 'dir_conn_irq_apss[4]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[4] (GIC id 244, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_3
+    value: 245
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646188: {u32 245, u32 0xa0, char* 'dir_conn_irq_apss[3]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[3] (GIC id 245, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_2
+    value: 246
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646194: {u32 246, u32 0xa0, char* 'dir_conn_irq_apss[2]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[2] (GIC id 246, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_1
+    value: 247
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461a0: {u32 247, u32 0xa0, char* 'dir_conn_irq_apss[1]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[1] (GIC id 247, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_apss_0
+    value: 248
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461ac: {u32 248, u32 0xa0, char* 'dir_conn_irq_apss[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_apss[0] (GIC id 248, APSS view; not present in the DSP 153-entry table)"
+  - name: summary_irq_apss_tz
+    value: 249
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461b8: {u32 249, u32 0xa0, char* 'summary_irq_apss_tz'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "summary_irq_apss_tz (GIC id 249, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_9
+    value: 250
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461c4: {u32 250, u32 0xa0, char* 'dir_conn_irq_sensors[9]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[9] (GIC id 250, APSS view; not present in the DSP 153-entry table)"
+  - name: dir_conn_irq_sensors_8
+    value: 251
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461d0: {u32 251, u32 0xa0, char* 'dir_conn_irq_sensors[8]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "dir_conn_irq_sensors[8] (GIC id 251, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_28
+    value: 258
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461dc: {u32 258, u32 0xa0, char* 'rpm_ipc[28]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[28] (GIC id 258, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_29
+    value: 259
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461e8: {u32 259, u32 0xa0, char* 'rpm_ipc[29]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[29] (GIC id 259, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_wdog_expired_irq
+    value: 269
+    confidence: medium
+    evidence: "apps.elf rodata 0x816461f4: {u32 269, u32 0xa0, char* 'rpm_wdog_expired_irq'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_wdog_expired_irq (GIC id 269, APSS view; not present in the DSP 153-entry table)"
+  - name: bam_irq_0
+    value: 270
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646200: {u32 270, u32 0xa0, char* 'bam_irq[0]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "bam_irq[0] (GIC id 270, APSS view; not present in the DSP 153-entry table)"
+  - name: to_error_int
+    value: 274
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164620c: {u32 274, u32 0xa0, char* 'to_error_int'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "to_error_int (GIC id 274, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_30
+    value: 275
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646218: {u32 275, u32 0xa0, char* 'rpm_ipc[30]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[30] (GIC id 275, APSS view; not present in the DSP 153-entry table)"
+  - name: rpm_ipc_31
+    value: 276
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646224: {u32 276, u32 0xa0, char* 'rpm_ipc[31]'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "rpm_ipc[31] (GIC id 276, APSS view; not present in the DSP 153-entry table)"
+  - name: task_done_int
+    value: 280
+    confidence: medium
+    evidence: "apps.elf rodata 0x81646230: {u32 280, u32 0xa0, char* 'task_done_int'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "task_done_int (GIC id 280, APSS view; not present in the DSP 153-entry table)"
+  - name: crc_error_int
+    value: 281
+    confidence: medium
+    evidence: "apps.elf rodata 0x8164623c: {u32 281, u32 0xa0, char* 'crc_error_int'} in the A7 DAL INTERRUPT_CONFIG_DATA array (112 entries, ascending, terminator 0x81646248); not present in the DSP 153-entry table"
+    description: "crc_error_int (GIC id 281, APSS view; not present in the DSP 153-entry table)"

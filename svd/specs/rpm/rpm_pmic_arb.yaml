@@ -1,0 +1,95 @@
+peripheral: RPM_PMIC_ARB
+core: rpm
+base: 0x62000000
+size: 0x02000000
+group: pmic
+description: >
+  RPM SoC-alias view of SPMI PMIC_ARB v2 at 0x62000000 (= PA 0x02000000 +
+  0x60000000, size 32 MiB). Verified in rpm.elf 0x00205e18 and
+  sim/rpm/machine/mdm9205_rpm.c (RPM_PMIC_ARB_BASE = 0x62000000).
+confidence: high
+evidence:
+  - "sim/rpm/machine/mdm9205_rpm.c RPM_PMIC_ARB_BASE = 0x62000000 size 0x02000000"
+  - "rpm.elf 0x00205e18: same SPMI PMIC_ARB v2 channel layout (+0x400000 write / +0xC00000 OBS read)"
+registers:
+  - name: PMIC_ARB_CHAN_TBL
+    offset: 0xF800
+    dim: 64
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_a7_pmic.h MDM9205_PMIC_ARB_CHAN_TBL_OFF = 0xF800 (64 channels)"
+    description: "PMIC arbiter v2 channel table (USID [19:16], PID [15:8])."
+  - name: ARB_CH%s_CMD
+    offset: 0x400000
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rpm.elf 0x00205fba: channel write command at +0x400000 + ch*0x8000"
+    description: "PMIC arbiter channel command register."
+  - name: ARB_CH%s_STATUS
+    offset: 0x400008
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rpm.elf 0x00205e18: channel status bit 0 = DONE"
+    description: "PMIC arbiter channel status register."
+  - name: ARB_CH%s_TX_DATA0
+    offset: 0x400010
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: w
+    confidence: high
+    evidence: "rpm.elf 0x00205e18: TX payload bytes 0..3"
+    description: "PMIC arbiter channel TX data word 0."
+  - name: ARB_CH%s_TX_DATA1
+    offset: 0x400014
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: w
+    confidence: high
+    evidence: "rpm.elf 0x00205e18: TX payload bytes 4..7"
+    description: "PMIC arbiter channel TX data word 1."
+  - name: ARB_CH%s_OBS_CMD
+    offset: 0xC00000
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rpm.elf 0x00205f86: channel OBS read command"
+    description: "PMIC arbiter channel observer read command."
+  - name: ARB_CH%s_OBS_STATUS
+    offset: 0xC00008
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rpm.elf 0x00205f86: channel OBS status"
+    description: "PMIC arbiter channel observer status."
+  - name: ARB_CH%s_OBS_DATA0
+    offset: 0xC00018
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rpm.elf 0x00205f86: RX payload bytes 0..3"
+    description: "PMIC arbiter channel observer RX data word 0."
+  - name: ARB_CH%s_OBS_DATA1
+    offset: 0xC0001C
+    dim: 64
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rpm.elf 0x00205f86: RX payload bytes 4..7"
+    description: "PMIC arbiter channel observer RX data word 1."

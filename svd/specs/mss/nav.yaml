@@ -1,0 +1,116 @@
+peripheral: NAV_TOP
+core: mss
+base: 0xEC201900
+size: 0x00000700
+group: gnss
+description: >
+  MSS_NAV_SS top-level control, IRQ, MCPM GDSCR power collapse (+0x190 = PA
+  0x04201A90), and 19.2 MHz UNIV_STMR time-sync (TSYNC) block at PA 0x04201900
+  (DSP VA 0xEC201900, size 0x700). Companion blocks NAV_WTR (0xEC200000) and
+  NAV_BB (0xEC202000) live in nav_wtr_bb.yaml.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_NAV_SS +0x200000, MSS_NAV_TOP_BASE +0x201900 (0x700)"
+  - "sim/dsp/qemu/dev/mdm9205_gnss.h: MCPM GDSCR at PA 0x04201A90 (TOP+0x190), L2VIC IRQs 85/86/87"
+interrupts:
+  - name: NAV_IRQ
+    value: 85
+    confidence: high
+    description: "'nav_irq' (L2VIC 0x55 = 85): GNSS measurement epoch / FFT / fix complete"
+  - name: NAV_DM_IRQ
+    value: 86
+    confidence: high
+    description: "'nav_dm_irq' (L2VIC 0x56 = 86): GNSS NMEA / DM FIFO ready"
+  - name: TSYNC_IRQ
+    value: 87
+    confidence: high
+    description: "'tsync_irq' (L2VIC 0x57 = 87): 1 PPS / GPS time-sync pulse"
+registers:
+  - name: TOP_HW_REV
+    offset: 0x000
+    size: 32
+    access: r
+    reset: 0x92050100
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_TOP_HW_REV = 0x1900"
+    description: "GNSS NAV top hardware revision."
+  - name: TOP_CTRL
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_TOP_CTRL = 0x1904"
+    description: "GNSS NAV top control (bit 0 NAV_EN, bit 1 SOFT_RST)."
+  - name: TOP_STATUS
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_TOP_STATUS = 0x1908"
+    description: "GNSS NAV top status (bit 0 PWR_ON, bit 1 RUN, bit 2 FIX)."
+  - name: IRQ_STATUS
+    offset: 0x100
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_IRQ_STATUS = 0x1A00"
+    description: "NAV IRQ raw status."
+  - name: IRQ_ENABLE
+    offset: 0x104
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_IRQ_ENABLE = 0x1A04"
+    description: "NAV IRQ enable mask."
+  - name: IRQ_CLEAR
+    offset: 0x108
+    size: 32
+    access: w
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_IRQ_CLEAR = 0x1A08"
+    description: "NAV IRQ W1C clear."
+  - name: GDSCR
+    offset: 0x190
+    size: 32
+    access: rw
+    reset: 0x00000001
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_GDSCR = 0x1A90 (PA 0x04201A90, proven MCPM power handshake)"
+    description: "GNSS MCPM GDSCR power-domain control (bit 0 SW_COLLAPSE, bit 31 PWR_ON)."
+    fields:
+      - name: SW_COLLAPSE
+        bitOffset: 0
+        bitWidth: 1
+        description: "0 = power on NAV domain, 1 = software collapse"
+      - name: PWR_ON
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = NAV power domain on"
+  - name: TSYNC_CTRL
+    offset: 0x200
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_TSYNC_CTRL = 0x1B00"
+    description: "TSYNC control (bit 0 EN, bit 1 LATCH, bit 2 1PPS_IRQ_EN)."
+  - name: TSYNC_STATUS
+    offset: 0x204
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_TSYNC_STATUS = 0x1B04"
+    description: "TSYNC status (bit 0 LOCKED, bit 1 1PPS_PENDING W1C)."
+  - name: TSYNC_GPS_WEEK
+    offset: 0x210
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_TSYNC_GPS_WEEK = 0x1B10"
+    description: "GPS week number."
+  - name: TSYNC_TOW_MS
+    offset: 0x214
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_TSYNC_TOW_MS = 0x1B14"
+    description: "GPS Time-Of-Week in milliseconds."

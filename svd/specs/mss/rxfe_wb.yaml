@@ -1,0 +1,251 @@
+peripheral: RXFE_WB_WB0
+core: mss
+base: 0xEC364000
+size: 0x00001000
+group: rf
+description: >
+  RXFE wideband chain 0.  This page turned out to hold two distinct things: the
+  RF path default words the RF state machine re-writes on every request
+  (+0x18/+0x1C/+0x20/+0x24, +0x3C/+0x40/+0x44, +0xE4), and a command/mailbox
+  interface (+0x00 control with a bit-5 doorbell, +0x04/+0x0C/+0xA4 data,
+  +0x88/+0x8C/+0x90/+0x98 parameter-index/value/cmd triple) that carries
+  (index, value, command) tuples into the front end.  A four-word measurement
+  snapshot is read back at +0x58/+0x5C/+0x70/+0x74.  All offsets are literal
+  MMIO; the decompiler named them 'Ramec3640xx' because they are absolute
+  accesses.  Names are address-derived, semantics are only stated where the code
+  shows them.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 44: RXFE_WB_WB0 offset 0x364000 size 0x1000 -> VA 0xEC364000"
+  - "tagged_output/..._qdsp/rflm_rf_request.c:111-113 (maybe_rflm_apply_rf_register_defaults): Ramec364024=0xfff, Ramec364020=0x7ff, Ramec364018=3, Ramec36401c=0x30"
+  - "tagged_output/..._qdsp/dsp/ipc_ring.c:296-311 (maybe_mbox_store_value_and_trigger): ctrl=Ramec364000; Ramec3640a4=value; Ramec364000=ctrl&0xdf|0x20"
+  - "tagged_output/..._qdsp/dsp/sample_path.c:125-158 (maybe_write_hw_config_param): Ramec364088 RMW `old & 0x203fff | (idx&0x7f)<<0xe`, Ramec36408c=value, Ramec364098=extra, Ramec364090=cmd"
+  - "instruction-level confirmation in qdsp6sw.elf: 0x80056CFC memw R5,(R6=0xec364088); 0x80056D50 memw (R2+#0xa4),R1; 0x80056D54 memw R3,(R2); 0x80056D64 memw (R2),R3.new (store)"
+interrupts:
+  - name: RXFE_WBPWR0
+    value: 13
+    confidence: medium
+    description: "'rxfe_wbpwr0_irq' in the modem interrupt table @0x801810a0"
+registers:
+  - name: WB_MBOX_CTRL_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    description: >
+      Mailbox control word.  The stock code does a read-modify-write of exactly one
+      bit — `ctrl & 0xdf | 0x20` — to raise the doorbell (bit 5) after storing the
+      payload in +0xA4.  The rest of the word is preserved untouched.
+    fields:
+      - name: DOORBELL
+        bitOffset: 5
+        bitWidth: 1
+        description: "Set (`| 0x20`) after the payload is written to +0xA4 — trigger/doorbell for the mailbox"
+  - name: WB_MBOX_004
+    offset: 0x004
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with the constant 2 (rflm_rf_request.c:429, `Ramec364004 = 2`). Meaning unknown."
+  - name: WB_STATUS_008
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      Read in maybe_ipc_port_allocate_handler and reduced to one bit with
+      `>> 2 & 1` (dsp/ipc_ring.c:552-554); the bit gates whether a port may be
+      allocated for port indices other than 1 and 7.  Instruction 0x80056FF8
+      `memw R2, (##0xec364008)`.
+    fields:
+      - name: PORT_BUSY
+        bitOffset: 2
+        bitWidth: 1
+        description: "Tested as a busy/conflict flag during IPC port allocation; name is a guess"
+  - name: WB_STATUS_00C
+    offset: 0x00C
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with `hw_ctx * 0x20 + 0x280`, i.e. a computed address/offset derived from the request context (rflm_rf_request.c:427). Most likely a base pointer handed to the front end."
+  - name: WB_CFG_018
+    offset: 0x018
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with 3 during RF path configuration (rflm_rf_request.c:114,284). Semantics unknown."
+  - name: WB_CFG_01C
+    offset: 0x01C
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with 0x30 during RF path configuration (rflm_rf_request.c:114,285). Semantics unknown."
+  - name: WB_CFG_020
+    offset: 0x020
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with 0x7ff (rflm_rf_request.c:112,283). Looks like a coefficient or mask; meaning unknown."
+  - name: WB_CFG_024
+    offset: 0x024
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with 0xfff (rflm_rf_request.c:111,282). Semantics unknown."
+  - name: WB_STATUS_02C
+    offset: 0x02C
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      Status/argument word read together with the measurement snapshot and passed
+      to an RF helper (rflm_rf_request.c:144,1025,1049,1075,1094).  Read four
+      times per submit path.
+  - name: WB_MEAS_034
+    offset: 0x034
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      First word of the measurement snapshot: read as an integer base value and
+      reduced by a scaled sum of the squares of +0x70 and +0x74, clamped to >= 1
+      (maybe_read_rf_measurement_and_clamp, rflm_rf_request.c:140-160).
+  - name: WB_CMD_03C
+    offset: 0x03C
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Command/opcode word.  Written 0x80 (dsp/sample_path.c:680, sample-path init),
+      0x44 (rflm_rf_request.c:281,362) and 0x45 (rflm_rf_request.c:363,370) — i.e.
+      a small command set with the +1 bit toggled between two paths.
+  - name: WB_CFG_040
+    offset: 0x040
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with 1 (rflm_rf_request.c:280,361,367). Looks like an enable/valid bit, semantics unknown."
+  - name: WB_CFG_044
+    offset: 0x044
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with 0 (rflm_rf_request.c:362) or 0xa01 (rflm_rf_request.c:369), i.e. a small command argument."
+  - name: WB_MEAS_ADDR_LO_058
+    offset: 0x058
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      Low word of the 64-bit address snapshot read by the NCO buffer-finalize and
+      channel-switch handlers (dsp/nco_task.c:641, rflm_ccs_timer.c:208,
+      rflm_ccs_slot.c:7313 area) and stored into the 0x10-stride descriptor table.
+  - name: WB_MEAS_ADDR_HI_05C
+    offset: 0x05C
+    size: 32
+    access: r
+    confidence: high
+    description: "High word paired with +0x058 in the same four-word snapshot (dsp/nco_task.c:643, rflm_ccs_timer.c:210)."
+  - name: WB_MEAS_A_070
+    offset: 0x070
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      Measurement component A: squared and summed with +0x074 to produce the
+      backoff subtracted from +0x034 (rflm_rf_request.c:141).  Also part of the
+      four-word snapshot (rflm_ccs_timer.c:212).
+  - name: WB_MEAS_B_074
+    offset: 0x074
+    size: 32
+    access: r
+    confidence: high
+    description: "Measurement component B, squared and summed with +0x070 (rflm_rf_request.c:142, rflm_ccs_timer.c:214)."
+  - name: WB_PARAM_CTRL_088
+    offset: 0x088
+    size: 32
+    access: rw
+    confidence: high
+    description: >
+      Parameter-select control.  Read-modify-write of bits 20:14 only:
+      `old & 0x203fff | (param_index & 0x7f) << 14`, with param_index asserted
+      below 0x80 (dsp/sample_path.c:135-136).  This is the index half of a
+      (index, value, command) tuple programmed by maybe_write_hw_config_param.
+    fields:
+      - name: PARAM_INDEX
+        bitOffset: 14
+        bitWidth: 7
+        description: "7-bit parameter index (mask 0x7f0000; the RMW preserves bits 13:0 and 21+ via 0x203fff)"
+  - name: WB_PARAM_VALUE_08C
+    offset: 0x08C
+    size: 32
+    access: w
+    confidence: high
+    description: "Parameter value for the index selected by +0x088 (dsp/sample_path.c:143)."
+  - name: WB_PARAM_CMD_090
+    offset: 0x090
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Command word for the parameter interface: 1 when an extra parameter follows,
+      2 otherwise (dsp/sample_path.c:138-147).  The measurement path also writes
+      0x10 here (`*puVar60 = 0x10`, lte_ml1_meas.c:1044), which suggests the same
+      register is a generic 'start' trigger with the command in the low bits.
+  - name: WB_PARAM_EXTRA_098
+    offset: 0x098
+    size: 32
+    access: w
+    confidence: high
+    description: "Optional extra parameter, written only when the caller supplies one (dsp/sample_path.c:145)."
+  - name: WB_DESC_FLAGS_09C
+    offset: 0x09C
+    size: 32
+    access: r
+    confidence: high
+    description: "Descriptor flags word, masked with 0x7f before being packed into a descriptor (dsp/sample_path.c:913)."
+    fields:
+      - name: FLAGS_6_0
+        bitOffset: 0
+        bitWidth: 7
+        description: "Bits 6:0 (mask 0x7f) — the only bits the code keeps"
+  - name: WB_DESC_WORD1_0A0
+    offset: 0x0A0
+    size: 32
+    access: r
+    confidence: high
+    description: "Second descriptor word, read verbatim into the outgoing descriptor (dsp/sample_path.c:915)."
+  - name: WB_MBOX_DATA_0A4
+    offset: 0x0A4
+    size: 32
+    access: w
+    confidence: high
+    description: "Mailbox payload register: written with the caller's value, then +0x000 bit 5 is raised (dsp/ipc_ring.c:310)."
+  - name: WB_STATUS_0A8
+    offset: 0x0A8
+    size: 32
+    access: r
+    confidence: high
+    description: "Read once per RF request (`uVar6 = Ramec3640a8`, rflm_rf_request.c:426) and forwarded to the submit helper; semantics unknown."
+  - name: WB_CFG_0CC
+    offset: 0x0CC
+    size: 32
+    access: w
+    confidence: high
+    description: "Written from a 7-entry per-power-index table when the power update flag is set (rflm_rf_request.c:403)."
+  - name: WB_CFG_0D0
+    offset: 0x0D0
+    size: 32
+    access: w
+    confidence: high
+    description: "Second word of the same per-power-index triple written at +0xCC/+0xD0/+0xE4 (rflm_rf_request.c:404)."
+  - name: WB_CFG_0E4
+    offset: 0x0E4
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Third word of the per-power-index triple written at +0xCC/+0xD0/+0xE4
+      (rflm_rf_request.c:405); otherwise cleared to 0 on the teardown path
+      (rflm_rf_request.c:288) and again when the non-power-update branch runs
+      (rflm_rf_request.c:414).

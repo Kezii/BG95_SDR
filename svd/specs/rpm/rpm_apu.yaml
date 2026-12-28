@@ -1,0 +1,19 @@
+peripheral: RPM_APU
+core: rpm
+base: 0x00287000
+size: 0x00000300
+group: security
+description: >
+  The RPM's APU (address-protection unit) window, 0x300 bytes at phys 0x287000
+  (window-relative 0x87000). **No register is modelled**: rpm.elf contains no
+  access anywhere in 0x87000..0x872FF (checked with a full-program sweep of
+  every absolute address in the 0x00000..0x8FFFF range). The RPM therefore runs
+  with whatever protection the boot chain programmed — most likely none, which
+  is consistent with the firmware also never touching the Cortex-M3 MPU
+  (SCB->MPU_CTRL) or the RPU/XPU windows.
+  Emitted as a base+size-only peripheral so the block map stays complete.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 28 'RPM' sub-region RPM_APU +0x87000 size 0x300 (phys 0x00287000)"
+  - "rpm.elf: no instruction references 0x87000..0x872FF (absolute-address sweep over all 712 functions' decompiled code, and no literal in either PT_LOAD segment)"
+  - "rpm.elf never writes SCB->MPU_CTRL (0xE000ED94) either — the RPM has no MPU protection enabled"

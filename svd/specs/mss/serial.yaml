@@ -1,0 +1,372 @@
+# UART_DM in the modem subsystem: the register map is deliberately identical,
+# offset for offset, to specs/a7/uart_dm.yaml (same IP).  Keep the two lists in
+# sync when adding a register; the shared HAL driver must see one layout.
+peripheral: MSS_UART0_DM
+core: mss
+base: 0xEC190000
+size: 0x000001C0
+group: serial
+instances:
+  - name: MSS_UART0_DM
+    size: 0x1C0
+    base: 0xEC190000
+    description: "UIM0 UART_DM (the SIM/UIM serial port, also usable as a plain UART)"
+  - name: MSS_UART1_DM
+    size: 0x200
+    base: 0xEC1A0000
+    description: "CXM UART_DM (coexistence/companion serial port); the DSP console in ARCHITECTURE.md §6"
+description: >
+  The modem subsystem's two UART_DM instances, same IP and same 0x200-byte
+  register map as the A7 BLSP1 UART_DM (svd/specs/a7/uart_dm.yaml).  The
+  register list below is deliberately identical, offset for offset, to the A7
+  spec so the shared HAL driver sees one register layout in both views.
+  Offsets are the vendor HWIO list for THIS block: msm8909 hwio.cmm
+  HWIO_MSS_UIM0_UART_DM_* A:0x4190000..0x41901a0 (MSS_TOP +0x190000, i.e. the
+  UIM0 instance at DSP VA 0xEC190000), which is the same 45-entry address list
+  as the A7 UART.  The CXM instance at MSS_TOP +0x1a0000 (0xEC1A0000) is the
+  same IP; its block size is 0x200 instead of 0x1C0.  No access to
+  0xEC19xxxx/0xEC1Axxxx survives in either DSP image, so the register offsets
+  are vendor-table facts (medium) and all field bit positions stay IP-family
+  layout (medium/low), not silicon-verified.  The 0x008/0x010/0x014 deprecated
+  aliases are not modelled; the current SR/CR/IMR/ISR live at
+  0x0A4/0x0A8/0x0B0/0x0B4.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_UIM0_UART_DM +0x190000 (0x1c0), MSS_CXM_UART_DM +0x1a0000 (0x200)"
+  - "apps.elf DAL BaseMap entry 38 sub-region list carries the same offsets inside MSS_TOP; MSS_TOP phys 0x04000000 -> DSP VA 0xEC000000 (qdsp6sw_2.elf DAL table entry 0)"
+  - "Register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 7772-7845: HWIO_MSS_UIM0_UART_DM_MR1_ADDR A:0x4190000, MR2 0x4190004, IPR 0x4190018, TFWR 0x419001c, RFWR 0x4190020, HCR 0x4190024, DMRX 0x4190034, DMEN 0x419003c, NO_CHARS_FOR_TX 0x4190040, BADR 0x4190044, TXFS 0x419004c, RXFS 0x4190050, CSR 0x41900a0, SR 0x41900a4, CR 0x41900a8, MISR 0x41900ac, IMR 0x41900b0, ISR 0x41900b4, BCR 0x41900c8, HW_VERSION 0x41900d8, GENERICS 0x41900dc, TF 0x4190100 (16 words), RF 0x4190140 (16 words), UIM_CFG..UIM_IRQ_IMR_CLR 0x4190180..0x41901a0 — these MSS/UIM0 absolute addresses coincide with MSS_TOP+0x190000, i.e. this instance"
+  - "The CXM instance (MSS_CXM_UART_DM) is the same UART_DM IP; its base comes from the MSS HWIO table and its register offsets are therefore the same. No 0xEC1A MMIO literal appears in the held images (checked tagged_output/), so the CXM copy is medium confidence at most"
+  - "Field bit positions: UART_DM IP-family layout (MR1/MR2/SR/CR/IMR/ISR/DMEN as in every Qualcomm UART_DM generation); no UART_DM field is verified against this firmware"
+interrupts_on: MSS_UART0_DM
+interrupts:
+  - name: UART0_DM_INTR
+    value: 87
+    confidence: medium
+    description: "'uart0_dm_intr' in the modem interrupt table @0x801810a0 (uart0_dm_uim_intr = 89 for the UIM path)"
+registers:
+  - name: MR1
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Mode register 1: character framing (word length, parity). The stop-bit and loopback bits are not recovered — treat MR1 as 'write the standard 8N1 value, read back is meaningless'"
+    fields:
+      - name: WORD_LEN
+        bitOffset: 4
+        bitWidth: 2
+        description: "0=5, 1=6, 2=7, 3=8 data bits"
+      - name: PARITY_EN
+        bitOffset: 1
+        bitWidth: 1
+      - name: PARITY_EVEN
+        bitOffset: 0
+        bitWidth: 1
+  - name: MR2
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Mode register 2: CTS/RTS auto flow control mode select"
+    fields:
+      - name: CTS_CTL
+        bitOffset: 0
+        bitWidth: 2
+        description: "Clear-to-send handshake mode"
+      - name: RFR_CTL
+        bitOffset: 2
+        bitWidth: 2
+        description: "Request-to-send / flow-control mode"
+  - name: IPR
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Stale-interrupt / interrupt-programming register. Field layout not recovered (no access in this firmware) — held at reset value by the stock port"
+  - name: TFWR
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "TX FIFO watermark: the TX-ready interrupt (and TX DMA request) is raised when the TX FIFO level drops to this value"
+  - name: RFWR
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: medium
+    description: "RX FIFO watermark: RX-ready interrupt / RX DMA request threshold"
+  - name: HCR
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Hardware flow-control (RTS/CTS) hysteresis/threshold register. Field layout not recovered"
+  - name: DMRX
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: medium
+    description: "RX data-mover max count: how many bytes the BAM pipe may move for the current RX descriptor. Written before arming the RX pipe"
+  - name: DMEN
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Data-mover enable: selects which directions use the BAM/DMA request interface instead of the CPU FIFO interface. Bit split not recovered"
+  - name: NO_CHARS_FOR_TX
+    offset: 0x040
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Number of characters the TX data mover will move for the descriptor it is given (TX counterpart of DMRX)"
+  - name: BADR
+    offset: 0x044
+    size: 32
+    access: rw
+    confidence: medium
+    description: "TX buffer address used when the TX data mover is driven directly from a buffer address (legacy single-buffer DMA mode)"
+  - name: TESTSL
+    offset: 0x048
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Test/loopback select. Production drivers leave it at reset"
+  - name: TXFS
+    offset: 0x04C
+    size: 32
+    access: r
+    confidence: medium
+    description: "TX FIFO state: one bit per TX FIFO slot telling whether that slot is occupied"
+  - name: RXFS
+    offset: 0x050
+    size: 32
+    access: r
+    confidence: medium
+    description: "RX FIFO state: one bit per RX FIFO slot telling whether that slot is occupied"
+  - name: MISR_MODE
+    offset: 0x060
+    size: 32
+    access: rw
+    confidence: medium
+    description: "MISR (multi-input signature register) mode select for the built-in BER/PRBS test path"
+  - name: MISR_RESET
+    offset: 0x064
+    size: 32
+    access: rw
+    confidence: medium
+    description: "MISR reset (self-clearing)"
+  - name: MISR_EXPORT
+    offset: 0x068
+    size: 32
+    access: rw
+    confidence: medium
+    description: "MISR export strobe"
+  - name: MISR_VAL
+    offset: 0x06C
+    size: 32
+    access: r
+    confidence: medium
+    description: "MISR signature value"
+  - name: SIM_CFG
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SIM/ISO-7816 interface configuration (this block can also drive a UIM port — see the UIM_* registers at 0x180)"
+  - name: CSR
+    offset: 0x0A0
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Core control/status (write side of the CSR/SR pair): clock/sampling enables. Field layout not recovered — leave at reset"
+  - name: SR
+    offset: 0x0A4
+    size: 32
+    access: r
+    confidence: medium
+    description: "Status register (read side of the current pair). The stock driver polls TX_READY/TX_EMT before pushing a word into TF"
+    fields:
+      - name: RX_READY
+        bitOffset: 0
+        bitWidth: 1
+        description: "A character is available in the RX FIFO"
+      - name: TX_READY
+        bitOffset: 2
+        bitWidth: 1
+        description: "TX FIFO can accept a character"
+      - name: TX_EMT
+        bitOffset: 3
+        bitWidth: 1
+        description: "Transmitter FIFO and shift register empty"
+      - name: RX_FULL
+        bitOffset: 4
+        bitWidth: 1
+        description: "RX FIFO full (bit position medium: not re-derived from this image)"
+  - name: CR
+    offset: 0x0A8
+    size: 32
+    access: w
+    confidence: medium
+    description: "Command register (write-only): enable and self-clearing reset of the RX/TX paths. Must be written before TF/RF are usable"
+    fields:
+      - name: ENABLE_RX
+        bitOffset: 0
+        bitWidth: 1
+      - name: ENABLE_TX
+        bitOffset: 2
+        bitWidth: 1
+      - name: RESET_RX
+        bitOffset: 4
+        bitWidth: 1
+        description: "Self-clearing RX block reset"
+      - name: RESET_TX
+        bitOffset: 6
+        bitWidth: 1
+        description: "Self-clearing TX block reset"
+  - name: MISR
+    offset: 0x0AC
+    size: 32
+    access: r
+    confidence: medium
+    description: "MISR status (read side of the CR/MISR address pair)"
+  - name: IMR
+    offset: 0x0B0
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Interrupt mask register: one bit per ISR source; 1 = masked on this IP. Write side of the IMR/ISR pair"
+  - name: ISR
+    offset: 0x0B4
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Interrupt status, bit-for-bit with IMR; write 1 to clear the served sources"
+  - name: IRDA
+    offset: 0x0B8
+    size: 32
+    access: rw
+    confidence: medium
+    description: "IrDA (SIR) mode control"
+  - name: RX_TOTAL_SNAP
+    offset: 0x0BC
+    size: 32
+    access: r
+    confidence: medium
+    description: "Snapshotted count of characters received in the current RX transaction (data-mover bookkeeping)"
+  - name: WWT_TIMEOUT
+    offset: 0x0C0
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Wake-up/watchdog timeout used by the data mover when a transfer stalls"
+  - name: CLK_CTRL
+    offset: 0x0C4
+    size: 32
+    access: rw
+    confidence: medium
+    description: "UART internal clock control (oversampling / divider select). The bus clock itself comes from GCC and is owned by the RPM, not by this block"
+  - name: BCR
+    offset: 0x0C8
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Bit-clock-rate register: the RX oversampling divisor; must be consistent with CLK_CTRL for the chosen baud rate"
+  - name: RX_TRANS_CTRL
+    offset: 0x0CC
+    size: 32
+    access: rw
+    confidence: medium
+    description: "RX transaction control for the data-mover path (stale-timeout / packing selects)"
+  - name: DMRX_DBG
+    offset: 0x0D0
+    size: 32
+    access: r
+    confidence: medium
+    description: "Debug view of the RX data-mover counter"
+  - name: FSM_STATUS
+    offset: 0x0D4
+    size: 32
+    access: r
+    confidence: medium
+    description: "RX/TX state-machine status (debug)"
+  - name: HW_VERSION
+    offset: 0x0D8
+    size: 32
+    access: r
+    confidence: high
+    description: "Hardware version of the UART_DM core. Read it first on bring-up; the field layout above is version-dependent"
+  - name: GENERICS
+    offset: 0x0DC
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Generic/spare control bits (IP integration hooks)"
+  - name: TF
+    offset: 0x100
+    size: 32
+    access: w
+    dim: 16
+    dimIncrement: 4
+    confidence: high
+    description: "TX FIFO: write one word per character (16-slot FIFO in this generation). Poll SR.TX_READY first; the register file is write-only"
+  - name: RF
+    offset: 0x140
+    size: 32
+    access: r
+    dim: 16
+    dimIncrement: 4
+    confidence: high
+    description: "RX FIFO: read one word per character. Poll SR.RX_READY first; reading an empty FIFO is undefined"
+  - name: UIM_CFG
+    offset: 0x180
+    size: 32
+    access: rw
+    confidence: medium
+    description: "UIM (SIM card) interface configuration — present because the same UART_DM core is used as MSS_UIM0/1/2 in the modem subsystem. Unused for plain serial"
+  - name: UIM_CMD
+    offset: 0x184
+    size: 32
+    access: rw
+    confidence: medium
+    description: "UIM command (activate/deactivate/data direction)"
+  - name: UIM_IO_STATUS
+    offset: 0x188
+    size: 32
+    access: r
+    confidence: medium
+    description: "UIM pin/IO status"
+  - name: UIM_IRQ_ISR
+    offset: 0x18C
+    size: 32
+    access: r
+    confidence: medium
+    description: "UIM interrupt status"
+  - name: UIM_IRQ_MISR
+    offset: 0x190
+    size: 32
+    access: r
+    confidence: medium
+    description: "UIM masked interrupt status"
+  - name: UIM_IRQ_CLR
+    offset: 0x194
+    size: 32
+    access: w
+    confidence: medium
+    description: "UIM interrupt clear (write 1 to clear)"
+  - name: UIM_IRQ_IMR
+    offset: 0x198
+    size: 32
+    access: rw
+    confidence: medium
+    description: "UIM interrupt mask"
+  - name: UIM_IRQ_IMR_SET
+    offset: 0x19C
+    size: 32
+    access: w
+    confidence: medium
+    description: "Atomic set of UIM interrupt mask bits (no read-modify-write needed)"
+  - name: UIM_IRQ_IMR_CLR
+    offset: 0x1A0
+    size: 32
+    access: w
+    confidence: medium
+    description: "Atomic clear of UIM interrupt mask bits"

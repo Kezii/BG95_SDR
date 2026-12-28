@@ -1,0 +1,94 @@
+peripheral: TX_BRDG
+core: mss
+base: 0xEC383000
+size: 0x00000050
+group: rf
+description: >
+  TX bridge: the descriptor window the DSP writes when it hands a TX buffer to
+  the transmit front end, plus its status/ack pair.  This is one of the
+  best-proven blocks in the image — a single function programs a whole descriptor
+  (buffer id, bus address, length, valid) and a second one drains the completion
+  status.  The HWIO size (0x50) is exactly the last register (+0x34) plus its
+  width times the slot count, which corroborates the layout.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 33: TX_BRDG +0x383000 size 0x50 -> VA 0xEC383000"
+  - "tagged_output/..._qdsp/rflm_ccs_slot.c:7296-7326 (maybe_rflm_ccs_notify_tx_buffer_ready): *(&UNK_ec383000 + slot*8) = buffer_id & 0x3ffff; *(&UNK_ec383004 + slot*8) = bus_addr; *(&UNK_ec383034 + slot*4) = data_len & 0x3ffff; *(&UNK_ec383010 + slot*4) = 1; Ramec3800c8 = 9"
+  - "tagged_output/..._qdsp/rflm_ccs_slot.c:7465-7470 (maybe_rflm_ccs_commit_slot_state): reads *(&UNK_ec383010 + state_code*4), writes 0 there, then Ramec38302c = 7; Ramec38302c = 0; reads Ramec383028"
+  - "instructions: 0x800C5F30 memw (R3+##0xec383004),R20 ; 0x800C61F0 assign R2,##0xec383010 ; 0x800C6230 memw R2,(##0xec383028) ; 0x800C622C memw (##0xec38302c),R2"
+registers:
+  - name: TXD_BUFFER_ID_000%s
+    offset: 0x000
+    size: 32
+    dim: 2
+    dimIncrement: 0x8
+    access: w
+    confidence: high
+    description: >
+      TX descriptor slot N, word 0: the buffer id, masked to 18 bits
+      (`buffer_id & 0x3ffff`).  Slots are 8 bytes apart (word 0 = id, word 1 =
+      address), which is why the HWIO size is 0x50 rather than 0x38.
+    fields:
+      - name: BUFFER_ID
+        bitOffset: 0
+        bitWidth: 18
+        description: "Bits 17:0 (mask 0x3ffff)"
+  - name: TXD_BUS_ADDR_004%s
+    offset: 0x004
+    size: 32
+    dim: 2
+    dimIncrement: 0x8
+    access: w
+    confidence: high
+    description: >
+      TX descriptor slot N, word 1: the buffer's bus address (the virtual address
+      passed through the VA->bus translation in rflm_ccs_slot.c:7311).  Written
+      as a full 32-bit word, no masking.
+  - name: TXD_STATUS_010%s
+    offset: 0x010
+    size: 32
+    dim: 2
+    dimIncrement: 0x4
+    access: rw
+    confidence: high
+    description: >
+      Descriptor status/valid word.  Written 1 right after the address and length
+      (so: 'valid'), and read-then-cleared to 0 by the commit path, which keeps the
+      returned value and forwards it in an IPC message.  Read-clear semantics.
+  - name: BRDG_STATUS_028
+    offset: 0x028
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      Bridge status word.  Read at three independent sites — the HW-status IPC
+      callback (`rf_status_reg_val & 7`, rflm_ccs_msg.c:392), the TX-buffer-ready
+      path (`& 7` into an IPC field, rflm_ccs_slot.c:7314) and the slot-commit
+      path (rflm_ccs_slot.c:7470) — so it is the general TX completion status.
+    fields:
+      - name: STATUS_2_0
+        bitOffset: 0
+        bitWidth: 3
+        description: "Bits 2:0 (mask 0x7): the only bits consumed, forwarded verbatim in IPC messages"
+  - name: BRDG_ACK_02C
+    offset: 0x02C
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Write-only ack/clear register: written 7 then immediately 0 (rflm_ccs_slot.c:
+      7468,7469), the classic 'latch all pending bits then release' sequence.
+      Value 7 matches the 3-bit status field read from +0x28.
+  - name: TXD_LENGTH_034%s
+    offset: 0x034
+    size: 32
+    dim: 2
+    dimIncrement: 0x4
+    access: w
+    confidence: high
+    description: "TX descriptor slot N payload length in bytes, masked to 18 bits (`data_len & 0x3ffff`, rflm_ccs_slot.c:7319)."
+    fields:
+      - name: LENGTH
+        bitOffset: 0
+        bitWidth: 18
+        description: "Bits 17:0 (mask 0x3ffff)"

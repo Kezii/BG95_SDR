@@ -1,0 +1,30 @@
+# Maintainer: BG95SDR Contributors
+pkgname=bg95sdr
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="BG95SDR SoapySDR USB 2.0 HS driver & bare-metal firmware tools for Quectel BG95-M3 (MDM9205 / SDR105)"
+arch=('x86_64')
+url="https://github.com/Kezii/BG95_SDR"
+license=('MIT')
+depends=('soapysdr' 'libusb')
+optdepends=(
+    'python-soapysdr: run bg95sdr-soak-test qualification suite'
+    'python-numpy: FFT/SNR metrics in bg95sdr-soak-test'
+)
+install=bg95sdr.install
+# Do not strip bare-metal ARM/Hexagon volatile firmware images
+options=('!strip' '!debug')
+
+_fw_root="$(cd "${startdir}/../.." && pwd)"
+
+build() {
+    # Rebuild plugin & firmware if not already built
+    if [[ ! -f "${_fw_root}/soapy_bg95_usb/build/libbg95UsbSdrSupport.so" || \
+          ! -f "${_fw_root}/packaging/out/bg95_a7_edl.elf" ]]; then
+        "${_fw_root}/packaging/build_edl.sh"
+    fi
+}
+
+package() {
+    make -C "${_fw_root}" DESTDIR="${pkgdir}" PREFIX=/usr install
+}

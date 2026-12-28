@@ -1,0 +1,29 @@
+# OCIMEM wrapper: CSR window at +0, MPU at +0x3000.
+peripheral: OCIMEM_WRAPPER_CSR
+core: a7
+base: 0x00050000
+size: 0x4000
+group: memory
+description: >
+  OCIMEM ("on-chip IMEM") wrapper for the boot RAM.  Two sub-blocks: OCIMEM_CSR
+  in the first 0x800 bytes (wrapper configuration/status) and OCIMEM_MPU at
+  +0x3000, a 0x600-byte MPU1132 file = 0x200-byte header + 8 region descriptors
+  (0x600 = 0x200 + 8*0x80).  Only the MPU's descriptor array is modelled: the
+  CSR register offsets are not present in any shipped decompilation, and
+  tz.elf only carries the design name "OCIMEM_MPU".
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 11 (0x81647668): OCIMEM_WRAPPER_CSR phys 0x00050000 size 0x4000, sub-regions OCIMEM_CSR +0x0 size 0x800, OCIMEM_MPU +0x3000 size 0x600"
+  - "qdsp6sw_2.elf DAL BaseMap entry 0x801847d4: same block, same sub-region offsets — the DSP view agrees with the A7 view"
+  - "arithmetic: OCIMEM_MPU size 0x600 = 0x200 + 8*0x80, i.e. the same 0x200/0x80 MPU1132 layout as the standalone MPUs"
+  - "tz.elf strings: 'OCIMEM_MPU' design name (TZ programs it); no register offsets encoded in the image"
+registers:
+  - name: OCIMEM_MPU_REGION%s
+    offset: 0x3200
+    dim: 8
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "array base/stride derived from the OCIMEM_MPU sub-region size (0x600 = 0x200 + 8*0x80); descriptor field layout not recovered"
+    description: "Start of MPU region descriptor n for the OCIMEM aperture (0x80-byte record, first word only modelled). Field layout not recovered."

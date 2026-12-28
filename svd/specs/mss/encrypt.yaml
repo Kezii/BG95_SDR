@@ -1,0 +1,26 @@
+peripheral: ENCRYPT
+core: mss
+base: 0xEC325000
+size: 0x000000FD
+group: crypto
+description: >
+  Air-interface cipher engine (A5/3 and GEA-3), the block the modem uses for
+  signalling and GPRS payload encryption.  Its two interrupt sources are in the
+  QuRT table, but no register offset in the 0xFD-byte window is addressed by
+  either DSP image (no 0xEC3250xx literal), so only base+size and the interrupt
+  pair are published.  Size 0xFD is what the HWIO table states — an odd extent,
+  not a typo on this side.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: ENCRYPT +0x325000 size 0xfd"
+  - "negative result: no 0xEC3250xx MMIO access in either tagged_output DSP export — layout not recovered"
+  - "interrupts: 'encrypt_a5_done' = 167, 'encrypt_gea_done' = 168 (modem interrupt table @0x801810a0)"
+interrupts:
+  - name: ENCRYPT_A5_DONE
+    value: 167
+    confidence: medium
+    description: "'encrypt_a5_done' in the modem interrupt-name table @0x801810a0"
+  - name: ENCRYPT_GEA_DONE
+    value: 168
+    confidence: medium
+    description: "'encrypt_gea_done' in the same table"

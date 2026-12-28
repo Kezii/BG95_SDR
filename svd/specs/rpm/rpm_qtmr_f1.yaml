@@ -1,0 +1,57 @@
+peripheral: RPM_QTMR_F1
+core: rpm
+base: 0x00084000
+size: 0x00001000
+group: timer
+interrupts:
+  - name: RPM_QTMR1_IRQ
+    value: 51
+    confidence: high
+    description: "RPM QTimer Frame 1 compare/alarm NVIC IRQ 51 (sim/rpm/machine/mdm9205_rpm.c)"
+description: >
+  QTimer frame 1 of the RPM, window-relative 0x84000, phys 0x284000. This is the
+  **compare/IRQ frame** that the RPM's software-timer wheel programs: FUN_002077e4
+  walks a sorted list of expiries, writes the next one into 0x84020 (low) and
+  0x84024 (high), and then writes 0x8402c = 1 if any timer is left (0 if the
+  list is empty). FUN_0021954c does the same from the "program absolute alarm"
+  path. The counter itself is never read from this frame — it is read from
+  frame 0 — so the two frames are used asymmetrically (see rpm_qtmr_f0.yaml).
+  Offsets 0x20/0x24/0x2C hold compare-low / compare-high / arm. The DAL table
+  calls the block "QTMR_V1", but the layout the A7 SVD models as v1
+  (svd/specs/a7/qtmr.yaml: CNT 0x0 / CMP 0x4 / ENABLE 0x8 / CLEAR 0xC) does *not*
+  match these offsets; they fit the wider "v2" frame (counter 0x00/0x04,
+  compare 0x20/0x24, enable 0x2C). Either the DAL name is generic or the RPM
+  owns the newer frame flavour — the offsets are what the code proves, so names
+  are given as CMP_LO/CMP_HI/EN with the written content quoted rather than a
+  full v2 field map.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 28 sub-region RPM_F1_QTMR_V1_F1 +0x84000 size 0x1000 (phys 0x00284000)"
+  - "rpm.elf FUN_002077e4 @0x207866: `mov.w r1,#0x84000`, then stores the timer-list head into [r1+0x20]/[r1+0x24] and [r1+0x2c] = (list != NULL)"
+  - "rpm.elf FUN_0021954c @0x219586: writes 0x84020/0x84024/0x8402c from the alarm-programming path"
+  - "Only 0x84020, 0x84024 and 0x8402c are ever accessed in 0x84000..0x84FFF (full-program MMIO sweep)"
+  - "The counter read path uses frame 0 (0x83000/0x83004), never frame 1, so the 0x20/0x2C offsets are the compare half of the frame and not the counter"
+registers:
+  - name: CMP_LO
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: high
+    description: "Low 32 bits of the compare/expiry value; written with the head of the RPM's sorted timer list."
+  - name: CMP_HI
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: high
+    description: "High half of the compare value (word 1 of the timer-list entry, which on frame 0 is a 24-bit field). Written immediately after CMP_LO."
+  - name: EN
+    offset: 0x02C
+    size: 32
+    access: rw
+    confidence: high
+    description: "Written 1 when the timer list is non-empty and 0 when it is empty, in the same routine that writes the compare — i.e. the arm/disarm bit for the compare interrupt."
+    fields:
+      - name: EN
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = compare armed. The firmware only ever writes 0 or 1."

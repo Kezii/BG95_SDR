@@ -1,0 +1,105 @@
+peripheral: BIMC_GLOBAL0
+core: a7
+base: 0x00400000
+size: 0x00001000
+group: bus
+instances:
+  - name: BIMC_GLOBAL0
+    base: 0x00400000
+    size: 0x00001000
+    description: "BIMC global configuration page 0."
+  - name: BIMC_GLOBAL1
+    base: 0x00401000
+    size: 0x00001000
+    description: "BIMC global configuration page 1."
+  - name: BIMC_GLOBAL2
+    base: 0x00402000
+    size: 0x00001000
+    description: "BIMC global configuration page 2."
+  - name: BIMC_PERFMON
+    base: 0x00403000
+    size: 0x00001000
+    description: "Performance-monitor page: the DDR/BIMC bandwidth counters are selected, latched and read here."
+  - name: BIMC_DTE
+    base: 0x00406000
+    size: 0x0000005C
+    description: "DTE page, only 0x5C bytes: the small DDR-interface tuning/timing block that SBL1-class boot code configures before DDR is used."
+  - name: BIMC_M_APP_MPORT
+    base: 0x00408000
+    size: 0x00001000
+    description: "Master port 'APP' (Cortex-A7 / apps NoC) configuration."
+  - name: BIMC_M_APP_PROF
+    base: 0x00409000
+    size: 0x00001000
+    description: "Master port 'APP' profiler counters."
+  - name: BIMC_M_DSP_MPORT
+    base: 0x0040C000
+    size: 0x00001000
+    description: "Master port 'DSP' (Hexagon) configuration."
+  - name: BIMC_M_DSP_PROF
+    base: 0x0040D000
+    size: 0x00001000
+    description: "Master port 'DSP' profiler counters."
+  - name: BIMC_M_MCDMA_MPORT
+    base: 0x00410000
+    size: 0x00001000
+    description: "Master port 'MCDMA' (modem DMA engine) configuration."
+  - name: BIMC_M_MCDMA_PROF
+    base: 0x00411000
+    size: 0x00001000
+    description: "Master port 'MCDMA' profiler counters."
+  - name: BIMC_M_SYS_MPORT
+    base: 0x00414000
+    size: 0x00001000
+    description: "Master port 'SYS' (system NoC) configuration."
+  - name: BIMC_M_SYS_PROF
+    base: 0x00415000
+    size: 0x00001000
+    description: "Master port 'SYS' profiler counters."
+  - name: BIMC_S_DDR0_SCMO
+    base: 0x00430000
+    size: 0x00001000
+    description: "DDR0 slave port SCMO (store/command ordering) configuration."
+  - name: BIMC_S_DDR0_ARB
+    base: 0x00431000
+    size: 0x00001000
+    description: "DDR0 slave port arbitration: per-master request priorities and QoS for the DDR0 channel."
+  - name: BIMC_S_DDR0
+    base: 0x00432000
+    size: 0x00001580
+    description: "DDR0 slave port core: the DDR channel's address/way decode and transaction tracking."
+  - name: BIMC_S_DDR0_DPE
+    base: 0x00434000
+    size: 0x00001000
+    description: "DDR0 slave port DPE (DDR protocol engine) configuration."
+  - name: BIMC_S_DDR0_SHKE
+    base: 0x00435000
+    size: 0x00001000
+    description: "DDR0 slave port SHKE (shim/keep-alive) configuration."
+  - name: BIMC_S_SYS_SWAY
+    base: 0x0043C000
+    size: 0x00001000
+    description: "System ('SYS') slave port SWAY: the address-to-way map, i.e. how addresses are interleaved across the memory channels."
+  - name: BIMC_S_SYS_ARB
+    base: 0x0043D000
+    size: 0x00001000
+    description: "System ('SYS') slave port arbitration (priorities/QoS)."
+  - name: BIMC_S_DEFAULT_SWAY
+    base: 0x00444000
+    size: 0x00001000
+    description: "Default slave port SWAY: the fallback address-to-way map used for requests that no explicit rule catches."
+  - name: BIMC_S_DEFAULT_ARB
+    base: 0x00445000
+    size: 0x00001000
+    description: "Default slave port arbitration (priorities/QoS for the fallback path)."
+description: >
+  One 4 KB page of the BIMC DDR memory controller / interconnect wrapper; the
+  0x80000-byte BIMC container itself is not emitted, its 22 leaves are.  No
+  register offset inside any page was recovered, so these are base+size with no
+  registers (see the evidence list in this file and reports/17 §3.2).
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 29 'BIMC' phys 0x00400000 size 0x80000, sub-regions @0x816477d0 (22 leaves): GLOBAL0 +0x0, GLOBAL1 +0x1000, GLOBAL2 +0x2000, PERFMON +0x3000, DTE +0x6000 (0x5c), M_APP_MPORT +0x8000, M_APP_PROF +0x9000, M_DSP_MPORT +0xc000, M_DSP_PROF +0xd000, M_MCDMA_MPORT +0x10000, M_MCDMA_PROF +0x11000, M_SYS_MPORT +0x14000, M_SYS_PROF +0x15000, S_DDR0_SCMO +0x30000, S_DDR0_ARB +0x31000, S_DDR0 +0x32000 (0x1580), S_DDR0_DPE +0x34000, S_DDR0_SHKE +0x35000, S_SYS_SWAY +0x3c000, S_SYS_ARB +0x3d000, S_DEFAULT_SWAY +0x44000, S_DEFAULT_ARB +0x45000"
+  - "second, independent copy of the same 22-entry BIMC sub-block table inside qdsp6sw.elf @0x803380b8 (APSS-view HWIO table), which agrees with the A7 DAL table — see reports/17 §2.4"
+  - "apps.elf: only clock votes reach BIMC ('/clk/bimc' + hsusb_bimc_bus_client in hsu_clkmgr.c:506, '/node/core/bus/uart/bimcclk' in uart_clock.c:134) — no MMIO base is ever formed for 0x00400000"
+  - "msm8909_2015-09-01_amss_device: the only BIMC symbols anywhere are gcc_bimc_pll_* clock registers in GCC (msmhwioreg_8909.h), i.e. no BIMC register layout to carry over"

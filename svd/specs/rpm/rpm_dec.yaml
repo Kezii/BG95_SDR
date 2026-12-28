@@ -1,0 +1,129 @@
+peripheral: RPM_DEC
+core: rpm
+base: 0x00080000
+size: 0x00002000
+group: power
+description: >
+  The RPM sub-region the A7 DAL table calls "RPM_DEC" (phys 0x280000, 8 KB;
+  window-relative 0x80000). Its function is *not* named anywhere in the image —
+  there is no "DEC" string in rpm.elf — but the firmware's accesses are
+  unambiguous about its shape: four consecutive words at 0x30..0x3C that the
+  cold-init routine clears with 0xFFFFFFFF, single-bit write-1-to-clear words at
+  0x14/0x18 and 0x0C, a 3-bit mode word at 0x04 that is 1 in run and 7 across
+  the sleep entry, and a polled handshake at 0x40/0x44/0x4C/0x50. That makes it
+  an interrupt/event aggregator with a sleep handshake for the RPM's own 128
+  sources. Register *names* are therefore address-derived on purpose: DO NOT
+  read a semantics into `DEC_04C` beyond what the description states.
+  Offsets below are relative to the physical base 0x280000; the firmware
+  accesses the same words at window-relative 0x80000+off because the RPM's own
+  window starts at VA 0.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 28 'RPM' sub-regions: RPM_DEC +0x80000 size 0x2000 (phys 0x00280000)"
+  - "rpm.elf FUN_0020c648 @0x20c64c: `mov.w r1,#0x80000; mov.w r0,#0xffffffff; str r0,[r1,#0x30..0x3c]` — first thing after `cpsid i`, before the NVIC is touched"
+  - "rpm.elf FUN_0020c12c (sleep path): writes 7 to 0x80004 before the WFI/sleep entry and 1 after wake; FUN_00205460: `0x80004 = (0x80004 & 7) | 1`"
+  - "rpm.elf FUN_0020887c (and FUN_002188c4 for 0x80014): after servicing an exception it writes `0x80018 = 1 << n` and `0x80014 = 1 << n`, n being the source index taken from a per-exception byte table at RAM 0x9147C"
+  - "rpm.elf FUN_0020c4cc: 0x80008 = 0, spin on 0x8004c bit20 (0x100000), write (x & 0x100000) | 0xFFFFF, same for 0x80050, then 0x80044 = 3"
+  - "rpm.elf FUN_0020c538: spin on 0x80040 bit1, then `0x80040 = (0x80040 & 3) | 1`"
+  - "rpm.elf FUN_0020d9d4 and FUN_0021cb94: 0x80070 = 2 ... 0x80070 = 0 (version-string dump and GLINK bring-up)"
+  - "Full-program sweep of every absolute address in the 0x00000..0x8FFFF range over all 712 functions: the only words touched in 0x80000..0x81FFF are 0x80004/08/0C/14/18/30/34/38/3C/40/44/4C/50/70, i.e. nothing is hidden at offsets >0x70"
+registers:
+  - name: DEC_004
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    description: "3-bit mode/state word. The firmware only ever sets bits[2:0]: 1 at cold init and after wake, 7 while asleep, and (x & 7) | 1 in the sleep pre-entry hook. Everything above bit 2 is preserved."
+    fields:
+      - name: MODE
+        bitOffset: 0
+        bitWidth: 3
+        description: "Observed values 1 (run), 7 (sleep entry). Meaning of 7 vs 1 not recovered."
+  - name: DEC_008
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    description: "Written 0 once, immediately before the first 0x4C/0x50 handshake in the sleep-entry routine FUN_0020c4cc. No value is ever read back."
+  - name: RPM_IPC
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/rpm/machine/mdm9205_rpm.c: 0x0008000C RPM_IPC outgoing doorbell register (APSS/MSS IPC bits)"
+    description: "RPM_IPC (0x0008000C, formerly DEC_00C): outgoing IPC doorbell / interrupt trigger register from RPM to APSS/MSS."
+  - name: DEC_014
+    offset: 0x014
+    size: 32
+    access: w
+    confidence: high
+    description: "Bit-per-source acknowledge/enable bank 0: written `1 << n` where n is the source index the interrupt handler just serviced (bit index is taken from a per-IRQ byte table at RAM 0x9147C). Bit assignments are not known — the table is indexed by exception number, so which source bit belongs to which peripheral is unresolved."
+  - name: DEC_018
+    offset: 0x018
+    size: 32
+    access: w
+    confidence: high
+    description: "Second bank of the same shape as DEC_014, written with the same `1 << n` in the same handler. Probably the same source bit in a different aggregation register; not proven."
+  - name: DEC_030
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: high
+    description: "Cleared to 0xFFFFFFFF by the first instruction sequence of the interrupt init (FUN_0020c648), i.e. a clear-all-pending word. Likely bits 0..31 of a 128-bit source map together with 0x34/0x38/0x3C."
+  - name: DEC_034
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: high
+    description: "Same clear-to-0xFFFFFFFF as DEC_030, second of four consecutive words."
+  - name: DEC_038
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: high
+    description: "Third of the four words cleared at init."
+  - name: DEC_03C
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: high
+    description: "Fourth of the four words cleared at init. 4 x 32 = 128 sources, which matches the single-bit acknowledges at 0x14/0x18 only if those are per-bank, so the 128-bit reading is a hypothesis, not a fact."
+  - name: DEC_040
+    offset: 0x040
+    size: 32
+    access: rw
+    confidence: high
+    description: "Handshake/status: FUN_0020c538 spins until bit1 reads 1, then writes (x & 3) | 1. Bit0 is written 1 and kept, bit1 is the polled one."
+    fields:
+      - name: REQ
+        bitOffset: 0
+        bitWidth: 1
+        description: "Set to 1 by the sequence."
+      - name: ACK
+        bitOffset: 1
+        bitWidth: 1
+        description: "Polled for 1 before the write."
+  - name: DEC_044
+    offset: 0x044
+    size: 32
+    access: rw
+    confidence: high
+    description: "Written 3 at the end of the 0x4C/0x50 handshake in FUN_0020c4cc. No read."
+  - name: DEC_04C
+    offset: 0x04C
+    size: 32
+    access: rw
+    confidence: high
+    description: "Polled for bit20 (0x100000) to become 1, then written (x & 0x100000) | 0xFFFFF — i.e. bit20 is preserved and the low 20 bits are set. Looks like 'count down 20 credits and wait for the done bit'; not confirmed."
+  - name: DEC_050
+    offset: 0x050
+    size: 32
+    access: rw
+    confidence: high
+    description: "Second instance of the same poll-bit20-then-set-low-20-bits sequence as DEC_04C, executed immediately after it."
+  - name: DEC_070
+    offset: 0x070
+    size: 32
+    access: rw
+    confidence: high
+    description: "Busy/bracket flag: written 2 before and 0 after (a) the RPM image-version string copy/print (FUN_0020d9d4) and (b) the GLINK transport bring-up (FUN_0021cb94). Consistent with a debug/log or crypto engine lock, but the function is not proven."

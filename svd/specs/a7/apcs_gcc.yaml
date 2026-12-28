@@ -1,0 +1,304 @@
+peripheral: APCS_GCC
+core: a7
+base: 0x0B011000
+size: 0x00001000
+group: core
+description: >
+  APCS clock/power-control page: the APCS-side clock gates and root-divider
+  registers (XO_CBCR, SLEEP_CBCR, CORE_CBCR, CMD/CFG_RCGR), the L2 power and
+  L2 SPM vote registers, the APPS boot FSM, and — the part that matters for
+  inter-processor work — the APCS IPC mailbox interrupt registers at +0x004
+  (TZ view) and +0x008 (non-secure view), which is how the applications core
+  raises an interrupt in the other subsystem and how the other side raises one
+  here. Naming caveat: this firmware's DAL table calls the +0x11000 page
+  "APCS_GCC"; the msm8909 HWIO tree calls the same page "APCS_GLB" and instead
+  uses the name APCS_KPSS_CFG for +0x10000 (see apcs.yaml). The identity rests
+  on the address, not on the name.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-region APCS_GCC +0x11000 size 0x1000 (maps.json a7.regions['A7SS'])"
+  - "msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 382-421: HWIO_APCS_GLB_SECURE @0xb011000 … HWIO_APCS_CORE_ARST_APCNSAW @0xb011304, HWIO_APCS_VERSION @0xb011fd0 — all offsets below are that list, minus nothing"
+  - "Boot address is NOT here: APCS_START_ADDR_SEC/NSEC live at 0xB010004/0xB010008 (apcs.yaml). This page has no boot-address register"
+  - "No field masks exist for this block in the msm8909 tree (deviceprogrammer header covers only APCS_KPSS_CFG and APCS_KPSS_WDT), so no bitfields are declared; purposes are name-derived (medium for the clock/power/IPC registers, low for the debug/spare ones)"
+  - "Not runtime-confirmed: no access to 0xB011xxx was found in the decompiled apps export"
+registers:
+  - name: GLB_SECURE
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Secure lock for the APCS clock/power registers on this page."
+    evidence: "hwio.cmm HWIO_APCS_GLB_SECURE_ADDR @0xb011000"
+  - name: TZ_IPC_INTERRUPT
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: medium
+    description: "APCS IPC interrupt, secure-world (TZ) view: write to raise the inter-subsystem mailbox interrupt that the secure side sees, read to see/clear pending bits."
+    evidence: "hwio.cmm HWIO_APCS_TZ_IPC_INTERRUPT_ADDR @0xb011004"
+  - name: IPC_INTERRUPT
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: medium
+    description: "APCS IPC interrupt, non-secure view: the mailbox doorbell register the apps/modem sides use to interrupt each other. One bit per IPC channel (the modem table names APCS_sysIPCInterrupt[0..15] — see svd/interrupts.csv 36..39)."
+    evidence: "hwio.cmm HWIO_APCS_IPC_INTERRUPT_ADDR @0xb011008; svd/interrupts.csv names APCS_sysIPCInterrupt[12..15] = 36..39"
+  - name: PWR_CTL_OVERRIDE
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: low
+    description: "Override of the APCS power-control handshake (debug/validation)."
+    evidence: "hwio.cmm HWIO_APCS_PWR_CTL_OVERRIDE_ADDR @0xb01100c"
+  - name: GLB_CLK_STATUS
+    offset: 0x010
+    size: 32
+    access: r
+    confidence: medium
+    description: "Status of the APCS global clock (running/stopped, XO/SLEEP/CORE selection)."
+    evidence: "hwio.cmm HWIO_APCS_GLB_CLK_STATUS_ADDR @0xb011010"
+  - name: L2_PWR_CTL
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: medium
+    description: "L2 (A7SS_L2) power control: request L2 power collapse/retention."
+    evidence: "hwio.cmm HWIO_APCS_L2_PWR_CTL_ADDR @0xb011014"
+  - name: L2_PWR_STATUS
+    offset: 0x018
+    size: 32
+    access: r
+    confidence: medium
+    description: "L2 power status (powered/retained/collapsed)."
+    evidence: "hwio.cmm HWIO_APCS_L2_PWR_STATUS_ADDR @0xb011018"
+  - name: GLB_CLK_DIAG
+    offset: 0x01C
+    size: 32
+    access: r
+    confidence: low
+    description: "APCS global clock diagnostics."
+    evidence: "hwio.cmm HWIO_APCS_GLB_CLK_DIAG_ADDR @0xb01101c"
+  - name: GLB_TEST_BUS_SEL
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: low
+    description: "Test-bus selector for this APCS page (diagnostic)."
+    evidence: "hwio.cmm HWIO_APCS_GLB_TEST_BUS_SEL_ADDR @0xb011020"
+  - name: DBG_PWR_CTL
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: low
+    description: "Debug power control (keep debug logic powered while the core is off)."
+    evidence: "hwio.cmm HWIO_APCS_DBG_PWR_CTL_ADDR @0xb011024"
+  - name: GLB_SPARE
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: low
+    description: "Spare scratch register."
+    evidence: "hwio.cmm HWIO_APCS_GLB_SPARE_ADDR @0xb011028"
+  - name: SPARE_STATUS
+    offset: 0x02C
+    size: 32
+    access: r
+    confidence: low
+    description: "Spare status bits."
+    evidence: "hwio.cmm HWIO_APCS_SPARE_STATUS_ADDR @0xb01102c"
+  - name: IDR
+    offset: 0x030
+    size: 32
+    access: r
+    confidence: medium
+    description: "APCS identification register (block revision)."
+    evidence: "hwio.cmm HWIO_APCS_IDR_ADDR @0xb011030"
+  - name: XO_CBCR
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: medium
+    description: "XO (19.2 MHz crystal) clock branch: enable/disable and halt-check bits, same CBCR encoding as GCC."
+    evidence: "hwio.cmm HWIO_APCS_XO_CBCR_ADDR @0xb011034"
+  - name: SLEEP_CBCR
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Sleep-clock branch control (the clock the APCS logic runs on in low-power states)."
+    evidence: "hwio.cmm HWIO_APCS_SLEEP_CBCR_ADDR @0xb011038"
+  - name: CMD_RCGR
+    offset: 0x050
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Root clock command register (GCC RCGR protocol: write the root-enable/update bit to commit CFG_RCGR)."
+    evidence: "hwio.cmm HWIO_APCS_CMD_RCGR_ADDR @0xb011050"
+  - name: CFG_RCGR
+    offset: 0x054
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Root clock divider/source configuration (peripheral clock source and divider for the APCS clock)."
+    evidence: "hwio.cmm HWIO_APCS_CFG_RCGR_ADDR @0xb011054"
+  - name: CORE_CBCR
+    offset: 0x058
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Core clock branch: enable/disable the A7 core clock from this APCS-side gate."
+    evidence: "hwio.cmm HWIO_APCS_CORE_CBCR_ADDR @0xb011058"
+  - name: RBCPR_BCR
+    offset: 0x060
+    size: 32
+    access: rw
+    confidence: medium
+    description: "RBCPR (RPM/BIMC closed-loop power reduction) block control reset: bit 0 is the block reset used by GCC-style BCRs."
+    evidence: "hwio.cmm HWIO_APCS_RBCPR_BCR_ADDR @0xb011060"
+  - name: RBCPR_CLK_SEL
+    offset: 0x064
+    size: 32
+    access: rw
+    confidence: low
+    description: "RBCPR clock source select."
+    evidence: "hwio.cmm HWIO_APCS_RBCPR_CLK_SEL_ADDR @0xb011064"
+  - name: RBCPR_PMIC
+    offset: 0x068
+    size: 32
+    access: rw
+    confidence: low
+    description: "RBCPR PMIC interface configuration."
+    evidence: "hwio.cmm HWIO_APCS_RBCPR_PMIC_ADDR @0xb011068"
+  - name: A7_CFG_STS
+    offset: 0x06C
+    size: 32
+    access: r
+    confidence: medium
+    description: "A7 configuration status as seen from the APCS clock page (core clocking state per core)."
+    evidence: "hwio.cmm HWIO_APCS_A7_CFG_STS_ADDR @0xb01106c"
+  - name: AUX_CLK_ON
+    offset: 0x074
+    size: 32
+    access: rw
+    confidence: low
+    description: "Auxiliary clock-on request."
+    evidence: "hwio.cmm HWIO_APCS_AUX_CLK_ON_ADDR @0xb011074"
+  - name: QSB_LP
+    offset: 0x078
+    size: 32
+    access: rw
+    confidence: low
+    description: "QSB low-power control (AHB/QSB bridge low-power handshake)."
+    evidence: "hwio.cmm HWIO_APCS_QSB_LP_ADDR @0xb011078"
+  - name: APPS_BOOTFSM_CTL
+    offset: 0x100
+    size: 32
+    access: rw
+    confidence: medium
+    description: "APPS boot state-machine control: the sequencer that releases the core out of reset after the boot address in apcs.yaml is programmed."
+    evidence: "hwio.cmm HWIO_APCS_APPS_BOOTFSM_CTL_ADDR @0xb011100"
+  - name: APPS_BOOTFSM_STATUS
+    offset: 0x104
+    size: 32
+    access: r
+    confidence: medium
+    description: "APPS boot state-machine status: which boot stage the core is in (the register to poll after a warm reset)."
+    evidence: "hwio.cmm HWIO_APCS_APPS_BOOTFSM_STATUS_ADDR @0xb011104"
+  - name: L2_SPM_AUX_STARTADDR
+    offset: 0x110
+    size: 32
+    access: rw
+    confidence: medium
+    description: "L2 SPM auxiliary start address (warm-boot entry for the L2 power path)."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_AUX_STARTADDR_ADDR @0xb011110"
+  - name: L2_SPM_VOTE_TZ
+    offset: 0x200
+    size: 32
+    access: rw
+    confidence: medium
+    description: "L2 SPM power-mode vote, secure world."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_VOTE_TZ_ADDR @0xb011200"
+  - name: L2_SPM_VOTE_HLOS
+    offset: 0x204
+    size: 32
+    access: rw
+    confidence: medium
+    description: "L2 SPM power-mode vote, non-secure world."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_VOTE_HLOS_ADDR @0xb011204"
+  - name: L2_SPM_VOTE_INT_STATUS
+    offset: 0x208
+    size: 32
+    access: r
+    confidence: medium
+    description: "L2 SPM vote interrupt status."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_VOTE_INT_STATUS_ADDR @0xb011208"
+  - name: L2_SPM_VOTE_INT_CLEAR
+    offset: 0x20C
+    size: 32
+    access: wo
+    confidence: medium
+    description: "Write 1 to clear the L2 SPM vote interrupt."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_VOTE_INT_CLEAR_ADDR @0xb01120c"
+  - name: L2_SPM_FORCE_EVENT_EN
+    offset: 0x250
+    size: 32
+    access: rw
+    confidence: low
+    description: "Enable forcing an L2 SPM event (debug hook)."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_FORCE_EVENT_EN_ADDR @0xb011250"
+  - name: L2_SPM_FORCE_EVENT
+    offset: 0x254
+    size: 32
+    access: rw
+    confidence: low
+    description: "Forced L2 SPM event (debug hook)."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_FORCE_EVENT_ADDR @0xb011254"
+  - name: L2_SPM_FORCE_PWR_CTL_EN
+    offset: 0x258
+    size: 32
+    access: rw
+    confidence: low
+    description: "Enable forcing the L2 SPM power-control outputs (debug hook)."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_FORCE_PWR_CTL_EN_ADDR @0xb011258"
+  - name: L2_SPM_FORCE_PWR_CTL
+    offset: 0x25C
+    size: 32
+    access: rw
+    confidence: low
+    description: "Forced L2 SPM power-control value (debug hook)."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_FORCE_PWR_CTL_ADDR @0xb01125c"
+  - name: L2_SPM_EVENT_STS
+    offset: 0x260
+    size: 32
+    access: r
+    confidence: medium
+    description: "L2 SPM event status."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_EVENT_STS_ADDR @0xb011260"
+  - name: L2_SPM_PWR_CTL_STS
+    offset: 0x264
+    size: 32
+    access: r
+    confidence: medium
+    description: "L2 SPM power-control status."
+    evidence: "hwio.cmm HWIO_APCS_L2_SPM_PWR_CTL_STS_ADDR @0xb011264"
+  - name: S1LM_SEC_DIVIDER_DIV_VALUE
+    offset: 0x300
+    size: 32
+    access: rw
+    confidence: low
+    description: "Secure divider value for the S1LM clock path."
+    evidence: "hwio.cmm HWIO_APCS_S1LM_SEC_DIVIDER_DIV_VALUE_ADDR @0xb011300"
+  - name: CORE_ARST_APCNSAW
+    offset: 0x304
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Asynchronous core reset coupling to the APC/SAW block: the reset line that ties the A7 core reset to the power-controller state."
+    evidence: "hwio.cmm HWIO_APCS_CORE_ARST_APCNSAW_ADDR @0xb011304"
+  - name: GCC_VERSION
+    offset: 0xFD0
+    size: 32
+    access: r
+    confidence: medium
+    description: "APCS clock block IP version."
+    evidence: "hwio.cmm HWIO_APCS_VERSION_ADDR @0xb011fd0"

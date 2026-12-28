@@ -1,0 +1,85 @@
+peripheral: TXC_A0
+core: mss
+base: 0xEC384000
+size: 0x00001000
+group: rf
+description: >
+  TX chain A0 control.  The uplink TX configuration handler reads the slot index
+  from +0x04, writes the config words at +0x88/+0xA0/+0x1A0 and then arms the chain
+  by writing an entity id (low nibble = 6) and an enable bit at +0x1F0/+0x1F4.
+  Offsets are literal MMIO; names are address-derived.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 35: TXC_A0 +0x384000 size 0x1000 -> VA 0xEC384000"
+  - "tagged_output/..._qdsp/lte_ml1_ulm_rfmgr_if.c:428-431: Ramec384088 = _DAT_dc2876ac; Ramec3840a0 = ctx[0x1aac]; Ramec3841a0 = 0; slot_idx = Ramec384004"
+  - "tagged_output/..._qdsp/rflm_ccs_slot.c:7365-7368 (maybe_start_ipc_ring_entity): entity_handle = Ramec3841f0; Ramec3841f0 = entity_handle & 0xf0 | 6; old = Ramec3841f4; Ramec3841f4 = 1"
+  - "tagged_output/..._qdsp/rflm_tick.c:950: Ramec3840a0 = _DAT_dc21b5c0; lte_ml1_ulm_rfmgr_if.c:818: Ramec3840a0 = iVar10"
+  - "instructions: 0x80098C00 assign R4,##0xec384004 ; 0x8009739C/0x800992B4/0x80098C18 memw (##0xec3840a0),R2 ; 0x800C5FA0 assign R19,##0xec3841f0"
+registers:
+  - name: TXC_SLOT_004
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      Slot/entity index of the current TX chain, read at the start of the uplink TX
+      config handler and only ever used masked to 4 bits (`slot_idx & 0xf3fffffa`
+      in the trace call).  Read-only in every observed access.
+  - name: TXC_CFG_088
+    offset: 0x088
+    size: 32
+    access: w
+    confidence: high
+    description: "Written from `_DAT_dc2876ac` (an ML1 configuration word) when the TX config is applied (lte_ml1_ulm_rfmgr_if.c:428)."
+  - name: TXC_CFG_0A0
+    offset: 0x0A0
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Written from the DSP global context (`ctx[0x1aac]`, lte_ml1_ulm_rfmgr_if.c:
+      429) and from two more places in the commit path (rflm_tick.c:950,
+      lte_ml1_ulm_rfmgr_if.c:818) — the most-written TX chain word, i.e. the
+      per-subframe TX parameter.
+  - name: TXC_CFG_1A0
+    offset: 0x1A0
+    size: 32
+    access: w
+    confidence: high
+    description: "Written with the constant 0 alongside +0x88/+0xA0 (lte_ml1_ulm_rfmgr_if.c:430)."
+  - name: TXC_TRIG_1C0
+    offset: 0x1C0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/dsp/qemu/dev/mdm9205_rf_subsys.h MDM9205_RF_TX_TXC_A0_TRIG = 0x041C0 (D4 TX burst trigger = 1)"
+    description: "TX chain A0 burst trigger (PA 0x043841C0; writing 1 launches staged TX burst)."
+  - name: TXC_ENTITY_1F0
+    offset: 0x1F0
+    size: 32
+    access: rw
+    confidence: high
+    description: >
+      Chain entity id.  Read-modify-write of the low nibble only:
+      `old & 0xf0 | 6` (rflm_ccs_slot.c:7366) — the high nibble (and everything
+      above bit 7) is preserved, so bits 3:0 are the entity id and 6 is the TX
+      chain A0 entity.
+    fields:
+      - name: ENTITY_ID
+        bitOffset: 0
+        bitWidth: 4
+        description: "Bits 3:0 (RMW mask 0xf0 preserves the rest); written 6 to start the chain"
+  - name: TXC_ENABLE_1F4
+    offset: 0x1F4
+    size: 32
+    access: rw
+    confidence: high
+    description: >
+      Read then written 1 immediately after +0x1F0 by the same function
+      (rflm_ccs_slot.c:7367-7368) — an enable/valid bit for the entity just
+      programmed.  The value read back is discarded, so only the write is proven.
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Written 1 to start the chain entity"

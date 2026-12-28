@@ -1,0 +1,155 @@
+peripheral: MEMPOOL_PHY
+core: mss
+base: 0xEC330000
+size: 0x0000C000
+group: rf
+description: >
+  MODEM_TOP PHY_TOP / MEMPOOL DTR sample rings / Cell Searcher / FFT-IFFT
+  aperture at PA 0x04330000..0x0433BFFF (DSP VA 0xEC330000, 48 KiB), immediately
+  preceding TDEC (0xEC33C000) and DEMBACK_TOP (0xEC340000). Documented in
+  sim/dsp/qemu/dev/mdm9205_modem_phy.h.
+confidence: high
+evidence:
+  - "sim/dsp/qemu/dev/mdm9205_modem_phy.h: PA 0x04330000..0x0435FFFF (PHY_TOP +0x0000, MEMPOOL +0x0100, SRCH +0x0200, FFT +0x0300, TDEC +0x0C000, DEMBACK +0x10000)"
+registers:
+  - name: PHY_ID_VER
+    offset: 0x0000
+    size: 32
+    access: r
+    reset: 0x92050100
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_ID_VER = 0x0000 (0x92050100)"
+    description: "Modem PHY ID/version register."
+  - name: PHY_CTRL
+    offset: 0x0004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_CTRL = 0x0004"
+    description: "Modem PHY top-level control."
+  - name: PHY_IRQ_STATUS
+    offset: 0x0008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_IRQ_STATUS = 0x0008"
+    description: "PHY accelerator IRQ status bitmap."
+  - name: PHY_IRQ_ENABLE
+    offset: 0x000C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_IRQ_ENABLE = 0x000C"
+    description: "PHY accelerator IRQ enable mask."
+  - name: PHY_IRQ_CLEAR
+    offset: 0x0010
+    size: 32
+    access: w
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_IRQ_CLEAR = 0x0010"
+    description: "PHY accelerator IRQ W1C clear."
+  - name: VSTMR_XO_LO
+    offset: 0x0014
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_VSTMR_XO_LO = 0x0014"
+    description: "19.2 MHz VSTMR XO tick low 32 bits."
+  - name: VSTMR_XO_HI
+    offset: 0x0018
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_VSTMR_XO_HI = 0x0018"
+    description: "19.2 MHz VSTMR XO tick high 32 bits."
+  - name: VSTMR_SFN_SF
+    offset: 0x001C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_VSTMR_SFN_SF = 0x001C"
+    description: "LTE/NB1 SFN and subframe index."
+  - name: MP_CTRL
+    offset: 0x0100
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_CTRL = 0x0100 (bit0=RST_RX, bit1=RST_TX, bit2=LOOPBACK)"
+    description: "MEMPOOL DTR ring control."
+  - name: MP_SAMPLE_RATE
+    offset: 0x0108
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_SAMPLE_RATE = 0x0108"
+    description: "MEMPOOL configured sample rate in Hz."
+  - name: MP_RX0_WR_PTR
+    offset: 0x010C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_RX0_WR_PTR = 0x010C"
+    description: "MEMPOOL RX0 CS16 ring write pointer."
+  - name: MP_RX0_RD_PTR
+    offset: 0x0110
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_RX0_RD_PTR = 0x0110"
+    description: "MEMPOOL RX0 CS16 ring read pointer."
+  - name: MP_RX0_LEVEL
+    offset: 0x0114
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_RX0_LEVEL = 0x0114"
+    description: "MEMPOOL RX0 unread sample count."
+  - name: MP_TX_WR_PTR
+    offset: 0x0124
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_TX_WR_PTR = 0x0124"
+    description: "MEMPOOL TX CS16 ring write pointer."
+  - name: MP_TX_RD_PTR
+    offset: 0x0128
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_TX_RD_PTR = 0x0128"
+    description: "MEMPOOL TX CS16 ring read pointer."
+  - name: MP_RX_DATA_PORT
+    offset: 0x0140
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_RX_DATA_PORT = 0x0140"
+    description: "MEMPOOL RX packed CS16 (I|Q<<16) FIFO pop port."
+  - name: MP_TX_DATA_PORT
+    offset: 0x0144
+    size: 32
+    access: w
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_MP_TX_DATA_PORT = 0x0144"
+    description: "MEMPOOL TX packed CS16 (I|Q<<16) FIFO push port."
+  - name: SRCH_CMD
+    offset: 0x0200
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_SRCH_CMD = 0x0200"
+    description: "Cell searcher command (1=LTE-M PSS+SSS, 2=NPSS, 3=NSSS, 4=PSS)."
+  - name: SRCH_STATUS
+    offset: 0x0210
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_SRCH_STATUS = 0x0210"
+    description: "Cell searcher status (bit0=DONE, bit1=DETECTED, bit2=SSS_VALID)."
+  - name: FFT_CMD
+    offset: 0x0300
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_FFT_CMD = 0x0300"
+    description: "128/256-pt Radix-2 FFT/IFFT command trigger."

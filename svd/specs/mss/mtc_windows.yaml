@@ -1,0 +1,30 @@
+peripheral: A2_MEM
+core: mss
+base: 0xEC322000
+size: 0x00002000
+group: dsp
+instances:
+  - name: A2_MEM
+    size: 0x2000
+    base: 0xEC322000
+    description: "A2 coprocessor memory (8 KB) — data/program RAM for the A2 core, addressed as memory"
+  - name: DBG_TS_TRIF
+    size: 0x400
+    base: 0xEC324800
+    description: "MTC debug trace interface"
+  - name: STMR_EXPY
+    size: 0x400
+    base: 0xEC324C00
+    description: "Sample-timer exponential block"
+description: >
+  MTC-complex windows that no proven register access points into (A2_MEM is RAM,
+  the two TRIF/expy pages are trace/timer glue).  They are published with
+  base+size only; the register-bearing MTC pages are MTC_CONTROL (mtc.yaml),
+  MTC_CLK (mtc_clk.yaml), MCDMA (mcdma.yaml), A2 (a2.yaml), MTC_DBG
+  (mtc_dbg.yaml), CCS (ccs.yaml), ENCRYPT (encrypt.yaml) and UNIV_STMR
+  (stmr.yaml).  Note that STMR_EXPY is *not* the same block as UNIV_STMR: only
+  the latter has static accesses (0xEC3288xx).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: A2_MEM +0x322000 (0x2000), DBG_TS_TRIF +0x324800 (0x400), STMR_EXPY +0x324c00 (0x400)"
+  - "negative result: no 0xEC322xxx / 0xEC3248xx / 0xEC324cxx MMIO access in either tagged_output DSP export"

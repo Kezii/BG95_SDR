@@ -1,0 +1,704 @@
+peripheral: SECURITY_CONTROL_CORE
+core: a7
+base: 0x000A0000
+size: 0x00007000
+group: security
+description: >
+  QFPROM fuse controller ("SECURITY_CONTROL_CORE"): the 0x7000-byte block that
+  holds the fuse array and the fuse-blow/secure-boot logic. It is divided into
+  the four pages the QFPROM IP family always has: +0x0000 raw fuse rows,
+  +0x2000 blow-accelerator/status (a page whose exact layout on this chip is
+  only partly known — see QFPROM_CFG_203C/2044 and QFPROM_STAT_2058), +0x4000
+  the corrected ("CORR") mirror of the rows, and +0x6000 the SEC_CTRL block
+  (HW version, JTAG/OEM id, boot and processor configuration, secure-boot
+  fuses, QFPROM clock control). The 0x7000 size of the DAL sub-region is
+  itself the strongest single argument for the page split: it is exactly where
+  the msm8909 reference map's SECURITY_CONTROL_CORE ends. Row-level layout
+  (which row offset holds which fuse) transposes from that reference and is
+  medium confidence; what this firmware *does* is visible in two places — the
+  modem PD's own QFPROM driver (qfprom_sec_ctrl.c, see the TBL/STAT/CALIB
+  entries below) and the A7's VADC calibration reads at +0x4258..0x4260
+  (mpm2_vadc.c). Fuses are one-time programmable: a wrong write here bricks
+  the part, and the CORR page is the read path the boot ROM trusts.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 24 'SECURITY_CONTROL' phys 0x000a0000 size 0x10000; sub-regions @0x81646928: SECURITY_CONTROL_CORE +0x0 size 0x7000, SECURE_CHANNEL +0x8000 size 0x3000, SEC_CTRL_APU_APU1132_19 +0xe000 size 0xb80"
+  - "DSP view: qdsp6sw_2.elf QuRT DAL table (maps.json 'mss_dal', table @0x80184798) entry 'SECURITY_CONTROL': phys 0x000a0000, size 0x10000, fixed VA 0xe09a0000 — which is why qfprom_sec_ctrl.c's hard-coded 0xe09a01f8/0xe09a203c/... are offsets 0x1f8/0x203c/... of this block"
+  - "Row/page layout: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, module HWIO_QFPROM (base 0x58000) — RAW rows +0x0.., QFPROM_BLOW_TIMER +0x203c / ACCEL +0x2044 / BLOW_STATUS +0x2048 / ROM_ERROR +0x204c, CORR rows +0x4000.., SEC_CTRL +0x6000 (HW_VERSION +0x0, BOOT_CONFIG +0x2c, SECURE_BOOT1 +0x34, APP_PROC_CFG +0x70, MSS_PROC_CFG +0x74, QFPROM_CLK_CTL +0x78, JTAG_ID +0x7c, OEM_ID +0x80); the FIELD bit layouts below are taken from boot_images/core/storage/tools/deviceprogrammer/src/bsp/msmhwioreg_8909.h (module SECURITY_CONTROL_CORE)"
+  - "This build's own fuse driver: tagged_output/ghidra_export_re_bg95_qdsp_qdsp6sw_2/qfprom_sec_ctrl.c — translates logical QFPROM addresses 0xa0120..0xa04fc by +0xe0900000, walks two parallel 8-byte-slot region tables at +0x1f8 and +0x4f8 (corrected copies at +0x41f8/+0x44f8), reads region status/mask words at +0x4198/+0x41a0/+0x41a8, writes +0x203c (9 on init, 0 on deinit) and +0x2044 (0x100), and does a bit-0 read-modify-write at +0x2058"
+  - "A7 view: mpm2_vadc.c reads SECURITY_CONTROL +0x4258 / +0x425c / +0x4260 for the VADC channel count, mode and per-channel calibration codes (through the DAL-registered base from dsr_vadc.c: 'SECURITY_CONTROL' event source)"
+  - "Interrupts: no SECURITY_CONTROL / QFPROM interrupt exists in the modem interrupt-name table (@0x801810a0), which is consistent with a pure register-polled fuse controller; access violations against it are raised by its XPU (SEC_CTRL_APU), not by the QFPROM logic"
+  - "NOT modelled: the ACC (fuse-blow accelerator) register page at +0x2000..+0x203b, the BIST/HASH_SIGNATURE words at +0x2050..+0x207c, the key-derivation/PK-hash/mem-config/ROM-patch rows at +0x58..+0x1d4 and their CORR mirrors, and the SEC_CTRL FEATURE_CONFIG*/OEM_CONFIG*/SECURE_BOOT2..7/OVERRIDE_* registers — all present in the reference map, none needed to read fuse rows or identify the part"
+registers:
+  - name: QFPROM_RAW_JTAG_ID
+    offset: 0x000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_JTAG_ID @ 0xa0000; field masks from msmhwioreg_8909.h"
+    description: "Chip identity row: JTAG id, feature id and the first PTE word."
+    fields:
+      - name: JTAG_ID
+        bitOffset: 0
+        bitWidth: 20
+        description: "JTAG device id (bits 0-19)"
+      - name: FEATURE_ID
+        bitOffset: 20
+        bitWidth: 8
+      - name: PTE_DATA0
+        bitOffset: 28
+        bitWidth: 4
+        description: "Product/test engineering word 0 (bits 28-31); PTE1/PTE2 continue in the next rows"
+  - name: QFPROM_RAW_PTE1
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_PTE1 @ 0xa0004"
+    description: "Product/test engineering row 1 (process binning)."
+    fields:
+      - name: PTE_DATA1
+        bitOffset: 0
+        bitWidth: 25
+      - name: PROCESS_NODE_ID
+        bitOffset: 25
+        bitWidth: 1
+      - name: IDDQ_BINNING
+        bitOffset: 26
+        bitWidth: 6
+  - name: QFPROM_RAW_SERIAL_NUM
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_SERIAL_NUM @ 0xa0008; the same offset is used by every QFPROM family driver"
+    description: "Die serial number (32 bit). Readable by the non-secure world unless a RD_WR_PERM bit closes it."
+  - name: QFPROM_RAW_PTE2
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_PTE2 @ 0xa000c; field masks from msmhwioreg_8909.h"
+    description: "Product/test engineering row 2: wafer/die position and speed/leakage bins."
+    fields:
+      - name: MX_RET_BIN
+        bitOffset: 0
+        bitWidth: 2
+      - name: SPEED_BIN
+        bitOffset: 2
+        bitWidth: 3
+      - name: LOGIC_RETENTION
+        bitOffset: 5
+        bitWidth: 3
+      - name: FOUNDRY_ID
+        bitOffset: 8
+        bitWidth: 3
+      - name: DIE_Y
+        bitOffset: 11
+        bitWidth: 7
+      - name: DIE_X
+        bitOffset: 19
+        bitWidth: 7
+      - name: WAFER_ID
+        bitOffset: 27
+        bitWidth: 5
+  - name: QFPROM_RAW_RD_WR_PERM_LSB
+    offset: 0x010
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_RD_WR_PERM_LSB @ 0xa0010; field masks from msmhwioreg_8909.h"
+    description: >
+      Read/write permission bits, low half: one bit per fuse group. When a bit
+      is blown the corresponding group becomes write-protected (and, for the
+      key groups, unreadable from the non-secure world).
+    fields:
+      - name: OEM_CONFIG
+        bitOffset: 5
+        bitWidth: 1
+      - name: FEAT_CONFIG
+        bitOffset: 6
+        bitWidth: 1
+      - name: OEM_SEC_BOOT
+        bitOffset: 9
+        bitWidth: 1
+      - name: CALIB2
+        bitOffset: 10
+        bitWidth: 1
+      - name: PK_HASH
+        bitOffset: 11
+        bitWidth: 1
+      - name: CALIB
+        bitOffset: 12
+        bitWidth: 1
+      - name: BOOT_ROM_PATCH
+        bitOffset: 14
+        bitWidth: 1
+  - name: QFPROM_RAW_RD_WR_PERM_MSB
+    offset: 0x014
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_RD_WR_PERM_MSB @ 0xa0014"
+    description: "Read/write permission bits, high half (rows 32..63). Bit assignment not modelled."
+  - name: QFPROM_RAW_ANTI_ROLLBACK_1_LSB
+    offset: 0x018
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_ANTI_ROLLBACK_1_LSB @ 0xa0018; field masks from msmhwioreg_8909.h"
+    description: "Anti-rollback counters for the boot chain, low half (SBL1 / TZ / PIL subsystem 0)."
+    fields:
+      - name: RPMB_KEY_PROVISIONED
+        bitOffset: 0
+        bitWidth: 1
+      - name: SBL1
+        bitOffset: 1
+        bitWidth: 11
+      - name: TZ
+        bitOffset: 12
+        bitWidth: 14
+      - name: PIL_SUBSYSTEM0
+        bitOffset: 26
+        bitWidth: 6
+  - name: QFPROM_RAW_ANTI_ROLLBACK_1_MSB
+    offset: 0x01C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_ANTI_ROLLBACK_1_MSB @ 0xa001c"
+    description: "Anti-rollback counters, high half. Bit assignment not modelled."
+  - name: QFPROM_RAW_ANTI_ROLLBACK_2_LSB
+    offset: 0x020
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_ANTI_ROLLBACK_2_LSB @ 0xa0020; msmhwioreg_8909.h names the whole word APPSBL1"
+    description: "Anti-rollback counter for APPSBL (whole word)."
+    fields:
+      - name: APPSBL1
+        bitOffset: 0
+        bitWidth: 32
+  - name: QFPROM_RAW_ANTI_ROLLBACK_2_MSB
+    offset: 0x024
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_ANTI_ROLLBACK_2_MSB @ 0xa0024"
+    description: "Anti-rollback counter (second half). Bit assignment not modelled."
+  - name: QFPROM_RAW_ANTI_ROLLBACK_3_LSB
+    offset: 0x028
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_ANTI_ROLLBACK_3_LSB @ 0xa0028"
+    description: "Anti-rollback counter group 3, low half."
+  - name: QFPROM_RAW_ANTI_ROLLBACK_3_MSB
+    offset: 0x02C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_ANTI_ROLLBACK_3_MSB @ 0xa002c"
+    description: "Anti-rollback counter group 3, high half."
+  - name: QFPROM_RAW_OEM_CONFIG_ROW0_LSB
+    offset: 0x030
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_OEM_CONFIG_ROW0_LSB @ 0xa0030; field masks from msmhwioreg_8909.h"
+    description: >
+      OEM configuration row 0, low half: download-mode and watchdog policy,
+      number of root certificates, PBL log enable. These are the fuses a
+      bare-metal bring-up must read to know whether DLOAD/JTAG are still open.
+    fields:
+      - name: E_DLOAD_DISABLE
+        bitOffset: 0
+        bitWidth: 1
+      - name: ENUM_TIMEOUT
+        bitOffset: 1
+        bitWidth: 1
+      - name: FORCE_DLOAD_DISABLE
+        bitOffset: 3
+        bitWidth: 1
+      - name: WDOG_EN
+        bitOffset: 12
+        bitWidth: 1
+      - name: ROOT_CERT_TOTAL_NUM
+        bitOffset: 18
+        bitWidth: 4
+        description: "Number of root certificates in the PK hash area"
+      - name: PBL_LOG_DISABLE
+        bitOffset: 22
+        bitWidth: 1
+  - name: QFPROM_RAW_OEM_CONFIG_ROW0_MSB
+    offset: 0x034
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_OEM_CONFIG_ROW0_MSB @ 0xa0034; field masks from msmhwioreg_8909.h"
+    description: "OEM configuration row 0, high half: debug-authentication disable bits and the anti-rollback feature enable."
+    fields:
+      - name: APPS_DBGEN_DISABLE
+        bitOffset: 10
+        bitWidth: 1
+      - name: APPS_NIDEN_DISABLE
+        bitOffset: 11
+        bitWidth: 1
+      - name: DAP_DBGEN_DISABLE
+        bitOffset: 14
+        bitWidth: 1
+      - name: ANTI_ROLLBACK_FEATURE_EN
+        bitOffset: 19
+        bitWidth: 4
+  - name: QFPROM_RAW_OEM_CONFIG_ROW1_LSB
+    offset: 0x038
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_OEM_CONFIG_ROW1_LSB @ 0xa0038; field masks from msmhwioreg_8909.h"
+    description: "OEM configuration row 1: hardware and product ids blown by the module vendor."
+    fields:
+      - name: OEM_HW_ID
+        bitOffset: 0
+        bitWidth: 16
+      - name: OEM_PRODUCT_ID
+        bitOffset: 16
+        bitWidth: 16
+  - name: QFPROM_RAW_OEM_CONFIG_ROW1_MSB
+    offset: 0x03C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_OEM_CONFIG_ROW1_MSB @ 0xa003c"
+    description: "OEM configuration row 1, high half. Bit assignment not modelled."
+  - name: QFPROM_RAW_FEAT_CONFIG_ROW0_LSB
+    offset: 0x040
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_FEAT_CONFIG_ROW0_LSB @ 0xa0040; feature-disable bit masks from msmhwioreg_8909.h"
+    description: >
+      Feature configuration row 0, low half: one 'disable' bit per modem/RF
+      feature. For MDM9205 parts (BG95) these bits are what distinguishes the
+      regional variants, so they are worth reading on a live unit.
+    fields:
+      - name: MODEM_LTE_DISABLE
+        bitOffset: 3
+        bitWidth: 1
+      - name: MODEM_GLOBAL_DISABLE
+        bitOffset: 10
+        bitWidth: 1
+      - name: NAV_DISABLE
+        bitOffset: 21
+        bitWidth: 1
+        description: "GNSS disabled (bit 21 in the 8909 map; MDM9205 may repurpose it)"
+      - name: ACC_DISABLE
+        bitOffset: 25
+        bitWidth: 1
+  - name: QFPROM_RAW_FEAT_CONFIG_ROW0_MSB
+    offset: 0x044
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_FEAT_CONFIG_ROW0_MSB @ 0xa0044; masks from msmhwioreg_8909.h"
+    description: "Feature configuration row 0, high half: multimedia subsystem disable bits."
+    fields:
+      - name: EFUSE_DISABLE_OXILI
+        bitOffset: 27
+        bitWidth: 1
+      - name: EFUSE_DISABLE_VENUS
+        bitOffset: 28
+        bitWidth: 1
+      - name: EFUSE_DISABLE_MDP
+        bitOffset: 29
+        bitWidth: 1
+      - name: EFUSE_DISABLE_CAMERA
+        bitOffset: 30
+        bitWidth: 1
+  - name: QFPROM_RAW_FEAT_CONFIG_ROW1_LSB
+    offset: 0x048
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_FEAT_CONFIG_ROW1_LSB @ 0xa0048"
+    description: "Feature configuration row 1, low half. Bit assignment not modelled."
+  - name: QFPROM_RAW_FEAT_CONFIG_ROW1_MSB
+    offset: 0x04C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_FEAT_CONFIG_ROW1_MSB @ 0xa004c"
+    description: "Feature configuration row 1, high half. Bit assignment not modelled."
+  - name: QFPROM_RAW_FEAT_CONFIG_ROW2_LSB
+    offset: 0x050
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_FEAT_CONFIG_ROW2_LSB @ 0xa0050"
+    description: "Feature configuration row 2, low half. Bit assignment not modelled."
+  - name: QFPROM_RAW_FEAT_CONFIG_ROW2_MSB
+    offset: 0x054
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_FEAT_CONFIG_ROW2_MSB @ 0xa0054"
+    description: "Feature configuration row 2, high half. Bit assignment not modelled."
+  - name: QFPROM_RAW_OEM_SEC_BOOT_ROW0_LSB
+    offset: 0x098
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_OEM_SEC_BOOT_ROW0_LSB @ 0xa0098; field masks from msmhwioreg_8909.h"
+    description: "OEM secure-boot configuration row 0, low half: the first four 8-bit secure-boot codes."
+    fields:
+      - name: SEC_BOOT1
+        bitOffset: 0
+        bitWidth: 8
+      - name: SEC_BOOT2
+        bitOffset: 8
+        bitWidth: 8
+      - name: SEC_BOOT3
+        bitOffset: 16
+        bitWidth: 8
+      - name: SEC_BOOT4
+        bitOffset: 24
+        bitWidth: 8
+  - name: QFPROM_RAW_OEM_SEC_BOOT_ROW0_MSB
+    offset: 0x09C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_OEM_SEC_BOOT_ROW0_MSB @ 0xa009c; field masks from msmhwioreg_8909.h"
+    description: "OEM secure-boot configuration row 0, high half: secure-boot codes 5..7 plus the FEC enable/value."
+    fields:
+      - name: SEC_BOOT5
+        bitOffset: 0
+        bitWidth: 8
+      - name: SEC_BOOT6
+        bitOffset: 8
+        bitWidth: 8
+      - name: SEC_BOOT7
+        bitOffset: 16
+        bitWidth: 8
+      - name: FEC_VALUE
+        bitOffset: 24
+        bitWidth: 7
+      - name: FEC_EN
+        bitOffset: 31
+        bitWidth: 1
+  - name: QFPROM_RAW_PK_HASH_ROW0_LSB
+    offset: 0x0A8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_PK_HASH_ROW0_LSB @ 0xa00a8"
+    description: >
+      First word of the SHA-256 root-of-trust public-key hash. Rows 0..4 (LSB/MSB
+      pairs, +0xa8..+0xcc) hold the hash; only row 0 is modelled. Usually
+      unreadable from the non-secure world once RD_WR_PERM.PK_HASH is blown.
+  - name: QFPROM_RAW_PK_HASH_ROW0_MSB
+    offset: 0x0AC
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_PK_HASH_ROW0_MSB @ 0xa00ac"
+    description: "Second word of the PK hash."
+  - name: QFPROM_TBL_1F8
+    offset: 0x1F8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c: maybe_memory_region_table = 0xe09a01f8; the driver walks it as an array of 8-byte slots (region base addresses, base-0 set) from the DSP's SECURITY_CONTROL mapping at 0xe09a0000"
+    description: >
+      Address-derived name. First word of an array of 8-byte slots that the
+      modem's QFPROM driver treats as the base-0 address list of the secured
+      region descriptor table; the parallel base-1 list is QFPROM_TBL_4F8.
+      These words live in the fuse array itself (vendor-programmed region
+      table), which is why the corrected copies exist at +0x41f8/+0x44f8.
+  - name: QFPROM_RAW_ACC_PRIVATE
+    offset: 0x200
+    dim: 10
+    dimIncrement: 0x4
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_RAW_ACC_PRIVATE0..9 @ 0xa0200..0xa0224"
+    description: "Ten private (vendor) fuse words; the ACC page is where the OEM stores per-unit secrets. Content not modelled."
+  - name: QFPROM_TBL_4F8
+    offset: 0x4F8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c: maybe_region_base = 0xe09a04f8, walked with the same 8-byte slot stride as 0xe09a01f8 (base-1 address list)"
+    description: "Address-derived name; second word of the base-1 region-address list (see QFPROM_TBL_1F8)."
+  - name: QFPROM_CFG_203C
+    offset: 0x203C
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c writes 9 here on secure-control init and 0 on deinit; the msm8909 map puts HWIO_QFPROM_BLOW_TIMER at +0x203c (field BLOW_TIMER bits 0-11)"
+    description: >
+      Address-derived name. Blow/accelerator control word: written 9 before a
+      fuse row write and 0 when the secure-control path is torn down. The
+      msm8909 map calls this QFPROM_BLOW_TIMER (fuse-blow pulse width in
+      reference-clock cycles), which is consistent with both writes but not
+      proven for this part.
+  - name: QFPROM_CFG_2044
+    offset: 0x2044
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c writes 0x100 here before and after a fuse row write (maybe_sec_ctrl_set_value); the msm8909 map puts HWIO_QFPROM_ACCEL at +0x2044"
+    description: >
+      Address-derived name. Fuse-blow accelerator setting: written 0x100 by the
+      modem driver around every row programming operation. Named QFPROM_ACCEL
+      in the msm8909 map; the mapping is plausible but unverified here.
+  - name: QFPROM_STAT_2058
+    offset: 0x2058
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c maybe_test_and_clear_status_flag: reads +0x2058, returns 1 if bit 0 was set, then writes bit 0 back to clear it"
+    description: >
+      Address-derived name. Sticky status flag, bit 0: polled after a region
+      read, cleared by writing bit 0 back. This word has no counterpart in the
+      msm8909 map, which is why the whole +0x2000 page is documented with
+      address-derived names rather than IP-family ones.
+    fields:
+      - name: FLAG0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Sticky flag cleared by writing 1 (write-back of bit 0)"
+  - name: QFPROM_CORR_JTAG_ID
+    offset: 0x4000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CORR_JTAG_ID @ 0xa4000 (the CORR page mirrors the RAW page at +0x4000)"
+    description: >
+      Corrected (ECC-corrected, shadow) copy of QFPROM_RAW_JTAG_ID — same field
+      layout. This is the page software should read; the RAW page can return
+      uncorrected data.
+  - name: QFPROM_CORR_SERIAL_NUM
+    offset: 0x4008
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CORR_SERIAL_NUM @ 0xa4008"
+    description: "Corrected copy of the die serial number."
+  - name: QFPROM_CORR_OEM_CONFIG_ROW0_LSB
+    offset: 0x4030
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CORR_OEM_CONFIG_ROW0_LSB @ 0xa4030"
+    description: "Corrected copy of QFPROM_RAW_OEM_CONFIG_ROW0_LSB (same fields)."
+  - name: QFPROM_CORR_OEM_CONFIG_ROW0_MSB
+    offset: 0x4034
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CORR_OEM_CONFIG_ROW0_MSB @ 0xa4034"
+    description: "Corrected copy of QFPROM_RAW_OEM_CONFIG_ROW0_MSB (same fields)."
+  - name: QFPROM_CORR_FEAT_CONFIG_ROW0_LSB
+    offset: 0x4040
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CORR_FEAT_CONFIG_ROW0_LSB @ 0xa4040"
+    description: "Corrected copy of QFPROM_RAW_FEAT_CONFIG_ROW0_LSB (same fields)."
+  - name: QFPROM_CORR_OEM_SEC_BOOT_ROW0_LSB
+    offset: 0x4098
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CORR_OEM_SEC_BOOT_ROW0_LSB @ 0xa4098"
+    description: "Corrected copy of QFPROM_RAW_OEM_SEC_BOOT_ROW0_LSB (same fields)."
+  - name: QFPROM_CORR_PK_HASH_ROW0_LSB
+    offset: 0x40A8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CORR_PK_HASH_ROW0_LSB @ 0xa40a8"
+    description: "Corrected copy of QFPROM_RAW_PK_HASH_ROW0_LSB."
+  - name: QFPROM_CORR_STAT_4198
+    offset: 0x4198
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c: status register select 1 reads 0xe09a4198; the caller ANDs it with a per-region mask word, i.e. it is a region-status bitmap"
+    description: "Address-derived name. Region status bitmap (select 1) consulted before a fuse row write or read; bits map to region ids from the descriptor table."
+  - name: QFPROM_CORR_STAT_41A0
+    offset: 0x41A0
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c: status register select 0 reads 0xe09a41a0 (used by the row-write validation path)"
+    description: "Address-derived name. Second region status bitmap (select 0)."
+  - name: QFPROM_CORR_STAT_41A8
+    offset: 0x41A8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c maybe_check_region_support reads 0xe09a41a8 and tests bit N, where N is the region entry's support-bit index"
+    description: "Address-derived name. Region support bitmap: bit N says whether region N is enabled on this unit (this is the 'which features did the vendor blow' word)."
+  - name: QFPROM_CORR_TBL_41F8
+    offset: 0x41F8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c: maybe_mem_region_base1_table = 0xe09a41f8 — the corrected mirror of the base-0 region address list at +0x1f8"
+    description: "Address-derived name. Corrected copy of the base-0 region address list (see QFPROM_TBL_1F8)."
+  - name: QFPROM_CORR_TBL_44F8
+    offset: 0x44F8
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "qfprom_sec_ctrl.c: maybe_region_base = 0xe09a44f8 — corrected mirror of the base-1 list at +0x4f8"
+    description: "Address-derived name. Corrected copy of the base-1 region address list."
+  - name: QFPROM_CORR_CALIB_4258
+    offset: 0x4258
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "mpm2_vadc.c reads (*(uint*)(sec_ctrl_base+0x4258)) with masks 0xff, 0x3f00, 0xfc000, 0x3f00000 and >>0x1a; qfprom_sec_ctrl.c shows that offset 0x4xxx is the corrected fuse page"
+    description: >
+      Address-derived name. VADC calibration/select word: the A7 MPM2/VADC
+      driver reads four packed 6-bit codes plus an 8-bit index (used as a *4
+      byte offset). Field meanings per channel are mapped in mpm2_vadc.c, which
+      treats the codes as per-channel ADC offset trims.
+    fields:
+      - name: INDEX
+        bitOffset: 0
+        bitWidth: 8
+        description: "Register index, scaled by 4 to a byte offset (mpm2_vadc.c: (v & 0xff) << 2)"
+      - name: VADC_CODE0
+        bitOffset: 8
+        bitWidth: 6
+      - name: VADC_CODE1
+        bitOffset: 14
+        bitWidth: 6
+      - name: VADC_CODE2
+        bitOffset: 20
+        bitWidth: 6
+      - name: VADC_CODE3
+        bitOffset: 26
+        bitWidth: 6
+  - name: QFPROM_CORR_CALIB_425C
+    offset: 0x425C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "mpm2_vadc.c reads (*(uint*)(sec_ctrl_base+0x425c)) with masks 0x3f, 0x3f000, 0xfc0, 0xfc0000"
+    description: "Address-derived name. Second VADC calibration word: four more packed 6-bit codes."
+    fields:
+      - name: VADC_CODE4
+        bitOffset: 0
+        bitWidth: 6
+      - name: VADC_CODE5
+        bitOffset: 6
+        bitWidth: 6
+      - name: VADC_CODE6
+        bitOffset: 12
+        bitWidth: 6
+      - name: VADC_CODE7
+        bitOffset: 18
+        bitWidth: 6
+  - name: QFPROM_CORR_CALIB_4260
+    offset: 0x4260
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "mpm2_vadc.c: (v & 0xff000) >> 10 = VADC channel count, (v & 0x7fffff) >> 0x14 = security/mode field, plus two 6-bit codes at bits 0-5 and 6-11"
+    description: >
+      Address-derived name. Third VADC word: two calibration codes, the number
+      of VADC channels the fuse configuration authorises, and a 3-bit mode
+      field that gates use of the fused channel count.
+    fields:
+      - name: VADC_CODE8
+        bitOffset: 0
+        bitWidth: 6
+      - name: VADC_CODE9
+        bitOffset: 6
+        bitWidth: 6
+      - name: VADC_CHANNEL_COUNT
+        bitOffset: 12
+        bitWidth: 8
+        description: "Number of MPM2 VADC channels granted by fuse configuration (mpm2_vadc.c: (v & 0xff000) >> 10)"
+      - name: VADC_MODE
+        bitOffset: 20
+        bitWidth: 3
+        description: "Mode/status field; the fused channel count is only used when this reads 3 (mpm2_vadc.c: (v & 0x7fffff) >> 0x14)"
+  - name: SEC_CTRL_HW_VERSION
+    offset: 0x6000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SEC_CTRL_HW_VERSION @ 0xa6000; field masks from msmhwioreg_8909.h (MAJOR/MINOR/STEP)"
+    description: "Version of the SEC_CTRL (fuse controller) block — read this to identify the QFPROM generation."
+    fields:
+      - name: STEP
+        bitOffset: 0
+        bitWidth: 16
+      - name: MINOR
+        bitOffset: 16
+        bitWidth: 12
+      - name: MAJOR
+        bitOffset: 28
+        bitWidth: 4
+  - name: SEC_CTRL_BOOT_CONFIG
+    offset: 0x602C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_BOOT_CONFIG @ 0xa602c (SEC_CTRL page)"
+    description: "Boot configuration (boot-device and download-mode select). Bit assignment not recovered; the msm8909 header does not name its bits either."
+  - name: SEC_CTRL_SECURE_BOOT1
+    offset: 0x6034
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_SECURE_BOOT1 @ 0xa6034 (SEC_CTRL page; SECURE_BOOT2..7 follow at +0x38..+0x4c)"
+    description: "Secure-boot enable word 1 (one bit per image/EL). SECURE_BOOT2..7 at +0x6038..+0x604c are not modelled; bit names not recovered."
+  - name: SEC_CTRL_APP_PROC_CFG
+    offset: 0x6070
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_APP_PROC_CFG @ 0xa6070"
+    description: "Per-processor security configuration for the application processor (APPS debug/auth policy). Bit assignment not recovered."
+  - name: SEC_CTRL_MSS_PROC_CFG
+    offset: 0x6074
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_MSS_PROC_CFG @ 0xa6074"
+    description: "Per-processor security configuration for the modem subsystem. Bit assignment not recovered."
+  - name: QFPROM_CLK_CTL
+    offset: 0x6078
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "hwio.cmm HWIO_QFPROM_CLK_CTL @ 0xa6078; the modem driver instead gates the block through GCC 'gcc_sec_ctrl_clk' (qfprom_sec_ctrl.c)"
+    description: "QFPROM clock control (enable/divider for the fuse-controller clock). Field layout not recovered — the modem build leaves it alone and uses the GCC sec_ctrl clock instead."
+  - name: SEC_CTRL_JTAG_ID
+    offset: 0x607C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_JTAG_ID @ 0xa607c (SEC_CTRL page; distinct from the fuse row QFPROM_RAW_JTAG_ID at +0x0)"
+    description: "Live JTAG id word from the SEC_CTRL block (not a fuse row). Useful as a sanity check against QFPROM_CORR_JTAG_ID."
+  - name: SEC_CTRL_OEM_ID
+    offset: 0x6080
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "hwio.cmm HWIO_OEM_ID @ 0xa6080"
+    description: "OEM id word."
+  - name: SEC_CTRL_SPDM_DYN_SECURE_MODE
+    offset: 0x6088
+    size: 32
+    access: r
+    confidence: low
+    evidence: "hwio.cmm HWIO_SPDM_DYN_SECURE_MODE @ 0xa6088; name only, no bit layout in any file here"
+    description: "SPDM dynamic secure-mode control/status. Semantics and bit layout unknown; listed only so the offset is not mistaken for something else."

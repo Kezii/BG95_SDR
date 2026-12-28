@@ -1,0 +1,80 @@
+# DEHR wrapper: XPU at +0, VMIDMT at +0x1000, BIMC port at +0x2000.
+peripheral: DEHR_WRAPPER
+core: a7
+base: 0x004b0000
+size: 0x8000
+group: security
+description: >
+  DEHR 8K wrapper (DEHR_WRAPPER_8K_R01 in the DSP DAL table).
+  Three sub-blocks, all
+  access-control: DEHR_XPU at +0x0 (0x300 bytes = 0x200 header + 2 region
+  descriptors), DEHR_VMIDMT at +0x1000 (a 0x1000 SMMU-class VMID mapper) and
+  DEHR_BIMC at +0x2000 (0x2000-byte BIMC port, no register layout recovered).
+  tz.elf carries the design name "DEHR_APU", i.e. the wrapper contains an
+  APU/XPU that TZ programs (the XPU leaf is named DEHR_XPU in the DAL table);
+  neither block appears in the A7 DAL
+  table, only in the DSP one, so on the A7 it is reachable only if its XPU
+  permits it.  Register layouts are IP-family only — nothing in the shipped
+  decompilations touches 0x4b0000.
+confidence: medium
+evidence:
+  - "qdsp6sw_2.elf DAL BaseMap @0x801848ec: DEHR_WRAPPER_8K_R01 phys 0x004b0000 size 0x8000, sub-regions DEHR_XPU +0x0 size 0x300, DEHR_VMIDMT +0x1000 size 0x1000, DEHR_BIMC +0x2000 size 0x2000"
+  - "tz.elf strings: 'DEHR_APU' design name; rpm.elf clock table (VA 0x292630 region of rpm.elf) drives 'gcc_dehr_clk'"
+  - "arithmetic: DEHR_XPU 0x300 = 0x200 + 2*0x80, the same MPU/XPU descriptor layout derived in mpu_2r.yaml"
+  - "grep of tagged_output/ghidra_export_re_bg95_{apps,qdsp,qdsp_qdsp6sw_2}: no access to 0x4b0000/0x4b1000"
+registers:
+  - name: DEHR_XPU_REGION%s
+    offset: 0x200
+    dim: 2
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: low
+    evidence: "array base/stride inferred from the DEHR_XPU sub-region size (0x300 = 0x200 + 2*0x80); the XPU variant's descriptor layout is not confirmed"
+    description: "Start of XPU region descriptor n (0x80-byte record, first word only modelled). Field layout not recovered."
+  - name: DEHR_VMIDMT_CR0
+    offset: 0x1000
+    size: 32
+    access: rw
+    confidence: low
+    evidence: "SMMU-500-class sCR0 at the DEHR_VMIDMT sub-region base (+0x1000); IP-family layout not verified for this instance"
+    description: "VMID mapper control register 0. Field layout not recovered."
+  - name: DEHR_VMIDMT_GFAR
+    offset: 0x1040
+    size: 32
+    access: rw
+    confidence: low
+    evidence: "SMMU-500-class sGFAR; IP-family layout not verified for this instance"
+    description: "VMID mapper global fault address (transaction that raised the last fault)."
+  - name: DEHR_VMIDMT_GFSR
+    offset: 0x1048
+    size: 32
+    access: rw
+    confidence: low
+    evidence: "SMMU-500-class sGFSR; IP-family layout not verified for this instance"
+    description: "VMID mapper global fault status, write-1-to-clear. Bitfields not recovered."
+  - name: DEHR_VMIDMT_GFSYNR0
+    offset: 0x1050
+    size: 32
+    access: r
+    confidence: low
+    evidence: "SMMU-500-class sGFSYNR0; IP-family layout not verified for this instance"
+    description: "VMID mapper fault syndrome 0. Field layout not recovered."
+  - name: DEHR_VMIDMT_SMR%s
+    offset: 0x1800
+    dim: 4
+    dimIncrement: 0x8
+    size: 32
+    access: rw
+    confidence: low
+    evidence: "SMMU-500-class sSMR[n] at block+0x800; DEHR_VMIDMT is 0x1000 bytes (count not stated in the DAL name, 4 modelled as the conservative common case)"
+    description: "Stream-match register n of the DEHR VMID mapper. Slot count for this instance not established."
+  - name: DEHR_VMIDMT_S2CR%s
+    offset: 0x1C00
+    dim: 4
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: low
+    evidence: "SMMU-500-class sS2CR[n] at block+0xC00; IP-family layout not verified for this instance"
+    description: "Stream-to-context register n (VMID/security/bypass policy). Slot count for this instance not established."

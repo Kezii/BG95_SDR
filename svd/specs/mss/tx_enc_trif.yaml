@@ -1,0 +1,31 @@
+peripheral: O_TX_ENC_TS_TRIF
+core: mss
+base: 0xEC38A600
+size: 0x00000200
+group: rf
+description: >
+  TX encoder trace window.  The ML1 UL manager writes six words here
+  (+0x100..+0x114 = 0xEC38A700..0xEC38A714) after resolving the UL TX parameter
+  set: words 0,1,2,3,4,5 of the ul_tx_regs array, two of which (3 and 4) are
+  themselves read-modify-written in RAM first.  Write-only mirror, like
+  O_TX_WMORE_TS_TRIF.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 38: O_TX_ENC_TS_TRIF +0x38a600 size 0x200 -> VA 0xEC38A600"
+  - "tagged_output/..._qdsp/lte_ml1_ulm_rfmgr_if.c:846-851: Ramec38a714 = regs[5]; Ramec38a710 = regs[4]; Ramec38a70c = regs[3]; Ramec38a708 = regs[2]; Ramec38a704 = regs[1]; Ramec38a700 = regs[0]"
+  - "instruction 0x800992EC `combine R21R20, ##0xec38a700, R0` (address materialised for the store pair)"
+registers:
+  - name: ENC_SHADOW_100%s
+    offset: 0x100
+    size: 32
+    dim: 6
+    dimIncrement: 0x4
+    access: w
+    confidence: high
+    description: >
+      Six-word UL TX parameter mirror (ul_tx_regs[0..5]).  In RAM these words carry
+      (among others) a 3-bit field at bit 1..3, a 3-bit field at 4..6, two 3-bit
+      fields at 8..10/12..15, a 15-bit field at 16..30 of word 2 and a 4-bit field
+      at bit 0..3 / 4..7 of word 3 (lte_ml1_ulm_rfmgr_if.c:832-845); those field
+      layouts belong to the RAM struct, not to this window, so they are not claimed
+      here.

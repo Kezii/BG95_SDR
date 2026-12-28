@@ -1,0 +1,23 @@
+peripheral: TXR_A0
+core: mss
+base: 0xEC385000
+size: 0x00001000
+group: rf
+description: >
+  TX radio A0 registers.  Only one offset is accessed in either image: +0x0C,
+  read by the cell-record table writer.  Kept as its own peripheral because TXC_A0
+  (0xEC384000) has a completely different register set at the same offsets.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 34: TXR_A0 +0x385000 size 0x1000 -> VA 0xEC385000"
+  - "tagged_output/..._qdsp/rflm_tick.c:112 (maybe_store_cell_record_table_entry): temp_word = Ramec38500c; instruction 0x80082BA8 `memw R2, (##0xec38500c)` (load)"
+registers:
+  - name: TXR_STATUS_00C
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: high
+    description: >
+      Read once while building a cell record and stored into the record
+      (rflm_tick.c:112).  Single access, so only the address and the width are
+      proven; the field layout is not.

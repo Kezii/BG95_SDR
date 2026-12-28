@@ -1,0 +1,78 @@
+peripheral: QTMR_AC
+core: a7
+base: 0x0B020000
+size: 0x00001000
+group: timer
+description: >
+  APCS QTimer "AC" (aggregator/control) block, 4 KB immediately below frame 0.
+  It owns the SoC-wide counter frequency (CNTFRQ at +0x00), a status register,
+  the frame-ID/affinity map, and — the part that matters for a driver — one
+  access-control register and one 64-bit virtual offset per frame:
+  CNTACR_n at 0x40+4*n and CNTVOFF_LO/HI_n at 0x80+8*n. The stock DAL timetick
+  driver writes 0x3f to CNTACR_frame at init (unlocking the frame for
+  reads/writes) and derives its frame base as QTIMER_BASE = AC + 0x1000, i.e.
+  frame 0 sits directly above this block. The block is not a container of the
+  frames: frames are separate 4 KB peripherals (qtmr.yaml / qtmr_v2.yaml).
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-region QTMR_AC +0x20000 size 0x1000 (maps.json a7.regions['A7SS'])"
+  - "Runtime (DDRCS0.BIN, DalTimetick dev @0x8165e66c): dev+0x78 = 0x0B020000 while dev+0x70 = 0x0B021000, so the AC page is exactly the frame-0 page minus 0x1000"
+  - "DalTimetick.c:124 does *(u32 *)(ac_base + frame*4 + 0x40) = 0x3f — firmware-proven CNTACR stride/offset and frame indexing"
+  - "Register offsets: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, HWIO_APCS_QTMR_AC_CNTFRQ_ADDR @0xb020000, CNTSR @0xb020004, CNTTID @0xb020008, CNTACR_0..6 @0xb020040..0xb020058, CNTVOFF_LO/HI_0..6 @0xb020080..0xb0200b4, CFG @0xb020fc0, VERSION @0xb020fd0 — absolute addresses identical to this block"
+  - "Slot count: CNTACR occupies 0x40..0x5F and CNTVOFF pairs 0x80..0xBF, i.e. the AC is laid out for 8 frames; msm8909 (7 frames) populates 7, this SoC has 8 (F0..F7), so index 7 is the only extrapolated entry (0x5C, 0xB8/0xBC) — medium, not high"
+  - "CFG/VERSION at 0xFC0/0xFD0 is the same 'IP meta' window as in the frame pages (0xFD0); not read in this image"
+registers:
+  - name: CNTFRQ
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    description: "SoC counter frequency in Hz, sourced to all frames (19.2 MHz class; the frame-0 copy read at runtime held 0x0124F800). Write is secure-only on the ARM generic timer."
+  - name: CNTSR
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: medium
+    description: "Counter status. Architectural 'CNTSR' name; the exact bits (counter-running / debug-freeze) were not decoded from this image, so no fields are declared."
+  - name: CNTTID
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: medium
+    description: "Timer ID / frame-to-affinity map ('CNTTID'): identifies which timer frame belongs to which CPU. Not decoded in this image."
+  - name: CNTACR
+    offset: 0x040
+    dim: 8
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    description: "Per-frame access control, index = frame number (0..7). DalTimetick writes 0x3f to CNTACR[0] at init, i.e. bits [5:0] are an access-enable mask (the ARM generic-timer CNTACR layout: PL1/PL0/secure read+write permissions). Treat 0x3f as 'everything allowed'."
+  - name: CNTVOFF_LO
+    offset: 0x080
+    dim: 8
+    dimIncrement: 0x8
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Per-frame virtual-counter offset, low 32 bits (stride 8 because LO/HI are interleaved). Index 7 (0xB8) is extrapolated from the 8-frame slot layout."
+  - name: CNTVOFF_HI
+    offset: 0x084
+    dim: 8
+    dimIncrement: 0x8
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Per-frame virtual-counter offset, high 32 bits. Index 7 (0xBC) is extrapolated."
+  - name: CFG
+    offset: 0xFC0
+    size: 32
+    access: rw
+    confidence: medium
+    description: "QTimer AC configuration word (hwio.cmm HWIO_APCS_QTMR_AC_CFG @0xb020fc0). Bits not decoded; do not write."
+  - name: AC_VERSION
+    offset: 0xFD0
+    size: 32
+    access: r
+    confidence: medium
+    description: "QTimer AC IP version (hwio.cmm HWIO_APCS_QTMR_AC_VERSION @0xb020fd0). Not read in this image."

@@ -1,0 +1,20 @@
+peripheral: QDSP6SS_PUB
+core: mss
+base: 0xEC080000
+size: 0x00004040
+group: dsp
+description: >
+  QDSP6v67 subsystem "public" register block: boot address / reset vector,
+  Q6SS control, core clock and power control, halt/run handshake.  Any bare-metal
+  DSP image must program the reset vector and release the core here.
+  Register layout NOT recovered, and deliberately left empty: neither DSP image
+  contains a single 0xEC08xxxx access (checked: no literal matching 0xEC08....
+  in tagged_output/ghidra_export_re_bg95_qdsp/*.c nor in
+  ..._qdsp_qdsp6sw_2/*.c).  The code that programs this block is the DSP loader
+  in SBL1, which reaches it as A7 physical 0x04080000, so the recovery route is
+  a disassembly of sbl1_main.elf rather than of the modem PD (reports/17 §9.6).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8 entry 3: MSS_QDSP6V67SS_PUB offset 0x00080000 size 0x4040 → VA 0xEC080000 (MSS_TOP at 0xEC000000)"
+  - "apps.elf DAL BaseMap entry 38 'MSS_TOP' phys 0x04000000 size 0x800000, sub-region MSS_QDSP6V67SS_PUB +0x80000 (same offset, A7 view 0x04080000)"
+  - "negative result: grep for 0xEC08 in both tagged_output DSP exports returns no MMIO access, so no register offset can be published without inventing one"

@@ -1,0 +1,36 @@
+peripheral: RPM_GCC
+core: rpm
+base: 0x61800000
+size: 0x00100000
+group: clock
+description: >
+  RPM SoC-alias view of GCC / CLK_CTL at 0x61800000 (= PA 0x01800000 +
+  0x60000000, size 1 MiB). Verified in sim/rpm/machine/mdm9205_rpm.c and
+  sim/dsp/qemu/dev/mdm9205_gcc.h: holds GCC_RPM_GPLL_ENA_VOTE (0x61836000) and
+  GCC_RPM_CLOCK_BRANCH_ENA_VOTE (0x61836004).
+confidence: high
+evidence:
+  - "sim/rpm/machine/mdm9205_rpm.c RPM_CLK_CTL_BASE = 0x61800000 size 0x100000"
+  - "sim/dsp/qemu/dev/mdm9205_gcc.h MDM9205_GCC_OFF_RPM_GPLL_ENA_VOTE = 0x36000, MDM9205_GCC_OFF_RPM_CLOCK_BRANCH_ENA_VOTE = 0x36004"
+registers:
+  - name: GCC_GPLL0_MODE
+    offset: 0x21000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_gcc.h + mdm9205_rpm.c GPLL0_MODE at CLK_CTL + 0x21000"
+    description: "GPLL0 mode/enable/lock register."
+  - name: GCC_RPM_GPLL_ENA_VOTE
+    offset: 0x36000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_gcc.h MDM9205_GCC_OFF_RPM_GPLL_ENA_VOTE = 0x36000 (RPM addr 0x61836000)"
+    description: "RPM GPLL enable vote register (0x61836000)."
+  - name: GCC_RPM_CLOCK_BRANCH_ENA_VOTE
+    offset: 0x36004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_gcc.h MDM9205_GCC_OFF_RPM_CLOCK_BRANCH_ENA_VOTE = 0x36004 (RPM addr 0x61836004)"
+    description: "RPM clock branch enable vote register (0x61836004)."

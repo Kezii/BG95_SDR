@@ -1,0 +1,1105 @@
+peripheral: GCC
+core: a7
+base: 0x01800000
+size: 0x00080000
+group: clock
+description: >
+  Global Clock Controller (CLK_CTL / GCC), register file GCC_CLK_CTL_REG.
+  Ownership: at runtime on the A7 every clock *rate/branch request* goes out
+  over NPA/NVDE to the RPM (gcc_clock.c, ClockAppsLite.c: the apps code only
+  does nvde_create_event_node() + "gcc_*_clk" lookups, never MMIO), and the
+  RPM's own clock driver indexes this block as GCC + (page << 12) + offset
+  (rpm.elf 0x00206216). So this file documents the registers the *boot chain*
+  (SBL1, TZ, firehose) and the few A7 bootstrap paths actually touch with
+  absolute addresses; it is not an RPM resource table.
+  What IS here: the branch-enable votes (RPM / APCS / APCS_TZ windows, one bit
+  per always-on branch), GPLL0/GPLL2 (root PLLs), the reset/debug registers
+  (GCC_RESET_DEBUG, GCC_RESET_STATUS, GCC_MSS_RESTART, USB_BOOT_CLOCK_CTL),
+  and the branch CBCR/BCR registers the boot chain flips.
+  What is NOT here: the APSS/A7 frequency roots. No image in this workspace
+  programs a *_CMD_RCGR / *_CFG_RCGR / M/N/D set for the APSS AXI/AHB clocks
+  (the only root dividers touched are GPLL2 and the two SEC_CTRL_RCGRs); the
+  A7's rate is owned by the RPM (/clk/cpu, /clk/pcnoc, /clk/bimc in the NPA
+  resource strings). Treat "CPU at N MHz" as an RPM question, not an MMIO one.
+  Naming: offsets and the bit layout come from the msm8909 reference HWIO map
+  (boot_images/.../msmhwioreg_8909.h, GCC_CLK_CTL_REG) *only where the
+  firmware access observed here has the same shape* (e.g. vote registers are
+  OR-ed bitwise, BCR bit0 is the block reset, CBCR bit0 enables and bit31 is
+  the CLK_OFF status). Offsets that exist in the firmware but not in that map
+  are named from their address (GCC_CBCR_012120, ...) and are not given
+  plausible-looking names.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 34 'CLK_CTL' phys 0x01800000 size 0x100000; sub-regions @0x81646bb4: GCC_CLK_CTL_REG +0x0 size 0x80000, GCC_RPU_RPU1132_32_L12 +0x80000 size 0x1200 (this peripheral models only the 0x80000 register file)"
+  - "DSP view (qdsp6sw_2.elf DAL table @0x80184798 entry 21): CLK_CTL 0x01800000 size 0x100000, fixed VA 0xE1800000"
+  - "sbl1_main.elf (ARM) has a full direct clock driver at 0x08C5ACB0-0x08C5BBF4 and 0x0860C2C0-0x0860C3F0 (thumb half); firehose.elf and sbl1_tz.elf carry the same code at 0x08C52F80+/0x08609A80+ — all of the offsets below are absolute immediates in those functions, not hwio_get_va() dereferences"
+  - "tz.elf early reset/clock setup 0x08620400-0x08621120 (ARM) and clock driver 0x081EF6E50-0x081EF8500 (ARM) touch the same registers plus GPLL2/QDSS/MSS"
+  - "apps.elf only touches GCC through (a) the generic RMW helper at 0x08152CC90 (GCC + (page<<12) + offset, bit0 = enable) and (b) the PRNG bootstrap at 0x081535D36-0x081535D4E: 0x1845004 |= 0x100 (PRNG_AHB_CLK_ENA) then poll 0x1813004 bit31 (CLK_OFF) — the two independently confirm the vote bit and the CBCR layout"
+  - "rpm.elf 0x00206216: r0 = base + (idx << 12) + 0x1800000; ldr/bfi bit0/str — the RPM drives GCC through page-indexed branch registers; its 119 'gcc_*' branch names are in the RPM string pool"
+  - "Register names + bit positions: msm8909_2015-09-01_amss_device/boot_images/core/storage/tools/deviceprogrammer/src/bsp/msmhwioreg_8909.h (module GCC_CLK_CTL_REG) and common/tools/cmm/common/msm8909/hwio.cmm; used as the IP-family layout reference, corroborated per register by the observed RMW mask"
+  - "NOT modelled: GCC_RPU_RPU1132_32_L12 (base+0x80000, size 0x1200) is a separate block alias, not part of the register file, and no image touches it"
+registers:
+  - name: GCC_SPARE_GPLL_ENA_VOTE
+    offset: 0x00000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5ADAC writes 0 (clears the spare GPLL vote); rpm.elf 0x0020621E/0x00206224 read-modify-writes bit0, i.e. GPLL0, on GCC+0x0 (page 0, offset 0)"
+    description: >
+      Spare PLL enable vote bank: one bit per root PLL. Writing 0 clears all
+      four votes; the RPM uses bit0 for GPLL0 (same bit assignment as the
+      RPM_GPLL_ENA_VOTE register below).
+    fields:
+      - name: GPLL0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Vote to keep GPLL0 enabled (observed: rpm.elf sets it)"
+      - name: GPLL1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Vote GPLL1 (bit assignment from the msm8909 layout)"
+      - name: BIMC_PLL
+        bitOffset: 2
+        bitWidth: 1
+        description: "Vote BIMC PLL (bit assignment from the msm8909 layout)"
+      - name: GPLL2
+        bitOffset: 3
+        bitWidth: 1
+        description: "Vote GPLL2 (bit assignment from the msm8909 layout)"
+  - name: GCC_SPARE_CLOCK_BRANCH_ENA_VOTE
+    offset: 0x00004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "apps.elf 0x08152CCCA/0x08152CCD0: read-modify-write of GCC+0x4 (bfi bit0) through the generic clock helper; same bit layout as the other *_CLOCK_BRANCH_ENA_VOTE registers (msm8909 hwio map: GCC_SPARE_CLOCK_BRANCH_ENA_VOTE +0x4)"
+    description: >
+      Spare branch-enable vote bank, same per-branch bit assignment as
+      GCC_APCS_CLOCK_BRANCH_ENA_VOTE. Reached from the A7's generic clock
+      helper; which branch the helper was asked for is not identified, so the
+      offset is trusted but the use is not.
+  # Explicitly absent: GCC_BLSP1_UARTn_APPS_CBCR / BLSP1_UARTn_BCR and the
+  # UARTn_APPS_CMD_RCGR/M/N/D chain.  No held image touches them and the
+  # msm8909 offsets do not cover four BLSP1 UARTs; see the description below.
+  - name: GCC_BLSP1_AHB_CBCR
+    offset: 0x01008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5AD48/0x08C5AD4C: ldr from 0x1801008 then 'cmp r0,#0; blt' poll loop on bit31 — the boot chain waits for the BLSP1 AHB branch, it does not program it (the RPM voted BLSP1_AHB_CLK_ENA in 0x1845004)"
+    description: >
+      BLSP1 AHB branch clock. This is the clock the UART/QUP instances in
+      BLSP1 hang off; on this build it is turned on by the APCS branch vote
+      (bit 10 of GCC_APCS_CLOCK_BRANCH_ENA_VOTE) and SBL1 only waits for it.
+      Full msm8909 field set is given because this is the one CBCR whose
+      complete layout appears in the reference map.
+      The per-instance BLSP1_UARTn_APPS_CBCR / BLSP1_UARTn_BCR registers from
+      the msm8909 reference map (0x1802038..0x1802054 / 0x1803028..0x1803044)
+      are deliberately NOT modelled: no held image (SBL1, firehose, TZ, apps,
+      RPM) touches them, and MDM9205 instantiates four BLSP1 UARTs where
+      msm8909 has two, so those offsets are not proven here.  Bring-up runs
+      on the branch SBL1 already left on; a new UART clock rate needs the
+      BLSP1_UARTn_APPS_CMD_RCGR/M/N/D chain, which must be read back live
+      before it is added to this file.
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: SLEEP
+        bitOffset: 4
+        bitWidth: 4
+        description: "Sleep (clock-gate) control value"
+      - name: WAKEUP
+        bitOffset: 8
+        bitWidth: 4
+        description: "Wakeup control value"
+      - name: FORCE_MEM_PERIPH_OFF
+        bitOffset: 12
+        bitWidth: 1
+        description: "Force the branch's memory/peripheral off"
+      - name: FORCE_MEM_PERIPH_ON
+        bitOffset: 13
+        bitWidth: 1
+        description: "Force the branch's memory/peripheral on"
+      - name: FORCE_MEM_CORE_ON
+        bitOffset: 14
+        bitWidth: 1
+        description: "Force the core memory on"
+      - name: NOC_HANDSHAKE_FSM_EN
+        bitOffset: 15
+        bitWidth: 1
+        description: "Enable the NoC handshake FSM for this branch"
+      - name: NOC_HANDSHAKE_FSM_STATUS
+        bitOffset: 28
+        bitWidth: 3
+        description: "NoC handshake FSM state (status)"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = branch is off (status); polled by SBL1"
+  - name: GCC_IMEM_AXI_CBCR
+    offset: 0x0e004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5AF28: ldr from 0x180E004 then 'cmp r0,#0; blt' loop = poll CLK_OFF (bit31) until the IMEM AXI branch is running"
+    description: "IMEM AXI branch clock. Boot polls bit31 (CLK_OFF) after the vote instead of writing the enable bit."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled (msm8909 CBCR layout)"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "Read-only status: 1 = branch is off; the SBL1 boot loop waits for this to clear"
+  - name: GCC_IMEM_CFG_AHB_CBCR
+    offset: 0x0e008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x0860C322/0x0860C330 (and firehose 0x08609AFE/0x08609B0C): read, AND 0xF0008000, OR 1, write — the standard 'enable + clear force-mem bits' CBCR sequence"
+    description: "IMEM config AHB branch clock, enabled unconditionally at the start of the SBL1 clock init."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_CBCR_012120
+    offset: 0x12120
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "sbl1_main.elf 0x0860C30C-0x0860C31A: read 0x1812120, AND 0xF0008000, OR 1, write — same CBCR enable pattern as the CFG_AHB clocks next to it; the msm8909 SMMU page (0x12000..0x12098) has no register at +0x120, so the name is address-derived"
+    description: >
+      Branch clock in the SMMU/TCU page, enabled together with the other
+      CFG_AHB branches at SBL1 clock init. It lives where the SMMU config
+      branch is expected, but this part's SMMU page layout differs from
+      msm8909, so no name is claimed.
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_PRNG_AHB_CBCR
+    offset: 0x13004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "apps.elf 0x081535D3A-0x081535D4E: ldr 0x1813004, AND 0x001BF7FF, OR 0x100, str, then poll bit31; the 0x100 written here is the PRNG_AHB_CLK_ENA vote bit set in 0x1845004 by the same function"
+    description: >
+      PRNG AHB branch clock — the one GCC branch the A7 itself turns on at
+      runtime (PRNG_CM consumer). Measured sequence: clear bit 11 and the
+      force/handshake bits (mask 0x001BF7FF), set WAKEUP=1 (bit 8), then wait
+      for CLK_OFF to clear.
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: WAKEUP
+        bitOffset: 8
+        bitWidth: 4
+        description: "Wakeup value; the A7 writes 1 here"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = branch is off (status); polled until clear"
+  - name: GCC_BOOT_ROM_AHB_CBCR
+    offset: 0x1300c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x0860C2FA/0x0860C306: read, AND 0xF0008000, OR 1, write"
+    description: "Boot ROM AHB branch clock, enabled unconditionally by the SBL1 clock init."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_APCS_TZ_GPLL_ENA_VOTE
+    offset: 0x13010
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "tz.elf 0x081EF8134/0x081EF8154 (read) + 0x081EF8138/0x081EF815A (write) hit GCC+0x13010 bitwise, i.e. a vote bank; the name/bit split is the msm8909 layout (GCC_APCS_TZ_GPLL_ENA_VOTE +0x13010)"
+    description: "TrustZone PLL enable vote bank (GPLL0/GPLL1/BIMC_PLL/GPLL2, same bits as GCC_RPM_GPLL_ENA_VOTE). Written by the TZ clock driver."
+    fields:
+      - name: GPLL0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Vote GPLL0"
+      - name: GPLL1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Vote GPLL1"
+      - name: BIMC_PLL
+        bitOffset: 2
+        bitWidth: 1
+        description: "Vote BIMC PLL"
+      - name: GPLL2
+        bitOffset: 3
+        bitWidth: 1
+        description: "Vote GPLL2"
+  - name: GCC_APCS_TZ_CLOCK_BRANCH_ENA_VOTE
+    offset: 0x13014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x0860C368..0x0860C374: ldr 0x1813014, AND 0xB000F7FF, OR 0x100000, str; tz.elf 0x081EF6E90/0x081EF6E98 (OR 0x100000, bit20) and 0x081EF7294/0x081EF729C (OR 0x40, bit6)"
+    description: >
+      TrustZone branch-enable vote bank: one bit per always-on branch, same
+      assignment as GCC_RPM_CLOCK_BRANCH_ENA_VOTE. TZ sets bit6
+      (MSG_RAM_AHB_CLK_ENA) and bit20 (unnamed — not present in the msm8909
+      layout, which stops at bit16). SBL1 clears bits 11 and 16-27 and sets
+      bit20 here, so bit20 is the one vote bit this build uses that the
+      reference map does not name.
+    fields:
+      - name: CRYPTO_AHB_CLK_ENA
+        bitOffset: 0
+        bitWidth: 1
+        description: "Vote CRYPTO AHB branch"
+      - name: CRYPTO_AXI_CLK_ENA
+        bitOffset: 1
+        bitWidth: 1
+        description: "Vote CRYPTO AXI branch"
+      - name: CRYPTO_CLK_ENA
+        bitOffset: 2
+        bitWidth: 1
+        description: "Vote CRYPTO core branch"
+      - name: SPMI_PCNOC_AHB_CLK_ENA
+        bitOffset: 3
+        bitWidth: 1
+        description: "Vote SPMI PCNOC AHB branch"
+      - name: TLMM_CLK_ENA
+        bitOffset: 4
+        bitWidth: 1
+        description: "Vote TLMM branch"
+      - name: TLMM_AHB_CLK_ENA
+        bitOffset: 5
+        bitWidth: 1
+        description: "Vote TLMM AHB branch"
+      - name: MSG_RAM_AHB_CLK_ENA
+        bitOffset: 6
+        bitWidth: 1
+        description: "Vote message-RAM AHB branch (TZ sets it)"
+      - name: BOOT_ROM_AHB_CLK_ENA
+        bitOffset: 7
+        bitWidth: 1
+        description: "Vote boot ROM AHB branch"
+      - name: PRNG_AHB_CLK_ENA
+        bitOffset: 8
+        bitWidth: 1
+        description: "Vote PRNG AHB branch"
+      - name: BLSP1_SLEEP_CLK_ENA
+        bitOffset: 9
+        bitWidth: 1
+        description: "Vote BLSP1 sleep branch"
+      - name: BLSP1_AHB_CLK_ENA
+        bitOffset: 10
+        bitWidth: 1
+        description: "Vote BLSP1 AHB branch"
+      - name: MPM_AHB_CLK_ENA
+        bitOffset: 12
+        bitWidth: 1
+        description: "Vote MPM AHB branch"
+      - name: APSS_AXI_CLK_ENA
+        bitOffset: 13
+        bitWidth: 1
+        description: "Vote APSS AXI branch"
+      - name: APSS_AHB_CLK_ENA
+        bitOffset: 14
+        bitWidth: 1
+        description: "Vote APSS AHB branch"
+      - name: BIMC_APSS_AXI_CLK_ENA
+        bitOffset: 15
+        bitWidth: 1
+        description: "Vote BIMC APSS AXI branch"
+      - name: SYS_NOC_APSS_AHB_CLK_ENA
+        bitOffset: 16
+        bitWidth: 1
+        description: "Vote system-NoC APSS AHB branch"
+      - name: IMEM_AXI_CLK_ENA
+        bitOffset: 17
+        bitWidth: 1
+        description: "Vote IMEM AXI branch"
+      - name: UNKNOWN_BIT20
+        bitOffset: 20
+        bitWidth: 1
+        description: "Set by SBL1 and TZ without a matching name in the msm8909 layout; the branch it votes is unidentified"
+  - name: GCC_APCS_TZ_SMMU_CLOCK_BRANCH_ENA_VOTE
+    offset: 0x13020
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "tz.elf 0x081EF8258/0x081EF8264/0x081EF8266: read-modify-write of GCC+0x13020; name and bit assignment from the msm8909 layout (GCC_APCS_TZ_SMMU_CLOCK_BRANCH_ENA_VOTE +0x13020)"
+    description: "TrustZone vote bank for the SMMU/TBU branch clocks (one bit per TBU/TCU, layout not checked against this part)."
+  - name: GCC_APCS_TZ_SMMU_CLOCK_SLEEP_ENA_VOTE
+    offset: 0x13024
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "tz.elf 0x081EF8254 writes GCC+0x13024 (write-only, never read back); name from the msm8909 layout (GCC_APCS_TZ_SMMU_CLOCK_SLEEP_ENA_VOTE +0x13024)"
+    description: "TrustZone sleep-vote counterpart of the SMMU branch vote; write-only in the TZ driver."
+  - name: GCC_RESET_DEBUG
+    offset: 0x14000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x08620538-0x08620564: five consecutive read/BFC/write passes clearing bits 17,19,18,21,22 of 0x1814000; tz.elf 0x08620400-0x08620424 reads 0x1814000 and tests bits 0xE0000; tz.elf 0x081EF6F5C-0x081EF69C sets bits 17,19,18,22 with OR"
+    description: >
+      Reset-debug control: selects which reset sources are captured/blocked
+      during debug. TZ clears the "first pass"/debug-enable bits 17..21 at
+      boot and later sets bits 17..22 when it arms the reset path. Bit
+      positions below are the msm8909 layout, and they match the bits the
+      firmware flips.
+    fields:
+      - name: PRE_ARES_DEBUG_TIMER_VAL
+        bitOffset: 0
+        bitWidth: 15
+        description: "Debug-timer value before the asynchronous reset"
+      - name: SRST_V1_MODE
+        bitOffset: 15
+        bitWidth: 1
+        description: "SRST v1 mode"
+      - name: PROC_HALT_EN
+        bitOffset: 16
+        bitWidth: 1
+        description: "Halt the processor on a debug reset"
+      - name: SECURE_WDOG_DEBUG_EN
+        bitOffset: 17
+        bitWidth: 1
+        description: "Capture the secure-watchdog reset (cleared at TZ boot)"
+      - name: PMIC_ABNORMAL_RESET_DEBUG_EN
+        bitOffset: 18
+        bitWidth: 1
+        description: "Capture an abnormal PMIC reset (cleared at TZ boot)"
+      - name: MSM_TSENSE_RESET_DEBUG_EN
+        bitOffset: 19
+        bitWidth: 1
+        description: "Capture a TSENSE reset (cleared at TZ boot)"
+      - name: RESET_DEBUG_FIRST_PASS
+        bitOffset: 20
+        bitWidth: 1
+        description: "First-pass reset debug enable"
+      - name: RESET_ACCESS_FIRST_PASS
+        bitOffset: 21
+        bitWidth: 1
+        description: "First-pass reset access enable"
+      - name: BLOCK_RESIN
+        bitOffset: 22
+        bitWidth: 1
+        description: "Block the RESIN reset (set by TZ)"
+      - name: MSFT_DBG_RQST
+        bitOffset: 23
+        bitWidth: 1
+        description: "Microsoft debug request"
+  - name: GCC_STOP_CAPTURE_DEBUG_TIMER
+    offset: 0x15004
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EF6FA8: 'mov r2,#0x40; str r2,[r0]' with r0 = 0x1815004"
+    description: "Stops the reset-debug capture timer; TZ writes 0x40 into the timer value field."
+    fields:
+      - name: STOP_CAPTURE_DEBUG_TIMER_VAL
+        bitOffset: 0
+        bitWidth: 16
+        description: "Capture-timer stop value (TZ writes 0x40)"
+  - name: GCC_RESET_STATUS
+    offset: 0x15008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C22B34 reads and 0x08C22B54 writes 0x1815008; tz.elf 0x08620400/0x0862042C/0x08620588/0x08620590 read it; bit layout msm8909 GCC_RESET_STATUS"
+    description: "Sticky reset-cause status. Read by SBL1/TZ to classify the boot (warm reset vs watchdog vs TSENSE)."
+    fields:
+      - name: DEBUG_RESET_STATUS
+        bitOffset: 0
+        bitWidth: 2
+        description: "Debug-reset status (2 bits)"
+      - name: SRST_STATUS
+        bitOffset: 2
+        bitWidth: 1
+        description: "Software reset occurred"
+      - name: TSENSE_RESET_STATUS
+        bitOffset: 3
+        bitWidth: 1
+        description: "Temperature-sensor reset occurred"
+      - name: PMIC_ABNORMAL_RESIN_STATUS
+        bitOffset: 4
+        bitWidth: 1
+        description: "Abnormal PMIC RESIN reset occurred"
+      - name: SECURE_WDOG_EXPIRE_STATUS
+        bitOffset: 5
+        bitWidth: 1
+        description: "Secure watchdog expired"
+  - name: GCC_DEBUG_015014
+    offset: 0x15014
+    size: 32
+    access: w
+    confidence: low
+    evidence: "tz.elf 0x081EF6FA0: 'str ip,[r0,#0x10]' with r0 = 0x1815004, i.e. 0x1815014; no register at +0x15014 in the msm8909 map (which has FLUSH_ETR +0x15000, STOP_CAPTURE +0x15004, RESET_STATUS +0x15008, SW_SRST +0x1500C), so the name is address-derived"
+    description: >
+      Written once, inside TZ's reset-debug arming sequence, between
+      STOP_CAPTURE_DEBUG_TIMER and the TZ_WONCE/MSS restart writes. Value
+      written is a runtime register (not a constant). Semantics unknown —
+      modelled by address only so that the offset is not silently lost.
+  - name: GCC_CRYPTO_CBCR
+    offset: 0x1601c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5B1D0 reads 0x181601C inside the crypto-clock sequence (the crypto AHB/AXI/core branches are the CRYPTO*_CLK_ENA bits of the branch vote)"
+    description: "Crypto engine core branch clock. The apps side never writes it: gcc_clock.c asks the RPM/NVDE for gcc_crypto_clk / gcc_crypto_axi_clk / gcc_crypto_ahb_clk."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = branch is off (status)"
+  - name: GCC_NOC_CONF_XPU_AHB_CBCR
+    offset: 0x17000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF8246/0x081EF824E: read-modify-write of GCC+0x17000 with bit0 → branch enable; name from the msm8909 map (GCC_NOC_CONF_XPU_AHB_CBCR +0x17000)"
+    description: "NoC configuration/XPU AHB branch clock, enabled by TZ."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_PCNOC_MPU_CFG_AHB_CBCR
+    offset: 0x1700c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x0860C2DC/0x0860C2F4: read, AND 0xF0008000, OR 1, write"
+    description: "PCNOC MPU configuration AHB branch clock, enabled unconditionally at SBL1 clock init."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_SEC_CTRL_CMD_RCGR
+    offset: 0x1a034
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "tz.elf 0x081F2A3A6/0x081F2A3DC (read) and 0x081F2A3AC/0x081F2A3E2 (write) hit GCC+0x1A034; name and root-divider layout from the msm8909 map (GCC_SEC_CTRL_CMD_RCGR +0x1A034)"
+    description: "Root-clock command register for the security-control (QFPROM/SPMI) clock; TZ programs it together with the CFG_RCGR below."
+  - name: GCC_SEC_CTRL_CFG_RCGR
+    offset: 0x1a038
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "tz.elf 0x081F2A392/0x081F2A3A4 and 0x081F2A3DA write GCC+0x1A038; name from the msm8909 map"
+    description: "Root-clock configuration register (source select + divider) for the security-control clock."
+  - name: GCC_DEHR_CBCR
+    offset: 0x1f004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x0860C338..0x0860C34E (read, AND 0xEFFFFFF0, OR 1, write) enabling DEHR; firehose.elf 0x08609B14-0x08609B42 does the same; tz.elf 0x081ED63C0/0x081ED63C8 also flips it"
+    description: "DEHR (data-end hardware randomiser / debug) branch clock, enabled at SBL1 clock init."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_GPLL0_MODE
+    offset: 0x21000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5AD90-0x08C5ADA0: reads [0x1821000], 'ubfx r0,r0,#20,#1' (bit20 = PLL_VOTE_FSM_ENA) and copies that bit into the RPM and APCS GPLL vote bit0"
+    description: >
+      GPLL0 mode/status. SBL1 does not program GPLL0: it reads whether the
+      PLL's vote FSM is enabled and repeats that state into the RPM/APCS PLL
+      votes, i.e. GPLL0 is set up elsewhere (RPM) and only mirrored here.
+    fields:
+      - name: PLL_OUTCTRL
+        bitOffset: 0
+        bitWidth: 1
+        description: "PLL output enabled"
+      - name: PLL_BYPASSNL
+        bitOffset: 1
+        bitWidth: 1
+        description: "Bypass the feedback divider"
+      - name: PLL_RESET_N
+        bitOffset: 2
+        bitWidth: 1
+        description: "PLL reset (active low)"
+      - name: PLL_LOCK_COUNT
+        bitOffset: 8
+        bitWidth: 6
+        description: "Lock-detect filter count"
+      - name: PLL_BIAS_COUNT
+        bitOffset: 14
+        bitWidth: 6
+        description: "Bias-count filter value"
+      - name: PLL_VOTE_FSM_ENA
+        bitOffset: 20
+        bitWidth: 1
+        description: "Vote FSM enabled — the bit SBL1 reads and mirrors into the PLL votes"
+      - name: PLL_VOTE_FSM_RESET
+        bitOffset: 21
+        bitWidth: 1
+        description: "Vote FSM reset"
+      - name: PLL_UPDATE
+        bitOffset: 22
+        bitWidth: 1
+        description: "Update request"
+      - name: PLL_ACTIVE_FLAG
+        bitOffset: 30
+        bitWidth: 1
+        description: "PLL is active"
+      - name: PLL_LOCK_DET
+        bitOffset: 31
+        bitWidth: 1
+        description: "PLL locked"
+  - name: GCC_GPLL2_MODE
+    offset: 0x25000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF71D4-0x081EF721C writes 0x1825000 several times while bringing GPLL2 up (the only PLL the TZ driver programs)"
+    description: >
+      GPLL2 mode/status — the one root PLL this build programs from software
+      (TZ). Same field layout as GPLL0_MODE.
+    fields:
+      - name: PLL_OUTCTRL
+        bitOffset: 0
+        bitWidth: 1
+        description: "PLL output enabled"
+      - name: PLL_RESET_N
+        bitOffset: 2
+        bitWidth: 1
+        description: "PLL reset (active low)"
+      - name: PLL_VOTE_FSM_ENA
+        bitOffset: 20
+        bitWidth: 1
+        description: "Vote FSM enabled"
+      - name: PLL_UPDATE
+        bitOffset: 22
+        bitWidth: 1
+        description: "Update request"
+      - name: PLL_ACTIVE_FLAG
+        bitOffset: 30
+        bitWidth: 1
+        description: "PLL is active"
+      - name: PLL_LOCK_DET
+        bitOffset: 31
+        bitWidth: 1
+        description: "PLL locked"
+  - name: GCC_GPLL2_L_VAL
+    offset: 0x25004
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EF71DC writes 0x1825004 during the GPLL2 programming sequence"
+    description: "GPLL2 integer multiplier (L value)."
+  - name: GCC_GPLL2_USER_CTL
+    offset: 0x25010
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EF71E4 and 0x081EF7230 write 0x1825010 during the GPLL2 sequence"
+    description: "GPLL2 user control (pre/post dividers, output enables, VCO select)."
+    fields:
+      - name: PLLOUT_LV_MAIN
+        bitOffset: 0
+        bitWidth: 1
+        description: "Main output level"
+      - name: POST_DIV_RATIO
+        bitOffset: 8
+        bitWidth: 4
+        description: "Post-divider ratio"
+      - name: PRE_DIV_RATIO
+        bitOffset: 12
+        bitWidth: 3
+        description: "Pre-divider ratio"
+      - name: VCO_SEL
+        bitOffset: 20
+        bitWidth: 2
+        description: "VCO range select"
+      - name: ALPHA_EN
+        bitOffset: 24
+        bitWidth: 1
+        description: "Enable the fractional (alpha) divider"
+  - name: GCC_PCNOC_CBCR_02702C
+    offset: 0x2702c
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "tz.elf 0x081EF725C/0x081EF7264 (read, OR 1, write) and 0x081EF7310-0x081EF7318; the msm8909 PCNOC page ends at GCC_PCNOC_AT_CBCR +0x27028, so +0x2702C is a branch this part adds and the name is address-derived"
+    description: "PCNOC branch clock (one more than the msm8909 PCNOC page defines). Enabled by TZ with the usual bit0 = CLK_ENABLE."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_QDSS_DAP_AHB_CBCR
+    offset: 0x29004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF6E58/0x081EF6E60, 0x081EF6E7C-0x081EF7288: read, OR 1, write (three separate sites)"
+    description: "QDSS debug-access-port AHB branch clock, enabled by TZ for the debug block."
+  - name: GCC_QDSS_AT_CBCR
+    offset: 0x29024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF723C/0x081EF7244: read, OR 1, write"
+    description: "QDSS AT (trace) branch clock."
+  - name: GCC_QDSS_ETR_USB_CBCR
+    offset: 0x29028
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF7268/0x081EF7270: read, OR 1, write"
+    description: "QDSS ETR-over-USB branch clock."
+  - name: GCC_QDSS_STM_CBCR
+    offset: 0x29044
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF7274/0x081EF727C: read, OR 1, write"
+    description: "QDSS STM (system trace macrocell) branch clock."
+  - name: GCC_QDSS_TRACECLKIN_CBCR
+    offset: 0x29060
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF7248/0x081EF7250: read, OR 1, write"
+    description: "QDSS trace clock input branch clock."
+  - name: GCC_MSG_RAM_AHB_CBCR
+    offset: 0x2b004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5AF48 reads 0x182B004 (poll on bit31) after voting MSG_RAM_AHB_CLK_ENA in 0x1836004"
+    description: "Message-RAM AHB branch clock — the clock behind the RPM message RAM at 0x00060000."
+  - name: GCC_SPDM_CFG_AHB_CBCR
+    offset: 0x2f004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "sbl1_main.elf 0x0860C35E/0x0860C366: read-modify-write of 0x182F004 (base 0x181F004 + 0x10000) with AND 0xF0008000 / OR 1; name from the msm8909 map (GCC_SPDM_CFG_AHB_CBCR +0x2F004)"
+    description: "SPDM configuration AHB branch clock, enabled at SBL1 clock init."
+  - name: GCC_BIMC_CFG_AHB_CBCR
+    offset: 0x3100c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x0860C2FA/0x0860C306: read, AND 0xF0008000, OR 1, write"
+    description: "BIMC configuration AHB branch clock, enabled unconditionally at SBL1 clock init."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "0 = branch running (status)"
+  - name: GCC_BIMC_MISC
+    offset: 0x31018
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5B3A0-0x08C5B3C4: 'bfc bit8' (clear BIMC_FRQSW_FSM_DIS) and a status read 'bic r0,r1,r0,lsr #8'; firehose.elf 0x08609B60-0x08609B84 has the identical pair"
+    description: "BIMC misc control/status: the boot chain enables the DDR frequency-switch FSM here (clear bit8) and reads bit8 back as a 'FSM disabled' flag."
+    fields:
+      - name: BIMC_FRQSW_FSM_DIS
+        bitOffset: 8
+        bitWidth: 1
+        description: "1 = DDR frequency-switch FSM disabled (cleared by SBL1)"
+      - name: BIMC_FSM_DIS_DDR_UPDATE
+        bitOffset: 9
+        bitWidth: 1
+        description: "Disable the DDR update step of the FSM"
+      - name: BIMC_DDR_LEGACY_2X_MODE_EN
+        bitOffset: 10
+        bitWidth: 1
+        description: "Legacy 2x DDR mode"
+      - name: BIMC_FSM_CLK_GATE_DIS
+        bitOffset: 11
+        bitWidth: 1
+        description: "Disable clock gating of the FSM"
+      - name: BIMC_DDR_FRQSW_FSM_STATUS
+        bitOffset: 16
+        bitWidth: 6
+        description: "Frequency-switch FSM state (status)"
+  - name: GCC_RPM_GPLL_ENA_VOTE
+    offset: 0x36000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5AFA0-0x08C5AFBC: reads 0x1836000, OR 2 (GPLL1), waits 0x32, then BFC bit1 (drop the vote); firehose.elf 0x08C5325C/0x08C53264 identical"
+    description: >
+      RPM PLL enable vote bank: the boot chain asks the RPM for a PLL by
+      setting a bit here, not by programming the PLL. Bit0 (GPLL0) is also
+      written by SBL1 (0x08C5AD98) from the GPLL0_MODE vote-FSM bit.
+    fields:
+      - name: GPLL0
+        bitOffset: 0
+        bitWidth: 1
+        description: "Vote GPLL0"
+      - name: GPLL1
+        bitOffset: 1
+        bitWidth: 1
+        description: "Vote GPLL1 (SBL1 votes, waits, then drops it)"
+      - name: BIMC_PLL
+        bitOffset: 2
+        bitWidth: 1
+        description: "Vote BIMC PLL"
+      - name: GPLL2
+        bitOffset: 3
+        bitWidth: 1
+        description: "Vote GPLL2"
+  - name: GCC_RPM_CLOCK_BRANCH_ENA_VOTE
+    offset: 0x36004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5ACD8/0x08C5ACE0 (OR 0x40 = MSG_RAM_AHB), 0x08C5ADF0 (OR 0x20000 = IMEM_AXI), 0x08C5AE14 (OR 0x2000 = APSS_AXI), 0x08C5AE2C (BFC bit15); firehose.elf 0x08C52F94-0x08C530E4 uses the same register with more bits"
+    description: >
+      RPM branch-enable vote bank — the register that actually turns on the
+      always-on branches this product runs with. One bit per branch; the bit
+      assignment is the msm8909 layout and every bit the firmware sets here
+      matches a name in that layout.
+    fields:
+      - name: CRYPTO_AHB_CLK_ENA
+        bitOffset: 0
+        bitWidth: 1
+        description: "Vote CRYPTO AHB branch"
+      - name: CRYPTO_AXI_CLK_ENA
+        bitOffset: 1
+        bitWidth: 1
+        description: "Vote CRYPTO AXI branch"
+      - name: CRYPTO_CLK_ENA
+        bitOffset: 2
+        bitWidth: 1
+        description: "Vote CRYPTO core branch"
+      - name: SPMI_PCNOC_AHB_CLK_ENA
+        bitOffset: 3
+        bitWidth: 1
+        description: "Vote SPMI PCNOC AHB branch"
+      - name: TLMM_CLK_ENA
+        bitOffset: 4
+        bitWidth: 1
+        description: "Vote TLMM branch"
+      - name: TLMM_AHB_CLK_ENA
+        bitOffset: 5
+        bitWidth: 1
+        description: "Vote TLMM AHB branch"
+      - name: MSG_RAM_AHB_CLK_ENA
+        bitOffset: 6
+        bitWidth: 1
+        description: "Vote message-RAM AHB branch (set by SBL1)"
+      - name: BOOT_ROM_AHB_CLK_ENA
+        bitOffset: 7
+        bitWidth: 1
+        description: "Vote boot ROM AHB branch"
+      - name: PRNG_AHB_CLK_ENA
+        bitOffset: 8
+        bitWidth: 1
+        description: "Vote PRNG AHB branch"
+      - name: BLSP1_SLEEP_CLK_ENA
+        bitOffset: 9
+        bitWidth: 1
+        description: "Vote BLSP1 sleep branch"
+      - name: BLSP1_AHB_CLK_ENA
+        bitOffset: 10
+        bitWidth: 1
+        description: "Vote BLSP1 AHB branch"
+      - name: MPM_AHB_CLK_ENA
+        bitOffset: 12
+        bitWidth: 1
+        description: "Vote MPM AHB branch"
+      - name: APSS_AXI_CLK_ENA
+        bitOffset: 13
+        bitWidth: 1
+        description: "Vote APSS AXI branch (set by SBL1)"
+      - name: APSS_AHB_CLK_ENA
+        bitOffset: 14
+        bitWidth: 1
+        description: "Vote APSS AHB branch"
+      - name: BIMC_APSS_AXI_CLK_ENA
+        bitOffset: 15
+        bitWidth: 1
+        description: "Vote BIMC APSS AXI branch (SBL1 clears it again)"
+      - name: SYS_NOC_APSS_AHB_CLK_ENA
+        bitOffset: 16
+        bitWidth: 1
+        description: "Vote system-NoC APSS AHB branch"
+      - name: IMEM_AXI_CLK_ENA
+        bitOffset: 17
+        bitWidth: 1
+        description: "Vote IMEM AXI branch (set by SBL1)"
+  - name: GCC_MSS_RESTART
+    offset: 0x3e000
+    size: 32
+    access: w
+    confidence: high
+    evidence: "tz.elf 0x081EF82F6: 'str r4,[r6]' with r6 = 0x183E000, value 0, immediately after clearing the MSS branch clocks; tz.elf 0x081EF7480 also writes it"
+    description: "Q6 (MSS) restart control. TZ writes 0 here after gating the MSS clocks — the register that holds the modem DSP in/out of reset."
+    fields:
+      - name: MSS_RESTART
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = assert Q6 restart (msm8909 layout; TZ writes 0 to release)"
+  - name: GCC_USB_BOOT_CLOCK_CTL
+    offset: 0x40000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5BAC4/0x08C5BACC: read 0x1840000, BFC bit0, write (USB clock hand-off path at the end of the SBL1 USB sequence)"
+    description: "USB boot-clock control: bit0 keeps the USB boot clock running across the boot-chain hand-off; SBL1 clears it when it tears the USB path down."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = USB boot clock enabled (SBL1 clears it)"
+  - name: GCC_USB_HS_BCR
+    offset: 0x41000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x8130A454/0x8130A45C and firehose.elf 0x08C535E8/0x08C535F0: read-modify-write with bit0 = block reset; name from the msm8909 map (GCC_USB_HS_BCR +0x41000)"
+    description: "USB HS block reset (bit0 = BLK_ARES)."
+    fields:
+      - name: BLK_ARES
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = hold the USB HS block in reset"
+  - name: GCC_USB_HS_PHY_CFG_AHB_CBCR
+    offset: 0x41030
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5B2E8/0x08C5B2F0: read 0x1841030, BFC bit0, write — disabling the USB PHY config AHB branch at the end of the boot USB path; firehose 0x08C532F8/0x08C53300 identical"
+    description: "USB HS PHY configuration AHB branch clock. SBL1 disables it (clear bit0) when it hands the port over."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled; SBL1 clears it on hand-off"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = branch is off (status)"
+  - name: GCC_QUSB2_PHY_BCR
+    offset: 0x4103c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "apps.elf 0x081348E8C/0x081348E92: read-modify-write of 0x184103C with bit0 (block reset); name from the msm8909 map (GCC_QUSB2_PHY_BCR +0x4103C)"
+    description: "QUSB2 (USB2) PHY block reset — the reset that pairs with USB2_PHY @0x0006C000."
+    fields:
+      - name: BLK_ARES
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = hold the QUSB2 PHY in reset"
+  - name: GCC_APCS_CLOCK_BRANCH_ENA_VOTE
+    offset: 0x45004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5AD30/0x08C5AD38 (OR 0x400 = BLSP1_AHB) and 0x08C5AD3C/0x08C5AD44 (OR 0x200 = BLSP1_SLEEP); apps.elf 0x081535D3A/0x081535D44 (AND 0x001BF7FF, OR 0x100 = PRNG_AHB); tz.elf 0x081EF72B4-0x081EF72F8"
+    description: >
+      APSS branch-enable vote bank — the register a bare-metal A7 has to use
+      to keep BLSP1 (UART/I2C/SPI) or PRNG alive. SBL1 votes BLSP1 AHB +
+      BLSP1 sleep; the apps PRNG bootstrap votes PRNG AHB. Same bit
+      assignment as GCC_RPM_CLOCK_BRANCH_ENA_VOTE.
+    fields:
+      - name: CRYPTO_AHB_CLK_ENA
+        bitOffset: 0
+        bitWidth: 1
+        description: "Vote CRYPTO AHB branch"
+      - name: CRYPTO_AXI_CLK_ENA
+        bitOffset: 1
+        bitWidth: 1
+        description: "Vote CRYPTO AXI branch"
+      - name: CRYPTO_CLK_ENA
+        bitOffset: 2
+        bitWidth: 1
+        description: "Vote CRYPTO core branch"
+      - name: SPMI_PCNOC_AHB_CLK_ENA
+        bitOffset: 3
+        bitWidth: 1
+        description: "Vote SPMI PCNOC AHB branch"
+      - name: TLMM_CLK_ENA
+        bitOffset: 4
+        bitWidth: 1
+        description: "Vote TLMM branch"
+      - name: TLMM_AHB_CLK_ENA
+        bitOffset: 5
+        bitWidth: 1
+        description: "Vote TLMM AHB branch"
+      - name: MSG_RAM_AHB_CLK_ENA
+        bitOffset: 6
+        bitWidth: 1
+        description: "Vote message-RAM AHB branch"
+      - name: BOOT_ROM_AHB_CLK_ENA
+        bitOffset: 7
+        bitWidth: 1
+        description: "Vote boot ROM AHB branch"
+      - name: PRNG_AHB_CLK_ENA
+        bitOffset: 8
+        bitWidth: 1
+        description: "Vote PRNG AHB branch (set by the apps PRNG bootstrap)"
+      - name: BLSP1_SLEEP_CLK_ENA
+        bitOffset: 9
+        bitWidth: 1
+        description: "Vote BLSP1 sleep branch (set by SBL1)"
+      - name: BLSP1_AHB_CLK_ENA
+        bitOffset: 10
+        bitWidth: 1
+        description: "Vote BLSP1 AHB branch (set by SBL1)"
+      - name: MPM_AHB_CLK_ENA
+        bitOffset: 12
+        bitWidth: 1
+        description: "Vote MPM AHB branch"
+      - name: APSS_AXI_CLK_ENA
+        bitOffset: 13
+        bitWidth: 1
+        description: "Vote APSS AXI branch"
+      - name: APSS_AHB_CLK_ENA
+        bitOffset: 14
+        bitWidth: 1
+        description: "Vote APSS AHB branch"
+      - name: BIMC_APSS_AXI_CLK_ENA
+        bitOffset: 15
+        bitWidth: 1
+        description: "Vote BIMC APSS AXI branch"
+      - name: SYS_NOC_APSS_AHB_CLK_ENA
+        bitOffset: 16
+        bitWidth: 1
+        description: "Vote system-NoC APSS AHB branch"
+      - name: IMEM_AXI_CLK_ENA
+        bitOffset: 17
+        bitWidth: 1
+        description: "Vote IMEM AXI branch"
+  - name: GCC_APSS_AHB_MISC
+    offset: 0x46018
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5B08C-0x08C5B0A0: two read-modify-write passes on 0x1846018 (auto-scale disable + divider fields)"
+    description: "APSS AHB clock auto-scaling control: the boot chain disables the automatic divider and/or fixes the AHB divider here before hand-off."
+    fields:
+      - name: APSS_AHB_CLK_AUTO_SCALE_DIS
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = disable automatic APSS AHB clock scaling"
+      - name: APSS_AHB_CLK_AUTO_SCALE_DIV
+        bitOffset: 4
+        bitWidth: 4
+        description: "Fixed divider used when auto-scaling is disabled"
+  - name: GCC_MSS_CFG_AHB_CBCR
+    offset: 0x49000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x0860C350/0x0860C358: read, AND 0xF0008000, OR 1, write; tz.elf 0x081EF82F2 clears it (AND mask) as the first step of the MSS shutdown"
+    description: "MSS (Q6) configuration AHB branch clock: enabled at SBL1 clock init, gated by TZ when it restarts the modem DSP."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled"
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 = branch is off (status)"
+  - name: GCC_MSS_Q6_BIMC_AXI_CBCR
+    offset: 0x49004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tz.elf 0x081EF8372/0x081EF837A and 0x081EF82E6-0x081EF82EC ('and r1,r1,#3' then write, in the MSS shutdown path); name from the msm8909 map (GCC_MSS_Q6_BIMC_AXI_CBCR +0x49004)"
+    description: "MSS Q6 BIMC AXI branch clock, gated by TZ around a modem restart."
+  - name: GCC_MSS_CBCR_049008
+    offset: 0x49008
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "tz.elf 0x081EF82EE/0x081EF82F2: read then 'and r1,r2' + write in the MSS shutdown sequence; the msm8909 map has no register at +0x49008, so the name is address-derived (third MSS branch this part adds)"
+    description: "Third MSS branch clock, cleared by TZ before it resets the Q6. Name unknown; enabled/disabled with the same bit0 convention as the neighbouring MSS CBCRs."
+  - name: GCC_MSS_CBCR_04900C
+    offset: 0x4900c
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "tz.elf 0x081EF82E6/0x081EF82EC: 'and r1,r1,#3' + write, in the MSS shutdown sequence; no register at +0x4900C in the msm8909 map, so the name is address-derived"
+    description: "Fourth MSS branch clock, cleared by TZ before it resets the Q6. Name unknown."
+  - name: GCC_CBCR_05100C
+    offset: 0x5100c
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "sbl1_main.elf 0x08C5B2D8/0x08C5B2E0: read 0x185100C, BFC bit0, write (disable) at the end of the boot clock sequence; firehose.elf 0x08C532E8/0x08C532F0 identical; no register at +0x5100C in the msm8909 map"
+    description: "Branch clock disabled by SBL1 on hand-off. Sits in the page the msm8909 map leaves empty (0x51000), so no name is claimed."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled; SBL1 clears it"
+  - name: GCC_CBCR_051010
+    offset: 0x51010
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "sbl1_main.elf 0x08C5B2CC/0x08C5B2D4: read 0x1851010, BFC bit0, write (disable), immediately before the 0x185100C access; no register at +0x51010 in the msm8909 map"
+    description: "Branch clock disabled by SBL1 on hand-off, paired with GCC_CBCR_05100C. Name unknown."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = branch enabled; SBL1 clears it"
+  - name: GCC_MCLK0_M
+    offset: 0x52008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf 0x08C5B294/0x08C5B29C: read 0x1852008, OR 1, write; tz.elf 0x081EF6E6C/0x081EF6E74 and 0x081EF6F08/0x081EF6F10 do the same"
+    description: >
+      M value (integer divider) of the MCLK0 root clock. Both SBL1 and TZ
+      write 1 here, i.e. the root runs at its parent rate. MCLK0 has no
+      camera to drive on this product, so what it clocks is not established;
+      only the divider field is claimed.

@@ -1,0 +1,63 @@
+peripheral: TX
+core: mss
+base: 0xEC380000
+size: 0x00001000
+group: rf
+description: >
+  Transmit-side front-end control page.  The sample path is MTC (sample timer) ->
+  TX (interpolation/filtering) -> SDR105 RF.  Three offsets are proven by literal
+  MMIO: a per-channel attribute byte, a two-entry per-cell slot array and a small
+  control word written 9 then 0 around a buffer publish.  The other TX sub-blocks
+  have their own files (tx_mem.yaml, tx_brdg.yaml, txc_a0.yaml, txr_a0.yaml,
+  tx_*_trif.yaml) because their register sets do not coincide with this one.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entries 31..41: TX_TOP +0x380000 (0x10000), TX +0x380000, TX_MEM +0x382000, TX_BRDG +0x383000 (0x50), TXR_A0 +0x385000, TXC_A0 +0x384000, TXC_MEM +0x388000 (0x1e00), O_TX +0x38a000, O_TX_WMORE_TS_TRIF +0x38a200, O_TX_ENC_TS_TRIF +0x38a600, O_TX_MOD_TS_TRIF +0x38a800"
+  - "tagged_output/..._qdsp/clade.c:187-191 (maybe_set_active_channel_entry): Ramec380010 = channel_attribute & 0xff"
+  - "tagged_output/..._qdsp/dsp/ipc_ring.c:1264: *(&UNK_ec380018 + cell_idx*4) & 0xff; instruction 0x80086E30 `memw R2, (R0<<#0x2+##0xec380018)`"
+  - "tagged_output/..._qdsp/rflm_ccs_slot.c:7322,7459: Ramec3800c8 = 9 / 0"
+interrupts:
+  - name: TX_ERROR
+    value: 155
+    confidence: medium
+    description: "'tx_error_irq' in the modem interrupt table @0x801810a0; also tx_axi_wr_done=156, tx_debug=157, tx_ahb_err=158, tx_axi_reader_0_done=159"
+registers:
+  - name: TX_ACTIVE_CH_ATTR_010
+    offset: 0x010
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Attribute byte of the channel that was just made active.  Written as
+      `channel_attribute & 0xff` from maybe_set_active_channel_entry, the same
+      helper that publishes the 22-bit channel code to UNIV_STMR — so this is the
+      TX side of the same 'active channel' publication.
+    fields:
+      - name: ATTRIBUTE
+        bitOffset: 0
+        bitWidth: 8
+        description: "Bits 7:0 (mask 0xff); meaning of each bit unknown"
+  - name: TX_CELL_SLOT_018%s
+    offset: 0x018
+    size: 32
+    dim: 2
+    dimIncrement: 0x4
+    access: r
+    confidence: high
+    description: >
+      Per-cell slot word, indexed by cell index (the code asserts the index to be
+      at most 1).  Only the low byte is used (`& 0xff`, dsp/ipc_ring.c:1264).
+    fields:
+      - name: SLOT
+        bitOffset: 0
+        bitWidth: 8
+        description: "Bits 7:0 (mask 0xff) — copied into the per-cell handler table"
+  - name: TX_CTRL_0C8
+    offset: 0x0C8
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Small control word written 9 when slot index 0 publishes a TX buffer and 0
+      when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459).
+      Reads as a run/idle selector; semantics not established.

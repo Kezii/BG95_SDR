@@ -1,0 +1,49 @@
+peripheral: RXFE_TOP_CFG
+core: mss
+base: 0xEC360000
+size: 0x00001000
+group: rf
+description: >
+  RXFE top-level configuration, shared by all chains.  Two registers are proven
+  by literal MMIO in the shipped DSP images: a state-control word written to 0
+  before a bit-indexed clear sweep, and the 32-entry clear array itself (one
+  32-bit register per bit of the caller's pending mask, each cleared to 0).
+  Everything else in the block is unaccessed in both PDs.  The RXFE bridge lives
+  in rxfe_brdg.yaml so that neither block claims the other's offsets.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entries 43,47: RXFE_TOP_CFG +0x360000 (0x1000), RXFE_BRDG +0x37f000 (0x100); RXFE container +0x360000 size 0x20000"
+  - "apps.elf DAL BaseMap entry 38 'MSS_TOP' sub-region list: RXFE_TOP_CFG +0x360000, RXFE_BRDG +0x37f000"
+  - "qdsp6sw names pool @0x80337000: 'RXFE', 'RXFE_TOP_CFG', 'RXFE_WB_WB0', 'RXFE_NB_NB0/1', 'RXFE_BRDG' — block names only, no per-register names exist in either image"
+registers:
+  - name: TOP_STATE_CTRL_018
+    offset: 0x018
+    size: 32
+    access: w
+    confidence: high
+    evidence: >
+      dsp/ipc_ring.c:480 (maybe_clear_state_registers_by_bitmask) `Ramec360018 = 0`
+      immediately before the indexed clear loop; instruction 0x80056F38
+      `memw (R18),#0x0` with R18 = 0xEC360018 (0x80056F28).  Same sequence again in
+      the L1 PD: qdsp6sw_2 rcinit_qurt.c:190 context.
+    description: >
+      State/reset word of the RXFE top-level block.  The stock code writes 0 to it
+      immediately before clearing the per-bit registers below; role otherwise
+      unknown.
+  - name: TOP_CLEAR_02C%s
+    offset: 0x02C
+    size: 32
+    dim: 32
+    dimIncrement: 0x4
+    access: w
+    confidence: high
+    evidence: >
+      dsp/ipc_ring.c:486 `*(u32 *)(&UNK_ec36002c + bit_pos * 4) = 0` with
+      bit_pos = countTrailingZeros(clear_mask), inside
+      maybe_clear_state_registers_by_bitmask; instruction 0x80056F4C
+      `memw (R2<<#0x2+##0xec36002c),R17`.  Independent witness in the L1 PD:
+      qdsp6sw_2 rcinit_qurt.c:190 `*(u32 *)(&DAT_ec36002c + bit_pos * 4) = 0`.
+    description: >
+      Clear-on-index register array: one 32-bit slot per bit of the caller's
+      pending mask (bit N -> offset 0x02C + 4*N, N = 0..31).  Every access writes
+      the constant 0, so the read side and the meaning of the value are unknown.

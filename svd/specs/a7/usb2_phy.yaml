@@ -1,0 +1,153 @@
+peripheral: USB2_PHY
+core: a7
+base: 0x0006C000
+size: 0x00000200
+group: usb
+description: >
+  QUSB2 (DWC USB2) UTMI+ PHY CM/DWC_USB2_SW block, 0x200 bytes.  Two copies of
+  the same initialisation table exist in the firmware (SBL1 and the APSS USB
+  driver), so both the register offsets AND the values written to them are
+  known; what is not known is what the registers mean (the PHY databook is not
+  public).  The table is applied as an ordered byte sequence; entries are
+  separated into rows by 0xffffffff markers in the raw table, and the order is
+  c4=05, 74=12, e8=0d, 78=88, 7c=db, 8c=23, 90=60, 98=63, 9c=03, a0=1d,
+  a4=03, 80=61, 74=12, b0=00, 78=89, ac=00, 90=e0, 60=02, 74=10, 90=60
+  (note 0x74, 0x78 and 0x90 are written two or three times - keep the order).
+  Writes are byte-wide in that path (only the low byte of each 32-bit slot is
+  written); the LPM/suspend path writes full 32-bit patterns to 0x6c0d0/0xd4.
+  Names are address-derived on purpose: giving them UTMI register names would
+  imply knowledge we do not have.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 13 'USB2_PHY_CM_DWC_USB2_SW' phys 0x0006c000 size 0x200, sub-region @0x816466c8 (entry at 0x81647690; its fixed_va field @0x8164769c also reads 0x0006c000, i.e. the A7 identity map)"
+  - "sbl1_main.elf @0x08c1d9c0..0x08c1da28: ordered table of 20 register slots / 15 distinct addresses (0xffffffff = row separator, 0 = end) - the table the SBL1 USB2 PHY init walks"
+  - "apps.elf @0x815c28b8..0x815c2928: a byte-identical copy of the same address table, consumed by hsu_dci_phy_reg_array_process(addr_table=0x815c28ac, value_table=0x815c292c, 0, 32), which does *reg_ptr = value_byte[index] for every non-sentinel entry; the 32 value bytes are at 0x815c292c"
+  - "hsu_dci_phy_reg_array_process is called from maybe_hsu_dci_phy_init_reg_array, itself called from hsu_init_snps_usb (which also does the core soft reset and DCTL/GUSB2PHYCFG programming) - so this is the PHY power-up sequence, applied before GCTL.DsblHst is released"
+  - "extra offsets 0x6c0d0/0x6c0d4/0x6c0ec are *not* in the table: they are written (0x6c0d0/0xd4) and cleared (0x6c0ec) by hsu_lpm_snps_enter on the L2/suspend path"
+registers:
+  - name: PHY_REG_060
+    offset: 0x060
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 27 of the DCI sequence: byte value 0x02 written to 0x6c060; also present in the SBL1 copy @0x08c1da1c"
+    description: "Written 0x02 late in the PHY init sequence (row E of the DCI table).  Function unknown."
+  - name: PHY_REG_074
+    offset: 0x074
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entries 5, 22 and 29: byte values 0x12, 0x12, 0x10 written to 0x6c074 (three writes, in that order); the address appears six times across the two table copies"
+    description: "Written three times during init (0x12, 0x12, 0x10).  A register that is repeatedly rewritten usually carries PLL/BIAS trim fields; unknown."
+  - name: PHY_REG_078
+    offset: 0x078
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entries 8 and 24: byte values 0x88 and 0x89 written to 0x6c078"
+    description: "Written 0x88 then 0x89 during init.  Function unknown."
+  - name: PHY_REG_07C
+    offset: 0x07C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 9: byte value 0xdb written to 0x6c07c"
+    description: "Written 0xDB during init.  Function unknown."
+  - name: PHY_REG_080
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 21: byte value 0x61 written to 0x6c080"
+    description: "Written 0x61 during init (row E).  Function unknown."
+  - name: PHY_REG_08C
+    offset: 0x08C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 12: byte value 0x23 written to 0x6c08c"
+    description: "Written 0x23 during init.  Function unknown."
+  - name: PHY_REG_090
+    offset: 0x090
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entries 13, 26 and 30: byte values 0x60, 0xe0, 0x60 written to 0x6c090"
+    description: "Written three times (0x60, 0xE0, 0x60).  Function unknown."
+  - name: PHY_REG_098
+    offset: 0x098
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 16: byte value 0x63 written to 0x6c098"
+    description: "Written 0x63 during init.  Function unknown."
+  - name: PHY_REG_09C
+    offset: 0x09C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 17: byte value 0x03 written to 0x6c09c"
+    description: "Written 0x03 during init.  Function unknown."
+  - name: PHY_REG_0A0
+    offset: 0x0A0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 18: byte value 0x1d written to 0x6c0a0"
+    description: "Written 0x1D during init.  Function unknown."
+  - name: PHY_REG_0A4
+    offset: 0x0A4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 19: byte value 0x03 written to 0x6c0a4"
+    description: "Written 0x03 during init.  Function unknown."
+  - name: PHY_REG_0AC
+    offset: 0x0AC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 25: byte value 0x00 written to 0x6c0ac"
+    description: "Written 0x00 during init (row E).  Function unknown."
+  - name: PHY_REG_0B0
+    offset: 0x0B0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 23: byte value 0x00 written to 0x6c0b0"
+    description: "Written 0x00 during init (row E).  Function unknown."
+  - name: PHY_REG_0C4
+    offset: 0x0C4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 4 (first value actually applied): byte value 0x05 written to 0x6c0c4"
+    description: "First register written by the PHY init sequence (the first four table slots are sentinels), value 0x05.  Function unknown; by position it is likely a power-down/bandgap enable."
+  - name: PHY_REG_0D0
+    offset: 0x0D0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hsu_lpm_snps_enter: _DAT_0006c0d0 = 0; delay 200 ms; = 0x01010101; delay 200 ms, only when entering L2 with both suspend flags set"
+    description: "Not in the init table.  Written 32-bit 0x01010101 - the same byte replicated in all four lanes, i.e. plausibly one 8-bit trim field per lane - after a 200 ms settle during L2 entry.  Function unknown."
+  - name: PHY_REG_0D4
+    offset: 0x0D4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hsu_lpm_snps_enter: _DAT_0006c0d4 = 0x02020202 right after 0x6c0d0 = 0x01010101"
+    description: "Not in the init table.  Written 0x02020202 (the same byte in every lane) in the same L2 sequence as 0x6c0d0.  Function unknown."
+  - name: PHY_REG_0E8
+    offset: 0x0E8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "table entry 6: byte value 0x0d written to 0x6c0e8"
+    description: "Written 0x0D early in init (row A, with 0xc4 and 0x74).  Function unknown."
+  - name: PHY_REG_0EC
+    offset: 0x0EC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "hsu_lpm_snps_enter: _DAT_0006c0ec = 0 before the L2 handshake"
+    description: "Not in the init table.  Cleared to 0 when the LPM path decides to suspend the PHY.  Function unknown."

@@ -1,0 +1,293 @@
+peripheral: MTC_CONTROL
+core: mss
+base: 0xEC31FC00
+size: 0x00000400
+group: dsp
+description: >
+  CCS / MTC ("Modem Time Controller") control page at PA 0x0431FC00 (DSP VA
+  0xEC31FC00, CCS M3 core view 0x0031FC00). Byte-proven from CT10_CCS.15.00.06
+  disassembly and live Cortex-M3 co-simulation (sim/ccs/machine/mdm9205_ccs.c):
+  holds CCS M3 reset control (+0x004), SW_IRQ doorbell (+0x008), IRQ0/2/3/4/5
+  mask/status banks (+0x00C..+0x030), 19.2 MHz UNIV_STMR mirror (+0x040) and 15
+  compare registers (+0x044..+0x07C), 8-channel CCS DMA engine (+0x080..+0x104),
+  MIPI RFFE masters 0..2 (+0x108, +0x114..+0x168), GRFC front-end control
+  (+0x16C..+0x17C), and NMI shutdown (+0x1A0).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: CCS +0x300000 (0x20000), CONTROL +0x31fc00 (0x400)"
+  - "rflm_ccs.c / rflm_ccs_msg_2.c: *(u32*)0xec31fc08 = 2 / 4 doorbell"
+  - "sim/ccs/machine/mdm9205_ccs.c: CT10_CCS.15.00.06 byte-proven CCS CONTROL register map (reset, SW_IRQ, IRQ0/2/3/4/5, STMR, DMA ch 0..7, RFFE masters 0..2, GRFC, NMI)"
+  - "sim/dsp/qemu/dev/mdm9205_rf_subsys.h: L2VIC CCS IRQs 27 (0x1B), 28 (0x1C), 29 (0x1D), 31 (0x1F), 209 (0xD1)"
+interrupts:
+  - name: CCS_IRQ0
+    value: 27
+    confidence: high
+    description: "CCS->DSP channel 0 IPC interrupt (L2VIC 0x1B = 27)"
+  - name: CCS_IRQ1
+    value: 28
+    confidence: high
+    description: "CCS->DSP channel 1 IPC interrupt (L2VIC 0x1C = 28)"
+  - name: CCS_IRQ2
+    value: 29
+    confidence: high
+    description: "CCS->DSP channel 2 IPC interrupt (L2VIC 0x1D = 29)"
+  - name: CCS_IRQ3
+    value: 31
+    confidence: high
+    description: "CCS->DSP channel 3 IPC interrupt (L2VIC 0x1F = 31)"
+  - name: CCS_IRQ_MISC
+    value: 209
+    confidence: high
+    description: "CCS miscellaneous interrupt (L2VIC 0xD1 = 209)"
+registers:
+  - name: CCS_RESET_CTRL
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sim/ccs/machine/mdm9205_ccs.c CCS_REG_RESET_CTRL = 0x004 (0xFFF releases CCS Cortex-M3)"
+    description: "CCS Cortex-M3 reset/release control (PA 0x0431FC04). Writing 0xFFF releases the M3 from reset."
+  - name: CTRL_008
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rflm_ccs.c:403/524/755 write 2; rflm_ccs_msg_2.c:754/774 write 4; mdm9205_ccs.c CCS_REG_SW_IRQ (DSP->M3 bits [21:8], M3->DSP bits [7:4])"
+    description: "CCS SW_IRQ doorbell register (PA 0x0431FC08). DSP->M3 doorbell writes 2/4 or bits [21:8]; M3->DSP writes bits [7:4] to fire L2VIC 27/28/29/31."
+  - name: CCS_IRQ0_MASK
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ0_MASK = 0x00C (1 = masked, 0 = enabled)"
+    description: "CCS IRQ0 mask register (active-low enable: 1 = masked)."
+  - name: CCS_IRQ0_STATUS
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ0_STATUS = 0x010 (W1C)"
+    description: "CCS IRQ0 status register (write-1-to-clear)."
+  - name: CCS_IRQ2_MASK
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ2_MASK = 0x014 (DSP doorbell group)"
+    description: "CCS IRQ2 mask register (DSP doorbell / NVIC IRQ 2)."
+  - name: CCS_IRQ2_STATUS
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ2_STATUS = 0x018 (W1C)"
+    description: "CCS IRQ2 status register (W1C)."
+  - name: CCS_IRQ3_MASK
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ3_MASK = 0x01C"
+    description: "CCS IRQ3 mask register."
+  - name: CCS_IRQ3_STATUS
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ3_STATUS = 0x020 (W1C)"
+    description: "CCS IRQ3 status register (W1C)."
+  - name: CCS_IRQ4_MASK
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ4_MASK = 0x024"
+    description: "CCS IRQ4 mask register."
+  - name: CCS_IRQ4_STATUS
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ4_STATUS = 0x028 (W1C)"
+    description: "CCS IRQ4 status register (W1C)."
+  - name: CCS_IRQ5_MASK
+    offset: 0x02C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ5_MASK = 0x02C"
+    description: "CCS IRQ5 mask register."
+  - name: CCS_IRQ5_STATUS
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_IRQ5_STATUS = 0x030 (W1C)"
+    description: "CCS IRQ5 status register (W1C)."
+  - name: CCS_STMR_CNT
+    offset: 0x040
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_STMR_CNT = 0x040 (19.2 MHz UNIV_STMR, 22-bit used)"
+    description: "CCS 19.2 MHz UNIV_STMR live counter mirror."
+  - name: CCS_STMR_CMP
+    offset: 0x044
+    dim: 15
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_STMR_CMP_BASE = 0x044..0x07C (15 compare timers)"
+    description: "CCS STMR compare registers 0..14 (trigger HW DMA/RFFE execution at exact 19.2 MHz ticks)."
+  - name: CCS_DMA_CTRL
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_DMA_CTRL = 0x080"
+    description: "CCS DMA global control register."
+  - name: CCS_DMA_BUSY
+    offset: 0x084
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_DMA_BUSY = 0x084 (ch 0..7 busy bitmap)"
+    description: "CCS DMA channel 0..7 busy bitmap."
+  - name: CCS_DMA_CH%s_DESC_ADDR
+    offset: 0x088
+    dim: 8
+    dimIncrement: 0x10
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_DMA_CH_BASE = 0x088 + ch*0x10 (ch 0..7)"
+    description: "CCS DMA channel descriptor PDMEM address."
+  - name: CCS_DMA_CH%s_CTRL
+    offset: 0x08C
+    dim: 8
+    dimIncrement: 0x10
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_DMA_CH_BASE + 4"
+    description: "CCS DMA channel trigger/control word."
+  - name: CCS_DMA_CH%s_STAT
+    offset: 0x090
+    dim: 8
+    dimIncrement: 0x10
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_DMA_CH_BASE + 8"
+    description: "CCS DMA channel status word."
+  - name: CCS_DMA_CH%s_AUX
+    offset: 0x094
+    dim: 8
+    dimIncrement: 0x10
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_DMA_CH_BASE + 0xC"
+    description: "CCS DMA channel auxiliary register."
+  - name: CCS_RFFE_BUSY
+    offset: 0x108
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_RFFE_BUSY = 0x108 (MIPI RFFE bus busy bitmap)"
+    description: "MIPI RFFE master busy bitmap (one bit per RFFE bus 0..3)."
+  - name: CCS_RFFE_M%s_CFG
+    offset: 0x114
+    dim: 3
+    dimIncrement: 0x1C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_RFFE_M_BASE = 0x114 + m*0x1C (RFFE masters 0..2)"
+    description: "MIPI RFFE master 0..2 configuration register."
+  - name: CCS_RFFE_M%s_CMD
+    offset: 0x118
+    dim: 3
+    dimIncrement: 0x1C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c RFFE master +0x04 command register"
+    description: "MIPI RFFE master 0..2 command trigger (USID/addr/write-read)."
+  - name: CCS_RFFE_M%s_DATA
+    offset: 0x11C
+    dim: 3
+    dimIncrement: 0x1C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c RFFE master +0x08 payload register"
+    description: "MIPI RFFE master 0..2 write/extended payload data."
+  - name: CCS_RFFE_M%s_EXT
+    offset: 0x120
+    dim: 3
+    dimIncrement: 0x1C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c RFFE master +0x0C extended control"
+    description: "MIPI RFFE master 0..2 extended command word."
+  - name: CCS_RFFE_M%s_STATUS
+    offset: 0x124
+    dim: 3
+    dimIncrement: 0x1C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_ccs.c RFFE master +0x10 status"
+    description: "MIPI RFFE master 0..2 transaction status."
+  - name: CCS_RFFE_M%s_RD_DATA
+    offset: 0x128
+    dim: 3
+    dimIncrement: 0x1C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "mdm9205_ccs.c RFFE master +0x14 readback data"
+    description: "MIPI RFFE master 0..2 slave readback data."
+  - name: CCS_GRFC_CFG
+    offset: 0x16C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_GRFC_CFG = 0x16C"
+    description: "GRFC front-end pin configuration."
+  - name: CCS_GRFC_CTRL
+    offset: 0x170
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_GRFC_CTRL = 0x170"
+    description: "GRFC front-end control / band switch output."
+  - name: CCS_GRFC_AUX
+    offset: 0x178
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_GRFC_AUX = 0x178"
+    description: "GRFC auxiliary control."
+  - name: CCS_GRFC_BUF
+    offset: 0x17C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_GRFC_BUF = 0x17C"
+    description: "GRFC buffered output state."
+  - name: CCS_SHUTDOWN_NMI
+    offset: 0x1A0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "mdm9205_ccs.c CCS_REG_SHUTDOWN_NMI = 0x1A0 (bit 31 asserts Cortex-M3 NMI)"
+    description: "CCS NMI shutdown trigger (PA 0x0431FDA0, bit 31 fires M3 NMI)."
+    fields:
+      - name: NMI_REQ
+        bitOffset: 31
+        bitWidth: 1
+        description: "Set 1 to raise NMI on CCS Cortex-M3"

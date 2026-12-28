@@ -1,0 +1,139 @@
+peripheral: APCS_ACC
+core: a7
+base: 0x0B008000
+size: 0x00001000
+group: core
+description: >
+  APCS cluster power controller — called APCS_ACC in this firmware's DAL table
+  and APCS_BANKED_APC in the msm8909 HWIO tree. It sequences core power
+  (CPU_PWR_CTL / APC_PWR_GATE_CTL), exposes the SPM (sub-system power manager)
+  vote registers used by the SAW2/AVS handshake, and carries the per-core
+  A7_CFG_STS. This is the block a power-collapse or core-off experiment has to
+  touch, together with apcs_saw2.yaml.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap 'A7SS' sub-region APCS_ACC +0x8000 size 0x1000 (maps.json a7.regions['A7SS'])"
+  - "msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm lines 426-445: HWIO_APCS_BANKED_APC_* @0xb008000.. @0xb008084 (SECURE 0x00, CPU_PWR_CTL 0x04, APC_PWR_STATUS 0x08, TEST_BUS_SEL 0x0C, CPU_TRGTD_DBG_RST 0x10, PWR_GATE_CTL 0x14, PWR_GATE_STATUS 0x30, A7_CFG_STS 0x40, SPM_AUX_STARTADDR 0x44, SPM_VOTE_TZ 0x50, SPM_VOTE_HLOS 0x54, SPM_VOTE_INT_STATUS 0x58, SPM_VOTE_INT_CLEAR 0x5C, GCC_DBG_CLK_ON_REQ 0x60, SPM_FORCE_* 0x70..0x7C, SPM_EVENT_STS 0x80, SPM_PWR_CTL_STS 0x84)"
+  - "Caveat: the DAL name (ACC) and the msm8909 name (BANKED_APC) differ; the identity rests on the identical absolute base 0xB008000 in the same A7SS layout. No field masks exist for this block in the msm8909 tree, so bit layouts are NOT documented here (only register offsets and name-derived purposes)"
+  - "No access to these registers was found in the decompiled apps export, so nothing here is runtime-confirmed beyond the block address"
+registers:
+  - name: APC_SECURE
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Secure lock for the APC register set (write 1 to lock down to secure mode)."
+  - name: CPU_PWR_CTL
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Per-core power-up/power-down request and status handshake (which cores are on). Bits not decoded."
+  - name: APC_PWR_STATUS
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: medium
+    description: "Aggregated core power status (core powered / in reset / clamped)."
+  - name: APC_TEST_BUS_SEL
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "APC test-bus selector (diagnostic)."
+  - name: CPU_TRGTD_DBG_RST
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Targeted debug reset for a core (used by external debuggers to reset one core)."
+  - name: APC_PWR_GATE_CTL
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Power-gate (head-switch) control for the cluster/core rails. Do not touch without a PMIC/voltage plan."
+  - name: APC_PWR_GATE_STATUS
+    offset: 0x030
+    size: 32
+    access: r
+    confidence: medium
+    description: "Power-gate status (gates open/closed)."
+  - name: APC_A7_CFG_STS
+    offset: 0x040
+    size: 32
+    access: r
+    confidence: medium
+    description: "Per-core A7 configuration/status bits (e.g. which cores are present and their reset state)."
+  - name: SPM_AUX_STARTADDR
+    offset: 0x044
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Auxiliary start address handed to the SPM for the core (warm-boot entry used by the power-collapse path)."
+  - name: SPM_VOTE_TZ
+    offset: 0x050
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SPM power-mode vote from the secure world (TZ)."
+  - name: SPM_VOTE_HLOS
+    offset: 0x054
+    size: 32
+    access: rw
+    confidence: medium
+    description: "SPM power-mode vote from the non-secure world (HLOS/apps)."
+  - name: SPM_VOTE_INT_STATUS
+    offset: 0x058
+    size: 32
+    access: r
+    confidence: medium
+    description: "Status of the SPM vote-triggered interrupt (a new vote needs servicing)."
+  - name: SPM_VOTE_INT_CLEAR
+    offset: 0x05C
+    size: 32
+    access: wo
+    confidence: medium
+    description: "Write 1 to acknowledge/clear the SPM vote interrupt."
+  - name: GCC_DBG_CLK_ON_REQ
+    offset: 0x060
+    size: 32
+    access: rw
+    confidence: low
+    description: "Debug-clock-on request toward GCC (so the debug logic keeps its clock in low-power states)."
+  - name: SPM_FORCE_EVENT_EN
+    offset: 0x070
+    size: 32
+    access: rw
+    confidence: low
+    description: "Enable forcing an SPM event (power-management debug hook)."
+  - name: SPM_FORCE_EVENT
+    offset: 0x074
+    size: 32
+    access: rw
+    confidence: low
+    description: "Forced SPM event value (debug hook)."
+  - name: SPM_FORCE_PWR_CTL_EN
+    offset: 0x078
+    size: 32
+    access: rw
+    confidence: low
+    description: "Enable forcing the SPM power-control outputs (debug hook)."
+  - name: SPM_FORCE_PWR_CTL
+    offset: 0x07C
+    size: 32
+    access: rw
+    confidence: low
+    description: "Forced SPM power-control value (debug hook)."
+  - name: SPM_EVENT_STS
+    offset: 0x080
+    size: 32
+    access: r
+    confidence: medium
+    description: "SPM event status (which SPM events are currently asserted)."
+  - name: SPM_PWR_CTL_STS
+    offset: 0x084
+    size: 32
+    access: r
+    confidence: medium
+    description: "SPM power-control status (current SPM-driven power state of the core/cluster)."

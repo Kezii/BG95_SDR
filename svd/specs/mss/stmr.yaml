@@ -1,0 +1,97 @@
+peripheral: UNIV_STMR
+core: mss
+base: 0xEC328800
+size: 0x00000400
+group: timer
+description: >
+  Universal sample timer — the modem's sample-clock/timebase block.  This is the
+  single most-used MTC page in the stock DSP: eight offsets inside its 0x400-byte
+  window are addressed directly (0x008, 0x088, 0x090, 0x0D0, 0x180, 0x1A0,
+  0x300, 0x304).  0x300 is a 24-bit packed time word taken by the sample path;
+  0x180 is a 32-bit time sample; 0x088/0x090/0x0D0 are per-channel/per-cell
+  arrays (valid flag + 22-bit channel code + 22-bit count); 0x304 is a per-thread
+  word that is zeroed on thread exit and read with a 0x80FFFFFF mask for event
+  logging; 0x008 is read as a 27-bit "address/counter" value.  Names are
+  address-derived; the array *lengths* are not recoverable, so each register is
+  published as a single word.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: UNIV_STMR +0x328800 size 0x400 → VA 0xEC328800"
+  - "tagged_output/..._qdsp/dsp/sample_path.c:508: packed_time = *(u32*)0xEC328B00; packed_time & 0xffffff is the 24-bit time passed to the IPC message"
+  - "tagged_output/..._qdsp/lte_ml1_tti.c:1386,2099 (0xEC328980 time sample), 2759,2767 (0xEC3289A0 array); qdsp6sw_2/lte_LL1_rxfe_main.c:17506,17510"
+  - "tagged_output/..._qdsp/clade.c:190,189: per-channel 0xEC328888 = 1 (valid) and 0xEC328890 = channel_code & 0x3fffff"
+  - "tagged_output/..._qdsp/dsp/ipc_ring.c:549 (0xEC328808 & 0x7ffffff), 1266 (0xEC3288D0 & 0x3fffff)"
+  - "tagged_output/..._qdsp_qdsp6sw_2/qurtos_timer.c:125, qurtos_thread.c:849, qurtos_signal.c:95: per-thread word at 0xEC328B04, masked with 0x80ffffff"
+registers:
+  - name: STMR_008
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "dsp/ipc_ring.c:549: reg_value = *(u32*)0xEC328808; stored as (reg_value & 0x7ffffff); rflm_cfg.c:2680 and lte_ml1_tti.c:535 read the same word"
+    description: >
+      Read as a 27-bit value at port-allocation time and kept per (port,
+      subchannel) entry.  Looks like an address or a monotonic counter; role not
+      proven.
+  - name: STMR_CH_VALID_088
+    offset: 0x088
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "clade.c:190: *(&0xEC328888 + channel_index*4) = 1 — valid flag published per channel"
+    description: >
+      Base of a per-channel array of 32-bit words; written 1 when a channel entry
+      is committed. Written through an index, hence at least as many words as
+      there are channels (count not recovered).
+  - name: STMR_CH_CODE_090
+    offset: 0x090
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "clade.c:189: *(&0xEC328890 + channel_index*4) = channel_code & 0x3fffff"
+    description: "Per-channel array holding a 22-bit channel code next to STMR_CH_VALID_088."
+  - name: STMR_CH_CNT_0D0
+    offset: 0x0D0
+    size: 32
+    access: r
+    confidence: high
+    evidence: "dsp/ipc_ring.c:1266: (*(&0xEC3288D0 + cell_index*4)) & 0x3fffff"
+    description: "Per-cell array read with a 22-bit mask; used as a count in the cell/CCS bookkeeping."
+  - name: STMR_TIME_180
+    offset: 0x180
+    size: 32
+    access: r
+    confidence: high
+    evidence: "lte_ml1_tti.c:1386 '0xec328980…' and 2099 — read as the time value that is combined with the buffer base"
+    description: >
+      32-bit time sample used by the LTE L1 path (the decompiler keeps it as the
+      high half of a pair concatenated with a buffer pointer).  Its 64-bit
+      companion word was not observed.
+  - name: STMR_1A0
+    offset: 0x1A0
+    size: 32
+    access: w
+    confidence: high
+    evidence: "lte_ml1_tti.c:2759,2767 and qdsp6sw_2/lte_LL1_rxfe_main.c:17506,17510: *(&0xEC3289A0 + idx*4) = uVar23"
+    description: "Per-cell array written by the L1 subframe loop; the value written is a mode/result word. Role unknown."
+  - name: STMR_TIME_300
+    offset: 0x300
+    size: 32
+    access: r
+    confidence: high
+    evidence: "dsp/sample_path.c:508: packed_time = *(u32*)0xEC328B00, low 24 bits forwarded as the sample timestamp; dsp/trap_task.c:219 reads it as an unused probe"
+    description: >
+      Packed sample time: the low 24 bits are the timestamp the sample path sends
+      over IPC.  Upper 8 bits are not used by any observed caller (bit fields
+      unknown).
+  - name: STMR_STAT_304
+    offset: 0x304
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "qurtos_timer.c:125 / trap_task.c:163 read it masked with 0x80ffffff; trap_task.c:122,220, qurtos_thread.c:849, qurtos_signal.c:95 write 0 to it per thread"
+    description: >
+      Per-thread 32-bit word (index = thread context byte at 0x42), read with a
+      0x80ffffff mask for event logging and zeroed when the thread starts/exits.
+      Bit 31 and bits 23-0 are the ones the code preserves, i.e. bits 30-24 are
+      the status field it clears; meanings unknown.

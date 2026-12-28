@@ -1,0 +1,186 @@
+peripheral: MSS_QTMR_F0
+core: mss
+base: 0xEC121000
+size: 0x00001000
+group: timer
+instances:
+  - name: MSS_QTMR_F0
+    base: 0xEC121000
+    description: "QTimer frame 0 (v1) — the frame the stock DSP timer/CCS code reads"
+  - name: MSS_QTMR_F1
+    base: 0xEC122000
+    description: "QTimer frame 1 (v1)"
+  - name: MSS_QTMR_F2
+    base: 0xEC123000
+    description: "QTimer frame 2 (v1)"
+description: >
+  The DSP's QTimer frames.  qdsp6sw.elf holds the AC block base as a global
+  ('maybe_timer_base_addr = 0xec120000', globals.c:1085; the same pointer exists
+  in qdsp6sw_2) and the frame registers follow at +0x1000, which is how the
+  frame-0 addresses appear in code.  The first two offsets are proved directly:
+  0xEC121000 and 0xEC121004 are read as a 32-bit pair with the high half
+  re-read as a seqlock, i.e. 0x000/0x004 are CNTPCT_LO/CNTPCT_HI — exactly the
+  A7 frame layout (svd/specs/a7/qtmr.yaml), so the two views agree; the earlier
+  note that "A7 says CNT 0x0, CMP 0x4" was a misreading of CNTPCT_LO/HI as a
+  counter/compare pair.  The rest of the frame is the identical QTimer v1 IP:
+  the offsets are those of APCS_F0_QTMR_V1 in the msm8909 HWIO list
+  (0xB0210xx, same relative layout), carried over at medium confidence because
+  the held DSP images only ever touch 0x000/0x004 of the page.  The AC block
+  itself is in qtmr_ac.yaml.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8 entries 7..10: MSS_QDSP6SS_QTMR_AC +0x120000 (0x1000), QTMR_F0_0 +0x121000, F1_1 +0x122000, F2_2 +0x123000"
+  - "qdsp6sw.elf globals.c:1085 and qdsp6sw_2/globals.c:391: maybe_timer_base_addr / maybe_qtimer_base_addr = 0xec120000"
+  - "tagged_output/..._qdsp/rflm_ccs_rf_seq.c:29 and unassigned.c:1057-1059: seq=0xEC121004; data=0xEC121000; seq'=0xEC121004; retry while (seq&0xffffff)!=(seq'&0xffffff)"
+  - "Register offsets 0x008..0xFD0: msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm HWIO_APCS_F0_QTMR_V1_CNTVCT_LO_ADDR @0xb021008 … CNTV_CTL @0xb02103c, VERSION @0xb021fd0 — the same QTimer v1 frame IP as the A7 block; carried over to the DSP frame at 0xEC121000. Only 0x000/0x004 are observed in the DSP image, so these are medium confidence"
+  - "CTL bit assignment is the ARMv7 generic-timer ENABLE/IMASK/ISTATUS layout that this IP clones; field meaning medium, not re-derived instruction-by-instruction"
+interrupts_on: MSS_QTMR_F0
+interrupts:
+  - name: Q6_QTIMER_IRQ_0
+    value: 2
+    confidence: medium
+    description: "'q6_qtimer_irq_0_' in the modem interrupt-name table"
+  - name: Q6_QTIMER_IRQ_1
+    value: 3
+    confidence: medium
+    description: "'q6_qtimer_irq_1_' in the same table"
+  - name: Q6_QTIMER_IRQ_2
+    value: 4
+    confidence: medium
+    description: "'q6_qtimer_irq_2_' in the same table"
+registers:
+  - name: CNTPCT_LO
+    offset: 0x000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rflm_ccs_rf_seq.c:29 / unassigned.c:1057: read as the data half of the 0xEC121000/0xEC121004 pair"
+    description: >
+      Low half of the free-running 64-bit frame counter.  Must be read together
+      with CNTPCT_HI and re-checked (the stock code reads 0x004, 0x000, 0x004
+      and retries if the upper 24 bits changed).
+  - name: CNTPCT_HI
+    offset: 0x004
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rflm_ccs_rf_seq.c:29 / unassigned.c:1057-1059: read twice as a seqlock around the 0xEC121000 read"
+    description: >
+      High half of the 64-bit frame counter; used as the seqlock word.  This is
+      the same CNTPCT_LO/HI pair as the A7 frame at 0xB021000/0xB021004.
+  - name: CNTVCT_LO
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: medium
+    description: "Virtual counter, low 32 bits (CNTVCT = CNTPCT - CNTVOFF for this frame). Not read by the held DSP images."
+  - name: CNTVCT_HI
+    offset: 0x00C
+    size: 32
+    access: r
+    confidence: medium
+    description: "Virtual counter, high 32 bits."
+  - name: CNTFRQ
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Counter frequency in Hz for this frame (19.2 MHz class). Same offset as the A7 frame; write is secure-only on the architectural timer, so treat as read-only from the DSP image."
+  - name: CNTPL0ACR
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: medium
+    description: "PL0 access control for this frame. Architectural CNTPL0ACR naming; bit layout not verified."
+  - name: CNTVOFF_LO
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual counter offset, low 32 bits (CNTVCT = CNTPCT - CNTVOFF for this frame)."
+  - name: CNTVOFF_HI
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual counter offset, high 32 bits."
+  - name: CNTP_CVAL_LO
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer compare value, low 32 bits (the frame raises its interrupt when CNTPCT reaches CNTP_CVAL). This is the compare register a DSP embassy-time driver programs."
+  - name: CNTP_CVAL_HI
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer compare value, high 32 bits."
+  - name: CNTP_TVAL
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer value (the down-counter reload value; QTimer v1 has no separate CNTP_LOAD)."
+  - name: CNTP_CTL
+    offset: 0x02C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Physical timer control/status. Architectural ARM generic-timer bit assignment."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the physical timer (1 = running)."
+      - name: IMASK
+        bitOffset: 1
+        bitWidth: 1
+        description: "Mask the timer interrupt (1 = masked, status still updates)."
+      - name: ISTATUS
+        bitOffset: 2
+        bitWidth: 1
+        description: "Timer condition met (read-only status; 1 while CNTPCT >= CNTP_CVAL)."
+  - name: CNTV_CVAL_LO
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer compare value, low 32 bits."
+  - name: CNTV_CVAL_HI
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer compare value, high 32 bits."
+  - name: CNTV_TVAL
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer value (down-counter reload value)."
+  - name: CNTV_CTL
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: medium
+    description: "Virtual timer control/status. Architectural ARM generic-timer bit assignment."
+    fields:
+      - name: ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable the virtual timer."
+      - name: IMASK
+        bitOffset: 1
+        bitWidth: 1
+        description: "Mask the virtual timer interrupt."
+      - name: ISTATUS
+        bitOffset: 2
+        bitWidth: 1
+        description: "Timer condition met (read-only status)."
+  - name: VERSION
+    offset: 0xFD0
+    size: 32
+    access: r
+    confidence: medium
+    description: "QTimer frame IP version register (HWIO_APCS_F0_QTMR_V1_VERSION @0xb021fd0). Value not read in the held images."

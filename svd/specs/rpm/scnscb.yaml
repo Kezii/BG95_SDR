@@ -1,0 +1,50 @@
+peripheral: RPM_SCNSCB
+core: rpm
+base: 0xE000E000
+size: 0x00000010
+group: interrupt
+description: >
+  The two System Control Space registers that live below the NVIC: ICTR
+  (0xE000E004, read-only interrupt-line count) and ACTLR (0xE000E008,
+  Cortex-M3 auxiliary control). Modelled separately because 0xE000E000..0xE000E00F
+  is the only part of the system control space that is neither NVIC nor SCB nor
+  SysTick, and because ICTR is the register the RPM firmware itself uses to size
+  the NVIC (it reads it in five places before touching ISER/IPR).
+  ACTLR is never referenced by rpm.elf — the RPM runs with the reset value.
+confidence: high
+evidence:
+  - "ARMv7-M architecture: SCnSCB ICTR at 0xE000E004 (INTLS[4:0] = lines/32 - 1), ACTLR at 0xE000E008"
+  - "rpm.elf reads 0xE000E004 in FUN_0020c648 @0x20c660, FUN_0020c12c @0x20c204, FUN_0020c370 @0x20c3e4, FUN_002196b4 @0x2196ba, FUN_0020db98 @0x20dba0 — always as `(ICTR & 0x1f) + 1` blocks of 32 lines"
+  - "Line count is 64: FUN_0020db84 rejects STIR arguments above 0x3f, so ICTR.INTLS = 1"
+registers:
+  - name: ICTR
+    offset: 0x004
+    size: 32
+    access: r
+    reset: 0x00000001
+    confidence: high
+    description: "Interrupt controller type. INTLS = 1 -> 32*(1+1) = 64 interrupt lines; the firmware computes its ISER/IPR loop bounds from this field at run time."
+    fields:
+      - name: INTLS
+        bitOffset: 0
+        bitWidth: 5
+        description: "Number of interrupt lines in groups of 32, minus one. 1 => 64 lines (matches the 0x3f STIR bound)."
+  - name: ACTLR
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    description: "Cortex-M3 auxiliary control (DISMCYCINT / DISDEFWBUF / DISFOLD). Not referenced anywhere in rpm.elf."
+    fields:
+      - name: DISMCYCINT
+        bitOffset: 0
+        bitWidth: 1
+        description: "Disable load/store multiple interruption (cycle cost vs. latency)."
+      - name: DISDEFWBUF
+        bitOffset: 1
+        bitWidth: 1
+        description: "Disable write buffer for default memory map accesses."
+      - name: DISFOLD
+        bitOffset: 2
+        bitWidth: 1
+        description: "Disable IT instruction folding."

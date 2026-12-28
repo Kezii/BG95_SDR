@@ -1,0 +1,28 @@
+# MPU1132A region-descriptor file — 10-region instance.
+# size = 0x200 + 10 * 0x80 = 0x700.
+peripheral: MPU_MSS_NAV_CE
+core: a7
+base: 0x0008a000
+size: 0x700
+group: security
+description: >
+  Qualcomm MPU1132A register file: 0x200-byte control/status header followed by
+  N 0x80-byte region descriptors (see mpu_2r.yaml for the derivation).  0x700 =
+  0x200 + 10*0x80 matches the MPU1132A_10 suffix in the DAL name.  This is the
+  AXI MPU in front of the NAV (GNSS) and crypto-engine masters.  Descriptor and
+  header field layout are NOT recovered (TZ-owned).
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 15 (0x816476b8): MPU_MSS_NAV_CE_CFG_MPU1132A_10_M31L12_AXI phys 0x0008a000 size 0x700"
+  - "arithmetic: 0x700 - 0x200 = 0x500 = 10 * 0x80, matching the MPU1132A_10 name suffix"
+  - "paired with VMIDMT_MSS_NAV_CE at 0x8c000 (see xpu_vmidmt.yaml) — the VMID mapper that feeds this MPU"
+registers:
+  - name: MPU_REGION%s
+    offset: 0x200
+    dim: 10
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "array base/stride derived from the block size (0x700 = 0x200 + 10*0x80); descriptor field layout not recovered"
+    description: "Start of region descriptor n (0x80-byte record). Only the first word is modelled; the permission/limit words inside the record are not recovered."

@@ -1,0 +1,38 @@
+# MPU1132 / MPU1132A region-descriptor file — 4-region instances.
+# Same IP and layout as mpu_2r.yaml; size = 0x200 + 4 * 0x80 = 0x400.
+peripheral: XPU_CFG_PCNOC_CFG
+core: a7
+base: 0x0002e000
+size: 0x400
+group: security
+description: >
+  Qualcomm MPU1132 register file: 0x200-byte control/status header followed by
+  N 0x80-byte region descriptors (see mpu_2r.yaml for the derivation of the
+  0x200 / 0x80 split from the DAL sub-region sizes).  Both instances carry
+  MPU1132(_A)_4 in their DAL name and are 0x400 bytes, i.e. four descriptors.
+  Descriptor and header field layout are NOT recovered (TZ-owned).
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 7 (0x81647618): XPU_CFG_PCNOC_CFG_MPU1132_4_M19L12_AHB phys 0x0002e000 size 0x400"
+  - "apps.elf DAL BaseMap entry 14 (0x816476a4): MPU_BOOT_IMEM_CFG_MPU1132A_4_M31L12_AHB phys 0x00088000 size 0x400"
+  - "arithmetic: 0x400 - 0x200 = 0x200 = 4 * 0x80, matching the MPU1132_4 / MPU1132A_4 name suffix"
+  - "tz.elf strings: 'BOOT_IMEM_MPU' design name → the boot-IMEM MPU is one of the MPUs TZ programs; no register offsets in the string data"
+registers:
+  - name: MPU_REGION%s
+    offset: 0x200
+    dim: 4
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "array base/stride derived from the block size (0x400 = 0x200 + 4*0x80); descriptor field layout not recovered"
+    description: "Start of region descriptor n (0x80-byte record). Only the first word is modelled; the permission/limit words inside the record are not recovered."
+instances:
+  - name: XPU_CFG_PCNOC_CFG
+    base: 0x0002e000
+    size: 0x400
+    description: "MPU guarding the PC-NOC configuration aperture itself."
+  - name: MPU_BOOT_IMEM
+    base: 0x00088000
+    size: 0x400
+    description: "MPU guarding the boot IMEM (the RAM the boot chain keeps code/data in)."

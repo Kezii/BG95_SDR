@@ -1,0 +1,78 @@
+# QPIC (NAND/LCDC) controller wrapper.  Only the BAM core registers and the
+# contained 8-region MPU are modelled; EBI2CR/EBI2ND/XPU2/VMIDMT are named in
+# the block description but have no recovered register layout.
+peripheral: QPIC
+core: a7
+base: 0x07980000
+size: 0x00040000
+group: bus
+description: >
+  QPIC — the NAND/LCDC controller.  The DAL table splits it into BAM_LITE at
+  +0x0, XPU2 at +0x2000, BAM at +0x4000 (0x1c000), VMIDMT at +0x0, EBI2CR at
+  +0x20000, EBI2ND at +0x30000 and an 8-region MPU1132 at +0x31000 (0x600 =
+  0x200 + 8*0x80).  Two things are proven about this block in the shipped
+  firmware: the NAND driver programs the BAM at 0x07984000 (flash_bam_wrapper.c
+  sets maybe_bam2_base = 0x7984000 and hands it to bam_init), and the BAM
+  diagnostic dump reads a fixed set of core registers at +0x0, +0x8, +0x14,
+  +0x18, +0x1c (plus per-EE banks at 0x3000+bank*0x1000 and per-channel banks
+  at 0x13000+chan*0x1000, which are not modelled here).  The names for those
+  five offsets come from the BAM IP register map; the offsets themselves are
+  read out of this image.  EBI2CR/EBI2ND (the actual NAND controller register
+  file) are only known as sub-region extents — the driver reaches them through
+  a runtime-mapped base, so no offsets can be attributed.  The msm8909 HWIO
+  header confirms this: it has 165 "QPIC" matches, all of them GCC_QPIC_*
+  clock/reset registers, and zero EBI2 or NAND matches, i.e. the controller
+  register file is not in the reference tree either.
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 43 (0x816478e8): QPIC_QPIC_XPU2 phys 0x07980000 size 0x40000, sub-regions BAM_LITE +0x0 0x1e001, BAM +0x4000 0x1c000, XPU2 +0x2000 0x2000, VMIDMT +0x0 0x1000, EBI2CR +0x20000 0x8000, EBI2ND +0x30000 0x10000, MPU_MPU1132_8_M39L16_AHB_40 +0x31000 0x600"
+  - "qdsp6sw_2.elf DAL BaseMap @0x801849dc: same block and sub-region offsets in the DSP view"
+  - "tagged_output/ghidra_export_re_bg95_apps/flash_bam_wrapper.c:1726-1727: maybe_bam2_base = 0x7984000; maybe_flash_bam_buf_base = 0x7984000; passed to bam_init()"
+  - "tagged_output/ghidra_export_re_bg95_apps/bam_core.c (bam_dump_registers / maybe_bam_fill_channel_status): bam_reg_read32(bam_base, 0x0/0x8/0x14/0x18/0x1c), 0x3000+bank*0x1000, 0x13000+chan*0x1000+0x…"
+  - "BAM offset→name mapping (BAM_CTRL 0x0, BAM_SW_REVISION 0x8, BAM_IRQ_SRCS_UNMASKED 0x14, BAM_IRQ_STTS 0x18, BAM_IRQ_CLR 0x1c) from the BAM IP register map; carried over, not verified against a databook in this tree"
+  - "arithmetic: QPIC MPU 0x600 = 0x200 + 8*0x80, matching the MPU1132_8 name suffix"
+registers:
+  - name: BAM_CTRL
+    offset: 0x4000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "read as offset 0 by bam_dump_registers() (bam_core.c); name from the BAM IP register map"
+    description: "BAM control (enable, IRQ global enable). Fields not recovered for this instance."
+  - name: BAM_SW_REVISION
+    offset: 0x4008
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "read as offset 0x8 by bam_dump_registers() (bam_core.c); name from the BAM IP register map"
+    description: "BAM software-visible revision, read into the diagnostic dump."
+  - name: BAM_IRQ_SRCS_UNMASKED
+    offset: 0x4014
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "read as offset 0x14 by bam_dump_registers() (bam_core.c); name from the BAM IP register map"
+    description: "BAM interrupt sources before masking (pre-mask view of the pending IRQ bitmap)."
+  - name: BAM_IRQ_STTS
+    offset: 0x4018
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "read as offset 0x18 by bam_dump_registers() (bam_core.c); name from the BAM IP register map"
+    description: "BAM interrupt status (after masking). Bit assignments not recovered."
+  - name: BAM_IRQ_CLR
+    offset: 0x401C
+    size: 32
+    access: w
+    confidence: medium
+    evidence: "read back as offset 0x1c in the diagnostic dump; write-1-to-clear per the BAM IP convention"
+    description: "BAM interrupt clear (write 1 to clear the corresponding BAM_IRQ_STTS bit)."
+  - name: QPIC_MPU_REGION%s
+    offset: 0x31200
+    dim: 8
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "array base/stride derived from the MPU_MPU1132_8 sub-region (+0x31000, 0x600 = 0x200 + 8*0x80); descriptor field layout not recovered"
+    description: "Start of QPIC MPU region descriptor n (0x80-byte record, first word only modelled). Field layout not recovered."

@@ -1,0 +1,42 @@
+peripheral: MTC_CLK
+core: mss
+base: 0xEC320000
+size: 0x00000400
+group: dsp
+description: >
+  MTC clock/enable page.  Two offsets are addressed by the stock DSP.  0x008 is
+  read as a hardware status word whose bit 0 is tested right after a PDSCH slot
+  job has been queued — the code treats bit 0 == 0 as fatal, so it reads as a
+  "block ready / busy" status.  0x014 is read-modify-written with a per-port
+  bitmask (read, OR/AND with the port bitmask, write back), i.e. an
+  enable/select register for the MTC data ports.  Bit positions beyond that are
+  not proven.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MTC_CLK offset 0x320000 size 0x400 → VA 0xEC320000"
+  - "tagged_output/..._qdsp/nbfw_main.c:382: hw_status = *(u32*)0xec320008; assert unless (hw_status & 1) != 0"
+  - "tagged_output/..._qdsp/dsp/ipc_ring.c:574,581: reg_mask = *(u32*)0xec320014; *(u32*)0xec320014 = reg_mask | port_bitmask"
+registers:
+  - name: CLK_STAT_008
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "nbfw_main.c:382 reads 0xEC320008 and branches on bit 0 (assert on clear)"
+    description: "Status word; bit 0 = 'ready' (the firmware faults when it is clear). Other bits unknown."
+    fields:
+      - name: READY
+        bitOffset: 0
+        bitWidth: 1
+        description: "Tested as a precondition after a PDSCH slot job; 0 is fatal in the stock code"
+  - name: CLK_EN_014
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "dsp/ipc_ring.c:574,581: read-modify-write with a port bitmask built from the packed channel config"
+    description: >
+      Port enable/select.  Read, combined with the caller's port bitmask
+      (OR for ports 1|2, otherwise AND with the inverted mask) and written back,
+      so the low bits are one enable bit per MTC port.  Port-to-bit mapping not
+      recovered.

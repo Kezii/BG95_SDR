@@ -1,0 +1,4 @@
+[build]
+# Override this host's global target-dir (/tmp/cargo) so the workspace is
+# self-contained: artifacts land in custom_firmware/target/.
+target-dir = "target"

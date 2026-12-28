@@ -1,0 +1,49 @@
+peripheral: TDEC
+core: mss
+base: 0xEC33C000
+size: 0x000000A8
+group: rf
+instances:
+  - name: TDEC
+    base: 0xEC33C000
+    size: 0xA8
+    description: "Turbo decoder register file (0xa8 bytes — again a register extent, not a page)"
+  - name: TD_CFG_TRIF
+    base: 0xEC33D000
+    size: 0x400
+    description: "Turbo decoder configuration trace interface (0x400 bytes)"
+  - name: TD_TRIF
+    base: 0xEC33E000
+    size: 0x300
+    description: "Turbo decoder trace interface (0x300 bytes)"
+  - name: TDECIB_MEM
+    base: 0xEC33F000
+    size: 0x1000
+    description: "Turbo decoder input buffer (4 KB)"
+description: >
+  Turbo decoder with its two trace interfaces and its input buffer.  Split out of
+  decob.yaml because it is an unrelated block that merely happened to be modelled
+  in the same file.  No register offsets are published: neither PD performs a
+  literal access into 0xEC33C000-0xEC33FFFF — the decompiled exports contain no
+  'Ramec33xxxx' / 'DAT_ec33xxxx' reference at all and the instruction stream of
+  qdsp6sw.elf has no operand in that range.  The only TDEC-side information
+  recovered is the interrupt triplet.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entries 57..61: TDEC_TOP +0x33c000 (0x4000, container), TDEC +0x33c000 (0xa8), TD_CFG_TRIF +0x33d000 (0x400), TD_TRIF +0x33e000 (0x300), TDECIB_MEM +0x33f000 (0x1000)"
+  - "apps.elf DAL BaseMap entry 38 'MSS_TOP' sub-region list carries the same offsets"
+  - "negative evidence: instruction search over qdsp6sw.elf for operands ec33a..ec33f returns nothing; the ELF contains no 00 c0 33 ec constant"
+interrupts_on: TDEC
+interrupts:
+  - name: TDEC_C_CP_PING
+    value: 188
+    confidence: medium
+    description: "'tdec_c_cp_ping_irq' in the modem interrupt table @0x801810a0"
+  - name: TDEC_C_DN_PING
+    value: 189
+    confidence: medium
+    description: "'tdec_c_dn_ping_irq' in the same table"
+  - name: TDEC_EVT
+    value: 190
+    confidence: medium
+    description: "'tdec_evt_irq' in the same table"

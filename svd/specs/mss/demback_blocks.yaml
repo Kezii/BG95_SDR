@@ -1,0 +1,43 @@
+peripheral: DEMBACK_BRDG
+core: mss
+base: 0xEC340100
+size: 0x00000100
+group: rf
+instances:
+  - name: DEMBACK_BRDG
+    base: 0xEC340100
+    size: 0x100
+    description: "Demod back-end bridge (0x100 bytes)"
+  - name: LTE_DEMBACK
+    base: 0xEC341000
+    size: 0x50
+    description: "LTE demodulator back-end (0x50 bytes — register extent)"
+  - name: CCHP_TOP_RIF_MMAP
+    base: 0xEC342000
+    size: 0x2C
+    description: "CCHP radio interface memory-map window (0x2c bytes)"
+  - name: DB_BUF
+    base: 0xEC344000
+    size: 0x4000
+    description: "Demod back-end sample buffer (16 KB)"
+  - name: LTE_DEMBACK_SCH_TRIF
+    base: 0xEC349000
+    size: 0x300
+    description: "LTE demod back-end scheduler trace interface (0x300 bytes)"
+  - name: DB_BUF_PAGE
+    base: 0xEC35C000
+    size: 0x4000
+    description: "Second demod buffer page (16 KB)"
+description: >
+  The remaining demodulator back-end blocks.  Listed with their real sizes and
+  deliberately without registers: no literal MMIO access to 0xEC341000-0xEC35FFFF
+  exists in either PD (no immediate operand in that range in qdsp6sw.elf, and no
+  'Ramec34xxxx' reference in the decompiled export), and the ELF holds no pointer
+  to any of these bases, so nothing is reachable indirectly either.  The only
+  demod back-end register recovered in this study is DB_COMMON_004, which lives in
+  demback.yaml.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entries 49..52,54,56: DEMBACK_BRDG +0x340100 (0x100), LTE_DEMBACK +0x341000 (0x50), CCHP_TOP_RIF_MMAP +0x342000 (0x2c), DB_BUF +0x344000 (0x4000), LTE_DEMBACK_SCH_TRIF +0x349000 (0x300), DB_BUF_PAGE +0x35c000 (0x4000)"
+  - "apps.elf DAL BaseMap entry 38 sub-region list agrees on every offset and size"
+  - "negative evidence: instruction-operand search 'ec341'..'ec35f' over qdsp6sw.elf returns no MMIO access (only unrelated branch targets); byte search for the little-endian base constants finds nothing"

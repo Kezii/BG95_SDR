@@ -1,0 +1,31 @@
+peripheral: QDSP6V67SS_CSR
+core: mss
+base: 0xEC100000
+size: 0x0000D000
+group: dsp
+description: >
+  QDSP6v67 subsystem CSR page (the Q6 control/status half of the 0xEC100000
+  window).  It is an alias, not a separate aperture: the same base is also the
+  start of the 2 MB "QDSP6V67SS_PRIVATE" L2 cache-as-SRAM window that the DSP
+  uses as its heap ("block_pool_mem_base = 0xEC100000").  SVD forbids two
+  overlapping peripherals, so PRIVATE is not emitted and this file models only
+  the 0xD000 CSR extent that the HWIO table states.
+  Only one register offset inside this page has a static reference in the
+  firmware (0xC008); the rest of the Q6SS control set is written by SBL1.
+confidence: medium
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_QDSP6V67SS_CSR offset 0x100000 size 0xD000, MSS_QDSP6V67SS_PRIVATE offset 0x100000 size 0x80000"
+  - "qdsp6sw.elf globals.c:1287: block_pool_mem_base = 0xEC100000 — the same base is L2 RAM, hence the CSR/RAM alias documented in svd/README.md"
+  - "tagged_output/..._qdsp/qurt_irq.c:29 and include/globals.h:9297: DAT_ec10c008 — the only referenced address in the 0xEC10xxxx page"
+registers:
+  - name: CSR_C008
+    offset: 0xC008
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "qurt_irq.c:29 'undefined DAT_ec10c008' (Ghidra only creates that symbol for a referenced address); include/globals.h:9297 repeats it"
+    description: >
+      Only Q6SS CSR offset addressed directly by the modem firmware.  It is
+      referenced from qurt_irq.c, i.e. from QuRT's interrupt handler file, which
+      suggests an IRQ status/control role, but no read or write of it survives
+      in the decompiled body — role unknown.

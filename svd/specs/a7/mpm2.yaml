@@ -1,0 +1,140 @@
+peripheral: MPM2
+core: a7
+base: 0x004A0000
+size: 0x00010000
+group: power
+description: >
+  MPM2 (MSM Power Manager 2): the always-on block that decides which wake-up
+  sources can bring the chip out of deep sleep, holds the XO sleep counter and
+  the always-on QTMR.  Eleven 4 KB windows plus a 0x20-byte WDOG, in order: MPM
+  +0x0, G_CTRL_CNTR +0x1000, G_RD_CNTR +0x2000, SLP_CNTR +0x3000, QTIMR_AC
+  +0x4000, QTIMR_V1 +0x5000, TSYNC +0x6000, APU +0x7000, TSENS +0x8000,
+  TSENS_TM +0x9000, WDOG +0xA000 (0x20 B), PSHOLD +0xB000.  The registers below
+  are (a) the two MPM2 sub-blocks whose layout the msm8909 hwio header states
+  (PSHOLD, SLP_CNTR — same IP family, same sub-window offsets) and (b) the words
+  the shipped apps image reads/writes inside MPM2_MPM/TSENS/TSENS_TM while
+  driving the VADC event-source path.  TSENS sensor configuration comes from the
+  DAL "tsens_bsp" property, not from literals in the image, so the TSENS windows
+  have no named registers here; the WDOG window (8 words) has no recovered
+  layout at all — do not guess, it is a reset source.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap entry 30 'MPM2_MPM' phys 0x004a0000 size 0x10000; sub-regions @0x81646aa0: MPM2_MPM +0x0, MPM2_G_CTRL_CNTR +0x1000, MPM2_G_RD_CNTR +0x2000, MPM2_SLP_CNTR +0x3000, MPM2_QTIMR_AC +0x4000, MPM2_QTIMR_V1 +0x5000, MPM2_TSYNC +0x6000, MPM2_APU +0x7000 (0x780), MPM2_TSENS +0x8000, MPM2_TSENS_TM +0x9000, MPM2_WDOG +0xa000 (0x20), MPM2_PSHOLD +0xb000"
+  - "apps.elf string: 'ERROR: MPM interrupt mapping failed (Handle: 0x%x) (IRQ: %u) (MPM ID: %u)' — the A7 configures MPM wake-up sources at runtime"
+  - "DSP view (qdsp6sw_2.elf DAL table entry 16): MPM2_MPM 0x004a0000 size 0x10000, fixed VA 0xE10A0000"
+  - "apps.elf dsr_vadc.c:600 resolves DAL name 'MPM2_MPM' into the global mpm2_mpm_base (globals.c:1139) — on this core DAL keeps phys == VA, so mpm2_mpm_base == 0x004a0000 and the literal offsets in mpm2_vadc.c are MPM2 block offsets"
+registers:
+  - name: SLEEP_TIMETICK_COUNT_VAL
+    offset: 0x3000
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "msm8909_2015-09-01_amss_device/.../deviceprogrammer/src/bsp/msmhwioreg_8909.h:11993-12010 — MODULE MPM2_SLP_CNTR, MPM2_SLP_CNTR_REG_BASE = MPM2_MPM_BASE + 0x3000, HWIO_MPM2_MPM_SLEEP_TIMETICK_COUNT_VAL at +0x0 with RMSK 0xffffffff and no write macro; the BG95 DAL table names the same sub-window MPM2_SLP_CNTR at +0x3000"
+    description: "Free-running always-on sleep-clock tick counter (read-only, 32 bit, wraps). This is the only counter that keeps counting in deep sleep; useful as a second time base next to the A7 generic timer, but the tick rate has not been measured on this part."
+    fields:
+      - name: DATA
+        bitOffset: 0
+        bitWidth: 32
+        description: "Counter value; no other bits are implemented (mask 0xffffffff)."
+  - name: MPM_CFG_8008
+    offset: 0x8008
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "ghidra_export_re_bg95_apps/mpm2_vadc.c:341-357 and :410-427 — read-modify-write of *(mpm2_mpm_base + idx*4 + 0x8008) with masks 0x3ffc00, 0x3003ff, 0x3fffff and OR-values 0x100000/0x200000"
+    description: "Address-derived name (offset 0x8008, inside the MPM2_TSENS window). The firmware indexes it with a 4-byte stride, so it is one word in an array of per-channel/per-port words; the array length is not established. Field masks below are literal, the meaning of the register is not recovered (the AI-renamed helper calls it an event-source / port-mode control)."
+    fields:
+      - name: FIELD_LO
+        bitOffset: 0
+        bitWidth: 10
+        description: "Bits 0-9 (mask 0x3ff). Written with a 10-bit value; in the other word of the pair this field holds the readback value that is compared against 0x3ff/0x3fe."
+      - name: FIELD_HI
+        bitOffset: 10
+        bitWidth: 10
+        description: "Bits 10-19 (mask 0xffc00). Second 10-bit value in the same word."
+      - name: MODE
+        bitOffset: 20
+        bitWidth: 2
+        description: "Bits 20-21 (masks 0x100000 / 0x200000 / 0x3fffff). Two-bit mode field set by the firmware while selecting a port mode."
+  - name: MPM_CTRL_9000
+    offset: 0x9000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "ghidra_export_re_bg95_apps/mpm2_vadc.c:308 (writes 1) and :323 (writes 0) — *(mpm2_mpm_base + 0x9000) = value"
+    description: "Address-derived name (offset 0x9000, first word of the MPM2_TSENS_TM window). Written with 1 and then 0 as a whole word by the VADC path, i.e. a single enable/latch flag; which bit matters and what it enables is not recovered."
+  - name: MPM_CFG_9004
+    offset: 0x9004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "ghidra_export_re_bg95_apps/mpm2_vadc.c:346-352 and :415-427 — read-modify-write of *(mpm2_mpm_base + idx*4 + 0x9004) with masks 0x2fffff, 0x1fffff, 0x3ffc00, 0x3003ff"
+    description: "Address-derived name. Sibling of MPM_CFG_8008 in the MPM2_TSENS_TM window, indexed with the same 4-byte stride; identical field layout, complementary role (the firmware writes one of the two words depending on the mode it selects)."
+    fields:
+      - name: FIELD_LO
+        bitOffset: 0
+        bitWidth: 10
+        description: "Bits 0-9 (mask 0x3ff)."
+      - name: FIELD_HI
+        bitOffset: 10
+        bitWidth: 10
+        description: "Bits 10-19 (mask 0xffc00)."
+      - name: MODE
+        bitOffset: 20
+        bitWidth: 2
+        description: "Bits 20-21 (masks 0x100000 / 0x200000 / 0x3fffff)."
+  - name: MPM_EVT_SRC_9030
+    offset: 0x9030
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "ghidra_export_re_bg95_apps/mpm2_vadc.c:276 — *out = *(mpm2_mpm_base + idx*4 + 0x9030) & 0x3ff"
+    description: "Address-derived name: per-entry readback word in the MPM2_TSENS_TM window, again indexed with a 4-byte stride. Only bits 0-9 are used by the reader."
+    fields:
+      - name: DATA
+        bitOffset: 0
+        bitWidth: 10
+        description: "Bits 0-9 (mask 0x3ff); higher bits are masked off by the reader but their meaning is unknown."
+  - name: MPM_STATUS_905C
+    offset: 0x905C
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "ghidra_export_re_bg95_apps/mpm2_vadc.c:291 — reads *(mpm2_mpm_base + 0x905c) and tests bit 0 (AI-renamed 'is ready')"
+    description: "Address-derived name: single status word; only bit 0 is examined, and it is polled before the VADC path runs, so it reads as a 'block ready/idle' flag."
+    fields:
+      - name: STATUS
+        bitOffset: 0
+        bitWidth: 1
+        description: "Bit 0; 1 = condition the VADC driver waits for. Other bits not characterised."
+  - name: PS_HOLD
+    offset: 0xB000
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "msm8909_2015-09-01_amss_device/.../deviceprogrammer/src/bsp/msmhwioreg_8909.h:11958-11976 — MODULE MPM2_PSHOLD, MPM2_PSHOLD_REG_BASE = MPM2_MPM_BASE + 0xb000, HWIO_MPM2_MPM_PS_HOLD at +0x0 (bit 0 PSHOLD, RMSK 0x1); the BG95 DAL table names the same sub-window MPM2_PSHOLD at +0xb000. Offset corroborated by two sources, access not observed in the BG95 images."
+    description: >
+      The PS_HOLD latch driven out to the PMIC. 1 = the SoC keeps the PMIC's
+      power-on latch asserted (rails stay up), 0 = the PMIC is released and the
+      chip powers down. This is the minimal "can I touch hardware" register for
+      a bare-metal/Embassy image: read it first (it must already be 1 when your
+      code runs), then toggle it to force a power-off. Which agent writes it on
+      this part (SBL1 vs RPM vs PMIC itself) is not established, and there is no
+      PS_HOLD access anywhere in the decompiled A7, TZ, RPM or SBL1 functions.
+    fields:
+      - name: PSHOLD
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = PS_HOLD asserted, 0 = released (power-down). Only bit 0 exists (RMSK 0x1)."
+  - name: DDR_PHY_FREEZEIO_EBI1
+    offset: 0xB004
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "msm8909_2015-09-01_amss_device/.../deviceprogrammer/src/bsp/msmhwioreg_8909.h:11978-11991 — HWIO_MPM2_MPM_DDR_PHY_FREEZEIO_EBI1 at MPM2_PSHOLD_REG_BASE + 0x4, RMSK 0x1"
+    description: "Second word of the MPM2_PSHOLD window: the EBI1 DDR-PHY I/O freeze request used around DDR self-refresh entry. Address from the msm8909 hwio header; not observed in the BG95 images."
+    fields:
+      - name: DDR_PHY_FREEZEIO_EBI1
+        bitOffset: 0
+        bitWidth: 1
+        description: "1 = freeze the DDR PHY I/O."

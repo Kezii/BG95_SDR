@@ -1,0 +1,62 @@
+# NOC fabric blocks of the A7 (APSS) view: the PC-NOC register file and the
+# per-slave bus-timeout pages.  Block level only — no register offsets for any
+# of these blocks survive in the shipped images (see the block description).
+peripheral: PC_NOC
+core: a7
+base: 0x00500000
+size: 0x00017080
+group: bus
+description: >
+  A7-view NOC blocks.  PC_NOC is the peripheral/config NoC's own 0x17080-byte
+  register window; each PCNOC_n_BUS_TIMEOUT is a separate 0x1000-byte slave
+  that fires when a bus transaction to that slave never completes.  Neither
+  register file is present in the shipped images: a full-text search of the
+  apps and qdsp decompilations for the eight block base addresses finds no
+  load/store, and the msm8909 HWIO header carries only the GCC clock/reset bits
+  that gate each timeout block, not the block's own registers.  Emitted at
+  block level (base + size, no registers) exactly like GCC/SPMI/PRNG in this
+  SVD; adding register offsets here would mean inventing them.
+confidence: high
+evidence:
+  - "apps.elf DAL BaseMap @0x8164758c entry 31 (0x816477f8): PC_NOC phys 0x00500000 size 0x00017080"
+  - "apps.elf DAL BaseMap entries 0-6 (0x8164758c..0x81647604): PCNOC_0..3,5..7_BUS_TIMEOUT phys 0x23000-0x2a000, size 0x1000 each"
+  - "apps.elf DAL BaseMap entry 45 (0x81647910): PCNOC_4_BUS_TIMEOUT phys 0x08801000 size 0x1000 — the 4th slave is not next to the others"
+  - "msm8909 amss_device msmhwioreg_8909.h: HWIO_GCC_PCNOC_BUS_TIMEOUT0..9_BCR at GCC+0x48000 step 0x8, _AHB_CBCR at +0x48004 step 0x8; HWIO_GCC_SNOC_BUS_TIMEOUT0_BCR at GCC+0x47000 → the timeout pages are clocked/reset from GCC, their own register map is not in that header"
+  - "grep of tagged_output/ghidra_export_re_bg95_{apps,qdsp,qdsp_qdsp6sw_2}: no access to 0x23000/0x24000/0x25000/0x26000/0x28000/0x29000/0x2a000/0x500000"
+instances:
+  - name: PC_NOC
+    base: 0x00500000
+    size: 0x00017080
+    description: "Peripheral/config NoC register file (one DAL sub-region covering the whole 0x17080 window; no register offsets recovered)."
+  - name: PCNOC_0_BUS_TIMEOUT
+    base: 0x00023000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 0, one 0x1000 page."
+  - name: PCNOC_1_BUS_TIMEOUT
+    base: 0x00024000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 1, one 0x1000 page."
+  - name: PCNOC_2_BUS_TIMEOUT
+    base: 0x00025000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 2, one 0x1000 page."
+  - name: PCNOC_3_BUS_TIMEOUT
+    base: 0x00026000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 3, one 0x1000 page."
+  - name: PCNOC_5_BUS_TIMEOUT
+    base: 0x00028000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 5, one 0x1000 page (block 4 is at 0x08801000)."
+  - name: PCNOC_6_BUS_TIMEOUT
+    base: 0x00029000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 6, one 0x1000 page."
+  - name: PCNOC_7_BUS_TIMEOUT
+    base: 0x0002a000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 7, one 0x1000 page."
+  - name: PCNOC_4_BUS_TIMEOUT
+    base: 0x08801000
+    size: 0x1000
+    description: "NOC slave bus-timeout block 4, alone at 0x08801000 — adjacent to A7SS_L2 (0x08000000), not to the other seven."

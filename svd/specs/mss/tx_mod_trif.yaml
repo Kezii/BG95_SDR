@@ -1,0 +1,77 @@
+peripheral: O_TX_MOD_TS_TRIF
+core: mss
+base: 0xEC38A800
+size: 0x00000700
+group: rf
+description: >
+  TX modulator trace window.  Four separate write-only shadow regions are used
+  here, all programmed from the uplink TX configuration: a 23-word copy of
+  ul_tx_regs[0x1C] downwards at +0x100, a 14- or 19-word template copy at +0x1EC,
+  the modulator mode/power word at +0x500 and a two-word pair at +0x600.  Nothing
+  in this page is ever read, so all four are modelled as write-only.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 41: O_TX_MOD_TS_TRIF +0x38a800 size 0x700 -> VA 0xEC38A800"
+  - "tagged_output/..._qdsp/lte_ml1_ulm_rfmgr_if.c:900-916: reg_src = &UNK_ec38a958, mmio_dst = ul_tx_regs + 0x1c, 0x17 iterations of `*reg_src = *mmio_dst`, both decremented"
+  - "tagged_output/..._qdsp/rflm_tick.c:1693-1714: copy_words_descending(tmp+0x4c, 0, &UNK_ec38aa34, 0xe|0x13) and copy_words_descending(tmp+0x94, 0, &UNK_ec38ae04, 2) — MMIO is the destination in both"
+  - "tagged_output/..._qdsp/lte_ml1_ulm_rfmgr_if.c:960-973: ul_tx_regs[0x24] is rebuilt field by field (0xb00000 forced, 2-bit, 2-bit and 20-bit fields) and then Ramec38ad00 = uVar29 | uVar26"
+  - "tagged_output/..._qdsp/rflm_tick.c:1719: Ramec38ae00 = uVar38 on the non-commit branch"
+registers:
+  - name: MOD_SHADOW_100%s
+    offset: 0x100
+    size: 32
+    dim: 23
+    dimIncrement: 0x4
+    access: w
+    confidence: high
+    description: >
+      23-word UL TX configuration shadow, filled descending from +0x158 down to
+      +0x100 out of ul_tx_regs[0x1C] downwards (lte_ml1_ulm_rfmgr_if.c:900).
+      Same shape as the O_TX_WMORE_TS_TRIF window, different source words.
+  - name: MOD_TEMPLATE_1EC%s
+    offset: 0x1EC
+    size: 32
+    dim: 19
+    dimIncrement: 0x4
+    access: w
+    confidence: high
+    description: >
+      UL TX template block, written descending from +0x234 down to +0x1EC.  The
+      length depends on the commit flag: 0x13 words (19, i.e. the whole range
+      modelled here) when a TX config commit is pending, 0x0E words (14, i.e.
+      +0x200..+0x234) otherwise — so the last 14 words are always written and the
+      first 5 only on the commit path.
+  - name: MOD_CTRL_500
+    offset: 0x500
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      Modulator mode/power word: the exact value the code assembles into
+      ul_tx_regs[0x24], which forces 0xb00000 into bits 23:20 and takes two 2-bit
+      fields from bits 1:0 / 3:2 and a 20-bit field from bits 19:0 of the
+      configuration (lte_ml1_ulm_rfmgr_if.c:960-973).
+    fields:
+      - name: FIELD_19_0
+        bitOffset: 0
+        bitWidth: 20
+        description: "Bits 19:0 — copied from the configuration word (mask 0xfffff)"
+      - name: CONST_23_20
+        bitOffset: 20
+        bitWidth: 4
+        description: "Bits 23:20 are forced to 0xb by `& 0xfc0fffff | 0xb00000`"
+  - name: MOD_STATUS_600
+    offset: 0x600
+    size: 32
+    access: w
+    confidence: high
+    description: >
+      First of a two-word pair written from the TX context (rflm_tick.c:1714,
+      destination 0xEC38AE04 descending, so +0x604 then +0x600); also written
+      directly on the non-commit branch (rflm_tick.c:1719).
+  - name: MOD_STATUS_604
+    offset: 0x604
+    size: 32
+    access: w
+    confidence: high
+    description: "Second word of the same two-word pair (rflm_tick.c:1714)."

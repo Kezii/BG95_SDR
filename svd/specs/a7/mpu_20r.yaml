@@ -1,0 +1,27 @@
+# MPU1132A region-descriptor file — 20-region instance.
+# size = 0x200 + 20 * 0x80 = 0xc00.
+peripheral: MPU_MSS_Q6
+core: a7
+base: 0x0008e000
+size: 0xc00
+group: security
+description: >
+  Qualcomm MPU1132A register file: 0x200-byte control/status header followed by
+  N 0x80-byte region descriptors (see mpu_2r.yaml for the derivation).  0xc00 =
+  0x200 + 20*0x80 matches the MPU1132A_20 suffix.  This is the AXI MPU in front
+  of the Hexagon (MSS_Q6) masters; it is fed by VMIDMT_MSS_Q6 at 0x90000.
+  Descriptor and header field layout are NOT recovered (TZ-owned).
+confidence: medium
+evidence:
+  - "apps.elf DAL BaseMap entry 17 (0x816476e0): MPU_MSS_Q6_CFG_MPU1132A_20_M31L12_AXI phys 0x0008e000 size 0xc00"
+  - "arithmetic: 0xc00 - 0x200 = 0xa00 = 20 * 0x80, matching the MPU1132A_20 name suffix"
+registers:
+  - name: MPU_REGION%s
+    offset: 0x200
+    dim: 20
+    dimIncrement: 0x80
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "array base/stride derived from the block size (0xc00 = 0x200 + 20*0x80); descriptor field layout not recovered"
+    description: "Start of region descriptor n (0x80-byte record). Only the first word is modelled; the permission/limit words inside the record are not recovered."

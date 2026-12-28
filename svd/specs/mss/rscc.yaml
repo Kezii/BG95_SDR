@@ -1,0 +1,21 @@
+peripheral: QDSP6V67SS_RSCC
+core: mss
+base: 0xEC130000
+size: 0x00010000
+group: power
+description: >
+  QDSP6 subsystem RSC/RSCC — the power-collapse / wake controller for the DSP
+  island (the same block family the RPM drives on the APSS side).  Base and size
+  are established twice in the firmware's own tables, but no register offset in
+  the 64 KB window is addressed by either DSP image (no 0xEC13xxxx literal in
+  tagged_output/ghidra_export_re_bg95_qdsp*), so the block is published with
+  base+size and no registers rather than with a borrowed layout.
+  The HWIO table lists this address twice — MSS_QDSP6SS_QDSP6V67SS_RSCC (0x10000)
+  and MSS_QDSP6SS_RSCC_RSCC_RSC (0x10000) — i.e. "RSCC" and "RSCC_RSC" are the
+  wrapper and its RSC sub-block at the same base.  Only one peripheral is
+  emitted (containers/aliases must not be modelled twice).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_QDSP6SS_QDSP6V67SS_RSCC offset 0x130000 size 0x10000; MSS_QDSP6SS_RSCC_RSCC_RSC offset 0x130000 size 0x10000 (alias)"
+  - "apps.elf DAL BaseMap entry 38 sub-regions: MSS_QDSP6SS_QDSP6V67SS_RSCC +0x130000 size 0x10000"
+  - "negative result: no 0xEC13xxxx MMIO access in either tagged_output DSP export — layout not recovered"

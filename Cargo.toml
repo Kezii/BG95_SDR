@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "pac/bg95-pac",
+    "crates/bg95-embassy-time",
+    "crates/bg95-embassy-usb",
+    "hal/bg95-hal",
+    "rf",
+    "a7/bg95-a7",
+    "dsp/bg95-dsp",
+]
+# The two firmware images are built explicitly (`-p` / from their own dir):
+# their targets are bare-metal and must not be pulled into a host build.
+default-members = [
+    "pac/bg95-pac",
+    "crates/bg95-embassy-time",
+    "crates/bg95-embassy-usb",
+    "hal/bg95-hal",
+    "rf",
+]
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+opt-level = "s"
+debug = 2
+
+[profile.dev]
+panic = "abort"

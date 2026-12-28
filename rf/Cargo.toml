@@ -1,0 +1,11 @@
+[package]
+name = "bg95-rf"
+version = "0.1.0"
+edition = "2021"
+description = "BG95-M3 IQ-path contracts: RXFE config, SDR105 script skeleton, IQRN ring, IQB1 framing. Host-testable, no MMIO."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "bg95_rf"
+path = "src/lib.rs"

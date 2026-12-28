@@ -1,0 +1,30 @@
+[package]
+name = "bg95-dsp"
+version = "0.1.0"
+edition = "2021"
+description = "BG95-M3 Hexagon QDSP6v67 firmware image (entry, L2VIC, QTMR, UART, SMEM, embassy)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[[bin]]
+name = "bg95-dsp"
+path = "src/main.rs"
+
+[features]
+# Host-only: the QEMU `mdm9205` board models no CXM UART, so `SR.TX_READY`
+# never sets and every byte costs the HAL's full 1e6-poll budget; the image
+# would never reach the executor or the ring producer. With `sim` the console
+# pushes bytes with `write_byte_nowait` instead of the bounded wait.
+# NEVER enable this for a device build (bytes would be dropped when the FIFO
+# is full). `custom_firmware/dsp/run_sim.sh` is the only intended user.
+sim = []
+
+[dependencies]
+bg95-pac = { path = "../../pac/bg95-pac" }
+bg95-embassy-time = { path = "../../crates/bg95-embassy-time" }
+bg95-hal = { path = "../../hal/bg95-hal" }
+bg95-rf = { path = "../../rf" }
+embassy-executor = { version = "0.10", features = ["platform-spin", "executor-thread"] }
+embassy-time = { version = "0.5", features = ["tick-hz-1_000_000"] }
+embassy-time-driver = "0.2"
+critical-section = { version = "1.2", features = ["restore-state-none"] }

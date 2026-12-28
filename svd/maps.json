@@ -1,0 +1,4383 @@
+{
+ "a7": {
+  "image": "apps.elf",
+  "table": "0x8164758c",
+  "encoding": "DAL BaseMap {name, phys, size, fixed_va, subregions}, stride 0x14",
+  "regions": [
+   {
+    "name": "PCNOC_0_BUS_TIMEOUT",
+    "phys_base": 143360,
+    "size": 4096,
+    "va": 143360,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_0_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x8164758c"
+   },
+   {
+    "name": "PCNOC_1_BUS_TIMEOUT",
+    "phys_base": 147456,
+    "size": 4096,
+    "va": 147456,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_1_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816475a0"
+   },
+   {
+    "name": "PCNOC_2_BUS_TIMEOUT",
+    "phys_base": 151552,
+    "size": 4096,
+    "va": 151552,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_2_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816475b4"
+   },
+   {
+    "name": "PCNOC_3_BUS_TIMEOUT",
+    "phys_base": 155648,
+    "size": 4096,
+    "va": 155648,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_3_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816475c8"
+   },
+   {
+    "name": "PCNOC_5_BUS_TIMEOUT",
+    "phys_base": 163840,
+    "size": 4096,
+    "va": 163840,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_5_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816475dc"
+   },
+   {
+    "name": "PCNOC_6_BUS_TIMEOUT",
+    "phys_base": 167936,
+    "size": 4096,
+    "va": 167936,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_6_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816475f0"
+   },
+   {
+    "name": "PCNOC_7_BUS_TIMEOUT",
+    "phys_base": 172032,
+    "size": 4096,
+    "va": 172032,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_7_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x81647604"
+   },
+   {
+    "name": "XPU_CFG_PCNOC_CFG_MPU1132_4_M19L12_AHB",
+    "phys_base": 188416,
+    "size": 1024,
+    "va": 188416,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "XPU_CFG_PCNOC_CFG_MPU1132_4_M19L12_AHB",
+      "offset": 0,
+      "size": 1024
+     }
+    ],
+    "table_entry": "0x81647618"
+   },
+   {
+    "name": "BIMC_MPU_MPU1132_32_M31L10_AHB",
+    "phys_base": 200704,
+    "size": 4608,
+    "va": 200704,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "BIMC_MPU_MPU1132_32_M31L10_AHB",
+      "offset": 0,
+      "size": 4608
+     }
+    ],
+    "table_entry": "0x8164762c"
+   },
+   {
+    "name": "XPU_CFG_RPM_CFG_MPU1132_2_M21L12_AHB",
+    "phys_base": 208896,
+    "size": 768,
+    "va": 208896,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "XPU_CFG_RPM_CFG_MPU1132_2_M21L12_AHB",
+      "offset": 0,
+      "size": 768
+     }
+    ],
+    "table_entry": "0x81647640"
+   },
+   {
+    "name": "RBCPR_WRAPPER",
+    "phys_base": 294912,
+    "size": 4096,
+    "va": 294912,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "RBCPR_WRAPPER",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x81647654"
+   },
+   {
+    "name": "OCIMEM_WRAPPER_CSR",
+    "phys_base": 327680,
+    "size": 16384,
+    "va": 327680,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "OCIMEM_CSR",
+      "offset": 0,
+      "size": 2048
+     },
+     {
+      "name": "OCIMEM_MPU",
+      "offset": 12288,
+      "size": 1536
+     }
+    ],
+    "table_entry": "0x81647668"
+   },
+   {
+    "name": "RPM_SS_MSG_RAM_START_ADDRESS",
+    "phys_base": 393216,
+    "size": 12288,
+    "va": 393216,
+    "identity_mapped": true,
+    "sub_regions": [],
+    "table_entry": "0x8164767c"
+   },
+   {
+    "name": "USB2_PHY_CM_DWC_USB2_SW",
+    "phys_base": 442368,
+    "size": 512,
+    "va": 442368,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "USB2_PHY_CM_DWC_USB2_SW",
+      "offset": 0,
+      "size": 512
+     }
+    ],
+    "table_entry": "0x81647690"
+   },
+   {
+    "name": "MPU_BOOT_IMEM_CFG_MPU1132A_4_M31L12_AHB",
+    "phys_base": 557056,
+    "size": 1024,
+    "va": 557056,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "MPU_BOOT_IMEM_CFG_MPU1132A_4_M31L12_AHB",
+      "offset": 0,
+      "size": 1024
+     }
+    ],
+    "table_entry": "0x816476a4"
+   },
+   {
+    "name": "MPU_MSS_NAV_CE_CFG_MPU1132A_10_M31L12_AXI",
+    "phys_base": 565248,
+    "size": 1792,
+    "va": 565248,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "MPU_MSS_NAV_CE_CFG_MPU1132A_10_M31L12_AXI",
+      "offset": 0,
+      "size": 1792
+     }
+    ],
+    "table_entry": "0x816476b8"
+   },
+   {
+    "name": "VMIDMT_MSS_NAV_CE_CFG_VMIDMT_SMR_4_SSD3_SID3_MA8",
+    "phys_base": 573440,
+    "size": 4096,
+    "va": 573440,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "VMIDMT_MSS_NAV_CE_CFG_VMIDMT_SMR_4_SSD3_SID3_MA8",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816476cc"
+   },
+   {
+    "name": "MPU_MSS_Q6_CFG_MPU1132A_20_M31L12_AXI",
+    "phys_base": 581632,
+    "size": 3072,
+    "va": 581632,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "MPU_MSS_Q6_CFG_MPU1132A_20_M31L12_AXI",
+      "offset": 0,
+      "size": 3072
+     }
+    ],
+    "table_entry": "0x816476e0"
+   },
+   {
+    "name": "VMIDMT_MSS_Q6_CFG_VMIDMT_SMR_4_SSD3_SID3_MA8",
+    "phys_base": 589824,
+    "size": 4096,
+    "va": 589824,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "VMIDMT_MSS_Q6_CFG_VMIDMT_SMR_4_SSD3_SID3_MA8",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816476f4"
+   },
+   {
+    "name": "PCNOC_SNOC_MPU_MPU1132_32_M31L10_AHB",
+    "phys_base": 598016,
+    "size": 4608,
+    "va": 598016,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_SNOC_MPU_MPU1132_32_M31L10_AHB",
+      "offset": 0,
+      "size": 4608
+     }
+    ],
+    "table_entry": "0x81647708"
+   },
+   {
+    "name": "VMIDMT_PCNOC_SNOC_1_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+    "phys_base": 606208,
+    "size": 4096,
+    "va": 606208,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "VMIDMT_PCNOC_SNOC_1_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x8164771c"
+   },
+   {
+    "name": "VMIDMT_PCNOC_SNOC_2_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+    "phys_base": 614400,
+    "size": 4096,
+    "va": 614400,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "VMIDMT_PCNOC_SNOC_2_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x81647730"
+   },
+   {
+    "name": "VMIDMT_PCNOC_SNOC_3_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+    "phys_base": 622592,
+    "size": 4096,
+    "va": 622592,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "VMIDMT_PCNOC_SNOC_3_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x81647744"
+   },
+   {
+    "name": "VMIDMT_PCNOC_SNOC_4_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+    "phys_base": 630784,
+    "size": 4096,
+    "va": 630784,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "VMIDMT_PCNOC_SNOC_4_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x81647758"
+   },
+   {
+    "name": "SECURITY_CONTROL",
+    "phys_base": 655360,
+    "size": 65536,
+    "va": 655360,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "SECURITY_CONTROL_CORE",
+      "offset": 0,
+      "size": 28672
+     },
+     {
+      "name": "SECURE_CHANNEL",
+      "offset": 32768,
+      "size": 12288
+     },
+     {
+      "name": "SEC_CTRL_APU_APU1132_19",
+      "offset": 57344,
+      "size": 2944
+     }
+    ],
+    "table_entry": "0x8164776c"
+   },
+   {
+    "name": "QC_DCC_TWIZY_2KB2LL",
+    "phys_base": 720896,
+    "size": 65536,
+    "va": 720896,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "DCC_APU",
+      "offset": 0,
+      "size": 1024
+     },
+     {
+      "name": "DCC_CFG",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "DCC_RAM",
+      "offset": 63488,
+      "size": 2048
+     }
+    ],
+    "table_entry": "0x81647780"
+   },
+   {
+    "name": "PDM_PERPH_WEB",
+    "phys_base": 786432,
+    "size": 81920,
+    "va": 786432,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PDM_WEB_PWM",
+      "offset": 0,
+      "size": 49152
+     },
+     {
+      "name": "PDM_WEB_TCXO4",
+      "offset": 65536,
+      "size": 16384
+     }
+    ],
+    "table_entry": "0x81647794"
+   },
+   {
+    "name": "PRNG_PRNG_TOP",
+    "phys_base": 917504,
+    "size": 65536,
+    "va": 917504,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PRNG_CM_CM_PRNG_CM",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_TZ_TZ_PRNG_TZ",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_MSA_MSA_PRNG_SUB",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE2_EE2_PRNG_SUB",
+      "offset": 12288,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE3_EE3_PRNG_SUB",
+      "offset": 16384,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE4_EE4_PRNG_SUB",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE5_EE5_PRNG_SUB",
+      "offset": 24576,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE6_EE6_PRNG_SUB",
+      "offset": 28672,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE7_EE7_PRNG_SUB",
+      "offset": 32768,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE8_EE8_PRNG_SUB",
+      "offset": 36864,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE9_EE9_PRNG_SUB",
+      "offset": 40960,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE10_EE10_PRNG_SUB",
+      "offset": 45056,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE11_EE11_PRNG_SUB",
+      "offset": 49152,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE12_EE12_PRNG_SUB",
+      "offset": 53248,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE13_EE13_PRNG_SUB",
+      "offset": 57344,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE14_EE14_PRNG_SUB",
+      "offset": 61440,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816477a8"
+   },
+   {
+    "name": "RPM",
+    "phys_base": 2097152,
+    "size": 1048576,
+    "va": 2097152,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "RPM_CODE",
+      "offset": 0,
+      "size": 147456
+     },
+     {
+      "name": "RPM_DATA",
+      "offset": 589824,
+      "size": 65536
+     },
+     {
+      "name": "RPM_DEC",
+      "offset": 524288,
+      "size": 8192
+     },
+     {
+      "name": "RPM_QTMR_AC",
+      "offset": 532480,
+      "size": 4096
+     },
+     {
+      "name": "RPM_F0_QTMR_V1_F0",
+      "offset": 536576,
+      "size": 4096
+     },
+     {
+      "name": "RPM_F1_QTMR_V1_F1",
+      "offset": 540672,
+      "size": 4096
+     },
+     {
+      "name": "RPM_APU",
+      "offset": 552960,
+      "size": 768
+     },
+     {
+      "name": "RPM_VMIDMT",
+      "offset": 557056,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816477bc"
+   },
+   {
+    "name": "BIMC",
+    "phys_base": 4194304,
+    "size": 524288,
+    "va": 4194304,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "BIMC_GLOBAL0",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_DTE",
+      "offset": 24576,
+      "size": 92
+     },
+     {
+      "name": "BIMC_GLOBAL1",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_GLOBAL2",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_PERFMON",
+      "offset": 12288,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_APP_MPORT",
+      "offset": 32768,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_APP_PROF",
+      "offset": 36864,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_DSP_MPORT",
+      "offset": 49152,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_DSP_PROF",
+      "offset": 53248,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_MCDMA_MPORT",
+      "offset": 65536,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_MCDMA_PROF",
+      "offset": 69632,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_SYS_MPORT",
+      "offset": 81920,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_SYS_PROF",
+      "offset": 86016,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0_SCMO",
+      "offset": 196608,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0_ARB",
+      "offset": 200704,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_SYS_SWAY",
+      "offset": 245760,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_SYS_ARB",
+      "offset": 249856,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DEFAULT_SWAY",
+      "offset": 278528,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DEFAULT_ARB",
+      "offset": 282624,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0",
+      "offset": 204800,
+      "size": 5504
+     },
+     {
+      "name": "BIMC_S_DDR0_DPE",
+      "offset": 212992,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0_SHKE",
+      "offset": 217088,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816477d0"
+   },
+   {
+    "name": "MPM2_MPM",
+    "phys_base": 4849664,
+    "size": 65536,
+    "va": 4849664,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "MPM2_MPM",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_G_CTRL_CNTR",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_G_RD_CNTR",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_SLP_CNTR",
+      "offset": 12288,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_QTIMR_AC",
+      "offset": 16384,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_QTIMR_V1",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_TSYNC",
+      "offset": 24576,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_APU",
+      "offset": 28672,
+      "size": 1920
+     },
+     {
+      "name": "MPM2_TSENS",
+      "offset": 32768,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_TSENS_TM",
+      "offset": 36864,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_WDOG",
+      "offset": 40960,
+      "size": 32
+     },
+     {
+      "name": "MPM2_PSHOLD",
+      "offset": 45056,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x816477e4"
+   },
+   {
+    "name": "PC_NOC",
+    "phys_base": 5242880,
+    "size": 94336,
+    "va": 5242880,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PC_NOC",
+      "offset": 0,
+      "size": 94336
+     }
+    ],
+    "table_entry": "0x816477f8"
+   },
+   {
+    "name": "CRYPTO0_CRYPTO_TOP",
+    "phys_base": 7340032,
+    "size": 262144,
+    "va": 7340032,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "CRYPTO0_CRYPTO",
+      "offset": 237568,
+      "size": 24576
+     },
+     {
+      "name": "CRYPTO0_CRYPTO_BAM",
+      "offset": 16384,
+      "size": 147456
+     },
+     {
+      "name": "CRYPTO0_CRYPTO_BAM_XPU2_BAM",
+      "offset": 8192,
+      "size": 8192
+     },
+     {
+      "name": "CRYPTO0_CRYPTO_BAM_VMIDMT_BAM",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x8164780c"
+   },
+   {
+    "name": "TLMM",
+    "phys_base": 16777216,
+    "size": 4194304,
+    "va": 16777216,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "TLMM_MPU1132_16_M22L12_AHB",
+      "offset": 3145728,
+      "size": 2560
+     },
+     {
+      "name": "TLMM_CSR",
+      "offset": 0,
+      "size": 3145728
+     }
+    ],
+    "table_entry": "0x81647820"
+   },
+   {
+    "name": "CLK_CTL",
+    "phys_base": 25165824,
+    "size": 1048576,
+    "va": 25165824,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "GCC_CLK_CTL_REG",
+      "offset": 0,
+      "size": 524288
+     },
+     {
+      "name": "GCC_RPU_RPU1132_32_L12",
+      "offset": 524288,
+      "size": 4608
+     }
+    ],
+    "table_entry": "0x81647834"
+   },
+   {
+    "name": "CORE_TOP_CSR",
+    "phys_base": 26214400,
+    "size": 1048576,
+    "va": 26214400,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "TCSR_TCSR_MUTEX",
+      "offset": 20480,
+      "size": 131072
+     },
+     {
+      "name": "TCSR_REGS_APU1132_16",
+      "offset": 221184,
+      "size": 2560
+     },
+     {
+      "name": "TCSR_TCSR_REGS",
+      "offset": 225280,
+      "size": 135168
+     }
+    ],
+    "table_entry": "0x81647848"
+   },
+   {
+    "name": "USB20S",
+    "phys_base": 27262976,
+    "size": 2097152,
+    "va": 27262976,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "DWC_USB3",
+      "offset": 0,
+      "size": 52480
+     },
+     {
+      "name": "USB30_QSCRATCH",
+      "offset": 1017856,
+      "size": 1024
+     },
+     {
+      "name": "USB30_QSRAM_REGS",
+      "offset": 1032192,
+      "size": 256
+     },
+     {
+      "name": "USB30_DBM_REGFILE",
+      "offset": 1015808,
+      "size": 1024
+     },
+     {
+      "name": "USB30_BAM",
+      "offset": 1064960,
+      "size": 94208
+     }
+    ],
+    "table_entry": "0x8164785c"
+   },
+   {
+    "name": "PMIC_ARB",
+    "phys_base": 33554432,
+    "size": 29360128,
+    "va": 33554432,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "SPMI_CFG_TOP",
+      "offset": 0,
+      "size": 53248
+     },
+     {
+      "name": "SPMI_GENI_CFG",
+      "offset": 40960,
+      "size": 1792
+     },
+     {
+      "name": "SPMI_CFG",
+      "offset": 42752,
+      "size": 6656
+     },
+     {
+      "name": "SPMI_PIC",
+      "offset": 25165824,
+      "size": 2097152
+     },
+     {
+      "name": "PMIC_ARB_MPU1132_25_M25L12_AHB",
+      "offset": 57344,
+      "size": 3693
+     },
+     {
+      "name": "PMIC_ARB_CORE",
+      "offset": 61440,
+      "size": 4096
+     },
+     {
+      "name": "PMIC_ARB_CORE_REGISTERS",
+      "offset": 4194304,
+      "size": 8388608
+     },
+     {
+      "name": "PMIC_ARB_CORE_REGISTERS_OBS",
+      "offset": 12582912,
+      "size": 8388608
+     }
+    ],
+    "table_entry": "0x81647870"
+   },
+   {
+    "name": "MSS_TOP",
+    "phys_base": 67108864,
+    "size": 8388608,
+    "va": 67108864,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "MSS_APU0132_5",
+      "offset": 0,
+      "size": 1152
+     },
+     {
+      "name": "MSS_RMB",
+      "offset": 131072,
+      "size": 65536
+     },
+     {
+      "name": "MSS_BAM_NDP_AUTO_SCALE_V2_0",
+      "offset": 278528,
+      "size": 102400
+     },
+     {
+      "name": "MSS_QDSP6V67SS_PUB",
+      "offset": 524288,
+      "size": 16448
+     },
+     {
+      "name": "MSS_QDSP6V67SS_PRIVATE",
+      "offset": 1048576,
+      "size": 524288
+     },
+     {
+      "name": "MSS_QDSP6V67SS_CSR",
+      "offset": 1048576,
+      "size": 53248
+     },
+     {
+      "name": "MSS_QDSP6V67SS_L2VIC",
+      "offset": 1114112,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QDSP6SS_QTMR_AC",
+      "offset": 1179648,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QTMR_F0_0",
+      "offset": 1183744,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QTMR_F1_1",
+      "offset": 1187840,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QTMR_F2_2",
+      "offset": 1191936,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QDSP6V67SS_RSCC",
+      "offset": 1245184,
+      "size": 65536
+     },
+     {
+      "name": "MSS_QDSP6SS_RSCC_RSCC_RSC",
+      "offset": 1245184,
+      "size": 65536
+     },
+     {
+      "name": "MSS_PERPH",
+      "offset": 1572864,
+      "size": 61472
+     },
+     {
+      "name": "MSS_UIM0_UART_DM",
+      "offset": 1638400,
+      "size": 448
+     },
+     {
+      "name": "MSS_CXM_UART_DM",
+      "offset": 1703936,
+      "size": 512
+     },
+     {
+      "name": "MSS_CM_MANTICORE_ADC",
+      "offset": 1708032,
+      "size": 256
+     },
+     {
+      "name": "MSS_CONF_BUS_TIMEOUT",
+      "offset": 1769472,
+      "size": 4096
+     },
+     {
+      "name": "MSS_TXDAC_COMP",
+      "offset": 1777664,
+      "size": 4096
+     },
+     {
+      "name": "MODEM_DTR_DAC_CALIB_0",
+      "offset": 1777664,
+      "size": 1024
+     },
+     {
+      "name": "DAC_REGARRAY_0",
+      "offset": 1778688,
+      "size": 1024
+     },
+     {
+      "name": "MSS_MGPI",
+      "offset": 1781760,
+      "size": 296
+     },
+     {
+      "name": "MSS_CRYPTO_TOP",
+      "offset": 1835008,
+      "size": 262144
+     },
+     {
+      "name": "MSS_CRYPTO",
+      "offset": 2072576,
+      "size": 24576
+     },
+     {
+      "name": "MSS_CRYPTO_BAM",
+      "offset": 1851392,
+      "size": 147456
+     },
+     {
+      "name": "MSS_NAV_SS",
+      "offset": 2097152,
+      "size": 1017997
+     },
+     {
+      "name": "MSS_NAV_BASE_REGS",
+      "offset": 2097152,
+      "size": 1017997
+     },
+     {
+      "name": "MSS_NAV_WTR_BASE",
+      "offset": 2097152,
+      "size": 6400
+     },
+     {
+      "name": "MSS_NAV_TOP_BASE",
+      "offset": 2103552,
+      "size": 1792
+     },
+     {
+      "name": "MSS_NAV_BB_BASE",
+      "offset": 2105344,
+      "size": 811008
+     },
+     {
+      "name": "MODEM_TOP",
+      "offset": 3145728,
+      "size": 589824
+     },
+     {
+      "name": "TX_TOP",
+      "offset": 3670016,
+      "size": 65536
+     },
+     {
+      "name": "TX",
+      "offset": 3670016,
+      "size": 4096
+     },
+     {
+      "name": "TX_MEM",
+      "offset": 3678208,
+      "size": 4096
+     },
+     {
+      "name": "TX_BRDG",
+      "offset": 3682304,
+      "size": 80
+     },
+     {
+      "name": "TXR_A0",
+      "offset": 3690496,
+      "size": 4096
+     },
+     {
+      "name": "TXC_A0",
+      "offset": 3686400,
+      "size": 4096
+     },
+     {
+      "name": "TXC_MEM",
+      "offset": 3702784,
+      "size": 7680
+     },
+     {
+      "name": "O_TX",
+      "offset": 3710976,
+      "size": 512
+     },
+     {
+      "name": "O_TX_WMORE_TS_TRIF",
+      "offset": 3711488,
+      "size": 1024
+     },
+     {
+      "name": "O_TX_ENC_TS_TRIF",
+      "offset": 3712512,
+      "size": 512
+     },
+     {
+      "name": "O_TX_MOD_TS_TRIF",
+      "offset": 3713024,
+      "size": 1792
+     },
+     {
+      "name": "RXFE",
+      "offset": 3538944,
+      "size": 131072
+     },
+     {
+      "name": "RXFE_TOP_CFG",
+      "offset": 3538944,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_WB_WB0",
+      "offset": 3555328,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_NB_NB0",
+      "offset": 3604480,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_NB_NB1",
+      "offset": 3608576,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_BRDG",
+      "offset": 3665920,
+      "size": 256
+     },
+     {
+      "name": "DEMBACK_TOP",
+      "offset": 3407872,
+      "size": 131072
+     },
+     {
+      "name": "DEMBACK_COMMON",
+      "offset": 3407872,
+      "size": 256
+     },
+     {
+      "name": "DEMBACK_BRDG",
+      "offset": 3408128,
+      "size": 256
+     },
+     {
+      "name": "LTE_DEMBACK",
+      "offset": 3411968,
+      "size": 80
+     },
+     {
+      "name": "CCHP_TOP_RIF_MMAP",
+      "offset": 3416064,
+      "size": 44
+     },
+     {
+      "name": "DB_BUF",
+      "offset": 3424256,
+      "size": 16384
+     },
+     {
+      "name": "LTE_DEMBACK_SCH_TRIF",
+      "offset": 3444736,
+      "size": 768
+     },
+     {
+      "name": "DECOB",
+      "offset": 3474688,
+      "size": 193
+     },
+     {
+      "name": "DB_BUF_PAGE",
+      "offset": 3522560,
+      "size": 16384
+     },
+     {
+      "name": "TDEC_TOP",
+      "offset": 3391488,
+      "size": 16384
+     },
+     {
+      "name": "TDEC",
+      "offset": 3391488,
+      "size": 168
+     },
+     {
+      "name": "TD_CFG_TRIF",
+      "offset": 3395584,
+      "size": 1024
+     },
+     {
+      "name": "TD_TRIF",
+      "offset": 3399680,
+      "size": 768
+     },
+     {
+      "name": "TDECIB_MEM",
+      "offset": 3403776,
+      "size": 4096
+     },
+     {
+      "name": "MTC_TOP",
+      "offset": 3145728,
+      "size": 196605
+     },
+     {
+      "name": "CCS",
+      "offset": 3145728,
+      "size": 131072
+     }
+    ],
+    "table_entry": "0x81647884"
+   },
+   {
+    "name": "QDSS_SOC_DBG",
+    "phys_base": 100663296,
+    "size": 16777216,
+    "va": 100663296,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "QDSS_APSS_APSS_A7SS_DEBUG",
+      "offset": 13631488,
+      "size": 16384
+     },
+     {
+      "name": "QDSS_APSS_APCS_APB_APCS_APB_A7CORE_DEBUG",
+      "offset": 13631488,
+      "size": 12288
+     },
+     {
+      "name": "QDSS_APSS_APCS_CTI_APCS_CTI_CSCTI",
+      "offset": 13643776,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_TPDM_TPDM_TPDM_ATB64_APCLK_DSB256",
+      "offset": 12746752,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_TPDM_TPDM_ATB64_APCLK_DSB256_SUB",
+      "offset": 12747392,
+      "size": 3456
+     },
+     {
+      "name": "QDSS_TPDM_TPDM_ATB64_APCLK_DSB256_GPR",
+      "offset": 12746752,
+      "size": 637
+     },
+     {
+      "name": "QDSS_RPM_RPM_CSCTI",
+      "offset": 11534336,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_DCC_DCC_QC_DCC_TWIZY_2KB2LL_APB",
+      "offset": 8847360,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_DCC_DCC_TPDM_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636",
+      "offset": 8847360,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_DCC_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636_SUB",
+      "offset": 8848000,
+      "size": 3456
+     },
+     {
+      "name": "QDSS_DCC_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636_GPR",
+      "offset": 8847360,
+      "size": 637
+     },
+     {
+      "name": "QDSS_MSS_Q6_MSS_Q6_QDSP6V67SS_MSS_APB",
+      "offset": 8388608,
+      "size": 32768
+     },
+     {
+      "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_Q6V67X_ETM",
+      "offset": 8388608,
+      "size": 2048
+     },
+     {
+      "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_Q6V67X_ISDB",
+      "offset": 8392704,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_CSCTI",
+      "offset": 8400896,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS",
+      "offset": 0,
+      "size": 8388608
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_APB",
+      "offset": 0,
+      "size": 524288
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_CSR",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CXSTM_8_32_32_TRUE",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_DL_SLV_QDSS_DL_SLV_DRAGONLINK_SLV_NICOBAR_QDSS",
+      "offset": 16384,
+      "size": 8192
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_DL_SLV_TPDA_TPDA_TPDA_S16_W64_D8_M64",
+      "offset": 16384,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_DL_SLV_QATBFUNNEL_QATBFUNNEL_QATBFUNNEL_64W8SP",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI0_CTI0_CSCTI",
+      "offset": 65536,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI1_CTI1_CSCTI",
+      "offset": 69632,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI2_CTI2_CSCTI",
+      "offset": 73728,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI3_CTI3_CSCTI",
+      "offset": 77824,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI4_CTI4_CSCTI",
+      "offset": 81920,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI5_CTI5_CSCTI",
+      "offset": 86016,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI6_CTI6_CSCTI",
+      "offset": 90112,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI7_CTI7_CSCTI",
+      "offset": 94208,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI8_CTI8_CSCTI",
+      "offset": 98304,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI9_CTI9_CSCTI",
+      "offset": 102400,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI10_CTI10_CSCTI",
+      "offset": 106496,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI11_CTI11_CSCTI",
+      "offset": 110592,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI12_CTI12_CSCTI",
+      "offset": 114688,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI13_CTI13_CSCTI",
+      "offset": 118784,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI14_CTI14_CSCTI",
+      "offset": 122880,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI15_CTI15_CSCTI",
+      "offset": 126976,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CSTPIU_CSTPIU_CSTPIU",
+      "offset": 262144,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_IN_FUN0_IN_FUN0_CXATBFUNNEL_128W8SP",
+      "offset": 266240,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_REPL64_REPL64_CXATBREPLICATOR_64WP",
+      "offset": 286720,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_ETR_ETR_CXTMC_R64W32D",
+      "offset": 294912,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_IN_FUN1_IN_FUN1_CXATBFUNNEL_128W8SP",
+      "offset": 270336,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_MERG_FUN_MERG_FUN_CXATBFUNNEL_128W2SP",
+      "offset": 282624,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_ETFETB_ETFETB_CXTMC_F128W4K",
+      "offset": 290816,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_VMIDETR_VMIDETR_VMIDMT_IDX_2_SSD1",
+      "offset": 299008,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_NDPBAM_NDPBAM_BAM_NDP_TOP_AUTO_SCALE_V2_0",
+      "offset": 393216,
+      "size": 102400
+     },
+     {
+      "name": "QDSS_QDSS_NDPBAM_BAM",
+      "offset": 409600,
+      "size": 86016
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_AHB",
+      "offset": 524288,
+      "size": 36864
+     },
+     {
+      "name": "QDSS_QDSS_VMIDDAP_VMIDDAP_VMIDMT_IDX_2_SSD1",
+      "offset": 557056,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_WRAPPER_TOP",
+      "offset": 524288,
+      "size": 32768
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_CREG",
+      "offset": 524288,
+      "size": 288
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_OLEM",
+      "offset": 528384,
+      "size": 348
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_RTEM",
+      "offset": 532480,
+      "size": 792
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_SREG",
+      "offset": 540672,
+      "size": 288
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_APU0132_1",
+      "offset": 548864,
+      "size": 640
+     }
+    ],
+    "table_entry": "0x81647898"
+   },
+   {
+    "name": "ULTAUDIO_CORE",
+    "phys_base": 124780544,
+    "size": 131072,
+    "va": 124780544,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "ULTAUDIO_CSR",
+      "offset": 0,
+      "size": 12288
+     },
+     {
+      "name": "ULTAUDIO_LPASS_TCSR",
+      "offset": 0,
+      "size": 256
+     },
+     {
+      "name": "LPASS_LPASS_CSR",
+      "offset": 256,
+      "size": 3840
+     },
+     {
+      "name": "LPASS_LPASS_CSR_VFR",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "LPASS_LPASS_CSR_IO",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "LPASS_AHBI_TIME",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "LPASS_LPASS_SYNC_WRAPPER",
+      "offset": 24576,
+      "size": 4093
+     },
+     {
+      "name": "LPASS_AVTIMER",
+      "offset": 24576,
+      "size": 256
+     },
+     {
+      "name": "LPASS_LPA_IF_ULTAUDIO",
+      "offset": 32768,
+      "size": 65536
+     },
+     {
+      "name": "LPASS_LPASS_LPM",
+      "offset": 98304,
+      "size": 8192
+     }
+    ],
+    "table_entry": "0x816478ac"
+   },
+   {
+    "name": "BLSP1_BLSP",
+    "phys_base": 126353408,
+    "size": 233472,
+    "va": 126353408,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "BLSP1_BLSP_BAM",
+      "offset": 16384,
+      "size": 143360
+     },
+     {
+      "name": "BLSP1_BLSP_BAM_XPU2",
+      "offset": 8192,
+      "size": 8192
+     },
+     {
+      "name": "BLSP1_BLSP_BAM_VMIDMT",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "BLSP1_BLSP_UART0_UART0_DM",
+      "offset": 192512,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_UART1_UART1_DM",
+      "offset": 196608,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_UART2_UART2_DM",
+      "offset": 200704,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_UART3_UART3_DM",
+      "offset": 204800,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_QUP0",
+      "offset": 217088,
+      "size": 1536
+     },
+     {
+      "name": "BLSP1_BLSP_QUP1",
+      "offset": 221184,
+      "size": 1536
+     },
+     {
+      "name": "BLSP1_BLSP_QUP2",
+      "offset": 225280,
+      "size": 1536
+     },
+     {
+      "name": "BLSP1_BLSP_QUP3",
+      "offset": 229376,
+      "size": 1536
+     }
+    ],
+    "table_entry": "0x816478c0"
+   },
+   {
+    "name": "PKA_WRAPPER",
+    "phys_base": 126877696,
+    "size": 463104,
+    "va": 126877696,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PKA_WRAPPER_REGS",
+      "offset": 0,
+      "size": 294976
+     },
+     {
+      "name": "PKA_WRAPPER_XPU2",
+      "offset": 458752,
+      "size": 1152
+     }
+    ],
+    "table_entry": "0x816478d4"
+   },
+   {
+    "name": "QPIC_QPIC_XPU2",
+    "phys_base": 127401984,
+    "size": 262144,
+    "va": 127401984,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "QPIC_QPIC_BAM_LITE_TOP_QPIC",
+      "offset": 0,
+      "size": 122881
+     },
+     {
+      "name": "QPIC_QPIC_BAM",
+      "offset": 16384,
+      "size": 114688
+     },
+     {
+      "name": "QPIC_QPIC_XPU2",
+      "offset": 8192,
+      "size": 8192
+     },
+     {
+      "name": "QPIC_QPIC_VMIDMT",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "QPIC_EBI2CR",
+      "offset": 131072,
+      "size": 32768
+     },
+     {
+      "name": "QPIC_EBI2ND",
+      "offset": 196608,
+      "size": 65536
+     },
+     {
+      "name": "QPIC_QPIC_MPU_MPU1132_8_M39L16_AHB_40",
+      "offset": 200704,
+      "size": 1536
+     }
+    ],
+    "table_entry": "0x816478e8"
+   },
+   {
+    "name": "A7SS_L2",
+    "phys_base": 134217728,
+    "size": 262144,
+    "va": 134217728,
+    "identity_mapped": true,
+    "sub_regions": [],
+    "table_entry": "0x816478fc"
+   },
+   {
+    "name": "PCNOC_4_BUS_TIMEOUT",
+    "phys_base": 142610432,
+    "size": 4096,
+    "va": 142610432,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "PCNOC_4_BUS_TIMEOUT",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x81647910"
+   },
+   {
+    "name": "A7SS",
+    "phys_base": 184549376,
+    "size": 2097152,
+    "va": 184549376,
+    "identity_mapped": true,
+    "sub_regions": [
+     {
+      "name": "APCS_QGIC2",
+      "offset": 0,
+      "size": 24576
+     },
+     {
+      "name": "APCS_ACC",
+      "offset": 32768,
+      "size": 4096
+     },
+     {
+      "name": "APCS_SAW2",
+      "offset": 36864,
+      "size": 4096
+     },
+     {
+      "name": "QTMR_AC",
+      "offset": 131072,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F0_QTMR_V1",
+      "offset": 135168,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F0_QTMR_V2",
+      "offset": 139264,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F1_QTMR_V1",
+      "offset": 143360,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F2_QTMR_V1",
+      "offset": 147456,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F3_QTMR_V1",
+      "offset": 151552,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F4_QTMR_V1",
+      "offset": 155648,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F5_QTMR_V1",
+      "offset": 159744,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F6_QTMR_V1",
+      "offset": 163840,
+      "size": 4096
+     },
+     {
+      "name": "APCS_F7_QTMR_V1",
+      "offset": 167936,
+      "size": 4096
+     },
+     {
+      "name": "APCS_WDT",
+      "offset": 94208,
+      "size": 4096
+     },
+     {
+      "name": "APCS_GLB",
+      "offset": 65536,
+      "size": 4096
+     },
+     {
+      "name": "APCS_GCC",
+      "offset": 69632,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x81647924"
+   }
+  ]
+ },
+ "mss_dal": {
+  "image": "qdsp6sw_2.elf",
+  "table": "0x80184798",
+  "encoding": "DAL BaseMap (QuRT view), stride 0x14; fixed_va = DSP VA",
+  "regions": [
+   {
+    "name": "XPU_CFG_PCNOC_CFG_MPU1132_4_M19L12_AHB",
+    "phys_base": 188416,
+    "size": 1024,
+    "va": 3758284800,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "XPU_CFG_PCNOC_CFG_MPU1132_4_M19L12_AHB",
+      "offset": 0,
+      "size": 1024
+     }
+    ],
+    "table_entry": "0x80184798"
+   },
+   {
+    "name": "BIMC_MPU_MPU1132_32_M31L10_AHB",
+    "phys_base": 200704,
+    "size": 4608,
+    "va": 3759345664,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "BIMC_MPU_MPU1132_32_M31L10_AHB",
+      "offset": 0,
+      "size": 4608
+     }
+    ],
+    "table_entry": "0x801847ac"
+   },
+   {
+    "name": "XPU_CFG_RPM_CFG_MPU1132_2_M21L12_AHB",
+    "phys_base": 208896,
+    "size": 768,
+    "va": 3760402432,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "XPU_CFG_RPM_CFG_MPU1132_2_M21L12_AHB",
+      "offset": 0,
+      "size": 768
+     }
+    ],
+    "table_entry": "0x801847c0"
+   },
+   {
+    "name": "OCIMEM_WRAPPER_CSR",
+    "phys_base": 327680,
+    "size": 16384,
+    "va": 3761569792,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "OCIMEM_CSR",
+      "offset": 0,
+      "size": 2048
+     },
+     {
+      "name": "OCIMEM_MPU",
+      "offset": 12288,
+      "size": 1536
+     }
+    ],
+    "table_entry": "0x801847d4"
+   },
+   {
+    "name": "RPM_SS_MSG_RAM_START_ADDRESS",
+    "phys_base": 393216,
+    "size": 12288,
+    "va": 3762683904,
+    "identity_mapped": false,
+    "sub_regions": [],
+    "table_entry": "0x801847e8"
+   },
+   {
+    "name": "MPU_BOOT_IMEM_CFG_MPU1132A_4_M31L12_AHB",
+    "phys_base": 557056,
+    "size": 1024,
+    "va": 3763896320,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "MPU_BOOT_IMEM_CFG_MPU1132A_4_M31L12_AHB",
+      "offset": 0,
+      "size": 1024
+     }
+    ],
+    "table_entry": "0x801847fc"
+   },
+   {
+    "name": "MPU_MSS_Q6_CFG_MPU1132A_20_M31L12_AXI",
+    "phys_base": 581632,
+    "size": 3072,
+    "va": 3764969472,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "MPU_MSS_Q6_CFG_MPU1132A_20_M31L12_AXI",
+      "offset": 0,
+      "size": 3072
+     }
+    ],
+    "table_entry": "0x80184810"
+   },
+   {
+    "name": "PCNOC_SNOC_MPU_MPU1132_32_M31L10_AHB",
+    "phys_base": 598016,
+    "size": 4608,
+    "va": 3766034432,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "PCNOC_SNOC_MPU_MPU1132_32_M31L10_AHB",
+      "offset": 0,
+      "size": 4608
+     }
+    ],
+    "table_entry": "0x80184824"
+   },
+   {
+    "name": "VMIDMT_PCNOC_SNOC_2_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+    "phys_base": 614400,
+    "size": 4096,
+    "va": 3767099392,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "VMIDMT_PCNOC_SNOC_2_CFG_VMIDMT_SMR_128_SSD7_SID7_MA128",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x80184838"
+   },
+   {
+    "name": "SECURITY_CONTROL",
+    "phys_base": 655360,
+    "size": 65536,
+    "va": 3768188928,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "SECURITY_CONTROL_CORE",
+      "offset": 0,
+      "size": 28672
+     },
+     {
+      "name": "SECURE_CHANNEL",
+      "offset": 32768,
+      "size": 12288
+     },
+     {
+      "name": "SEC_CTRL_APU_APU1132_19",
+      "offset": 57344,
+      "size": 2944
+     }
+    ],
+    "table_entry": "0x8018484c"
+   },
+   {
+    "name": "QC_DCC_TWIZY_2KB2LL",
+    "phys_base": 720896,
+    "size": 65536,
+    "va": 3769303040,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "DCC_APU",
+      "offset": 0,
+      "size": 1024
+     },
+     {
+      "name": "DCC_CFG",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "DCC_RAM",
+      "offset": 63488,
+      "size": 2048
+     }
+    ],
+    "table_entry": "0x80184860"
+   },
+   {
+    "name": "PDM_PERPH_WEB",
+    "phys_base": 786432,
+    "size": 81920,
+    "va": 3770417152,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "PDM_WEB_PWM",
+      "offset": 0,
+      "size": 49152
+     },
+     {
+      "name": "PDM_WEB_TCXO4",
+      "offset": 65536,
+      "size": 16384
+     }
+    ],
+    "table_entry": "0x80184874"
+   },
+   {
+    "name": "PRNG_PRNG_TOP",
+    "phys_base": 917504,
+    "size": 65536,
+    "va": 3771596800,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "PRNG_CM_CM_PRNG_CM",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_TZ_TZ_PRNG_TZ",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_MSA_MSA_PRNG_SUB",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE2_EE2_PRNG_SUB",
+      "offset": 12288,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE3_EE3_PRNG_SUB",
+      "offset": 16384,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE4_EE4_PRNG_SUB",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE5_EE5_PRNG_SUB",
+      "offset": 24576,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE6_EE6_PRNG_SUB",
+      "offset": 28672,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE7_EE7_PRNG_SUB",
+      "offset": 32768,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE8_EE8_PRNG_SUB",
+      "offset": 36864,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE9_EE9_PRNG_SUB",
+      "offset": 40960,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE10_EE10_PRNG_SUB",
+      "offset": 45056,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE11_EE11_PRNG_SUB",
+      "offset": 49152,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE12_EE12_PRNG_SUB",
+      "offset": 53248,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE13_EE13_PRNG_SUB",
+      "offset": 57344,
+      "size": 4096
+     },
+     {
+      "name": "PRNG_EE14_EE14_PRNG_SUB",
+      "offset": 61440,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x80184888"
+   },
+   {
+    "name": "BOOT_ROM",
+    "phys_base": 1048576,
+    "size": 1048576,
+    "va": 3771727872,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "BOOT_ROM_MPU1032_3_M20L12_AHB",
+      "offset": 1044480,
+      "size": 896
+     }
+    ],
+    "table_entry": "0x8018489c"
+   },
+   {
+    "name": "RPM",
+    "phys_base": 2097152,
+    "size": 1048576,
+    "va": 3772776448,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "RPM_CODE",
+      "offset": 0,
+      "size": 147456
+     },
+     {
+      "name": "RPM_DATA",
+      "offset": 589824,
+      "size": 65536
+     },
+     {
+      "name": "RPM_DEC",
+      "offset": 524288,
+      "size": 8192
+     },
+     {
+      "name": "RPM_QTMR_AC",
+      "offset": 532480,
+      "size": 4096
+     },
+     {
+      "name": "RPM_F0_QTMR_V1_F0",
+      "offset": 536576,
+      "size": 4096
+     },
+     {
+      "name": "RPM_F1_QTMR_V1_F1",
+      "offset": 540672,
+      "size": 4096
+     },
+     {
+      "name": "RPM_APU",
+      "offset": 552960,
+      "size": 768
+     },
+     {
+      "name": "RPM_VMIDMT",
+      "offset": 557056,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x801848b0"
+   },
+   {
+    "name": "BIMC",
+    "phys_base": 4194304,
+    "size": 524288,
+    "va": 3773825024,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "BIMC_GLOBAL0",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_DTE",
+      "offset": 24576,
+      "size": 92
+     },
+     {
+      "name": "BIMC_GLOBAL1",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_GLOBAL2",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_PERFMON",
+      "offset": 12288,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_APP_MPORT",
+      "offset": 32768,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_APP_PROF",
+      "offset": 36864,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_DSP_MPORT",
+      "offset": 49152,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_DSP_PROF",
+      "offset": 53248,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_MCDMA_MPORT",
+      "offset": 65536,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_MCDMA_PROF",
+      "offset": 69632,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_SYS_MPORT",
+      "offset": 81920,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_M_SYS_PROF",
+      "offset": 86016,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0_SCMO",
+      "offset": 196608,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0_ARB",
+      "offset": 200704,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_SYS_SWAY",
+      "offset": 245760,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_SYS_ARB",
+      "offset": 249856,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DEFAULT_SWAY",
+      "offset": 278528,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DEFAULT_ARB",
+      "offset": 282624,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0",
+      "offset": 204800,
+      "size": 5504
+     },
+     {
+      "name": "BIMC_S_DDR0_DPE",
+      "offset": 212992,
+      "size": 4096
+     },
+     {
+      "name": "BIMC_S_DDR0_SHKE",
+      "offset": 217088,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x801848c4"
+   },
+   {
+    "name": "MPM2_MPM",
+    "phys_base": 4849664,
+    "size": 65536,
+    "va": 3775528960,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "MPM2_MPM",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_G_CTRL_CNTR",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_G_RD_CNTR",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_SLP_CNTR",
+      "offset": 12288,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_QTIMR_AC",
+      "offset": 16384,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_QTIMR_V1",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_TSYNC",
+      "offset": 24576,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_APU",
+      "offset": 28672,
+      "size": 1920
+     },
+     {
+      "name": "MPM2_TSENS",
+      "offset": 32768,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_TSENS_TM",
+      "offset": 36864,
+      "size": 4096
+     },
+     {
+      "name": "MPM2_WDOG",
+      "offset": 40960,
+      "size": 32
+     },
+     {
+      "name": "MPM2_PSHOLD",
+      "offset": 45056,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x801848d8"
+   },
+   {
+    "name": "DEHR_WRAPPER_8K_R01",
+    "phys_base": 4915200,
+    "size": 32768,
+    "va": 3776643072,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "DEHR_BIMC",
+      "offset": 8192,
+      "size": 8192
+     },
+     {
+      "name": "DEHR_XPU",
+      "offset": 0,
+      "size": 768
+     },
+     {
+      "name": "DEHR_VMIDMT",
+      "offset": 4096,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x801848ec"
+   },
+   {
+    "name": "PC_NOC",
+    "phys_base": 5242880,
+    "size": 94336,
+    "va": 3776970752,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "PC_NOC",
+      "offset": 0,
+      "size": 94336
+     }
+    ],
+    "table_entry": "0x80184900"
+   },
+   {
+    "name": "CRYPTO0_CRYPTO_TOP",
+    "phys_base": 7340032,
+    "size": 262144,
+    "va": 3778019328,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "CRYPTO0_CRYPTO",
+      "offset": 237568,
+      "size": 24576
+     },
+     {
+      "name": "CRYPTO0_CRYPTO_BAM",
+      "offset": 16384,
+      "size": 147456
+     },
+     {
+      "name": "CRYPTO0_CRYPTO_BAM_XPU2_BAM",
+      "offset": 8192,
+      "size": 8192
+     },
+     {
+      "name": "CRYPTO0_CRYPTO_BAM_VMIDMT_BAM",
+      "offset": 0,
+      "size": 4096
+     }
+    ],
+    "table_entry": "0x80184914"
+   },
+   {
+    "name": "TLMM",
+    "phys_base": 16777216,
+    "size": 4194304,
+    "va": 3779067904,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "TLMM_MPU1132_16_M22L12_AHB",
+      "offset": 3145728,
+      "size": 2560
+     },
+     {
+      "name": "TLMM_CSR",
+      "offset": 0,
+      "size": 3145728
+     }
+    ],
+    "table_entry": "0x80184928"
+   },
+   {
+    "name": "CLK_CTL",
+    "phys_base": 25165824,
+    "size": 1048576,
+    "va": 3783262208,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "GCC_CLK_CTL_REG",
+      "offset": 0,
+      "size": 524288
+     },
+     {
+      "name": "GCC_RPU_RPU1132_32_L12",
+      "offset": 524288,
+      "size": 4608
+     }
+    ],
+    "table_entry": "0x8018493c"
+   },
+   {
+    "name": "CORE_TOP_CSR",
+    "phys_base": 26214400,
+    "size": 1048576,
+    "va": 3784310784,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "TCSR_TCSR_MUTEX",
+      "offset": 20480,
+      "size": 131072
+     },
+     {
+      "name": "TCSR_REGS_APU1132_16",
+      "offset": 221184,
+      "size": 2560
+     },
+     {
+      "name": "TCSR_TCSR_REGS",
+      "offset": 225280,
+      "size": 135168
+     }
+    ],
+    "table_entry": "0x80184950"
+   },
+   {
+    "name": "PMIC_ARB",
+    "phys_base": 33554432,
+    "size": 29360128,
+    "va": 3785359360,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "SPMI_CFG_TOP",
+      "offset": 0,
+      "size": 53248
+     },
+     {
+      "name": "SPMI_GENI_CFG",
+      "offset": 40960,
+      "size": 1792
+     },
+     {
+      "name": "SPMI_CFG",
+      "offset": 42752,
+      "size": 6656
+     },
+     {
+      "name": "SPMI_PIC",
+      "offset": 25165824,
+      "size": 2097152
+     },
+     {
+      "name": "PMIC_ARB_MPU1132_25_M25L12_AHB",
+      "offset": 57344,
+      "size": 3693
+     },
+     {
+      "name": "PMIC_ARB_CORE",
+      "offset": 61440,
+      "size": 4096
+     },
+     {
+      "name": "PMIC_ARB_CORE_REGISTERS",
+      "offset": 4194304,
+      "size": 8388608
+     },
+     {
+      "name": "PMIC_ARB_CORE_REGISTERS_OBS",
+      "offset": 12582912,
+      "size": 8388608
+     }
+    ],
+    "table_entry": "0x80184964"
+   },
+   {
+    "name": "MSS_TOP",
+    "phys_base": 67108864,
+    "size": 8388608,
+    "va": 3959422976,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "MSS_APU0132_5",
+      "offset": 0,
+      "size": 1152
+     },
+     {
+      "name": "MSS_RMB",
+      "offset": 131072,
+      "size": 65536
+     },
+     {
+      "name": "MSS_BAM_NDP_AUTO_SCALE_V2_0",
+      "offset": 278528,
+      "size": 102400
+     },
+     {
+      "name": "MSS_QDSP6V67SS_PUB",
+      "offset": 524288,
+      "size": 16448
+     },
+     {
+      "name": "MSS_QDSP6V67SS_PRIVATE",
+      "offset": 1048576,
+      "size": 524288
+     },
+     {
+      "name": "MSS_QDSP6V67SS_CSR",
+      "offset": 1048576,
+      "size": 53248
+     },
+     {
+      "name": "MSS_QDSP6V67SS_L2VIC",
+      "offset": 1114112,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QDSP6SS_QTMR_AC",
+      "offset": 1179648,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QTMR_F0_0",
+      "offset": 1183744,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QTMR_F1_1",
+      "offset": 1187840,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QTMR_F2_2",
+      "offset": 1191936,
+      "size": 4096
+     },
+     {
+      "name": "MSS_QDSP6SS_QDSP6V67SS_RSCC",
+      "offset": 1245184,
+      "size": 65536
+     },
+     {
+      "name": "MSS_QDSP6SS_RSCC_RSCC_RSC",
+      "offset": 1245184,
+      "size": 65536
+     },
+     {
+      "name": "MSS_PERPH",
+      "offset": 1572864,
+      "size": 61472
+     },
+     {
+      "name": "MSS_UIM0_UART_DM",
+      "offset": 1638400,
+      "size": 448
+     },
+     {
+      "name": "MSS_CXM_UART_DM",
+      "offset": 1703936,
+      "size": 512
+     },
+     {
+      "name": "MSS_CM_MANTICORE_ADC",
+      "offset": 1708032,
+      "size": 256
+     },
+     {
+      "name": "MSS_CONF_BUS_TIMEOUT",
+      "offset": 1769472,
+      "size": 4096
+     },
+     {
+      "name": "MSS_TXDAC_COMP",
+      "offset": 1777664,
+      "size": 4096
+     },
+     {
+      "name": "MODEM_DTR_DAC_CALIB_0",
+      "offset": 1777664,
+      "size": 1024
+     },
+     {
+      "name": "DAC_REGARRAY_0",
+      "offset": 1778688,
+      "size": 1024
+     },
+     {
+      "name": "MSS_MGPI",
+      "offset": 1781760,
+      "size": 296
+     },
+     {
+      "name": "MSS_CRYPTO_TOP",
+      "offset": 1835008,
+      "size": 262144
+     },
+     {
+      "name": "MSS_CRYPTO",
+      "offset": 2072576,
+      "size": 24576
+     },
+     {
+      "name": "MSS_CRYPTO_BAM",
+      "offset": 1851392,
+      "size": 147456
+     },
+     {
+      "name": "MSS_NAV_SS",
+      "offset": 2097152,
+      "size": 1017997
+     },
+     {
+      "name": "MSS_NAV_BASE_REGS",
+      "offset": 2097152,
+      "size": 1017997
+     },
+     {
+      "name": "MSS_NAV_WTR_BASE",
+      "offset": 2097152,
+      "size": 6400
+     },
+     {
+      "name": "MSS_NAV_TOP_BASE",
+      "offset": 2103552,
+      "size": 1792
+     },
+     {
+      "name": "MSS_NAV_BB_BASE",
+      "offset": 2105344,
+      "size": 811008
+     },
+     {
+      "name": "MODEM_TOP",
+      "offset": 3145728,
+      "size": 589824
+     },
+     {
+      "name": "TX_TOP",
+      "offset": 3670016,
+      "size": 65536
+     },
+     {
+      "name": "TX",
+      "offset": 3670016,
+      "size": 4096
+     },
+     {
+      "name": "TX_MEM",
+      "offset": 3678208,
+      "size": 4096
+     },
+     {
+      "name": "TX_BRDG",
+      "offset": 3682304,
+      "size": 80
+     },
+     {
+      "name": "TXR_A0",
+      "offset": 3690496,
+      "size": 4096
+     },
+     {
+      "name": "TXC_A0",
+      "offset": 3686400,
+      "size": 4096
+     },
+     {
+      "name": "TXC_MEM",
+      "offset": 3702784,
+      "size": 7680
+     },
+     {
+      "name": "O_TX",
+      "offset": 3710976,
+      "size": 512
+     },
+     {
+      "name": "O_TX_WMORE_TS_TRIF",
+      "offset": 3711488,
+      "size": 1024
+     },
+     {
+      "name": "O_TX_ENC_TS_TRIF",
+      "offset": 3712512,
+      "size": 512
+     },
+     {
+      "name": "O_TX_MOD_TS_TRIF",
+      "offset": 3713024,
+      "size": 1792
+     },
+     {
+      "name": "RXFE",
+      "offset": 3538944,
+      "size": 131072
+     },
+     {
+      "name": "RXFE_TOP_CFG",
+      "offset": 3538944,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_WB_WB0",
+      "offset": 3555328,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_NB_NB0",
+      "offset": 3604480,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_NB_NB1",
+      "offset": 3608576,
+      "size": 4096
+     },
+     {
+      "name": "RXFE_BRDG",
+      "offset": 3665920,
+      "size": 256
+     },
+     {
+      "name": "DEMBACK_TOP",
+      "offset": 3407872,
+      "size": 131072
+     },
+     {
+      "name": "DEMBACK_COMMON",
+      "offset": 3407872,
+      "size": 256
+     },
+     {
+      "name": "DEMBACK_BRDG",
+      "offset": 3408128,
+      "size": 256
+     },
+     {
+      "name": "LTE_DEMBACK",
+      "offset": 3411968,
+      "size": 80
+     },
+     {
+      "name": "CCHP_TOP_RIF_MMAP",
+      "offset": 3416064,
+      "size": 44
+     },
+     {
+      "name": "DB_BUF",
+      "offset": 3424256,
+      "size": 16384
+     },
+     {
+      "name": "LTE_DEMBACK_SCH_TRIF",
+      "offset": 3444736,
+      "size": 768
+     },
+     {
+      "name": "DECOB",
+      "offset": 3474688,
+      "size": 193
+     },
+     {
+      "name": "DB_BUF_PAGE",
+      "offset": 3522560,
+      "size": 16384
+     },
+     {
+      "name": "TDEC_TOP",
+      "offset": 3391488,
+      "size": 16384
+     },
+     {
+      "name": "TDEC",
+      "offset": 3391488,
+      "size": 168
+     },
+     {
+      "name": "TD_CFG_TRIF",
+      "offset": 3395584,
+      "size": 1024
+     },
+     {
+      "name": "TD_TRIF",
+      "offset": 3399680,
+      "size": 768
+     },
+     {
+      "name": "TDECIB_MEM",
+      "offset": 3403776,
+      "size": 4096
+     },
+     {
+      "name": "MTC_TOP",
+      "offset": 3145728,
+      "size": 196605
+     },
+     {
+      "name": "CCS",
+      "offset": 3145728,
+      "size": 131072
+     }
+    ],
+    "table_entry": "0x80184978"
+   },
+   {
+    "name": "QDSS_SOC_DBG",
+    "phys_base": 100663296,
+    "size": 16777216,
+    "va": 3818913792,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "QDSS_APSS_APSS_A7SS_DEBUG",
+      "offset": 13631488,
+      "size": 16384
+     },
+     {
+      "name": "QDSS_APSS_APCS_APB_APCS_APB_A7CORE_DEBUG",
+      "offset": 13631488,
+      "size": 12288
+     },
+     {
+      "name": "QDSS_APSS_APCS_CTI_APCS_CTI_CSCTI",
+      "offset": 13643776,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_TPDM_TPDM_TPDM_ATB64_APCLK_DSB256",
+      "offset": 12746752,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_TPDM_TPDM_ATB64_APCLK_DSB256_SUB",
+      "offset": 12747392,
+      "size": 3456
+     },
+     {
+      "name": "QDSS_TPDM_TPDM_ATB64_APCLK_DSB256_GPR",
+      "offset": 12746752,
+      "size": 637
+     },
+     {
+      "name": "QDSS_RPM_RPM_CSCTI",
+      "offset": 11534336,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_DCC_DCC_QC_DCC_TWIZY_2KB2LL_APB",
+      "offset": 8847360,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_DCC_DCC_TPDM_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636",
+      "offset": 8847360,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_DCC_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636_SUB",
+      "offset": 8848000,
+      "size": 3456
+     },
+     {
+      "name": "QDSS_DCC_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636_GPR",
+      "offset": 8847360,
+      "size": 637
+     },
+     {
+      "name": "QDSS_MSS_Q6_MSS_Q6_QDSP6V67SS_MSS_APB",
+      "offset": 8388608,
+      "size": 32768
+     },
+     {
+      "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_Q6V67X_ETM",
+      "offset": 8388608,
+      "size": 2048
+     },
+     {
+      "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_Q6V67X_ISDB",
+      "offset": 8392704,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_CSCTI",
+      "offset": 8400896,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS",
+      "offset": 0,
+      "size": 8388608
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_APB",
+      "offset": 0,
+      "size": 524288
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_CSR",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CXSTM_8_32_32_TRUE",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_DL_SLV_QDSS_DL_SLV_DRAGONLINK_SLV_NICOBAR_QDSS",
+      "offset": 16384,
+      "size": 8192
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_DL_SLV_TPDA_TPDA_TPDA_S16_W64_D8_M64",
+      "offset": 16384,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_DL_SLV_QATBFUNNEL_QATBFUNNEL_QATBFUNNEL_64W8SP",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI0_CTI0_CSCTI",
+      "offset": 65536,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI1_CTI1_CSCTI",
+      "offset": 69632,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI2_CTI2_CSCTI",
+      "offset": 73728,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI3_CTI3_CSCTI",
+      "offset": 77824,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI4_CTI4_CSCTI",
+      "offset": 81920,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI5_CTI5_CSCTI",
+      "offset": 86016,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI6_CTI6_CSCTI",
+      "offset": 90112,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI7_CTI7_CSCTI",
+      "offset": 94208,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI8_CTI8_CSCTI",
+      "offset": 98304,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI9_CTI9_CSCTI",
+      "offset": 102400,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI10_CTI10_CSCTI",
+      "offset": 106496,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI11_CTI11_CSCTI",
+      "offset": 110592,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI12_CTI12_CSCTI",
+      "offset": 114688,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI13_CTI13_CSCTI",
+      "offset": 118784,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI14_CTI14_CSCTI",
+      "offset": 122880,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CTI15_CTI15_CSCTI",
+      "offset": 126976,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_CSTPIU_CSTPIU_CSTPIU",
+      "offset": 262144,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_IN_FUN0_IN_FUN0_CXATBFUNNEL_128W8SP",
+      "offset": 266240,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_REPL64_REPL64_CXATBREPLICATOR_64WP",
+      "offset": 286720,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_ETR_ETR_CXTMC_R64W32D",
+      "offset": 294912,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_IN_FUN1_IN_FUN1_CXATBFUNNEL_128W8SP",
+      "offset": 270336,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_MERG_FUN_MERG_FUN_CXATBFUNNEL_128W2SP",
+      "offset": 282624,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_ETFETB_ETFETB_CXTMC_F128W4K",
+      "offset": 290816,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_VMIDETR_VMIDETR_VMIDMT_IDX_2_SSD1",
+      "offset": 299008,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_NDPBAM_NDPBAM_BAM_NDP_TOP_AUTO_SCALE_V2_0",
+      "offset": 393216,
+      "size": 102400
+     },
+     {
+      "name": "QDSS_QDSS_NDPBAM_BAM",
+      "offset": 409600,
+      "size": 86016
+     },
+     {
+      "name": "QDSS_QDSS_QDSS_AHB",
+      "offset": 524288,
+      "size": 36864
+     },
+     {
+      "name": "QDSS_QDSS_VMIDDAP_VMIDDAP_VMIDMT_IDX_2_SSD1",
+      "offset": 557056,
+      "size": 4096
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_WRAPPER_TOP",
+      "offset": 524288,
+      "size": 32768
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_CREG",
+      "offset": 524288,
+      "size": 288
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_OLEM",
+      "offset": 528384,
+      "size": 348
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_RTEM",
+      "offset": 532480,
+      "size": 792
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_SREG",
+      "offset": 540672,
+      "size": 288
+     },
+     {
+      "name": "QDSS_QDSS_SPDM_SPDM_SPDM_APU0132_1",
+      "offset": 548864,
+      "size": 640
+     }
+    ],
+    "table_entry": "0x8018498c"
+   },
+   {
+    "name": "ULTAUDIO_CORE",
+    "phys_base": 124780544,
+    "size": 131072,
+    "va": 3835691008,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "ULTAUDIO_CSR",
+      "offset": 0,
+      "size": 12288
+     },
+     {
+      "name": "ULTAUDIO_LPASS_TCSR",
+      "offset": 0,
+      "size": 256
+     },
+     {
+      "name": "LPASS_LPASS_CSR",
+      "offset": 256,
+      "size": 3840
+     },
+     {
+      "name": "LPASS_LPASS_CSR_VFR",
+      "offset": 4096,
+      "size": 4096
+     },
+     {
+      "name": "LPASS_LPASS_CSR_IO",
+      "offset": 8192,
+      "size": 4096
+     },
+     {
+      "name": "LPASS_AHBI_TIME",
+      "offset": 20480,
+      "size": 4096
+     },
+     {
+      "name": "LPASS_LPASS_SYNC_WRAPPER",
+      "offset": 24576,
+      "size": 4093
+     },
+     {
+      "name": "LPASS_AVTIMER",
+      "offset": 24576,
+      "size": 256
+     },
+     {
+      "name": "LPASS_LPA_IF_ULTAUDIO",
+      "offset": 32768,
+      "size": 65536
+     },
+     {
+      "name": "LPASS_LPASS_LPM",
+      "offset": 98304,
+      "size": 8192
+     }
+    ],
+    "table_entry": "0x801849a0"
+   },
+   {
+    "name": "BLSP1_BLSP",
+    "phys_base": 126353408,
+    "size": 262144,
+    "va": 3837263872,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "BLSP1_BLSP_BAM",
+      "offset": 16384,
+      "size": 143360
+     },
+     {
+      "name": "BLSP1_BLSP_BAM_XPU2",
+      "offset": 8192,
+      "size": 8192
+     },
+     {
+      "name": "BLSP1_BLSP_BAM_VMIDMT",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "BLSP1_BLSP_UART0_UART0_DM",
+      "offset": 192512,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_UART1_UART1_DM",
+      "offset": 196608,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_UART2_UART2_DM",
+      "offset": 200704,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_UART3_UART3_DM",
+      "offset": 204800,
+      "size": 512
+     },
+     {
+      "name": "BLSP1_BLSP_QUP0",
+      "offset": 217088,
+      "size": 1536
+     },
+     {
+      "name": "BLSP1_BLSP_QUP1",
+      "offset": 221184,
+      "size": 1536
+     },
+     {
+      "name": "BLSP1_BLSP_QUP2",
+      "offset": 225280,
+      "size": 1536
+     },
+     {
+      "name": "BLSP1_BLSP_QUP3",
+      "offset": 229376,
+      "size": 1536
+     }
+    ],
+    "table_entry": "0x801849b4"
+   },
+   {
+    "name": "PKA_WRAPPER",
+    "phys_base": 126877696,
+    "size": 463104,
+    "va": 3837788160,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "PKA_WRAPPER_REGS",
+      "offset": 0,
+      "size": 294976
+     },
+     {
+      "name": "PKA_WRAPPER_XPU2",
+      "offset": 458752,
+      "size": 1152
+     }
+    ],
+    "table_entry": "0x801849c8"
+   },
+   {
+    "name": "QPIC_QPIC_XPU2",
+    "phys_base": 127401984,
+    "size": 262144,
+    "va": 3839361024,
+    "identity_mapped": false,
+    "sub_regions": [
+     {
+      "name": "QPIC_QPIC_BAM_LITE_TOP_QPIC",
+      "offset": 0,
+      "size": 122881
+     },
+     {
+      "name": "QPIC_QPIC_BAM",
+      "offset": 16384,
+      "size": 114688
+     },
+     {
+      "name": "QPIC_QPIC_XPU2",
+      "offset": 8192,
+      "size": 8192
+     },
+     {
+      "name": "QPIC_QPIC_VMIDMT",
+      "offset": 0,
+      "size": 4096
+     },
+     {
+      "name": "QPIC_EBI2CR",
+      "offset": 131072,
+      "size": 32768
+     },
+     {
+      "name": "QPIC_EBI2ND",
+      "offset": 196608,
+      "size": 65536
+     },
+     {
+      "name": "QPIC_QPIC_MPU_MPU1132_8_M39L16_AHB_40",
+      "offset": 200704,
+      "size": 1536
+     }
+    ],
+    "table_entry": "0x801849dc"
+   }
+  ]
+ },
+ "mss_hwio": {
+  "image": "qdsp6sw.elf",
+  "table": "0x803383e8",
+  "encoding": "HWIO block table {name, offset, size}, stride 0x0c; offset is relative to MSS_TOP (DSP VA 0xEC000000)",
+  "blocks": [
+   {
+    "name": "MSS_APU0132_5",
+    "offset": 0,
+    "size": 1152,
+    "va": 3959422976,
+    "table_entry": "0x803383e8"
+   },
+   {
+    "name": "MSS_RMB",
+    "offset": 131072,
+    "size": 65536,
+    "va": 3959554048,
+    "table_entry": "0x803383f4"
+   },
+   {
+    "name": "MSS_BAM_NDP_AUTO_SCALE_V2_0",
+    "offset": 278528,
+    "size": 102400,
+    "va": 3959701504,
+    "table_entry": "0x80338400"
+   },
+   {
+    "name": "MSS_QDSP6V67SS_PUB",
+    "offset": 524288,
+    "size": 16448,
+    "va": 3959947264,
+    "table_entry": "0x8033840c"
+   },
+   {
+    "name": "MSS_QDSP6V67SS_PRIVATE",
+    "offset": 1048576,
+    "size": 524288,
+    "va": 3960471552,
+    "table_entry": "0x80338418"
+   },
+   {
+    "name": "MSS_QDSP6V67SS_CSR",
+    "offset": 1048576,
+    "size": 53248,
+    "va": 3960471552,
+    "table_entry": "0x80338424"
+   },
+   {
+    "name": "MSS_QDSP6V67SS_L2VIC",
+    "offset": 1114112,
+    "size": 4096,
+    "va": 3960537088,
+    "table_entry": "0x80338430"
+   },
+   {
+    "name": "MSS_QDSP6SS_QDSP6SS_QTMR_AC",
+    "offset": 1179648,
+    "size": 4096,
+    "va": 3960602624,
+    "table_entry": "0x8033843c"
+   },
+   {
+    "name": "MSS_QDSP6SS_QTMR_F0_0",
+    "offset": 1183744,
+    "size": 4096,
+    "va": 3960606720,
+    "table_entry": "0x80338448"
+   },
+   {
+    "name": "MSS_QDSP6SS_QTMR_F1_1",
+    "offset": 1187840,
+    "size": 4096,
+    "va": 3960610816,
+    "table_entry": "0x80338454"
+   },
+   {
+    "name": "MSS_QDSP6SS_QTMR_F2_2",
+    "offset": 1191936,
+    "size": 4096,
+    "va": 3960614912,
+    "table_entry": "0x80338460"
+   },
+   {
+    "name": "MSS_QDSP6SS_QDSP6V67SS_RSCC",
+    "offset": 1245184,
+    "size": 65536,
+    "va": 3960668160,
+    "table_entry": "0x8033846c"
+   },
+   {
+    "name": "MSS_QDSP6SS_RSCC_RSCC_RSC",
+    "offset": 1245184,
+    "size": 65536,
+    "va": 3960668160,
+    "table_entry": "0x80338478"
+   },
+   {
+    "name": "MSS_PERPH",
+    "offset": 1572864,
+    "size": 61472,
+    "va": 3960995840,
+    "table_entry": "0x80338484"
+   },
+   {
+    "name": "MSS_UIM0_UART_DM",
+    "offset": 1638400,
+    "size": 448,
+    "va": 3961061376,
+    "table_entry": "0x80338490"
+   },
+   {
+    "name": "MSS_CXM_UART_DM",
+    "offset": 1703936,
+    "size": 512,
+    "va": 3961126912,
+    "table_entry": "0x8033849c"
+   },
+   {
+    "name": "MSS_CM_MANTICORE_ADC",
+    "offset": 1708032,
+    "size": 256,
+    "va": 3961131008,
+    "table_entry": "0x803384a8"
+   },
+   {
+    "name": "MSS_CONF_BUS_TIMEOUT",
+    "offset": 1769472,
+    "size": 4096,
+    "va": 3961192448,
+    "table_entry": "0x803384b4"
+   },
+   {
+    "name": "MSS_TXDAC_COMP",
+    "offset": 1777664,
+    "size": 4096,
+    "va": 3961200640,
+    "table_entry": "0x803384c0"
+   },
+   {
+    "name": "MODEM_DTR_DAC_CALIB_0",
+    "offset": 1777664,
+    "size": 1024,
+    "va": 3961200640,
+    "table_entry": "0x803384cc"
+   },
+   {
+    "name": "DAC_REGARRAY_0",
+    "offset": 1778688,
+    "size": 1024,
+    "va": 3961201664,
+    "table_entry": "0x803384d8"
+   },
+   {
+    "name": "MSS_MGPI",
+    "offset": 1781760,
+    "size": 296,
+    "va": 3961204736,
+    "table_entry": "0x803384e4"
+   },
+   {
+    "name": "MSS_CRYPTO_TOP",
+    "offset": 1835008,
+    "size": 262144,
+    "va": 3961257984,
+    "table_entry": "0x803384f0"
+   },
+   {
+    "name": "MSS_CRYPTO",
+    "offset": 2072576,
+    "size": 24576,
+    "va": 3961495552,
+    "table_entry": "0x803384fc"
+   },
+   {
+    "name": "MSS_CRYPTO_BAM",
+    "offset": 1851392,
+    "size": 147456,
+    "va": 3961274368,
+    "table_entry": "0x80338508"
+   },
+   {
+    "name": "MSS_NAV_SS",
+    "offset": 2097152,
+    "size": 1017997,
+    "va": 3961520128,
+    "table_entry": "0x80338514"
+   },
+   {
+    "name": "MSS_NAV_BASE_REGS",
+    "offset": 2097152,
+    "size": 1017997,
+    "va": 3961520128,
+    "table_entry": "0x80338520"
+   },
+   {
+    "name": "MSS_NAV_WTR_BASE",
+    "offset": 2097152,
+    "size": 6400,
+    "va": 3961520128,
+    "table_entry": "0x8033852c"
+   },
+   {
+    "name": "MSS_NAV_TOP_BASE",
+    "offset": 2103552,
+    "size": 1792,
+    "va": 3961526528,
+    "table_entry": "0x80338538"
+   },
+   {
+    "name": "MSS_NAV_BB_BASE",
+    "offset": 2105344,
+    "size": 811008,
+    "va": 3961528320,
+    "table_entry": "0x80338544"
+   },
+   {
+    "name": "MODEM_TOP",
+    "offset": 3145728,
+    "size": 589824,
+    "va": 3962568704,
+    "table_entry": "0x80338550"
+   },
+   {
+    "name": "TX_TOP",
+    "offset": 3670016,
+    "size": 65536,
+    "va": 3963092992,
+    "table_entry": "0x8033855c"
+   },
+   {
+    "name": "TX",
+    "offset": 3670016,
+    "size": 4096,
+    "va": 3963092992,
+    "table_entry": "0x80338568"
+   },
+   {
+    "name": "TX_MEM",
+    "offset": 3678208,
+    "size": 4096,
+    "va": 3963101184,
+    "table_entry": "0x80338574"
+   },
+   {
+    "name": "TX_BRDG",
+    "offset": 3682304,
+    "size": 80,
+    "va": 3963105280,
+    "table_entry": "0x80338580"
+   },
+   {
+    "name": "TXR_A0",
+    "offset": 3690496,
+    "size": 4096,
+    "va": 3963113472,
+    "table_entry": "0x8033858c"
+   },
+   {
+    "name": "TXC_A0",
+    "offset": 3686400,
+    "size": 4096,
+    "va": 3963109376,
+    "table_entry": "0x80338598"
+   },
+   {
+    "name": "TXC_MEM",
+    "offset": 3702784,
+    "size": 7680,
+    "va": 3963125760,
+    "table_entry": "0x803385a4"
+   },
+   {
+    "name": "O_TX",
+    "offset": 3710976,
+    "size": 512,
+    "va": 3963133952,
+    "table_entry": "0x803385b0"
+   },
+   {
+    "name": "O_TX_WMORE_TS_TRIF",
+    "offset": 3711488,
+    "size": 1024,
+    "va": 3963134464,
+    "table_entry": "0x803385bc"
+   },
+   {
+    "name": "O_TX_ENC_TS_TRIF",
+    "offset": 3712512,
+    "size": 512,
+    "va": 3963135488,
+    "table_entry": "0x803385c8"
+   },
+   {
+    "name": "O_TX_MOD_TS_TRIF",
+    "offset": 3713024,
+    "size": 1792,
+    "va": 3963136000,
+    "table_entry": "0x803385d4"
+   },
+   {
+    "name": "RXFE",
+    "offset": 3538944,
+    "size": 131072,
+    "va": 3962961920,
+    "table_entry": "0x803385e0"
+   },
+   {
+    "name": "RXFE_TOP_CFG",
+    "offset": 3538944,
+    "size": 4096,
+    "va": 3962961920,
+    "table_entry": "0x803385ec"
+   },
+   {
+    "name": "RXFE_WB_WB0",
+    "offset": 3555328,
+    "size": 4096,
+    "va": 3962978304,
+    "table_entry": "0x803385f8"
+   },
+   {
+    "name": "RXFE_NB_NB0",
+    "offset": 3604480,
+    "size": 4096,
+    "va": 3963027456,
+    "table_entry": "0x80338604"
+   },
+   {
+    "name": "RXFE_NB_NB1",
+    "offset": 3608576,
+    "size": 4096,
+    "va": 3963031552,
+    "table_entry": "0x80338610"
+   },
+   {
+    "name": "RXFE_BRDG",
+    "offset": 3665920,
+    "size": 256,
+    "va": 3963088896,
+    "table_entry": "0x8033861c"
+   },
+   {
+    "name": "DEMBACK_TOP",
+    "offset": 3407872,
+    "size": 131072,
+    "va": 3962830848,
+    "table_entry": "0x80338628"
+   },
+   {
+    "name": "DEMBACK_COMMON",
+    "offset": 3407872,
+    "size": 256,
+    "va": 3962830848,
+    "table_entry": "0x80338634"
+   },
+   {
+    "name": "DEMBACK_BRDG",
+    "offset": 3408128,
+    "size": 256,
+    "va": 3962831104,
+    "table_entry": "0x80338640"
+   },
+   {
+    "name": "LTE_DEMBACK",
+    "offset": 3411968,
+    "size": 80,
+    "va": 3962834944,
+    "table_entry": "0x8033864c"
+   },
+   {
+    "name": "CCHP_TOP_RIF_MMAP",
+    "offset": 3416064,
+    "size": 44,
+    "va": 3962839040,
+    "table_entry": "0x80338658"
+   },
+   {
+    "name": "DB_BUF",
+    "offset": 3424256,
+    "size": 16384,
+    "va": 3962847232,
+    "table_entry": "0x80338664"
+   },
+   {
+    "name": "LTE_DEMBACK_SCH_TRIF",
+    "offset": 3444736,
+    "size": 768,
+    "va": 3962867712,
+    "table_entry": "0x80338670"
+   },
+   {
+    "name": "DECOB",
+    "offset": 3474688,
+    "size": 193,
+    "va": 3962897664,
+    "table_entry": "0x8033867c"
+   },
+   {
+    "name": "DB_BUF_PAGE",
+    "offset": 3522560,
+    "size": 16384,
+    "va": 3962945536,
+    "table_entry": "0x80338688"
+   },
+   {
+    "name": "TDEC_TOP",
+    "offset": 3391488,
+    "size": 16384,
+    "va": 3962814464,
+    "table_entry": "0x80338694"
+   },
+   {
+    "name": "TDEC",
+    "offset": 3391488,
+    "size": 168,
+    "va": 3962814464,
+    "table_entry": "0x803386a0"
+   },
+   {
+    "name": "TD_CFG_TRIF",
+    "offset": 3395584,
+    "size": 1024,
+    "va": 3962818560,
+    "table_entry": "0x803386ac"
+   },
+   {
+    "name": "TD_TRIF",
+    "offset": 3399680,
+    "size": 768,
+    "va": 3962822656,
+    "table_entry": "0x803386b8"
+   },
+   {
+    "name": "TDECIB_MEM",
+    "offset": 3403776,
+    "size": 4096,
+    "va": 3962826752,
+    "table_entry": "0x803386c4"
+   },
+   {
+    "name": "MTC_TOP",
+    "offset": 3145728,
+    "size": 196605,
+    "va": 3962568704,
+    "table_entry": "0x803386d0"
+   },
+   {
+    "name": "CCS",
+    "offset": 3145728,
+    "size": 131072,
+    "va": 3962568704,
+    "table_entry": "0x803386dc"
+   },
+   {
+    "name": "PDMEM",
+    "offset": 3145728,
+    "size": 49152,
+    "va": 3962568704,
+    "table_entry": "0x803386e8"
+   },
+   {
+    "name": "CONTROL",
+    "offset": 3275776,
+    "size": 1024,
+    "va": 3962698752,
+    "table_entry": "0x803386f4"
+   },
+   {
+    "name": "MTC_CLK",
+    "offset": 3276800,
+    "size": 1024,
+    "va": 3962699776,
+    "table_entry": "0x80338700"
+   },
+   {
+    "name": "MCDMA",
+    "offset": 3277824,
+    "size": 1024,
+    "va": 3962700800,
+    "table_entry": "0x8033870c"
+   },
+   {
+    "name": "A2",
+    "offset": 3278848,
+    "size": 1024,
+    "va": 3962701824,
+    "table_entry": "0x80338718"
+   },
+   {
+    "name": "DBG",
+    "offset": 3279872,
+    "size": 1024,
+    "va": 3962702848,
+    "table_entry": "0x80338724"
+   },
+   {
+    "name": "MTC_BRDG",
+    "offset": 3280896,
+    "size": 1024,
+    "va": 3962703872,
+    "table_entry": "0x80338730"
+   },
+   {
+    "name": "A2_MEM",
+    "offset": 3284992,
+    "size": 8192,
+    "va": 3962707968,
+    "table_entry": "0x8033873c"
+   },
+   {
+    "name": "MCDMA_TS_TRIF",
+    "offset": 3293184,
+    "size": 1536,
+    "va": 3962716160,
+    "table_entry": "0x80338748"
+   },
+   {
+    "name": "DBG_TS_TRIF",
+    "offset": 3295232,
+    "size": 512,
+    "va": 3962718208,
+    "table_entry": "0x80338754"
+   },
+   {
+    "name": "STMR_EXPY",
+    "offset": 3296256,
+    "size": 1024,
+    "va": 3962719232,
+    "table_entry": "0x80338760"
+   },
+   {
+    "name": "ENCRYPT",
+    "offset": 3297280,
+    "size": 253,
+    "va": 3962720256,
+    "table_entry": "0x8033876c"
+   },
+   {
+    "name": "UNIV_STMR",
+    "offset": 3311616,
+    "size": 1024,
+    "va": 3962734592,
+    "table_entry": "0x80338778"
+   }
+  ]
+ },
+ "mss_hwio_apss": {
+  "image": "qdsp6sw.elf",
+  "table": "0x80338790",
+  "encoding": "HWIO block table {name, offset, size}, stride 0x0c (APSS view)",
+  "blocks": [
+   {
+    "name": "QDSS_APSS_APSS_A7SS_DEBUG",
+    "offset": 13631488,
+    "size": 16384,
+    "va": 13631488,
+    "table_entry": "0x80338790"
+   },
+   {
+    "name": "QDSS_APSS_APCS_APB_APCS_APB_A7CORE_DEBUG",
+    "offset": 13631488,
+    "size": 12288,
+    "va": 13631488,
+    "table_entry": "0x8033879c"
+   },
+   {
+    "name": "QDSS_APSS_APCS_CTI_APCS_CTI_CSCTI",
+    "offset": 13643776,
+    "size": 4096,
+    "va": 13643776,
+    "table_entry": "0x803387a8"
+   },
+   {
+    "name": "QDSS_TPDM_TPDM_TPDM_ATB64_APCLK_DSB256",
+    "offset": 12746752,
+    "size": 4096,
+    "va": 12746752,
+    "table_entry": "0x803387b4"
+   },
+   {
+    "name": "QDSS_TPDM_TPDM_ATB64_APCLK_DSB256_SUB",
+    "offset": 12747392,
+    "size": 3456,
+    "va": 12747392,
+    "table_entry": "0x803387c0"
+   },
+   {
+    "name": "QDSS_TPDM_TPDM_ATB64_APCLK_DSB256_GPR",
+    "offset": 12746752,
+    "size": 637,
+    "va": 12746752,
+    "table_entry": "0x803387cc"
+   },
+   {
+    "name": "QDSS_RPM_RPM_CSCTI",
+    "offset": 11534336,
+    "size": 4096,
+    "va": 11534336,
+    "table_entry": "0x803387d8"
+   },
+   {
+    "name": "QDSS_DCC_DCC_QC_DCC_TWIZY_2KB2LL_APB",
+    "offset": 8847360,
+    "size": 4096,
+    "va": 8847360,
+    "table_entry": "0x803387e4"
+   },
+   {
+    "name": "QDSS_DCC_DCC_TPDM_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636",
+    "offset": 8847360,
+    "size": 4096,
+    "va": 8847360,
+    "table_entry": "0x803387f0"
+   },
+   {
+    "name": "QDSS_DCC_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636_SUB",
+    "offset": 8848000,
+    "size": 3456,
+    "va": 8848000,
+    "table_entry": "0x803387fc"
+   },
+   {
+    "name": "QDSS_DCC_DCC_TPDM_TPDM_ATB8_ATCLK_CMB32_CS6DCF0636_GPR",
+    "offset": 8847360,
+    "size": 637,
+    "va": 8847360,
+    "table_entry": "0x80338808"
+   },
+   {
+    "name": "QDSS_MSS_Q6_MSS_Q6_QDSP6V67SS_MSS_APB",
+    "offset": 8388608,
+    "size": 32768,
+    "va": 8388608,
+    "table_entry": "0x80338814"
+   },
+   {
+    "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_Q6V67X_ETM",
+    "offset": 8388608,
+    "size": 2048,
+    "va": 8388608,
+    "table_entry": "0x80338820"
+   },
+   {
+    "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_Q6V67X_ISDB",
+    "offset": 8392704,
+    "size": 4096,
+    "va": 8392704,
+    "table_entry": "0x8033882c"
+   },
+   {
+    "name": "QDSS_MSS_Q6_QDSP6SS_QDSP6SS_CSCTI",
+    "offset": 8400896,
+    "size": 4096,
+    "va": 8400896,
+    "table_entry": "0x80338838"
+   },
+   {
+    "name": "QDSS_QDSS",
+    "offset": 0,
+    "size": 8388608,
+    "va": 0,
+    "table_entry": "0x80338844"
+   },
+   {
+    "name": "QDSS_QDSS_QDSS_APB",
+    "offset": 0,
+    "size": 524288,
+    "va": 0,
+    "table_entry": "0x80338850"
+   },
+   {
+    "name": "QDSS_QDSS_QDSS_CSR",
+    "offset": 4096,
+    "size": 4096,
+    "va": 4096,
+    "table_entry": "0x8033885c"
+   },
+   {
+    "name": "QDSS_QDSS_CXSTM_8_32_32_TRUE",
+    "offset": 8192,
+    "size": 4096,
+    "va": 8192,
+    "table_entry": "0x80338868"
+   },
+   {
+    "name": "QDSS_QDSS_QDSS_DL_SLV_QDSS_DL_SLV_DRAGONLINK_SLV_NICOBAR_QDSS",
+    "offset": 16384,
+    "size": 8192,
+    "va": 16384,
+    "table_entry": "0x80338874"
+   },
+   {
+    "name": "QDSS_QDSS_QDSS_DL_SLV_TPDA_TPDA_TPDA_S16_W64_D8_M64",
+    "offset": 16384,
+    "size": 4096,
+    "va": 16384,
+    "table_entry": "0x80338880"
+   },
+   {
+    "name": "QDSS_QDSS_QDSS_DL_SLV_QATBFUNNEL_QATBFUNNEL_QATBFUNNEL_64W8SP",
+    "offset": 20480,
+    "size": 4096,
+    "va": 20480,
+    "table_entry": "0x8033888c"
+   },
+   {
+    "name": "QDSS_QDSS_CTI0_CTI0_CSCTI",
+    "offset": 65536,
+    "size": 4096,
+    "va": 65536,
+    "table_entry": "0x80338898"
+   },
+   {
+    "name": "QDSS_QDSS_CTI1_CTI1_CSCTI",
+    "offset": 69632,
+    "size": 4096,
+    "va": 69632,
+    "table_entry": "0x803388a4"
+   },
+   {
+    "name": "QDSS_QDSS_CTI2_CTI2_CSCTI",
+    "offset": 73728,
+    "size": 4096,
+    "va": 73728,
+    "table_entry": "0x803388b0"
+   },
+   {
+    "name": "QDSS_QDSS_CTI3_CTI3_CSCTI",
+    "offset": 77824,
+    "size": 4096,
+    "va": 77824,
+    "table_entry": "0x803388bc"
+   },
+   {
+    "name": "QDSS_QDSS_CTI4_CTI4_CSCTI",
+    "offset": 81920,
+    "size": 4096,
+    "va": 81920,
+    "table_entry": "0x803388c8"
+   },
+   {
+    "name": "QDSS_QDSS_CTI5_CTI5_CSCTI",
+    "offset": 86016,
+    "size": 4096,
+    "va": 86016,
+    "table_entry": "0x803388d4"
+   },
+   {
+    "name": "QDSS_QDSS_CTI6_CTI6_CSCTI",
+    "offset": 90112,
+    "size": 4096,
+    "va": 90112,
+    "table_entry": "0x803388e0"
+   },
+   {
+    "name": "QDSS_QDSS_CTI7_CTI7_CSCTI",
+    "offset": 94208,
+    "size": 4096,
+    "va": 94208,
+    "table_entry": "0x803388ec"
+   },
+   {
+    "name": "QDSS_QDSS_CTI8_CTI8_CSCTI",
+    "offset": 98304,
+    "size": 4096,
+    "va": 98304,
+    "table_entry": "0x803388f8"
+   },
+   {
+    "name": "QDSS_QDSS_CTI9_CTI9_CSCTI",
+    "offset": 102400,
+    "size": 4096,
+    "va": 102400,
+    "table_entry": "0x80338904"
+   },
+   {
+    "name": "QDSS_QDSS_CTI10_CTI10_CSCTI",
+    "offset": 106496,
+    "size": 4096,
+    "va": 106496,
+    "table_entry": "0x80338910"
+   },
+   {
+    "name": "QDSS_QDSS_CTI11_CTI11_CSCTI",
+    "offset": 110592,
+    "size": 4096,
+    "va": 110592,
+    "table_entry": "0x8033891c"
+   },
+   {
+    "name": "QDSS_QDSS_CTI12_CTI12_CSCTI",
+    "offset": 114688,
+    "size": 4096,
+    "va": 114688,
+    "table_entry": "0x80338928"
+   },
+   {
+    "name": "QDSS_QDSS_CTI13_CTI13_CSCTI",
+    "offset": 118784,
+    "size": 4096,
+    "va": 118784,
+    "table_entry": "0x80338934"
+   },
+   {
+    "name": "QDSS_QDSS_CTI14_CTI14_CSCTI",
+    "offset": 122880,
+    "size": 4096,
+    "va": 122880,
+    "table_entry": "0x80338940"
+   },
+   {
+    "name": "QDSS_QDSS_CTI15_CTI15_CSCTI",
+    "offset": 126976,
+    "size": 4096,
+    "va": 126976,
+    "table_entry": "0x8033894c"
+   },
+   {
+    "name": "QDSS_QDSS_CSTPIU_CSTPIU_CSTPIU",
+    "offset": 262144,
+    "size": 4096,
+    "va": 262144,
+    "table_entry": "0x80338958"
+   },
+   {
+    "name": "QDSS_QDSS_IN_FUN0_IN_FUN0_CXATBFUNNEL_128W8SP",
+    "offset": 266240,
+    "size": 4096,
+    "va": 266240,
+    "table_entry": "0x80338964"
+   },
+   {
+    "name": "QDSS_QDSS_REPL64_REPL64_CXATBREPLICATOR_64WP",
+    "offset": 286720,
+    "size": 4096,
+    "va": 286720,
+    "table_entry": "0x80338970"
+   },
+   {
+    "name": "QDSS_QDSS_ETR_ETR_CXTMC_R64W32D",
+    "offset": 294912,
+    "size": 4096,
+    "va": 294912,
+    "table_entry": "0x8033897c"
+   },
+   {
+    "name": "QDSS_QDSS_IN_FUN1_IN_FUN1_CXATBFUNNEL_128W8SP",
+    "offset": 270336,
+    "size": 4096,
+    "va": 270336,
+    "table_entry": "0x80338988"
+   },
+   {
+    "name": "QDSS_QDSS_MERG_FUN_MERG_FUN_CXATBFUNNEL_128W2SP",
+    "offset": 282624,
+    "size": 4096,
+    "va": 282624,
+    "table_entry": "0x80338994"
+   },
+   {
+    "name": "QDSS_QDSS_ETFETB_ETFETB_CXTMC_F128W4K",
+    "offset": 290816,
+    "size": 4096,
+    "va": 290816,
+    "table_entry": "0x803389a0"
+   },
+   {
+    "name": "QDSS_QDSS_VMIDETR_VMIDETR_VMIDMT_IDX_2_SSD1",
+    "offset": 299008,
+    "size": 4096,
+    "va": 299008,
+    "table_entry": "0x803389ac"
+   },
+   {
+    "name": "QDSS_QDSS_NDPBAM_NDPBAM_BAM_NDP_TOP_AUTO_SCALE_V2_0",
+    "offset": 393216,
+    "size": 102400,
+    "va": 393216,
+    "table_entry": "0x803389b8"
+   },
+   {
+    "name": "QDSS_QDSS_NDPBAM_BAM",
+    "offset": 409600,
+    "size": 86016,
+    "va": 409600,
+    "table_entry": "0x803389c4"
+   },
+   {
+    "name": "QDSS_QDSS_QDSS_AHB",
+    "offset": 524288,
+    "size": 36864,
+    "va": 524288,
+    "table_entry": "0x803389d0"
+   },
+   {
+    "name": "QDSS_QDSS_VMIDDAP_VMIDDAP_VMIDMT_IDX_2_SSD1",
+    "offset": 557056,
+    "size": 4096,
+    "va": 557056,
+    "table_entry": "0x803389dc"
+   },
+   {
+    "name": "QDSS_QDSS_SPDM_SPDM_SPDM_WRAPPER_TOP",
+    "offset": 524288,
+    "size": 32768,
+    "va": 524288,
+    "table_entry": "0x803389e8"
+   },
+   {
+    "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_CREG",
+    "offset": 524288,
+    "size": 288,
+    "va": 524288,
+    "table_entry": "0x803389f4"
+   },
+   {
+    "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_OLEM",
+    "offset": 528384,
+    "size": 348,
+    "va": 528384,
+    "table_entry": "0x80338a00"
+   },
+   {
+    "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_RTEM",
+    "offset": 532480,
+    "size": 792,
+    "va": 532480,
+    "table_entry": "0x80338a0c"
+   },
+   {
+    "name": "QDSS_QDSS_SPDM_SPDM_SPDM_SPDM_SREG",
+    "offset": 540672,
+    "size": 288,
+    "va": 540672,
+    "table_entry": "0x80338a18"
+   },
+   {
+    "name": "QDSS_QDSS_SPDM_SPDM_SPDM_APU0132_1",
+    "offset": 548864,
+    "size": 640,
+    "va": 548864,
+    "table_entry": "0x80338a24"
+   }
+  ]
+ }
+}

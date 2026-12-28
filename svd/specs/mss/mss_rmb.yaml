@@ -1,0 +1,17 @@
+peripheral: MSS_RMB
+core: mss
+base: 0xEC020000
+size: 0x00010000
+group: dsp
+description: >
+  MSS "RMB" block, 64 KB.  The name is all the firmware gives: it is in the HWIO
+  block table between the APU wrapper and the NDP BAM, and neither DSP image
+  addresses a single byte of it (no 0xEC02xxxx literal).  Candidate roles are an
+  RPM/modem message buffer or an always-on RAM, but nothing confirms either, so
+  no register or RAM semantics are claimed.  It used to be an instance of
+  crypto.yaml, which was wrong — it is not part of the crypto complex.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8 entry 1: MSS_RMB offset 0x020000 size 0x10000 → VA 0xEC020000"
+  - "apps.elf DAL BaseMap entry 38 sub-region list: MSS_RMB +0x20000 size 0x10000 (same extent in the A7 view, phys 0x04020000)"
+  - "negative result: no 0xEC02xxxx access in either tagged_output DSP export; function still unknown (reports/17 §9.10)"

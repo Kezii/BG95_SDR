@@ -1,0 +1,28 @@
+peripheral: TX_MEM
+core: mss
+base: 0xEC382000
+size: 0x00001000
+group: rf
+instances:
+  - name: TX_MEM
+    base: 0xEC382000
+    size: 0x1000
+    description: "TX sample memory (4 KB) — no register access observed"
+  - name: TXC_MEM
+    base: 0xEC388000
+    size: 0x1E00
+    description: "TX chain memory (0x1e00 bytes) — no register access observed"
+  - name: O_TX
+    base: 0xEC38A000
+    size: 0x200
+    description: "TX observation/trace block (0x200 bytes) — its own registers are not touched; the trace words live at O_TX_WMORE/ENC/MOD_TS_TRIF"
+description: >
+  TX sample/chain memories plus the O_TX observation page.  Listed so the block
+  map stays complete, but deliberately without registers: neither image performs
+  a literal access into them (no 0xEC382xxx / 0xEC388xxx / 0xEC38A0xx immediate
+  exists in qdsp6sw.elf or qdsp6sw_2.elf, and no pointer table holds those
+  addresses).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table: TX_MEM +0x382000 (0x1000), TXC_MEM +0x388000 (0x1e00), O_TX +0x38a000 (0x200)"
+  - "negative evidence: 'search_instructions' over qdsp6sw.elf finds no operand matching ec382/ec388/ec38a0; a byte search for the little-endian constants of those VAs in the ELF finds nothing"
