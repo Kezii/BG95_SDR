@@ -69,7 +69,7 @@ pkg: build
 	cd packaging/arch && makepkg -f
 
 test:
-	cargo test --offline -p bg95-embassy-usb -p bg95-hal -p bg95-rf
+	cargo test --offline -p bg95-embassy-time -p bg95-embassy-usb -p bg95-sdr-proto -p bg95-hal -p bg95-rf
 	python3 soapy_bg95_usb/tests/test_soapy_bg95_usb.py
 	python3 soapy_bg95_usb/tests/test_edl_autoloader.py
 

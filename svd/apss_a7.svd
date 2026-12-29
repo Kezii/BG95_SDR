@@ -2405,6 +2405,20 @@
           <size>32</size>
           <access>read-only</access>
         </register>
+        <register>
+          <name>QFPROM_RAW_IREF_SEL</name>
+          <description>QFPROM raw TXDAC IREF variant selector fuse word.</description>
+          <addressOffset>0x1DC</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>QFPROM_CORR_TXDAC_TRIM</name>
+          <description>QFPROM ECC-corrected TXDAC calibration trim word.</description>
+          <addressOffset>0x4254</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
       </registers>
     </peripheral>
     <peripheral>
@@ -7629,6 +7643,261 @@
           <size>32</size>
           <access>read-write</access>
         </register>
+        <register>
+          <name>GCC_PCNOC_USB_HS_CBCR</name>
+          <description>PCNOC USB HS AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x27034</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_pcnoc_usb_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_CMD_RCGR</name>
+          <description>QPIC root clock generator command register (bit 0 UPDATE, bit 31 ROOT_OFF).</description>
+          <addressOffset>0x3F004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>ROOT_OFF</name>
+              <description>1 while the root clock is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_CFG_RCGR</name>
+          <description>QPIC root clock generator configuration register (SRC_SEL and SRC_DIV).</description>
+          <addressOffset>0x3F008</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_QPIC_CBCR</name>
+          <description>QPIC core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F018</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_AHB_CBCR</name>
+          <description>QPIC AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F01C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_ahb_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_SYSTEM_CBCR</name>
+          <description>QPIC system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F020</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_system_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_IO_MACRO_CBCR</name>
+          <description>QPIC Serial SPI-NAND IO macro clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F024</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_io_macro_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_IO_MACRO_CMD_RCGR</name>
+          <description>QPIC IO macro root clock generator command register (bit 0 UPDATE).</description>
+          <addressOffset>0x3F028</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_IO_MACRO_CFG_RCGR</name>
+          <description>QPIC IO macro root clock generator configuration register.</description>
+          <addressOffset>0x3F02C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_USB_HS_SYSTEM_CBCR</name>
+          <description>USB HS system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x41004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_usb_hs_system_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_USB_HS_INACTIVITY_TIMERS_CBCR</name>
+          <description>USB HS inactivity timers clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x4100C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_usb_hs_inactivity_timers_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_USB_HS_SYSTEM_CMD_RCGR</name>
+          <description>USB HS system root clock generator command register (bit 0 UPDATE).</description>
+          <addressOffset>0x41010</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_USB_HS_SYSTEM_CFG_RCGR</name>
+          <description>USB HS system root clock generator configuration register.</description>
+          <addressOffset>0x41014</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_USB2A_PHY_SLEEP_CBCR</name>
+          <description>USB2A PHY sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x4102C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_usb2a_phy_sleep_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_APCS_GPLL_ENA_VOTE</name>
+          <description>APSS GPLL enable vote register (bit 0 = GPLL0, bit 1 = GPLL1, bit 2 = GPLL2).</description>
+          <addressOffset>0x45000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>GPLL0</name>
+              <description>Vote GPLL0 (800 MHz) on from APSS.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
       </registers>
     </peripheral>
     <peripheral>
@@ -8588,10 +8857,10 @@
         </register>
         <register>
           <name>QSCRATCH_058</name>
-          <description>Interrupt status read by the device interrupt handler and written back unchanged (a read/clear status register): bit 4 and bit 5 are the two events it distinguishes (it sets its own status bits 2 and 3 accordingly, and reads 0xF88F8 when both are set), and bit 24 makes it clear DCTL bits 8:5 and then set bit 8.</description>
+          <description>QSCRATCH_PWR_EVNT_IRQ_STAT (PA 0x01AF8858): read/write-1-to-clear power event interrupt status.</description>
           <addressOffset>0xF8858</addressOffset>
           <size>32</size>
-          <access>read-only</access>
+          <access>read-write</access>
         </register>
         <register>
           <name>QSCRATCH_05C</name>
@@ -13468,6 +13737,208 @@
           <dimIndex>0-7</dimIndex>
           <description>Start of QPIC MPU region descriptor n (0x80-byte record, first word only modelled). Field layout not recovered.</description>
           <addressOffset>0x31200</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_CMD</name>
+          <description>QPIC EBI2ND flash command opcode register.</description>
+          <addressOffset>0x30000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ADDR0</name>
+          <description>QPIC EBI2ND address word 0 (column + low row address).</description>
+          <addressOffset>0x30004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ADDR1</name>
+          <description>QPIC EBI2ND address word 1 (high row address).</description>
+          <addressOffset>0x30008</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_CHIP_SELECT</name>
+          <description>Chip select / DM enable control register.</description>
+          <addressOffset>0x3000C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NANDC_EXEC_CMD</name>
+          <description>Execute command trigger (write 1 to launch NAND_FLASH_CMD).</description>
+          <addressOffset>0x30010</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_STATUS</name>
+          <description>NAND flash controller status (bit 0..3 OP_STATUS, bit 4 OP_ERR, bit 7 MPU_ERR, bit 8 PROG_ERASE_OP_RESULT).</description>
+          <addressOffset>0x30014</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NANDC_BUFFER_STATUS</name>
+          <description>Codeword ECC/buffer status (uncorrectable / corrected bit counts).</description>
+          <addressOffset>0x30018</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>NAND_DEV0_CFG0</name>
+          <description>Device 0 geometry config 0 (CW_PER_PAGE, UD_SIZE_BYTES, SPARE_SIZE_BYTES, NUM_ADDR_CYCLES).</description>
+          <addressOffset>0x30020</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_DEV0_CFG1</name>
+          <description>Device 0 timing/ECC config 1 (ECC_DISABLE, BAD_BLOCK_BYTE_NUM, SPI_NAND_MODE, BCH_ECC).</description>
+          <addressOffset>0x30024</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_DEV0_ECC_CFG</name>
+          <description>Device 0 BCH ECC configuration (ECC_DISABLE, ECC_SW_RESET, ECC_MODE, ECC_NUM_DATA_BYTES, ECC_PARITY_SIZE_BYTES).</description>
+          <addressOffset>0x30028</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_READ_ID</name>
+          <description>JEDEC ID word returned by FETCH_ID command.</description>
+          <addressOffset>0x30040</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_READ_STATUS</name>
+          <description>NAND status word returned by READ_STATUS / GET_FEATURE.</description>
+          <addressOffset>0x30044</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ERASED_CW_DETECT_CFG</name>
+          <description>Erased codeword detector configuration.</description>
+          <addressOffset>0x300E8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ERASED_CW_DETECT_STATUS</name>
+          <description>Erased codeword detector status.</description>
+          <addressOffset>0x300EC</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>EBI2_ECC_BUF_CFG</name>
+          <description>ECC data buffer size in bytes (515 = 516 - 1 for 4-bit BCH codeword).</description>
+          <addressOffset>0x300F0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_BUFFER%s</name>
+          <dim>132</dim>
+          <dimIncrement>0x4</dimIncrement>
+          <dimIndex>0-131</dimIndex>
+          <description>Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words).</description>
+          <addressOffset>0x30100</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QPIC_NAND_CTRL</name>
+          <description>QPIC NAND global control (BAM_MODE_EN = 0 for PIO mode).</description>
+          <addressOffset>0x30F00</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_FEATURES</name>
+          <description>SPI-NAND GET_FEATURE / SET_FEATURE argument and result register.</description>
+          <addressOffset>0x30F64</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_TIMING%s</name>
+          <dim>7</dim>
+          <dimIncrement>0x4</dimIncrement>
+          <dimIndex>0-6</dimIndex>
+          <description>Serial SPI-NAND 7-word timing table registers.</description>
+          <addressOffset>0x37070</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG0</name>
+          <description>Serial SPI-NAND protocol config 0.</description>
+          <addressOffset>0x370A0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG1</name>
+          <description>Serial SPI-NAND protocol config 1.</description>
+          <addressOffset>0x370A4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG2</name>
+          <description>Serial SPI-NAND protocol config 2.</description>
+          <addressOffset>0x370A8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QPIC_IO_MACRO_CFG</name>
+          <description>QPIC IO macro mode configuration (0x0D = SPI-NAND mode).</description>
+          <addressOffset>0x370AC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG4</name>
+          <description>Serial SPI-NAND protocol config 4.</description>
+          <addressOffset>0x370B0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CTRL</name>
+          <description>Serial SPI-NAND control register.</description>
+          <addressOffset>0x370C0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_QUAD_CFG</name>
+          <description>Serial SPI-NAND quad-I/O opcode configuration.</description>
+          <addressOffset>0x370C4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG5</name>
+          <description>Serial SPI-NAND protocol config 5.</description>
+          <addressOffset>0x370C8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG3</name>
+          <description>Serial SPI-NAND protocol config 3.</description>
+          <addressOffset>0x370D0</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>

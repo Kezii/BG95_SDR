@@ -1,43 +1,24 @@
-//! Minimal, bounded, Non-Secure GLINK-RPM client over `RPM_MSG_RAM` (`0x0006_0000`).
+//! Minimal, bounded, Non-Secure GLINK-RPM client over `RPM_MSG_RAM` (`0x0006_0000`),
+//! built on [`bg95_pac::a7`].
 //!
 //! Talks directly to stock `rpm.mbn` (Cortex-M3) via the hardware-verified
 //! MDM9205 GLINK RPM transport (`apps.elf` `xport_rpm.c` / `rpmclient.c`,
-//! `rpm.elf`, and live `ramdump_20261126/MSGRAM.BIN`):
-//!
-//! - TOC at `0x0006_2F00`: magic `"0trg"` (`0x6772_7430`), `count`, then
-//!   `count` × 12-byte `{ name: [u8; 4], offset: u32, size: u32 }` entries.
-//! - APPS -> RPM TX ring `"r2pa"` (`off = 0x0210`, `size = 0x0600`):
-//!   `+0x00` = `rd` (owned by RPM), `+0x04` = `wr` (owned by APPS), `+0x08..` = data.
-//! - RPM -> APPS RX ring `"pa2r"` (`off = 0x0818`, `size = 0x0600`):
-//!   `+0x00` = `rd` (owned by APPS), `+0x04` = `wr` (owned by RPM), `+0x08..` = data.
-//! - APPS -> RPM doorbell: `APCS_IPC` (`0x0B01_1008`) = `1 << 0` (NS-writable).
-//!
-//! Used by `apps.mbn` to vote:
-//! 1. Stock USB HS1 regulators & clocks (`/pmic/client/usb_hs1` = `LDO2` 1.2 V +
-//!    `LDO5` 1.8 V; `/xo/cxo` = `clk0`; `/clk/pcnoc` = `clk1`; `/clk/bimc` = `clk2`).
-//! 2. SDR105 RX-only RF rails (`SMPS2` 1.9 V, `LDO3` 1.2375 V, `LDO6` 1.8 V,
-//!    `CLK4` `RF_CLK1` 19.2 MHz) through stock `rpm.mbn`, resolving direct SPMI
-//!    EE ownership denial without touching protected core rails (`SMPS1`/`LDO1`/`LDO4`).
+//! `rpm.elf`, and live `MSGRAM.BIN`).
 
 use core::ptr;
 
 use aarch32_cpu::asm::{dmb, dsb};
-use bg95_embassy_time::qtmr::APCS_QTMR_F0_PA;
+use bg95_pac::a7::{ApcsGcc, QtmrF0};
+use bg95_pac::silicon::a7::RPM_MSG_RAM_BASE;
 
-/// `RPM_SS_MSG_RAM` physical base (identity-mapped Device memory in `mmu.rs`).
-const RPM_MSG_RAM_BASE: usize = 0x0006_0000;
+use super::gcc;
+
 const RPM_MSG_RAM_SIZE: usize = 0x0000_3000;
 const RPM_TOC_OFF: usize = 0x0000_2F00;
 const RPM_TOC_MAGIC: u32 = u32::from_le_bytes(*b"0trg");
 
 /// `APCS_IPC` (`0x0B01_1008`): bit 0 rings the APPS -> RPM GLINK doorbell.
-const APCS_IPC_REG: usize = 0x0B01_1008;
 const APCS_IPC_RPM_GLINK_BIT: u32 = 1 << 0;
-
-/// GCC `MSG_RAM` branch vote (`svd/specs/a7/gcc.yaml`, `apps.bin` has 5 hits for `0x45004`).
-/// NOTE: NEVER touch `GCC_MSG_RAM_AHB_CBCR` (`0x0182_B004`) directly — 0 hits in `apps.bin`!
-const GCC_APCS_CLOCK_BRANCH_ENA_VOTE: usize = 0x0184_5004;
-const GCC_VOTE_MSG_RAM_AHB: u32 = 1 << 6;
 
 // GLINK-RPM wire commands (`xport_rpm.c` + `MSGRAM.BIN`).
 const CMD_VERSION: u16 = 0;
@@ -70,7 +51,8 @@ unsafe fn write32(addr: usize, val: u32) {
 
 #[inline]
 fn qtmr_now() -> u32 {
-    unsafe { ptr::read_volatile(APCS_QTMR_F0_PA as *const u32) }
+    // SAFETY: APCS QTimer F0 (`0x0B02_1000`) CNTPCT_LO is NS-readable Device memory.
+    unsafe { (*QtmrF0::PTR).cntpct_lo().read().bits() }
 }
 
 #[derive(Clone, Copy)]
@@ -141,8 +123,6 @@ impl RingDesc {
     }
 
     fn write_bytes(&self, pos: usize, src: &[u8]) {
-        // Strictly 32-bit word-aligned writes (all GLINK frames & ring cursors
-        // are 8-byte aligned multiples of 4).
         let base = RPM_MSG_RAM_BASE + self.off + 8;
         let mut i = 0usize;
         while i + 4 <= src.len() {
@@ -166,18 +146,13 @@ pub struct RpmLink {
 }
 
 impl RpmLink {
-    /// Ensure `GCC_MSG_RAM_AHB_CBCR` is running, locate `"r2pa"`/`"pa2r"` in the
+    /// Vote `MSG_RAM` AHB clock on in APCS bank, locate `"r2pa"`/`"pa2r"` in the
     /// `"0trg"` TOC, and complete the GLINK-RPM `VERSION` + `OPEN("rpm_requests")`
     /// handshake with stock `rpm.mbn` (bounded timeout, never hangs).
     pub fn connect() -> Option<Self> {
-        // Vote MSG_RAM AHB clock on in APCS bank (never read XPU-protected 0x0182_B004).
-        unsafe {
-            let v = read32(GCC_APCS_CLOCK_BRANCH_ENA_VOTE) | GCC_VOTE_MSG_RAM_AHB;
-            write32(GCC_APCS_CLOCK_BRANCH_ENA_VOTE, v);
-        }
+        let _ = gcc::vote_enable(gcc::MSG_RAM_AHB_CLK_ENA);
         dsb();
 
-        // Verify `"0trg"` TOC magic at 0x0006_2F00.
         let magic = unsafe { read32(RPM_MSG_RAM_BASE + RPM_TOC_OFF) };
         if magic != RPM_TOC_MAGIC {
             return None;
@@ -213,8 +188,6 @@ impl RpmLink {
             last_acked_id: 0,
         };
 
-        // Match `apps.elf` `xport_rpm_init` (`fn_0x814dad7a.c` lines 94-95):
-        // initialize APPS-owned ring cursors cleanly on fresh cold boot.
         if link.tx.rd() == 0 {
             link.tx.set_wr(0);
         }
@@ -222,29 +195,28 @@ impl RpmLink {
             link.rx.set_rd(0);
         }
 
-        // Drain any early RPM hello frames already sitting in `pa2r`.
         link.drain_rx();
 
-        // 1. GLINK VERSION(1) handshake.
         link.send_ctrl(CMD_VERSION, GLINK_VER, 0);
         if !link.wait_until(50, |l| l.ver_acked) {
             return None;
         }
 
-        // 2. Open `"rpm_requests"` channel (`lcid = 1`, `len = 13`).
         link.send_open(LOCAL_LCID, CHANNEL_NAME);
-        if !link.wait_until(50, |l| l.open_acked && l.remote_opened) {
-            // Some RPM revisions may already have the channel open; accept open_acked.
-            if !link.open_acked {
-                return None;
-            }
+        if !link.wait_until(50, |l| l.open_acked && l.remote_opened) && !link.open_acked {
+            return None;
         }
         Some(link)
     }
 
     fn ring_doorbell(&self) {
         dsb();
-        unsafe { write32(APCS_IPC_REG, APCS_IPC_RPM_GLINK_BIT) };
+        // SAFETY: APCS_GCC.IPC_INTERRUPT (`0x0B01_1008`) is NS-writable Device memory.
+        unsafe {
+            (*ApcsGcc::PTR)
+                .ipc_interrupt()
+                .write(|w| w.bits(APCS_IPC_RPM_GLINK_BIT));
+        }
         dsb();
     }
 
@@ -255,7 +227,6 @@ impl RpmLink {
         }
         let mut aligned = [0u8; 128];
         aligned[..frame.len()].copy_from_slice(frame);
-        // Wait briefly for TX ring space (bounded 20 ms).
         let start = qtmr_now();
         while self.tx.free() < padded {
             self.drain_rx();
@@ -391,12 +362,10 @@ impl RpmLink {
         self.next_msg_id = self.next_msg_id.wrapping_add(1).max(1);
 
         let mut buf = [0u8; 128];
-        // GLINK TX_DATA header (16 bytes)
         buf[0..2].copy_from_slice(&CMD_TX_DATA.to_le_bytes());
         buf[2..4].copy_from_slice(&LOCAL_LCID.to_le_bytes());
         buf[8..12].copy_from_slice(&(body_len as u32).to_le_bytes());
 
-        // RPM Request header (16 bytes, verified against MSGRAM.BIN 0x0270..0x03B0)
         let hdr0 = ((RPM_SVC_REQUEST as u32) << 24)
             | ((RPM_SET_ACTIVE as u32) << 16)
             | ((12 + kvp_bytes) as u32);
@@ -421,17 +390,13 @@ impl RpmLink {
         self.wait_until(30, |l| l.last_acked_id == msg_id)
     }
 
-    /// Vote stock `apps.elf` USB HS1 supplies and clocks:
-    /// - `/pmic/client/usb_hs1` = 1: `LDO2` (1.2 V) + `LDO5` (1.8 V) (`apps.elf @0x8164a9bc..0x8164ac6c`)
-    /// - `/xo/cxo` = 2: `clk0` #0 `Enab = 1` (`apps.elf ClockAppsXO.c`)
-    /// - `/clk/pcnoc` = 100 MHz (`clk1` #0 `KHz = 100_000`) & `/clk/bimc` = 240 MHz (`clk2` #0 `KHz = 240_000`)
+    /// Vote stock `apps.elf` USB HS1 supplies (`LDO2` 1.2 V + `LDO5` 1.8 V) and
+    /// clocks (`CXO`, `PCNOC` 100 MHz, `BIMC` 240 MHz).
     pub fn vote_usb_hs1_and_clocks(&mut self) -> u32 {
         let mut acks = 0u32;
-        // LDO2 (1.2 V USB HS1 PHY core): exact MSGRAM.BIN KVP order (uv + swen)
         if self.send_kvp_request(*b"ldoa", 2, &[(*b"uv\0\0", 1_200_000), (*b"swen", 1)]) {
             acks += 1;
         }
-        // LDO5 (1.8 V USB HS1 PHY I/O & RF VIO): exact MSGRAM.BIN KVP order + NPM (`lsmd=1`)
         if self.send_kvp_request(
             *b"ldoa",
             5,
@@ -439,33 +404,22 @@ impl RpmLink {
         ) {
             acks += 1;
         }
-        // CXO 19.2 MHz XO clock buffer (/xo/cxo)
         if self.send_kvp_request(*b"clk0", 0, &[(*b"Enab", 1)]) {
             acks += 1;
         }
-        // PCNOC 100 MHz (/clk/pcnoc)
         if self.send_kvp_request(*b"clk1", 0, &[(*b"KHz\0", 100_000)]) {
             acks += 1;
         }
-        // BIMC 240 MHz (/clk/bimc)
         if self.send_kvp_request(*b"clk2", 0, &[(*b"KHz\0", 240_000)]) {
             acks += 1;
         }
         acks
     }
 
-    /// Vote SDR105 RX-only RF supplies & reference clock through stock `rpm.mbn`
-    /// (`qdsp6sw.elf` PAM table + `bg95-rf/src/pmic_rf_rails.rs`):
-    /// - `SMPS2` (`smpa` #2): 1.900 V P-LDO parent
-    /// - `LDO3` (`ldoa` #3): 1.2375 V SDR105 `VREG_RF_1P3`
-    /// - `LDO6` (`ldoa` #6): 1.800 V SDR105 `VREG_RF_1P8`
-    /// - `CLK4` (`clka` #4): 19.2 MHz `RF_CLK1` to SDR105
-    ///
-    /// Strictly RX-safe: never touches protected core rails (`SMPS1`/`LDO1`/`LDO4`)
-    /// or any TX PA control.
+    /// Vote SDR105 RX-only RF supplies (`SMPS2`, `LDO3`, `LDO6`) & `CLK4`
+    /// (`RF_CLK1` 19.2 MHz) through stock `rpm.mbn`.
     pub fn vote_sdr105_rf_rails(&mut self) -> u32 {
         let mut acks = 0u32;
-        // SMPS2 active RF mode (`rf1_tech_init` mode 2): 2.400 V + PWM (`ssmd=2`)
         if self.send_kvp_request(
             *b"smpa",
             2,
@@ -473,7 +427,6 @@ impl RpmLink {
         ) {
             acks += 1;
         }
-        // LDO3 (`VREG_RF_1P3`, `rf1_tech_lte` mode 2): 1.2375 V + NPM (`lsmd=1`)
         if self.send_kvp_request(
             *b"ldoa",
             3,
@@ -481,7 +434,6 @@ impl RpmLink {
         ) {
             acks += 1;
         }
-        // LDO6 (`VREG_RF_1P8`, `rf1_tech_lte` mode 2): 1.800 V + NPM (`lsmd=1`)
         if self.send_kvp_request(
             *b"ldoa",
             6,
@@ -489,7 +441,6 @@ impl RpmLink {
         ) {
             acks += 1;
         }
-        // CLK4 (`PM_CLK_RF_1` 19.2 MHz XO to SDR105)
         if self.send_kvp_request(*b"clka", 4, &[(*b"swen", 1)]) {
             acks += 1;
         }

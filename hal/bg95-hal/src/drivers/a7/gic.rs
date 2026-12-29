@@ -28,7 +28,10 @@
 //! PPI 30 (the generic timer) is architectural, so the timer path is the solid
 //! one; SPI wiring is a bring-up question.
 
-use super::super::bits::{bit_mask, gic_it_lines, word_index};
+use crate::bits::{bit_mask, gic_it_lines, word_index};
+
+/// Default A7 physical base of GIC-400 (`APCS_QGIC2`, from `bg95-pac`).
+pub const DEFAULT_BASE: usize = bg95_pac::a7::Qgic2::ADDR;
 
 /// `GICD_CTLR` — distributor control. `svd/specs/a7/qgic.yaml` GICD_CTLR 0x0000.
 const GICD_CTLR: usize = 0x0000;

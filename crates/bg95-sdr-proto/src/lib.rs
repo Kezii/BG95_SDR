@@ -1,3 +1,4 @@
+#![cfg_attr(not(test), no_std)]
 //! Frozen BG95SDR USB Wire Protocol (`BSDR` v1) & SMEM A7<->DSP IPC.
 //!
 //! `no_std`, zero-allocation exact implementation of `SDR_USB_PROTOCOL.md`:

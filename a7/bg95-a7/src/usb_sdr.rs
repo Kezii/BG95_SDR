@@ -29,15 +29,15 @@ use bg95_embassy_usb::dwc3::{
 use bg95_embassy_usb::regs::{gevntsiz, GEVNTSIZ_INTMASK, GEVNTSIZ_SIZE_MASK};
 use bg95_embassy_usb::regs::DWC3_BASE;
 #[cfg(feature = "edl")]
-use bg95_hal::sdr_proto::smem_ipc::{
+use bg95_sdr_proto::smem_ipc::{
     SdrSmemCtrl, OCIMEM_IPC_BASE, OCIMEM_IQRN_OFF, OCIMEM_SDR_CTRL_PA, SDR_CTRL_MAGIC,
     SDR_CTRL_VERSION,
 };
 #[cfg(not(feature = "edl"))]
-use bg95_hal::sdr_proto::smem_ipc::{
+use bg95_sdr_proto::smem_ipc::{
     SdrSmemCtrl, SDR_CTRL_MAGIC, SDR_CTRL_VERSION, SMEM_SDR_CTRL_A7_VA,
 };
-use bg95_hal::sdr_proto::{
+use bg95_sdr_proto::{
     encode_usb_string_desc, nearest_bandwidth, nearest_sample_rate, validate_freq_hz,
     Bg95IqFrameHdr, DeviceInfo, DspBootReq, RffeLastResp, RffeRwReq, SetGainReq, StreamCtrlReq,
     StreamMode, StreamStats, VendorReq, CAP_CS16, CAP_DSP_SMEM, CAP_LOOPBACK, CAP_RX,
@@ -440,7 +440,13 @@ pub fn init_and_spawn(spawner: &Spawner) {
     // SBL1 gates USB HS clocks before jumping to `apps.mbn`; bring up GPLL0,
     // GCC USB HS clocks/resets, and QUSB2PHY BEFORE touching any DWC3 register.
     #[cfg(all(not(feature = "sim"), not(feature = "edl")))]
-    crate::usb_clocks::init_usb_hs_clocks_and_phy();
+    {
+        let (usb_acks, rf_acks) = bg95_hal::a7::usb_clocks::init_usb_hs_clocks_and_phy();
+        println!(
+            "  rpm        GLINK-RPM votes: usb_clk={}/5  rf_rails={}/4",
+            usb_acks, rf_acks
+        );
+    }
 
     let ctrl = Dwc3Controller::new(DWC3_BASE);
     let snps_id = ctrl.snps_id();

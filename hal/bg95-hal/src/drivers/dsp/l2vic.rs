@@ -42,6 +42,9 @@
 
 use crate::bits::{bit_mask, word_index};
 
+/// Default DSP virtual base of `QDSP6SS_L2VIC` (from `bg95-pac`).
+pub const DEFAULT_VA_BASE: usize = bg95_pac::dsp::Qdsp6ssL2vic::ADDR;
+
 /// `L2VIC_180`, role unknown (`svd/specs/mss/l2vic.yaml` L2VIC_180 offset
 /// 0x180, `confidence: medium`, "referenced during QuRT boot").
 const L2VIC_180: usize = 0x180;

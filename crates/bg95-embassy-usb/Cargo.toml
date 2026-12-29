@@ -12,4 +12,5 @@ default = []
 sim = []
 
 [dependencies]
+bg95-pac = { path = "../../pac/bg95-pac" }
 critical-section = "1.2"

@@ -58,27 +58,27 @@ pub const fn at(va: usize, pa: usize) -> usize {
 
 /// Global Clock Controller (`GCC` / `CLK_CTL`: `PA 0x0180_0000`, QuRT VA `0xE180_0000`).
 #[allow(dead_code)]
-pub const GCC_BASE: usize = at(0xE180_0000, 0x0180_0000);
+pub const GCC_BASE: usize = at(0xE180_0000, bg95_pac::a7::Gcc::ADDR);
 
 /// SPMI `PMIC_ARB v2` (`PA 0x0200_0000`, QuRT VA `0xE200_0000`; Hexagon uses `EE_MSS = 2`).
-pub const PMIC_ARB: usize = at(0xE200_0000, 0x0200_0000);
+pub const PMIC_ARB: usize = at(0xE200_0000, bg95_pac::a7::SpmiCfgTop::ADDR);
 
 /// `MSS_TOP` aperture (QDSP6SS, L2VIC, QTMR, UARTs, RXFE/TX/RF).
 pub const MSS_TOP_VA: usize = 0xEC00_0000;
 pub const MSS_TOP_PA: usize = 0x0400_0000;
 
 /// L2VIC — Hexagon interrupt aggregator (1024 sources / 8 outputs).
-pub const L2VIC: usize = at(0xEC11_0000, 0x0411_0000);
+pub const L2VIC: usize = at(bg95_pac::dsp::Qdsp6ssL2vic::ADDR, 0x0411_0000);
 
 /// QTMR frame 0 — free-running 56-bit 19.2 MHz counter at `+0x000`/`+0x004`.
-pub const QTMR_F0: usize = at(0xEC12_1000, 0x0412_1000);
+pub const QTMR_F0: usize = at(bg95_pac::dsp::MssQtmrF0::ADDR, 0x0412_1000);
 
 /// `MSS_PERPH` (`MCPM` power/ack `+0x000..+0x09C`, `MSS_MODEM_CLK` `+0x1020..+0x1254`).
 #[allow(dead_code)]
 pub const MSS_PERPH: usize = at(0xEC18_0000, 0x0418_0000);
 
 /// CXM `UART_DM` (coexistence/companion port), 19.2 MHz reference clock.
-pub const UART_CXM: usize = at(0xEC1A_0000, 0x041A_0000);
+pub const UART_CXM: usize = at(bg95_pac::dsp::MssUart1Dm::ADDR, 0x041A_0000);
 
 /// `MANTICORE_ADC` RX ADC interface (`PA 0x041A_1000`).
 #[allow(dead_code)]
@@ -125,9 +125,9 @@ const _: () = assert!(TX_RING_OFF + 0x100 + TX_RING_SIZE as usize <= 0x4C000);
 const _: () = assert!(
     SDR_CTRL_BASE
         == if MMU_ON {
-            bg95_hal::sdr_proto::smem_ipc::SMEM_SDR_CTRL_DSP_VA
+            bg95_sdr_proto::smem_ipc::SMEM_SDR_CTRL_DSP_VA
         } else {
-            bg95_hal::sdr_proto::smem_ipc::SMEM_SDR_CTRL_PA
+            bg95_sdr_proto::smem_ipc::SMEM_SDR_CTRL_PA
         }
 );
 const _: () = assert!(

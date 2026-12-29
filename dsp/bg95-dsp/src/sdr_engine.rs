@@ -36,8 +36,8 @@
 use core::ptr::{read_volatile, write_volatile};
 
 use bg95_hal::sdr105::{rxfe_config_for_rate_bw, split_rx_gain_mdb};
-use bg95_hal::sdr_proto::smem_ipc::{SdrSmemCtrl, SDR_CTRL_MAGIC, SDR_CTRL_VERSION};
-use bg95_hal::sdr_proto::{
+use bg95_sdr_proto::smem_ipc::{SdrSmemCtrl, SDR_CTRL_MAGIC, SDR_CTRL_VERSION};
+use bg95_sdr_proto::{
     Antenna, StreamMode, MAX_CS16_PAIRS_PER_USB_PKT, MAX_FREQ_HZ, MIN_FREQ_HZ,
     STREAM_FLAG_LOOPBACK, STREAM_FLAG_TEST_TONE,
 };
@@ -4063,7 +4063,7 @@ mod tests {
 
     #[test]
     fn all_supported_rates_and_bandwidths_program_cleanly() {
-        use bg95_hal::sdr_proto::{SUPPORTED_BANDWIDTHS, SUPPORTED_RATES};
+        use bg95_sdr_proto::{SUPPORTED_BANDWIDTHS, SUPPORTED_RATES};
         let mut ctrl = SdrSmemCtrl::default_init();
         let mut ring_mem = vec![0u8; 0x100 + 0x1_0000];
         let ring = Ring::new(ring_mem.as_mut_ptr() as usize, board::RING_OFF);

@@ -31,11 +31,7 @@
 
 mod console;
 mod dsp_boot;
-#[cfg(all(not(feature = "sim"), not(feature = "edl")))]
-mod glink_rpm;
 mod mmu;
-#[cfg(feature = "flasher")]
-mod qpic_nand;
 #[cfg(all(feature = "edl", not(feature = "flasher")))]
 mod rf_silicon;
 #[cfg(not(feature = "flasher"))]
@@ -44,10 +40,7 @@ mod sdr_core;
 mod smem_mbox;
 #[cfg(not(feature = "flasher"))]
 mod smem_ring;
-mod soc;
 mod start;
-#[cfg(all(not(feature = "sim"), not(feature = "edl")))]
-mod usb_clocks;
 #[cfg(feature = "flasher")]
 mod usb_flasher;
 #[cfg(not(feature = "flasher"))]
@@ -67,12 +60,11 @@ use embassy_executor::Executor;
 #[cfg(not(feature = "edl"))]
 use embassy_time::{Duration, Timer};
 
-use crate::soc::tlmm;
+use bg95_hal::a7::tlmm;
 
-/// GIC-400 (QGIC2) A7 base: distributor `+0x0000`, CPU interface `+0x2000`
-/// (`svd/specs/a7/qgic.yaml`).
+/// GIC-400 (QGIC2) A7 base from `bg95-pac` via `bg95-hal`.
 #[cfg(feature = "sim")]
-const GIC_BASE: usize = 0x0B00_0000;
+const GIC_BASE: usize = bg95_hal::a7::gic::DEFAULT_BASE;
 
 /// Build identity string.  A date-stamped id can be injected at build time:
 /// `BG95_BUILD_ID=... cargo build --release`.

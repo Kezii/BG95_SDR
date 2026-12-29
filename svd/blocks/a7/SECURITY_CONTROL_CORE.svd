@@ -907,6 +907,20 @@
           <size>32</size>
           <access>read-only</access>
         </register>
+        <register>
+          <name>QFPROM_RAW_IREF_SEL</name>
+          <description>QFPROM raw TXDAC IREF variant selector fuse word.</description>
+          <addressOffset>0x1DC</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>QFPROM_CORR_TXDAC_TRIM</name>
+          <description>QFPROM ECC-corrected TXDAC calibration trim word.</description>
+          <addressOffset>0x4254</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

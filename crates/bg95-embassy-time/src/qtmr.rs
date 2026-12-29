@@ -19,22 +19,22 @@ use embassy_time_queue_utils::Queue;
 
 use crate::tick;
 
-/// APCS QTimer access-control page physical base (A7).
-pub const APCS_QTMR_AC_PA: usize = 0x0B02_0000;
+/// APCS QTimer access-control page physical base (A7, from `bg95-pac`).
+pub const APCS_QTMR_AC_PA: usize = bg95_pac::a7::QtmrAc::ADDR;
 /// APCS QTimer Frame 0 physical base (A7, wired to GIC INTID 38 in silicon & QEMU).
-pub const APCS_QTMR_F0_PA: usize = 0x0B02_1000;
+pub const APCS_QTMR_F0_PA: usize = bg95_pac::a7::QtmrF0::ADDR;
 /// GIC interrupt ID for APCS QTimer Frame 0 (SPI 6 = INTID 38).
 pub const APCS_QTMR_F0_GIC_IRQ: u16 = 38;
 
 /// MSS QTimer Frame 0 physical base (DSP bare-metal, MMU off).
 pub const MSS_QTMR_F0_PA: usize = 0x0412_1000;
-/// MSS QTimer Frame 0 virtual base (DSP under QuRT).
-pub const MSS_QTMR_F0_VA: usize = 0xEC12_1000;
+/// MSS QTimer Frame 0 virtual base (DSP under QuRT, from `bg95-pac`).
+pub const MSS_QTMR_F0_VA: usize = bg95_pac::dsp::MssQtmrF0::ADDR;
 
-/// RPM QTimer Frame 0 counter base (RPM core view).
-pub const RPM_QTMR_F0_BASE: usize = 0x0008_3000;
+/// RPM QTimer Frame 0 counter base (RPM core view, from `bg95-pac`).
+pub const RPM_QTMR_F0_BASE: usize = bg95_pac::rpm::RpmQtmrF0::ADDR;
 /// RPM QTimer Frame 1 compare/IRQ base (RPM core view, NVIC IRQ 51).
-pub const RPM_QTMR_F1_BASE: usize = 0x0008_4000;
+pub const RPM_QTMR_F1_BASE: usize = bg95_pac::rpm::RpmQtmrF1::ADDR;
 
 /// `CNTACR0` register offset inside QTimer AC page (`0x3F` unlocks all F0 access).
 pub const QTMR_AC_CNTACR0: usize = 0x040;

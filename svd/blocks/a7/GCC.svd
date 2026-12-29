@@ -1391,6 +1391,261 @@
           <size>32</size>
           <access>read-write</access>
         </register>
+        <register>
+          <name>GCC_PCNOC_USB_HS_CBCR</name>
+          <description>PCNOC USB HS AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x27034</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_pcnoc_usb_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_CMD_RCGR</name>
+          <description>QPIC root clock generator command register (bit 0 UPDATE, bit 31 ROOT_OFF).</description>
+          <addressOffset>0x3F004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>ROOT_OFF</name>
+              <description>1 while the root clock is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_CFG_RCGR</name>
+          <description>QPIC root clock generator configuration register (SRC_SEL and SRC_DIV).</description>
+          <addressOffset>0x3F008</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_QPIC_CBCR</name>
+          <description>QPIC core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F018</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_AHB_CBCR</name>
+          <description>QPIC AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F01C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_ahb_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_SYSTEM_CBCR</name>
+          <description>QPIC system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F020</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_system_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_IO_MACRO_CBCR</name>
+          <description>QPIC Serial SPI-NAND IO macro clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3F024</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_qpic_io_macro_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_IO_MACRO_CMD_RCGR</name>
+          <description>QPIC IO macro root clock generator command register (bit 0 UPDATE).</description>
+          <addressOffset>0x3F028</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_QPIC_IO_MACRO_CFG_RCGR</name>
+          <description>QPIC IO macro root clock generator configuration register.</description>
+          <addressOffset>0x3F02C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_USB_HS_SYSTEM_CBCR</name>
+          <description>USB HS system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x41004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_usb_hs_system_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_USB_HS_INACTIVITY_TIMERS_CBCR</name>
+          <description>USB HS inactivity timers clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x4100C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_usb_hs_inactivity_timers_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_USB_HS_SYSTEM_CMD_RCGR</name>
+          <description>USB HS system root clock generator command register (bit 0 UPDATE).</description>
+          <addressOffset>0x41010</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_USB_HS_SYSTEM_CFG_RCGR</name>
+          <description>USB HS system root clock generator configuration register.</description>
+          <addressOffset>0x41014</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_USB2A_PHY_SLEEP_CBCR</name>
+          <description>USB2A PHY sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x4102C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_usb2a_phy_sleep_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_APCS_GPLL_ENA_VOTE</name>
+          <description>APSS GPLL enable vote register (bit 0 = GPLL0, bit 1 = GPLL1, bit 2 = GPLL2).</description>
+          <addressOffset>0x45000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>GPLL0</name>
+              <description>Vote GPLL0 (800 MHz) on from APSS.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

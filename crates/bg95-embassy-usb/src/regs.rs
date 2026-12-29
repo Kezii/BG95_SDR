@@ -2,10 +2,10 @@
 //!
 //! Verified against `svd/specs/a7/usb_dwc3.yaml` and `sim/a7/machine/mdm9205_dwc3.h`.
 
-/// USB20S / Synopsys DWC3 physical MMIO base on MDM9205 (2 MiB window).
-pub const DWC3_BASE: usize = 0x01A0_0000;
+/// USB20S / Synopsys DWC3 physical MMIO base on MDM9205 (2 MiB window, from `bg95-pac`).
+pub const DWC3_BASE: usize = bg95_pac::a7::UsbDwc3::ADDR;
 /// QSCRATCH physical MMIO base (`DWC3_BASE + 0xF8800`).
-pub const QSCRATCH_BASE: usize = 0x01AF_8800;
+pub const QSCRATCH_BASE: usize = DWC3_BASE + 0xF8800;
 
 /// GIC interrupt ID for `usb20s_ee1_irq` (SPI 43 = GIC INTID 75).
 pub const USB20S_EE1_IRQ: u16 = 75;

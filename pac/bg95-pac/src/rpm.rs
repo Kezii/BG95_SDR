@@ -911,6 +911,10 @@ pub mod interrupt {
         IRQ27 = 27,
         #[doc = "42 - Masked then unmasked around the RPM sleep sequence (NVIC->ICER1 then ISER1, bit 10 = 0x400) in FUN_0020c12c. Most plausible role is the RPM wake-up source; not proven. (confidence: high)"]
         IRQ42 = 42,
+        #[doc = "50 - RPM QTimer Frame 0 NVIC IRQ 50 (proven @ rpm.elf 0x17d6a ISER1 bit 18) (confidence: high)"]
+        RPM_QTMR0_IRQ = 50,
+        #[doc = "51 - RPM QTimer Frame 1 compare/alarm NVIC IRQ 51 (sim/rpm/machine/mdm9205_rpm.c) (confidence: high)"]
+        RPM_QTMR1_IRQ = 51,
         #[doc = "56 - Enabled at boot (vector slot 0x90320 holds 0x1a061) and re-armed by FUN_0021a084 via ISER1 bit 24. The only line above 32 the image's own table populates. (confidence: high)"]
         IRQ56 = 56,
     }
@@ -938,6 +942,8 @@ pub mod interrupt {
                 26 => Ok(Interrupt::IRQ26),
                 27 => Ok(Interrupt::IRQ27),
                 42 => Ok(Interrupt::IRQ42),
+                50 => Ok(Interrupt::RPM_QTMR0_IRQ),
+                51 => Ok(Interrupt::RPM_QTMR1_IRQ),
                 56 => Ok(Interrupt::IRQ56),
                 _ => Err(TryFromInterruptError(())),
             }
@@ -946,7 +952,7 @@ pub mod interrupt {
 }
 pub use self::interrupt::Interrupt;
 #[doc = "The RPM sub-region the A7 DAL table calls \"RPM_DEC\" (phys 0x280000, 8 KB; window-relative 0x80000). Its function is *not* named anywhere in the image — there is no \"DEC\" string in rpm.elf — but the firmware's accesses are unambiguous about its shape: four consecutive words at 0x30..0x3C that the cold-init routine clears with 0xFFFFFFFF, single-bit write-1-to-clear words at 0x14/0x18 and 0x0C, a 3-bit mode word at 0x04 that is 1 in run and 7 across the sleep entry, and a polled handshake at 0x40/0x44/0x4C/0x50. That makes it an interrupt/event aggregator with a sleep handshake for the RPM's own 128 sources. Register *names* are therefore address-derived on purpose: DO NOT read a semantics into `DEC_04C` beyond what the description states. Offsets below are relative to the physical base 0x280000; the firmware accesses the same words at window-relative 0x80000+off because the RPM's own window starts at VA 0."]
-pub type RpmDec = crate::rpm::Periph<rpm_dec::RegisterBlock, 0x0028_0000>;
+pub type RpmDec = crate::rpm::Periph<rpm_dec::RegisterBlock, 0x0008_0000>;
 impl core::fmt::Debug for RpmDec {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("RpmDec").finish()
@@ -960,7 +966,7 @@ pub mod rpm_dec {
         _reserved0: [u8; 0x04],
         dec_004: Dec004,
         dec_008: Dec008,
-        dec_00c: Dec00c,
+        rpm_ipc: RpmIpc,
         _reserved3: [u8; 0x04],
         dec_014: Dec014,
         dec_018: Dec018,
@@ -988,10 +994,10 @@ pub mod rpm_dec {
         pub const fn dec_008(&self) -> &Dec008 {
             &self.dec_008
         }
-        #[doc = "0x0c - Write-1-to-clear style status word: the firmware writes single isolated bits and never reads it — 0x04000040 (FUN_0020e9b0) and 0x0010 / 0x0100 / 0x1000 / 0x10000 selected per cause in FUN_0021be90. Bit assignments of the individual sources were not recovered."]
+        #[doc = "0x0c - RPM_IPC (0x0008000C, formerly DEC_00C): outgoing IPC doorbell / interrupt trigger register from RPM to APSS/MSS."]
         #[inline(always)]
-        pub const fn dec_00c(&self) -> &Dec00c {
-            &self.dec_00c
+        pub const fn rpm_ipc(&self) -> &RpmIpc {
+            &self.rpm_ipc
         }
         #[doc = "0x14 - Bit-per-source acknowledge/enable bank 0: written `1 << n` where n is the source index the interrupt handler just serviced (bit index is taken from a per-IRQ byte table at RAM 0x9147C). Bit assignments are not known — the table is indexed by exception number, so which source bit belongs to which peripheral is unresolved."]
         #[inline(always)]
@@ -1119,34 +1125,34 @@ pub mod rpm_dec {
         #[doc = "`reset()` method sets DEC_008 to value 0"]
         impl crate::rpm::Resettable for Dec008Spec {}
     }
-    #[doc = "DEC_00C (rw) register accessor: Write-1-to-clear style status word: the firmware writes single isolated bits and never reads it — 0x04000040 (FUN_0020e9b0) and 0x0010 / 0x0100 / 0x1000 / 0x10000 selected per cause in FUN_0021be90. Bit assignments of the individual sources were not recovered.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`dec_00c::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`dec_00c::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dec_00c`] module"]
-    #[doc(alias = "DEC_00C")]
-    pub type Dec00c = crate::rpm::Reg<dec_00c::Dec00cSpec>;
-    #[doc = "Write-1-to-clear style status word: the firmware writes single isolated bits and never reads it — 0x04000040 (FUN_0020e9b0) and 0x0010 / 0x0100 / 0x1000 / 0x10000 selected per cause in FUN_0021be90. Bit assignments of the individual sources were not recovered."]
-    pub mod dec_00c {
-        #[doc = "Register `DEC_00C` reader"]
-        pub type R = crate::rpm::R<Dec00cSpec>;
-        #[doc = "Register `DEC_00C` writer"]
-        pub type W = crate::rpm::W<Dec00cSpec>;
+    #[doc = "RPM_IPC (rw) register accessor: RPM_IPC (0x0008000C, formerly DEC_00C): outgoing IPC doorbell / interrupt trigger register from RPM to APSS/MSS.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`rpm_ipc::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`rpm_ipc::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@rpm_ipc`] module"]
+    #[doc(alias = "RPM_IPC")]
+    pub type RpmIpc = crate::rpm::Reg<rpm_ipc::RpmIpcSpec>;
+    #[doc = "RPM_IPC (0x0008000C, formerly DEC_00C): outgoing IPC doorbell / interrupt trigger register from RPM to APSS/MSS."]
+    pub mod rpm_ipc {
+        #[doc = "Register `RPM_IPC` reader"]
+        pub type R = crate::rpm::R<RpmIpcSpec>;
+        #[doc = "Register `RPM_IPC` writer"]
+        pub type W = crate::rpm::W<RpmIpcSpec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
                 write!(f, "{}", self.bits())
             }
         }
         impl W {}
-        #[doc = "Write-1-to-clear style status word: the firmware writes single isolated bits and never reads it — 0x04000040 (FUN_0020e9b0) and 0x0010 / 0x0100 / 0x1000 / 0x10000 selected per cause in FUN_0021be90. Bit assignments of the individual sources were not recovered.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`dec_00c::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`dec_00c::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
-        pub struct Dec00cSpec;
-        impl crate::rpm::RegisterSpec for Dec00cSpec {
+        #[doc = "RPM_IPC (0x0008000C, formerly DEC_00C): outgoing IPC doorbell / interrupt trigger register from RPM to APSS/MSS.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`rpm_ipc::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`rpm_ipc::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct RpmIpcSpec;
+        impl crate::rpm::RegisterSpec for RpmIpcSpec {
             type Ux = u32;
         }
-        #[doc = "`read()` method returns [`dec_00c::R`](R) reader structure"]
-        impl crate::rpm::Readable for Dec00cSpec {}
-        #[doc = "`write(|w| ..)` method takes [`dec_00c::W`](W) writer structure"]
-        impl crate::rpm::Writable for Dec00cSpec {
+        #[doc = "`read()` method returns [`rpm_ipc::R`](R) reader structure"]
+        impl crate::rpm::Readable for RpmIpcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`rpm_ipc::W`](W) writer structure"]
+        impl crate::rpm::Writable for RpmIpcSpec {
             type Safety = crate::rpm::Unsafe;
         }
-        #[doc = "`reset()` method sets DEC_00C to value 0"]
-        impl crate::rpm::Resettable for Dec00cSpec {}
+        #[doc = "`reset()` method sets RPM_IPC to value 0"]
+        impl crate::rpm::Resettable for RpmIpcSpec {}
     }
     #[doc = "DEC_014 (w) register accessor: Bit-per-source acknowledge/enable bank 0: written `1 << n` where n is the source index the interrupt handler just serviced (bit index is taken from a per-IRQ byte table at RAM 0x9147C). Bit assignments are not known — the table is indexed by exception number, so which source bit belongs to which peripheral is unresolved.\n\nYou can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`dec_014::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dec_014`] module"]
     #[doc(alias = "DEC_014")]
@@ -1487,7 +1493,7 @@ pub mod rpm_dec {
     }
 }
 #[doc = "QTimer \"AC\" (control) page of the RPM's timer pair, window-relative 0x82000, phys 0x282000, immediately below frame 0. Only one register in it is touched by rpm.elf: FUN_00219fd0 writes 0x21 to AC+0x40 (= CNTACR0, the per-frame counter access control), which is the same offset and shape as the A7's APCS QTMR_AC (svd/specs/a7/qtmr_ac.yaml, where DalTimetick writes 0x3f). The RPM also reads its 56-bit counter out of frame 0 (RPM_QTMR_F0) and programs a compare in frame 1 (RPM_QTMR_F1), so this AC page is touched exactly once, at init, to unlock frame 0. CNTFRQ/CNTSR are declared from the QTimer IP- family layout (same IP as the A7 twin, 0x124F800 = 19.2 MHz class) but were not read in this image, hence `medium`."]
-pub type RpmQtmrAc = crate::rpm::Periph<rpm_qtmr_ac::RegisterBlock, 0x0028_2000>;
+pub type RpmQtmrAc = crate::rpm::Periph<rpm_qtmr_ac::RegisterBlock, 0x0008_2000>;
 impl core::fmt::Debug for RpmQtmrAc {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("RpmQtmrAc").finish()
@@ -1602,7 +1608,7 @@ pub mod rpm_qtmr_ac {
     }
 }
 #[doc = "QTimer frame 0 of the RPM — **the RPM's only time base**. Forty-odd functions take a 56-bit timestamp by reading 0x83000 and masking 0x83004 with 0xFFFFFF; it is the clock behind every timeout, the software-timer wheel (FUN_002077e4) and the per-IRQ latency accounting (FUN_0020887c). Frame-internal offsets are the ones this image proves: counter low/high at 0x00/0x04, compare low/high at 0x20/0x24, arm at 0x2C (the compare half is only exercised on frame 1, see rpm_qtmr_f1.yaml; note it does not match the older CNT 0x0 / CMP 0x4 layout that svd/specs/a7/qtmr.yaml models). Only the two counter registers are declared here because only those two are ever touched on this frame. The frame is unlocked for access by CNTACR0 = 0x21 in RPM_QTMR_AC."]
-pub type RpmQtmrF0 = crate::rpm::Periph<rpm_qtmr_f0::RegisterBlock, 0x0028_3000>;
+pub type RpmQtmrF0 = crate::rpm::Periph<rpm_qtmr_f0::RegisterBlock, 0x0008_3000>;
 impl core::fmt::Debug for RpmQtmrF0 {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("RpmQtmrF0").finish()
@@ -1685,7 +1691,7 @@ pub mod rpm_qtmr_f0 {
     }
 }
 #[doc = "QTimer frame 1 of the RPM, window-relative 0x84000, phys 0x284000. This is the **compare/IRQ frame** that the RPM's software-timer wheel programs: FUN_002077e4 walks a sorted list of expiries, writes the next one into 0x84020 (low) and 0x84024 (high), and then writes 0x8402c = 1 if any timer is left (0 if the list is empty). FUN_0021954c does the same from the \"program absolute alarm\" path. The counter itself is never read from this frame — it is read from frame 0 — so the two frames are used asymmetrically (see rpm_qtmr_f0.yaml). Offsets 0x20/0x24/0x2C hold compare-low / compare-high / arm. The DAL table calls the block \"QTMR_V1\", but the layout the A7 SVD models as v1 (svd/specs/a7/qtmr.yaml: CNT 0x0 / CMP 0x4 / ENABLE 0x8 / CLEAR 0xC) does *not* match these offsets; they fit the wider \"v2\" frame (counter 0x00/0x04, compare 0x20/0x24, enable 0x2C). Either the DAL name is generic or the RPM owns the newer frame flavour — the offsets are what the code proves, so names are given as CMP_LO/CMP_HI/EN with the written content quoted rather than a full v2 field map."]
-pub type RpmQtmrF1 = crate::rpm::Periph<rpm_qtmr_f1::RegisterBlock, 0x0028_4000>;
+pub type RpmQtmrF1 = crate::rpm::Periph<rpm_qtmr_f1::RegisterBlock, 0x0008_4000>;
 impl core::fmt::Debug for RpmQtmrF1 {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
         f.debug_struct("RpmQtmrF1").finish()
@@ -1817,6 +1823,3160 @@ pub mod rpm_qtmr_f1 {
         }
         #[doc = "`reset()` method sets EN to value 0"]
         impl crate::rpm::Resettable for EnSpec {}
+    }
+}
+#[doc = "RPM SoC-alias view of GCC / CLK_CTL at 0x61800000 (= PA 0x01800000 + 0x60000000, size 1 MiB). Verified in sim/rpm/machine/mdm9205_rpm.c and sim/dsp/qemu/dev/mdm9205_gcc.h: holds GCC_RPM_GPLL_ENA_VOTE (0x61836000) and GCC_RPM_CLOCK_BRANCH_ENA_VOTE (0x61836004)."]
+pub type RpmGcc = crate::rpm::Periph<rpm_gcc::RegisterBlock, 0x6180_0000>;
+impl core::fmt::Debug for RpmGcc {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("RpmGcc").finish()
+    }
+}
+#[doc = "RPM SoC-alias view of GCC / CLK_CTL at 0x61800000 (= PA 0x01800000 + 0x60000000, size 1 MiB). Verified in sim/rpm/machine/mdm9205_rpm.c and sim/dsp/qemu/dev/mdm9205_gcc.h: holds GCC_RPM_GPLL_ENA_VOTE (0x61836000) and GCC_RPM_CLOCK_BRANCH_ENA_VOTE (0x61836004)."]
+pub mod rpm_gcc {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        _reserved0: [u8; 0x0002_1000],
+        gcc_gpll0_mode: GccGpll0Mode,
+        _reserved1: [u8; 0x0001_4ffc],
+        gcc_rpm_gpll_ena_vote: GccRpmGpllEnaVote,
+        gcc_rpm_clock_branch_ena_vote: GccRpmClockBranchEnaVote,
+    }
+    impl RegisterBlock {
+        #[doc = "0x21000 - GPLL0 mode/enable/lock register."]
+        #[inline(always)]
+        pub const fn gcc_gpll0_mode(&self) -> &GccGpll0Mode {
+            &self.gcc_gpll0_mode
+        }
+        #[doc = "0x36000 - RPM GPLL enable vote register (0x61836000)."]
+        #[inline(always)]
+        pub const fn gcc_rpm_gpll_ena_vote(&self) -> &GccRpmGpllEnaVote {
+            &self.gcc_rpm_gpll_ena_vote
+        }
+        #[doc = "0x36004 - RPM clock branch enable vote register (0x61836004)."]
+        #[inline(always)]
+        pub const fn gcc_rpm_clock_branch_ena_vote(&self) -> &GccRpmClockBranchEnaVote {
+            &self.gcc_rpm_clock_branch_ena_vote
+        }
+    }
+    #[doc = "GCC_GPLL0_MODE (rw) register accessor: GPLL0 mode/enable/lock register.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`gcc_gpll0_mode::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`gcc_gpll0_mode::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_gpll0_mode`] module"]
+    #[doc(alias = "GCC_GPLL0_MODE")]
+    pub type GccGpll0Mode = crate::rpm::Reg<gcc_gpll0_mode::GccGpll0ModeSpec>;
+    #[doc = "GPLL0 mode/enable/lock register."]
+    pub mod gcc_gpll0_mode {
+        #[doc = "Register `GCC_GPLL0_MODE` reader"]
+        pub type R = crate::rpm::R<GccGpll0ModeSpec>;
+        #[doc = "Register `GCC_GPLL0_MODE` writer"]
+        pub type W = crate::rpm::W<GccGpll0ModeSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "GPLL0 mode/enable/lock register.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`gcc_gpll0_mode::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`gcc_gpll0_mode::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccGpll0ModeSpec;
+        impl crate::rpm::RegisterSpec for GccGpll0ModeSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_gpll0_mode::R`](R) reader structure"]
+        impl crate::rpm::Readable for GccGpll0ModeSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_gpll0_mode::W`](W) writer structure"]
+        impl crate::rpm::Writable for GccGpll0ModeSpec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_GPLL0_MODE to value 0"]
+        impl crate::rpm::Resettable for GccGpll0ModeSpec {}
+    }
+    #[doc = "GCC_RPM_GPLL_ENA_VOTE (rw) register accessor: RPM GPLL enable vote register (0x61836000).\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`gcc_rpm_gpll_ena_vote::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`gcc_rpm_gpll_ena_vote::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_rpm_gpll_ena_vote`] module"]
+    #[doc(alias = "GCC_RPM_GPLL_ENA_VOTE")]
+    pub type GccRpmGpllEnaVote = crate::rpm::Reg<gcc_rpm_gpll_ena_vote::GccRpmGpllEnaVoteSpec>;
+    #[doc = "RPM GPLL enable vote register (0x61836000)."]
+    pub mod gcc_rpm_gpll_ena_vote {
+        #[doc = "Register `GCC_RPM_GPLL_ENA_VOTE` reader"]
+        pub type R = crate::rpm::R<GccRpmGpllEnaVoteSpec>;
+        #[doc = "Register `GCC_RPM_GPLL_ENA_VOTE` writer"]
+        pub type W = crate::rpm::W<GccRpmGpllEnaVoteSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RPM GPLL enable vote register (0x61836000).\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`gcc_rpm_gpll_ena_vote::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`gcc_rpm_gpll_ena_vote::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccRpmGpllEnaVoteSpec;
+        impl crate::rpm::RegisterSpec for GccRpmGpllEnaVoteSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_rpm_gpll_ena_vote::R`](R) reader structure"]
+        impl crate::rpm::Readable for GccRpmGpllEnaVoteSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_rpm_gpll_ena_vote::W`](W) writer structure"]
+        impl crate::rpm::Writable for GccRpmGpllEnaVoteSpec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_RPM_GPLL_ENA_VOTE to value 0"]
+        impl crate::rpm::Resettable for GccRpmGpllEnaVoteSpec {}
+    }
+    #[doc = "GCC_RPM_CLOCK_BRANCH_ENA_VOTE (rw) register accessor: RPM clock branch enable vote register (0x61836004).\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`gcc_rpm_clock_branch_ena_vote::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`gcc_rpm_clock_branch_ena_vote::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_rpm_clock_branch_ena_vote`] module"]
+    #[doc(alias = "GCC_RPM_CLOCK_BRANCH_ENA_VOTE")]
+    pub type GccRpmClockBranchEnaVote =
+        crate::rpm::Reg<gcc_rpm_clock_branch_ena_vote::GccRpmClockBranchEnaVoteSpec>;
+    #[doc = "RPM clock branch enable vote register (0x61836004)."]
+    pub mod gcc_rpm_clock_branch_ena_vote {
+        #[doc = "Register `GCC_RPM_CLOCK_BRANCH_ENA_VOTE` reader"]
+        pub type R = crate::rpm::R<GccRpmClockBranchEnaVoteSpec>;
+        #[doc = "Register `GCC_RPM_CLOCK_BRANCH_ENA_VOTE` writer"]
+        pub type W = crate::rpm::W<GccRpmClockBranchEnaVoteSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RPM clock branch enable vote register (0x61836004).\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`gcc_rpm_clock_branch_ena_vote::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`gcc_rpm_clock_branch_ena_vote::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccRpmClockBranchEnaVoteSpec;
+        impl crate::rpm::RegisterSpec for GccRpmClockBranchEnaVoteSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_rpm_clock_branch_ena_vote::R`](R) reader structure"]
+        impl crate::rpm::Readable for GccRpmClockBranchEnaVoteSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_rpm_clock_branch_ena_vote::W`](W) writer structure"]
+        impl crate::rpm::Writable for GccRpmClockBranchEnaVoteSpec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_RPM_CLOCK_BRANCH_ENA_VOTE to value 0"]
+        impl crate::rpm::Resettable for GccRpmClockBranchEnaVoteSpec {}
+    }
+}
+#[doc = "RPM SoC-alias view of SPMI PMIC_ARB v2 at 0x62000000 (= PA 0x02000000 + 0x60000000, size 32 MiB). Verified in rpm.elf 0x00205e18 and sim/rpm/machine/mdm9205_rpm.c (RPM_PMIC_ARB_BASE = 0x62000000)."]
+pub type RpmPmicArb = crate::rpm::Periph<rpm_pmic_arb::RegisterBlock, 0x6200_0000>;
+impl core::fmt::Debug for RpmPmicArb {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("RpmPmicArb").finish()
+    }
+}
+#[doc = "RPM SoC-alias view of SPMI PMIC_ARB v2 at 0x62000000 (= PA 0x02000000 + 0x60000000, size 32 MiB). Verified in rpm.elf 0x00205e18 and sim/rpm/machine/mdm9205_rpm.c (RPM_PMIC_ARB_BASE = 0x62000000)."]
+pub mod rpm_pmic_arb {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        _reserved0: [u8; 0xf800],
+        pmic_arb_chan_tbl: [PmicArbChanTbl; 64],
+        _reserved1: [u8; 0x003f_0700],
+        arb_ch_cmd: (),
+        _reserved2: [u8; 0x08],
+        arb_ch_status: (),
+        _reserved3: [u8; 0x08],
+        arb_ch_tx_data0: (),
+        _reserved4: [u8; 0x04],
+        arb_ch_tx_data1: (),
+        _reserved5: [u8; 0x007f_ffec],
+        arb_ch_obs_cmd: (),
+        _reserved6: [u8; 0x08],
+        arb_ch_obs_status: (),
+        _reserved7: [u8; 0x10],
+        arb_ch_obs_data0: (),
+        _reserved8: [u8; 0x04],
+        arb_ch_obs_data1: (),
+    }
+    impl RegisterBlock {
+        #[doc = "0xf800..0xf900 - PMIC arbiter v2 channel table (USID \\[19:16\\], PID \\[15:8\\])."]
+        #[inline(always)]
+        pub const fn pmic_arb_chan_tbl(&self, n: usize) -> &PmicArbChanTbl {
+            &self.pmic_arb_chan_tbl[n]
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xf800..0xf900 - PMIC arbiter v2 channel table (USID \\[19:16\\], PID \\[15:8\\])."]
+        #[inline(always)]
+        pub fn pmic_arb_chan_tbl_iter(&self) -> impl Iterator<Item = &PmicArbChanTbl> {
+            self.pmic_arb_chan_tbl.iter()
+        }
+        #[doc = "0x400000..0x400100 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch_cmd(&self, n: usize) -> &ArbChCmd {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194304)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x400000..0x400100 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub fn arb_ch_cmd_iter(&self) -> impl Iterator<Item = &ArbChCmd> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194304)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x400000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch0_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(0)
+        }
+        #[doc = "0x408000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch1_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(1)
+        }
+        #[doc = "0x410000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch2_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(2)
+        }
+        #[doc = "0x418000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch3_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(3)
+        }
+        #[doc = "0x420000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch4_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(4)
+        }
+        #[doc = "0x428000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch5_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(5)
+        }
+        #[doc = "0x430000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch6_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(6)
+        }
+        #[doc = "0x438000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch7_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(7)
+        }
+        #[doc = "0x440000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch8_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(8)
+        }
+        #[doc = "0x448000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch9_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(9)
+        }
+        #[doc = "0x450000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch10_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(10)
+        }
+        #[doc = "0x458000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch11_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(11)
+        }
+        #[doc = "0x460000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch12_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(12)
+        }
+        #[doc = "0x468000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch13_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(13)
+        }
+        #[doc = "0x470000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch14_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(14)
+        }
+        #[doc = "0x478000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch15_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(15)
+        }
+        #[doc = "0x480000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch16_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(16)
+        }
+        #[doc = "0x488000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch17_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(17)
+        }
+        #[doc = "0x490000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch18_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(18)
+        }
+        #[doc = "0x498000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch19_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(19)
+        }
+        #[doc = "0x4a0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch20_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(20)
+        }
+        #[doc = "0x4a8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch21_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(21)
+        }
+        #[doc = "0x4b0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch22_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(22)
+        }
+        #[doc = "0x4b8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch23_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(23)
+        }
+        #[doc = "0x4c0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch24_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(24)
+        }
+        #[doc = "0x4c8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch25_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(25)
+        }
+        #[doc = "0x4d0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch26_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(26)
+        }
+        #[doc = "0x4d8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch27_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(27)
+        }
+        #[doc = "0x4e0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch28_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(28)
+        }
+        #[doc = "0x4e8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch29_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(29)
+        }
+        #[doc = "0x4f0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch30_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(30)
+        }
+        #[doc = "0x4f8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch31_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(31)
+        }
+        #[doc = "0x500000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch32_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(32)
+        }
+        #[doc = "0x508000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch33_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(33)
+        }
+        #[doc = "0x510000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch34_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(34)
+        }
+        #[doc = "0x518000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch35_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(35)
+        }
+        #[doc = "0x520000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch36_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(36)
+        }
+        #[doc = "0x528000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch37_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(37)
+        }
+        #[doc = "0x530000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch38_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(38)
+        }
+        #[doc = "0x538000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch39_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(39)
+        }
+        #[doc = "0x540000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch40_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(40)
+        }
+        #[doc = "0x548000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch41_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(41)
+        }
+        #[doc = "0x550000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch42_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(42)
+        }
+        #[doc = "0x558000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch43_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(43)
+        }
+        #[doc = "0x560000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch44_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(44)
+        }
+        #[doc = "0x568000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch45_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(45)
+        }
+        #[doc = "0x570000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch46_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(46)
+        }
+        #[doc = "0x578000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch47_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(47)
+        }
+        #[doc = "0x580000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch48_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(48)
+        }
+        #[doc = "0x588000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch49_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(49)
+        }
+        #[doc = "0x590000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch50_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(50)
+        }
+        #[doc = "0x598000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch51_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(51)
+        }
+        #[doc = "0x5a0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch52_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(52)
+        }
+        #[doc = "0x5a8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch53_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(53)
+        }
+        #[doc = "0x5b0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch54_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(54)
+        }
+        #[doc = "0x5b8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch55_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(55)
+        }
+        #[doc = "0x5c0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch56_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(56)
+        }
+        #[doc = "0x5c8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch57_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(57)
+        }
+        #[doc = "0x5d0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch58_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(58)
+        }
+        #[doc = "0x5d8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch59_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(59)
+        }
+        #[doc = "0x5e0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch60_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(60)
+        }
+        #[doc = "0x5e8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch61_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(61)
+        }
+        #[doc = "0x5f0000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch62_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(62)
+        }
+        #[doc = "0x5f8000 - PMIC arbiter channel command register."]
+        #[inline(always)]
+        pub const fn arb_ch63_cmd(&self) -> &ArbChCmd {
+            self.arb_ch_cmd(63)
+        }
+        #[doc = "0x400008..0x400108 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch_status(&self, n: usize) -> &ArbChStatus {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194312)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x400008..0x400108 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub fn arb_ch_status_iter(&self) -> impl Iterator<Item = &ArbChStatus> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194312)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x400008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch0_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(0)
+        }
+        #[doc = "0x408008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch1_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(1)
+        }
+        #[doc = "0x410008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch2_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(2)
+        }
+        #[doc = "0x418008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch3_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(3)
+        }
+        #[doc = "0x420008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch4_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(4)
+        }
+        #[doc = "0x428008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch5_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(5)
+        }
+        #[doc = "0x430008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch6_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(6)
+        }
+        #[doc = "0x438008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch7_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(7)
+        }
+        #[doc = "0x440008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch8_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(8)
+        }
+        #[doc = "0x448008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch9_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(9)
+        }
+        #[doc = "0x450008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch10_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(10)
+        }
+        #[doc = "0x458008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch11_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(11)
+        }
+        #[doc = "0x460008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch12_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(12)
+        }
+        #[doc = "0x468008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch13_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(13)
+        }
+        #[doc = "0x470008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch14_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(14)
+        }
+        #[doc = "0x478008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch15_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(15)
+        }
+        #[doc = "0x480008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch16_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(16)
+        }
+        #[doc = "0x488008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch17_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(17)
+        }
+        #[doc = "0x490008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch18_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(18)
+        }
+        #[doc = "0x498008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch19_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(19)
+        }
+        #[doc = "0x4a0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch20_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(20)
+        }
+        #[doc = "0x4a8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch21_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(21)
+        }
+        #[doc = "0x4b0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch22_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(22)
+        }
+        #[doc = "0x4b8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch23_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(23)
+        }
+        #[doc = "0x4c0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch24_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(24)
+        }
+        #[doc = "0x4c8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch25_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(25)
+        }
+        #[doc = "0x4d0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch26_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(26)
+        }
+        #[doc = "0x4d8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch27_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(27)
+        }
+        #[doc = "0x4e0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch28_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(28)
+        }
+        #[doc = "0x4e8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch29_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(29)
+        }
+        #[doc = "0x4f0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch30_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(30)
+        }
+        #[doc = "0x4f8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch31_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(31)
+        }
+        #[doc = "0x500008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch32_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(32)
+        }
+        #[doc = "0x508008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch33_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(33)
+        }
+        #[doc = "0x510008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch34_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(34)
+        }
+        #[doc = "0x518008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch35_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(35)
+        }
+        #[doc = "0x520008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch36_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(36)
+        }
+        #[doc = "0x528008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch37_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(37)
+        }
+        #[doc = "0x530008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch38_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(38)
+        }
+        #[doc = "0x538008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch39_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(39)
+        }
+        #[doc = "0x540008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch40_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(40)
+        }
+        #[doc = "0x548008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch41_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(41)
+        }
+        #[doc = "0x550008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch42_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(42)
+        }
+        #[doc = "0x558008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch43_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(43)
+        }
+        #[doc = "0x560008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch44_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(44)
+        }
+        #[doc = "0x568008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch45_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(45)
+        }
+        #[doc = "0x570008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch46_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(46)
+        }
+        #[doc = "0x578008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch47_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(47)
+        }
+        #[doc = "0x580008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch48_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(48)
+        }
+        #[doc = "0x588008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch49_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(49)
+        }
+        #[doc = "0x590008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch50_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(50)
+        }
+        #[doc = "0x598008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch51_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(51)
+        }
+        #[doc = "0x5a0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch52_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(52)
+        }
+        #[doc = "0x5a8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch53_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(53)
+        }
+        #[doc = "0x5b0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch54_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(54)
+        }
+        #[doc = "0x5b8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch55_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(55)
+        }
+        #[doc = "0x5c0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch56_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(56)
+        }
+        #[doc = "0x5c8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch57_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(57)
+        }
+        #[doc = "0x5d0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch58_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(58)
+        }
+        #[doc = "0x5d8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch59_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(59)
+        }
+        #[doc = "0x5e0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch60_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(60)
+        }
+        #[doc = "0x5e8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch61_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(61)
+        }
+        #[doc = "0x5f0008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch62_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(62)
+        }
+        #[doc = "0x5f8008 - PMIC arbiter channel status register."]
+        #[inline(always)]
+        pub const fn arb_ch63_status(&self) -> &ArbChStatus {
+            self.arb_ch_status(63)
+        }
+        #[doc = "0x400010..0x400110 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch_tx_data0(&self, n: usize) -> &ArbChTxData0 {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194320)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x400010..0x400110 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub fn arb_ch_tx_data0_iter(&self) -> impl Iterator<Item = &ArbChTxData0> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194320)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x400010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch0_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(0)
+        }
+        #[doc = "0x408010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch1_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(1)
+        }
+        #[doc = "0x410010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch2_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(2)
+        }
+        #[doc = "0x418010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch3_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(3)
+        }
+        #[doc = "0x420010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch4_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(4)
+        }
+        #[doc = "0x428010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch5_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(5)
+        }
+        #[doc = "0x430010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch6_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(6)
+        }
+        #[doc = "0x438010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch7_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(7)
+        }
+        #[doc = "0x440010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch8_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(8)
+        }
+        #[doc = "0x448010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch9_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(9)
+        }
+        #[doc = "0x450010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch10_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(10)
+        }
+        #[doc = "0x458010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch11_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(11)
+        }
+        #[doc = "0x460010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch12_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(12)
+        }
+        #[doc = "0x468010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch13_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(13)
+        }
+        #[doc = "0x470010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch14_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(14)
+        }
+        #[doc = "0x478010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch15_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(15)
+        }
+        #[doc = "0x480010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch16_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(16)
+        }
+        #[doc = "0x488010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch17_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(17)
+        }
+        #[doc = "0x490010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch18_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(18)
+        }
+        #[doc = "0x498010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch19_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(19)
+        }
+        #[doc = "0x4a0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch20_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(20)
+        }
+        #[doc = "0x4a8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch21_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(21)
+        }
+        #[doc = "0x4b0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch22_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(22)
+        }
+        #[doc = "0x4b8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch23_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(23)
+        }
+        #[doc = "0x4c0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch24_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(24)
+        }
+        #[doc = "0x4c8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch25_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(25)
+        }
+        #[doc = "0x4d0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch26_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(26)
+        }
+        #[doc = "0x4d8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch27_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(27)
+        }
+        #[doc = "0x4e0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch28_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(28)
+        }
+        #[doc = "0x4e8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch29_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(29)
+        }
+        #[doc = "0x4f0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch30_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(30)
+        }
+        #[doc = "0x4f8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch31_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(31)
+        }
+        #[doc = "0x500010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch32_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(32)
+        }
+        #[doc = "0x508010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch33_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(33)
+        }
+        #[doc = "0x510010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch34_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(34)
+        }
+        #[doc = "0x518010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch35_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(35)
+        }
+        #[doc = "0x520010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch36_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(36)
+        }
+        #[doc = "0x528010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch37_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(37)
+        }
+        #[doc = "0x530010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch38_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(38)
+        }
+        #[doc = "0x538010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch39_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(39)
+        }
+        #[doc = "0x540010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch40_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(40)
+        }
+        #[doc = "0x548010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch41_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(41)
+        }
+        #[doc = "0x550010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch42_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(42)
+        }
+        #[doc = "0x558010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch43_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(43)
+        }
+        #[doc = "0x560010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch44_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(44)
+        }
+        #[doc = "0x568010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch45_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(45)
+        }
+        #[doc = "0x570010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch46_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(46)
+        }
+        #[doc = "0x578010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch47_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(47)
+        }
+        #[doc = "0x580010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch48_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(48)
+        }
+        #[doc = "0x588010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch49_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(49)
+        }
+        #[doc = "0x590010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch50_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(50)
+        }
+        #[doc = "0x598010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch51_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(51)
+        }
+        #[doc = "0x5a0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch52_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(52)
+        }
+        #[doc = "0x5a8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch53_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(53)
+        }
+        #[doc = "0x5b0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch54_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(54)
+        }
+        #[doc = "0x5b8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch55_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(55)
+        }
+        #[doc = "0x5c0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch56_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(56)
+        }
+        #[doc = "0x5c8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch57_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(57)
+        }
+        #[doc = "0x5d0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch58_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(58)
+        }
+        #[doc = "0x5d8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch59_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(59)
+        }
+        #[doc = "0x5e0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch60_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(60)
+        }
+        #[doc = "0x5e8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch61_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(61)
+        }
+        #[doc = "0x5f0010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch62_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(62)
+        }
+        #[doc = "0x5f8010 - PMIC arbiter channel TX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch63_tx_data0(&self) -> &ArbChTxData0 {
+            self.arb_ch_tx_data0(63)
+        }
+        #[doc = "0x400014..0x400114 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch_tx_data1(&self, n: usize) -> &ArbChTxData1 {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194324)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x400014..0x400114 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub fn arb_ch_tx_data1_iter(&self) -> impl Iterator<Item = &ArbChTxData1> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194324)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x400014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch0_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(0)
+        }
+        #[doc = "0x408014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch1_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(1)
+        }
+        #[doc = "0x410014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch2_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(2)
+        }
+        #[doc = "0x418014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch3_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(3)
+        }
+        #[doc = "0x420014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch4_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(4)
+        }
+        #[doc = "0x428014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch5_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(5)
+        }
+        #[doc = "0x430014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch6_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(6)
+        }
+        #[doc = "0x438014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch7_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(7)
+        }
+        #[doc = "0x440014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch8_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(8)
+        }
+        #[doc = "0x448014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch9_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(9)
+        }
+        #[doc = "0x450014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch10_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(10)
+        }
+        #[doc = "0x458014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch11_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(11)
+        }
+        #[doc = "0x460014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch12_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(12)
+        }
+        #[doc = "0x468014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch13_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(13)
+        }
+        #[doc = "0x470014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch14_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(14)
+        }
+        #[doc = "0x478014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch15_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(15)
+        }
+        #[doc = "0x480014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch16_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(16)
+        }
+        #[doc = "0x488014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch17_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(17)
+        }
+        #[doc = "0x490014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch18_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(18)
+        }
+        #[doc = "0x498014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch19_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(19)
+        }
+        #[doc = "0x4a0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch20_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(20)
+        }
+        #[doc = "0x4a8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch21_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(21)
+        }
+        #[doc = "0x4b0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch22_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(22)
+        }
+        #[doc = "0x4b8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch23_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(23)
+        }
+        #[doc = "0x4c0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch24_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(24)
+        }
+        #[doc = "0x4c8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch25_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(25)
+        }
+        #[doc = "0x4d0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch26_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(26)
+        }
+        #[doc = "0x4d8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch27_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(27)
+        }
+        #[doc = "0x4e0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch28_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(28)
+        }
+        #[doc = "0x4e8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch29_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(29)
+        }
+        #[doc = "0x4f0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch30_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(30)
+        }
+        #[doc = "0x4f8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch31_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(31)
+        }
+        #[doc = "0x500014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch32_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(32)
+        }
+        #[doc = "0x508014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch33_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(33)
+        }
+        #[doc = "0x510014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch34_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(34)
+        }
+        #[doc = "0x518014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch35_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(35)
+        }
+        #[doc = "0x520014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch36_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(36)
+        }
+        #[doc = "0x528014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch37_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(37)
+        }
+        #[doc = "0x530014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch38_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(38)
+        }
+        #[doc = "0x538014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch39_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(39)
+        }
+        #[doc = "0x540014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch40_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(40)
+        }
+        #[doc = "0x548014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch41_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(41)
+        }
+        #[doc = "0x550014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch42_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(42)
+        }
+        #[doc = "0x558014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch43_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(43)
+        }
+        #[doc = "0x560014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch44_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(44)
+        }
+        #[doc = "0x568014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch45_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(45)
+        }
+        #[doc = "0x570014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch46_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(46)
+        }
+        #[doc = "0x578014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch47_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(47)
+        }
+        #[doc = "0x580014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch48_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(48)
+        }
+        #[doc = "0x588014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch49_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(49)
+        }
+        #[doc = "0x590014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch50_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(50)
+        }
+        #[doc = "0x598014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch51_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(51)
+        }
+        #[doc = "0x5a0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch52_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(52)
+        }
+        #[doc = "0x5a8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch53_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(53)
+        }
+        #[doc = "0x5b0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch54_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(54)
+        }
+        #[doc = "0x5b8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch55_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(55)
+        }
+        #[doc = "0x5c0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch56_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(56)
+        }
+        #[doc = "0x5c8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch57_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(57)
+        }
+        #[doc = "0x5d0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch58_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(58)
+        }
+        #[doc = "0x5d8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch59_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(59)
+        }
+        #[doc = "0x5e0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch60_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(60)
+        }
+        #[doc = "0x5e8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch61_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(61)
+        }
+        #[doc = "0x5f0014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch62_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(62)
+        }
+        #[doc = "0x5f8014 - PMIC arbiter channel TX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch63_tx_data1(&self) -> &ArbChTxData1 {
+            self.arb_ch_tx_data1(63)
+        }
+        #[doc = "0xc00000..0xc00100 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch_obs_cmd(&self, n: usize) -> &ArbChObsCmd {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582912)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc00000..0xc00100 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub fn arb_ch_obs_cmd_iter(&self) -> impl Iterator<Item = &ArbChObsCmd> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582912)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0xc00000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch0_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(0)
+        }
+        #[doc = "0xc08000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch1_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(1)
+        }
+        #[doc = "0xc10000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch2_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(2)
+        }
+        #[doc = "0xc18000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch3_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(3)
+        }
+        #[doc = "0xc20000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch4_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(4)
+        }
+        #[doc = "0xc28000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch5_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(5)
+        }
+        #[doc = "0xc30000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch6_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(6)
+        }
+        #[doc = "0xc38000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch7_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(7)
+        }
+        #[doc = "0xc40000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch8_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(8)
+        }
+        #[doc = "0xc48000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch9_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(9)
+        }
+        #[doc = "0xc50000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch10_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(10)
+        }
+        #[doc = "0xc58000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch11_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(11)
+        }
+        #[doc = "0xc60000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch12_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(12)
+        }
+        #[doc = "0xc68000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch13_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(13)
+        }
+        #[doc = "0xc70000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch14_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(14)
+        }
+        #[doc = "0xc78000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch15_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(15)
+        }
+        #[doc = "0xc80000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch16_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(16)
+        }
+        #[doc = "0xc88000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch17_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(17)
+        }
+        #[doc = "0xc90000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch18_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(18)
+        }
+        #[doc = "0xc98000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch19_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(19)
+        }
+        #[doc = "0xca0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch20_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(20)
+        }
+        #[doc = "0xca8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch21_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(21)
+        }
+        #[doc = "0xcb0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch22_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(22)
+        }
+        #[doc = "0xcb8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch23_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(23)
+        }
+        #[doc = "0xcc0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch24_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(24)
+        }
+        #[doc = "0xcc8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch25_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(25)
+        }
+        #[doc = "0xcd0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch26_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(26)
+        }
+        #[doc = "0xcd8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch27_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(27)
+        }
+        #[doc = "0xce0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch28_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(28)
+        }
+        #[doc = "0xce8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch29_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(29)
+        }
+        #[doc = "0xcf0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch30_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(30)
+        }
+        #[doc = "0xcf8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch31_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(31)
+        }
+        #[doc = "0xd00000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch32_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(32)
+        }
+        #[doc = "0xd08000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch33_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(33)
+        }
+        #[doc = "0xd10000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch34_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(34)
+        }
+        #[doc = "0xd18000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch35_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(35)
+        }
+        #[doc = "0xd20000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch36_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(36)
+        }
+        #[doc = "0xd28000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch37_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(37)
+        }
+        #[doc = "0xd30000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch38_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(38)
+        }
+        #[doc = "0xd38000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch39_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(39)
+        }
+        #[doc = "0xd40000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch40_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(40)
+        }
+        #[doc = "0xd48000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch41_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(41)
+        }
+        #[doc = "0xd50000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch42_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(42)
+        }
+        #[doc = "0xd58000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch43_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(43)
+        }
+        #[doc = "0xd60000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch44_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(44)
+        }
+        #[doc = "0xd68000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch45_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(45)
+        }
+        #[doc = "0xd70000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch46_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(46)
+        }
+        #[doc = "0xd78000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch47_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(47)
+        }
+        #[doc = "0xd80000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch48_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(48)
+        }
+        #[doc = "0xd88000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch49_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(49)
+        }
+        #[doc = "0xd90000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch50_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(50)
+        }
+        #[doc = "0xd98000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch51_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(51)
+        }
+        #[doc = "0xda0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch52_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(52)
+        }
+        #[doc = "0xda8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch53_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(53)
+        }
+        #[doc = "0xdb0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch54_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(54)
+        }
+        #[doc = "0xdb8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch55_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(55)
+        }
+        #[doc = "0xdc0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch56_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(56)
+        }
+        #[doc = "0xdc8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch57_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(57)
+        }
+        #[doc = "0xdd0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch58_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(58)
+        }
+        #[doc = "0xdd8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch59_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(59)
+        }
+        #[doc = "0xde0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch60_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(60)
+        }
+        #[doc = "0xde8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch61_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(61)
+        }
+        #[doc = "0xdf0000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch62_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(62)
+        }
+        #[doc = "0xdf8000 - PMIC arbiter channel observer read command."]
+        #[inline(always)]
+        pub const fn arb_ch63_obs_cmd(&self) -> &ArbChObsCmd {
+            self.arb_ch_obs_cmd(63)
+        }
+        #[doc = "0xc00008..0xc00108 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch_obs_status(&self, n: usize) -> &ArbChObsStatus {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582920)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc00008..0xc00108 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub fn arb_ch_obs_status_iter(&self) -> impl Iterator<Item = &ArbChObsStatus> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582920)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0xc00008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch0_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(0)
+        }
+        #[doc = "0xc08008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch1_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(1)
+        }
+        #[doc = "0xc10008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch2_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(2)
+        }
+        #[doc = "0xc18008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch3_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(3)
+        }
+        #[doc = "0xc20008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch4_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(4)
+        }
+        #[doc = "0xc28008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch5_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(5)
+        }
+        #[doc = "0xc30008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch6_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(6)
+        }
+        #[doc = "0xc38008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch7_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(7)
+        }
+        #[doc = "0xc40008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch8_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(8)
+        }
+        #[doc = "0xc48008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch9_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(9)
+        }
+        #[doc = "0xc50008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch10_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(10)
+        }
+        #[doc = "0xc58008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch11_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(11)
+        }
+        #[doc = "0xc60008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch12_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(12)
+        }
+        #[doc = "0xc68008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch13_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(13)
+        }
+        #[doc = "0xc70008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch14_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(14)
+        }
+        #[doc = "0xc78008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch15_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(15)
+        }
+        #[doc = "0xc80008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch16_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(16)
+        }
+        #[doc = "0xc88008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch17_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(17)
+        }
+        #[doc = "0xc90008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch18_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(18)
+        }
+        #[doc = "0xc98008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch19_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(19)
+        }
+        #[doc = "0xca0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch20_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(20)
+        }
+        #[doc = "0xca8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch21_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(21)
+        }
+        #[doc = "0xcb0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch22_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(22)
+        }
+        #[doc = "0xcb8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch23_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(23)
+        }
+        #[doc = "0xcc0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch24_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(24)
+        }
+        #[doc = "0xcc8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch25_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(25)
+        }
+        #[doc = "0xcd0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch26_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(26)
+        }
+        #[doc = "0xcd8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch27_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(27)
+        }
+        #[doc = "0xce0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch28_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(28)
+        }
+        #[doc = "0xce8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch29_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(29)
+        }
+        #[doc = "0xcf0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch30_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(30)
+        }
+        #[doc = "0xcf8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch31_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(31)
+        }
+        #[doc = "0xd00008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch32_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(32)
+        }
+        #[doc = "0xd08008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch33_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(33)
+        }
+        #[doc = "0xd10008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch34_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(34)
+        }
+        #[doc = "0xd18008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch35_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(35)
+        }
+        #[doc = "0xd20008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch36_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(36)
+        }
+        #[doc = "0xd28008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch37_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(37)
+        }
+        #[doc = "0xd30008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch38_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(38)
+        }
+        #[doc = "0xd38008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch39_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(39)
+        }
+        #[doc = "0xd40008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch40_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(40)
+        }
+        #[doc = "0xd48008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch41_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(41)
+        }
+        #[doc = "0xd50008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch42_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(42)
+        }
+        #[doc = "0xd58008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch43_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(43)
+        }
+        #[doc = "0xd60008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch44_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(44)
+        }
+        #[doc = "0xd68008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch45_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(45)
+        }
+        #[doc = "0xd70008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch46_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(46)
+        }
+        #[doc = "0xd78008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch47_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(47)
+        }
+        #[doc = "0xd80008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch48_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(48)
+        }
+        #[doc = "0xd88008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch49_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(49)
+        }
+        #[doc = "0xd90008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch50_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(50)
+        }
+        #[doc = "0xd98008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch51_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(51)
+        }
+        #[doc = "0xda0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch52_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(52)
+        }
+        #[doc = "0xda8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch53_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(53)
+        }
+        #[doc = "0xdb0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch54_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(54)
+        }
+        #[doc = "0xdb8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch55_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(55)
+        }
+        #[doc = "0xdc0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch56_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(56)
+        }
+        #[doc = "0xdc8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch57_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(57)
+        }
+        #[doc = "0xdd0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch58_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(58)
+        }
+        #[doc = "0xdd8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch59_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(59)
+        }
+        #[doc = "0xde0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch60_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(60)
+        }
+        #[doc = "0xde8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch61_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(61)
+        }
+        #[doc = "0xdf0008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch62_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(62)
+        }
+        #[doc = "0xdf8008 - PMIC arbiter channel observer status."]
+        #[inline(always)]
+        pub const fn arb_ch63_obs_status(&self) -> &ArbChObsStatus {
+            self.arb_ch_obs_status(63)
+        }
+        #[doc = "0xc00018..0xc00118 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch_obs_data0(&self, n: usize) -> &ArbChObsData0 {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582936)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc00018..0xc00118 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub fn arb_ch_obs_data0_iter(&self) -> impl Iterator<Item = &ArbChObsData0> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582936)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0xc00018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch0_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(0)
+        }
+        #[doc = "0xc08018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch1_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(1)
+        }
+        #[doc = "0xc10018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch2_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(2)
+        }
+        #[doc = "0xc18018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch3_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(3)
+        }
+        #[doc = "0xc20018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch4_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(4)
+        }
+        #[doc = "0xc28018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch5_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(5)
+        }
+        #[doc = "0xc30018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch6_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(6)
+        }
+        #[doc = "0xc38018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch7_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(7)
+        }
+        #[doc = "0xc40018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch8_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(8)
+        }
+        #[doc = "0xc48018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch9_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(9)
+        }
+        #[doc = "0xc50018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch10_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(10)
+        }
+        #[doc = "0xc58018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch11_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(11)
+        }
+        #[doc = "0xc60018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch12_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(12)
+        }
+        #[doc = "0xc68018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch13_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(13)
+        }
+        #[doc = "0xc70018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch14_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(14)
+        }
+        #[doc = "0xc78018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch15_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(15)
+        }
+        #[doc = "0xc80018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch16_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(16)
+        }
+        #[doc = "0xc88018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch17_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(17)
+        }
+        #[doc = "0xc90018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch18_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(18)
+        }
+        #[doc = "0xc98018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch19_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(19)
+        }
+        #[doc = "0xca0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch20_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(20)
+        }
+        #[doc = "0xca8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch21_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(21)
+        }
+        #[doc = "0xcb0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch22_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(22)
+        }
+        #[doc = "0xcb8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch23_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(23)
+        }
+        #[doc = "0xcc0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch24_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(24)
+        }
+        #[doc = "0xcc8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch25_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(25)
+        }
+        #[doc = "0xcd0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch26_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(26)
+        }
+        #[doc = "0xcd8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch27_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(27)
+        }
+        #[doc = "0xce0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch28_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(28)
+        }
+        #[doc = "0xce8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch29_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(29)
+        }
+        #[doc = "0xcf0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch30_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(30)
+        }
+        #[doc = "0xcf8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch31_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(31)
+        }
+        #[doc = "0xd00018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch32_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(32)
+        }
+        #[doc = "0xd08018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch33_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(33)
+        }
+        #[doc = "0xd10018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch34_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(34)
+        }
+        #[doc = "0xd18018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch35_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(35)
+        }
+        #[doc = "0xd20018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch36_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(36)
+        }
+        #[doc = "0xd28018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch37_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(37)
+        }
+        #[doc = "0xd30018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch38_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(38)
+        }
+        #[doc = "0xd38018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch39_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(39)
+        }
+        #[doc = "0xd40018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch40_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(40)
+        }
+        #[doc = "0xd48018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch41_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(41)
+        }
+        #[doc = "0xd50018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch42_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(42)
+        }
+        #[doc = "0xd58018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch43_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(43)
+        }
+        #[doc = "0xd60018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch44_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(44)
+        }
+        #[doc = "0xd68018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch45_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(45)
+        }
+        #[doc = "0xd70018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch46_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(46)
+        }
+        #[doc = "0xd78018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch47_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(47)
+        }
+        #[doc = "0xd80018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch48_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(48)
+        }
+        #[doc = "0xd88018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch49_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(49)
+        }
+        #[doc = "0xd90018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch50_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(50)
+        }
+        #[doc = "0xd98018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch51_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(51)
+        }
+        #[doc = "0xda0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch52_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(52)
+        }
+        #[doc = "0xda8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch53_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(53)
+        }
+        #[doc = "0xdb0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch54_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(54)
+        }
+        #[doc = "0xdb8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch55_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(55)
+        }
+        #[doc = "0xdc0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch56_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(56)
+        }
+        #[doc = "0xdc8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch57_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(57)
+        }
+        #[doc = "0xdd0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch58_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(58)
+        }
+        #[doc = "0xdd8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch59_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(59)
+        }
+        #[doc = "0xde0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch60_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(60)
+        }
+        #[doc = "0xde8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch61_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(61)
+        }
+        #[doc = "0xdf0018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch62_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(62)
+        }
+        #[doc = "0xdf8018 - PMIC arbiter channel observer RX data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch63_obs_data0(&self) -> &ArbChObsData0 {
+            self.arb_ch_obs_data0(63)
+        }
+        #[doc = "0xc0001c..0xc0011c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch_obs_data1(&self, n: usize) -> &ArbChObsData1 {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582940)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc0001c..0xc0011c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub fn arb_ch_obs_data1_iter(&self) -> impl Iterator<Item = &ArbChObsData1> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(12582940)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0xc0001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch0_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(0)
+        }
+        #[doc = "0xc0801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch1_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(1)
+        }
+        #[doc = "0xc1001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch2_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(2)
+        }
+        #[doc = "0xc1801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch3_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(3)
+        }
+        #[doc = "0xc2001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch4_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(4)
+        }
+        #[doc = "0xc2801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch5_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(5)
+        }
+        #[doc = "0xc3001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch6_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(6)
+        }
+        #[doc = "0xc3801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch7_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(7)
+        }
+        #[doc = "0xc4001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch8_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(8)
+        }
+        #[doc = "0xc4801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch9_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(9)
+        }
+        #[doc = "0xc5001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch10_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(10)
+        }
+        #[doc = "0xc5801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch11_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(11)
+        }
+        #[doc = "0xc6001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch12_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(12)
+        }
+        #[doc = "0xc6801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch13_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(13)
+        }
+        #[doc = "0xc7001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch14_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(14)
+        }
+        #[doc = "0xc7801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch15_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(15)
+        }
+        #[doc = "0xc8001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch16_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(16)
+        }
+        #[doc = "0xc8801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch17_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(17)
+        }
+        #[doc = "0xc9001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch18_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(18)
+        }
+        #[doc = "0xc9801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch19_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(19)
+        }
+        #[doc = "0xca001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch20_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(20)
+        }
+        #[doc = "0xca801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch21_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(21)
+        }
+        #[doc = "0xcb001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch22_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(22)
+        }
+        #[doc = "0xcb801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch23_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(23)
+        }
+        #[doc = "0xcc001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch24_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(24)
+        }
+        #[doc = "0xcc801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch25_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(25)
+        }
+        #[doc = "0xcd001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch26_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(26)
+        }
+        #[doc = "0xcd801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch27_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(27)
+        }
+        #[doc = "0xce001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch28_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(28)
+        }
+        #[doc = "0xce801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch29_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(29)
+        }
+        #[doc = "0xcf001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch30_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(30)
+        }
+        #[doc = "0xcf801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch31_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(31)
+        }
+        #[doc = "0xd0001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch32_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(32)
+        }
+        #[doc = "0xd0801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch33_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(33)
+        }
+        #[doc = "0xd1001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch34_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(34)
+        }
+        #[doc = "0xd1801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch35_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(35)
+        }
+        #[doc = "0xd2001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch36_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(36)
+        }
+        #[doc = "0xd2801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch37_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(37)
+        }
+        #[doc = "0xd3001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch38_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(38)
+        }
+        #[doc = "0xd3801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch39_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(39)
+        }
+        #[doc = "0xd4001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch40_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(40)
+        }
+        #[doc = "0xd4801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch41_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(41)
+        }
+        #[doc = "0xd5001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch42_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(42)
+        }
+        #[doc = "0xd5801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch43_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(43)
+        }
+        #[doc = "0xd6001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch44_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(44)
+        }
+        #[doc = "0xd6801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch45_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(45)
+        }
+        #[doc = "0xd7001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch46_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(46)
+        }
+        #[doc = "0xd7801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch47_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(47)
+        }
+        #[doc = "0xd8001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch48_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(48)
+        }
+        #[doc = "0xd8801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch49_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(49)
+        }
+        #[doc = "0xd9001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch50_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(50)
+        }
+        #[doc = "0xd9801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch51_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(51)
+        }
+        #[doc = "0xda001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch52_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(52)
+        }
+        #[doc = "0xda801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch53_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(53)
+        }
+        #[doc = "0xdb001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch54_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(54)
+        }
+        #[doc = "0xdb801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch55_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(55)
+        }
+        #[doc = "0xdc001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch56_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(56)
+        }
+        #[doc = "0xdc801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch57_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(57)
+        }
+        #[doc = "0xdd001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch58_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(58)
+        }
+        #[doc = "0xdd801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch59_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(59)
+        }
+        #[doc = "0xde001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch60_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(60)
+        }
+        #[doc = "0xde801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch61_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(61)
+        }
+        #[doc = "0xdf001c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch62_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(62)
+        }
+        #[doc = "0xdf801c - PMIC arbiter channel observer RX data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch63_obs_data1(&self) -> &ArbChObsData1 {
+            self.arb_ch_obs_data1(63)
+        }
+    }
+    #[doc = "PMIC_ARB_CHAN_TBL (rw) register accessor: PMIC arbiter v2 channel table (USID \\[19:16\\], PID \\[15:8\\]).\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`pmic_arb_chan_tbl::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`pmic_arb_chan_tbl::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@pmic_arb_chan_tbl`] module"]
+    #[doc(alias = "PMIC_ARB_CHAN_TBL")]
+    pub type PmicArbChanTbl = crate::rpm::Reg<pmic_arb_chan_tbl::PmicArbChanTblSpec>;
+    #[doc = "PMIC arbiter v2 channel table (USID \\[19:16\\], PID \\[15:8\\])."]
+    pub mod pmic_arb_chan_tbl {
+        #[doc = "Register `PMIC_ARB_CHAN_TBL%s` reader"]
+        pub type R = crate::rpm::R<PmicArbChanTblSpec>;
+        #[doc = "Register `PMIC_ARB_CHAN_TBL%s` writer"]
+        pub type W = crate::rpm::W<PmicArbChanTblSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "PMIC arbiter v2 channel table (USID \\[19:16\\], PID \\[15:8\\]).\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`pmic_arb_chan_tbl::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`pmic_arb_chan_tbl::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct PmicArbChanTblSpec;
+        impl crate::rpm::RegisterSpec for PmicArbChanTblSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`pmic_arb_chan_tbl::R`](R) reader structure"]
+        impl crate::rpm::Readable for PmicArbChanTblSpec {}
+        #[doc = "`write(|w| ..)` method takes [`pmic_arb_chan_tbl::W`](W) writer structure"]
+        impl crate::rpm::Writable for PmicArbChanTblSpec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets PMIC_ARB_CHAN_TBL%s to value 0"]
+        impl crate::rpm::Resettable for PmicArbChanTblSpec {}
+    }
+    #[doc = "ARB_CH_CMD (rw) register accessor: PMIC arbiter channel command register.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_cmd::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_cmd::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_cmd`] module"]
+    #[doc(alias = "ARB_CH_CMD")]
+    pub type ArbChCmd = crate::rpm::Reg<arb_ch_cmd::ArbChCmdSpec>;
+    #[doc = "PMIC arbiter channel command register."]
+    pub mod arb_ch_cmd {
+        #[doc = "Register `ARB_CH%s_CMD` reader"]
+        pub type R = crate::rpm::R<ArbChCmdSpec>;
+        #[doc = "Register `ARB_CH%s_CMD` writer"]
+        pub type W = crate::rpm::W<ArbChCmdSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "PMIC arbiter channel command register.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_cmd::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_cmd::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChCmdSpec;
+        impl crate::rpm::RegisterSpec for ArbChCmdSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_cmd::R`](R) reader structure"]
+        impl crate::rpm::Readable for ArbChCmdSpec {}
+        #[doc = "`write(|w| ..)` method takes [`arb_ch_cmd::W`](W) writer structure"]
+        impl crate::rpm::Writable for ArbChCmdSpec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets ARB_CH%s_CMD to value 0"]
+        impl crate::rpm::Resettable for ArbChCmdSpec {}
+    }
+    #[doc = "ARB_CH_STATUS (r) register accessor: PMIC arbiter channel status register.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_status`] module"]
+    #[doc(alias = "ARB_CH_STATUS")]
+    pub type ArbChStatus = crate::rpm::Reg<arb_ch_status::ArbChStatusSpec>;
+    #[doc = "PMIC arbiter channel status register."]
+    pub mod arb_ch_status {
+        #[doc = "Register `ARB_CH%s_STATUS` reader"]
+        pub type R = crate::rpm::R<ArbChStatusSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "PMIC arbiter channel status register.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_status::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChStatusSpec;
+        impl crate::rpm::RegisterSpec for ArbChStatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_status::R`](R) reader structure"]
+        impl crate::rpm::Readable for ArbChStatusSpec {}
+        #[doc = "`reset()` method sets ARB_CH%s_STATUS to value 0"]
+        impl crate::rpm::Resettable for ArbChStatusSpec {}
+    }
+    #[doc = "ARB_CH_TX_DATA0 (w) register accessor: PMIC arbiter channel TX data word 0.\n\nYou can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_tx_data0::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_tx_data0`] module"]
+    #[doc(alias = "ARB_CH_TX_DATA0")]
+    pub type ArbChTxData0 = crate::rpm::Reg<arb_ch_tx_data0::ArbChTxData0Spec>;
+    #[doc = "PMIC arbiter channel TX data word 0."]
+    pub mod arb_ch_tx_data0 {
+        #[doc = "Register `ARB_CH%s_TX_DATA0` writer"]
+        pub type W = crate::rpm::W<ArbChTxData0Spec>;
+        impl core::fmt::Debug for crate::rpm::generic::Reg<ArbChTxData0Spec> {
+            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                write!(f, "(not readable)")
+            }
+        }
+        impl W {}
+        #[doc = "PMIC arbiter channel TX data word 0.\n\nYou can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_tx_data0::W`](W). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChTxData0Spec;
+        impl crate::rpm::RegisterSpec for ArbChTxData0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`write(|w| ..)` method takes [`arb_ch_tx_data0::W`](W) writer structure"]
+        impl crate::rpm::Writable for ArbChTxData0Spec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets ARB_CH%s_TX_DATA0 to value 0"]
+        impl crate::rpm::Resettable for ArbChTxData0Spec {}
+    }
+    #[doc = "ARB_CH_TX_DATA1 (w) register accessor: PMIC arbiter channel TX data word 1.\n\nYou can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_tx_data1::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_tx_data1`] module"]
+    #[doc(alias = "ARB_CH_TX_DATA1")]
+    pub type ArbChTxData1 = crate::rpm::Reg<arb_ch_tx_data1::ArbChTxData1Spec>;
+    #[doc = "PMIC arbiter channel TX data word 1."]
+    pub mod arb_ch_tx_data1 {
+        #[doc = "Register `ARB_CH%s_TX_DATA1` writer"]
+        pub type W = crate::rpm::W<ArbChTxData1Spec>;
+        impl core::fmt::Debug for crate::rpm::generic::Reg<ArbChTxData1Spec> {
+            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                write!(f, "(not readable)")
+            }
+        }
+        impl W {}
+        #[doc = "PMIC arbiter channel TX data word 1.\n\nYou can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_tx_data1::W`](W). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChTxData1Spec;
+        impl crate::rpm::RegisterSpec for ArbChTxData1Spec {
+            type Ux = u32;
+        }
+        #[doc = "`write(|w| ..)` method takes [`arb_ch_tx_data1::W`](W) writer structure"]
+        impl crate::rpm::Writable for ArbChTxData1Spec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets ARB_CH%s_TX_DATA1 to value 0"]
+        impl crate::rpm::Resettable for ArbChTxData1Spec {}
+    }
+    #[doc = "ARB_CH_OBS_CMD (rw) register accessor: PMIC arbiter channel observer read command.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_cmd::R`]. You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_obs_cmd::W`]. You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_obs_cmd`] module"]
+    #[doc(alias = "ARB_CH_OBS_CMD")]
+    pub type ArbChObsCmd = crate::rpm::Reg<arb_ch_obs_cmd::ArbChObsCmdSpec>;
+    #[doc = "PMIC arbiter channel observer read command."]
+    pub mod arb_ch_obs_cmd {
+        #[doc = "Register `ARB_CH%s_OBS_CMD` reader"]
+        pub type R = crate::rpm::R<ArbChObsCmdSpec>;
+        #[doc = "Register `ARB_CH%s_OBS_CMD` writer"]
+        pub type W = crate::rpm::W<ArbChObsCmdSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "PMIC arbiter channel observer read command.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_cmd::R`](R). You can [`reset`](crate::rpm::Reg::reset), [`write`](crate::rpm::Reg::write), [`write_with_zero`](crate::rpm::Reg::write_with_zero) this register using [`arb_ch_obs_cmd::W`](W). You can also [`modify`](crate::rpm::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChObsCmdSpec;
+        impl crate::rpm::RegisterSpec for ArbChObsCmdSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_obs_cmd::R`](R) reader structure"]
+        impl crate::rpm::Readable for ArbChObsCmdSpec {}
+        #[doc = "`write(|w| ..)` method takes [`arb_ch_obs_cmd::W`](W) writer structure"]
+        impl crate::rpm::Writable for ArbChObsCmdSpec {
+            type Safety = crate::rpm::Unsafe;
+        }
+        #[doc = "`reset()` method sets ARB_CH%s_OBS_CMD to value 0"]
+        impl crate::rpm::Resettable for ArbChObsCmdSpec {}
+    }
+    #[doc = "ARB_CH_OBS_STATUS (r) register accessor: PMIC arbiter channel observer status.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_obs_status`] module"]
+    #[doc(alias = "ARB_CH_OBS_STATUS")]
+    pub type ArbChObsStatus = crate::rpm::Reg<arb_ch_obs_status::ArbChObsStatusSpec>;
+    #[doc = "PMIC arbiter channel observer status."]
+    pub mod arb_ch_obs_status {
+        #[doc = "Register `ARB_CH%s_OBS_STATUS` reader"]
+        pub type R = crate::rpm::R<ArbChObsStatusSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "PMIC arbiter channel observer status.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_status::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChObsStatusSpec;
+        impl crate::rpm::RegisterSpec for ArbChObsStatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_obs_status::R`](R) reader structure"]
+        impl crate::rpm::Readable for ArbChObsStatusSpec {}
+        #[doc = "`reset()` method sets ARB_CH%s_OBS_STATUS to value 0"]
+        impl crate::rpm::Resettable for ArbChObsStatusSpec {}
+    }
+    #[doc = "ARB_CH_OBS_DATA0 (r) register accessor: PMIC arbiter channel observer RX data word 0.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_data0::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_obs_data0`] module"]
+    #[doc(alias = "ARB_CH_OBS_DATA0")]
+    pub type ArbChObsData0 = crate::rpm::Reg<arb_ch_obs_data0::ArbChObsData0Spec>;
+    #[doc = "PMIC arbiter channel observer RX data word 0."]
+    pub mod arb_ch_obs_data0 {
+        #[doc = "Register `ARB_CH%s_OBS_DATA0` reader"]
+        pub type R = crate::rpm::R<ArbChObsData0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "PMIC arbiter channel observer RX data word 0.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_data0::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChObsData0Spec;
+        impl crate::rpm::RegisterSpec for ArbChObsData0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_obs_data0::R`](R) reader structure"]
+        impl crate::rpm::Readable for ArbChObsData0Spec {}
+        #[doc = "`reset()` method sets ARB_CH%s_OBS_DATA0 to value 0"]
+        impl crate::rpm::Resettable for ArbChObsData0Spec {}
+    }
+    #[doc = "ARB_CH_OBS_DATA1 (r) register accessor: PMIC arbiter channel observer RX data word 1.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_data1::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_obs_data1`] module"]
+    #[doc(alias = "ARB_CH_OBS_DATA1")]
+    pub type ArbChObsData1 = crate::rpm::Reg<arb_ch_obs_data1::ArbChObsData1Spec>;
+    #[doc = "PMIC arbiter channel observer RX data word 1."]
+    pub mod arb_ch_obs_data1 {
+        #[doc = "Register `ARB_CH%s_OBS_DATA1` reader"]
+        pub type R = crate::rpm::R<ArbChObsData1Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "PMIC arbiter channel observer RX data word 1.\n\nYou can [`read`](crate::rpm::Reg::read) this register and get [`arb_ch_obs_data1::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChObsData1Spec;
+        impl crate::rpm::RegisterSpec for ArbChObsData1Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_obs_data1::R`](R) reader structure"]
+        impl crate::rpm::Readable for ArbChObsData1Spec {}
+        #[doc = "`reset()` method sets ARB_CH%s_OBS_DATA1 to value 0"]
+        impl crate::rpm::Resettable for ArbChObsData1Spec {}
     }
 }
 #[doc = "The two System Control Space registers that live below the NVIC: ICTR (0xE000E004, read- only interrupt-line count) and ACTLR (0xE000E008, Cortex-M3 auxiliary control). Modelled separately because 0xE000E000..0xE000E00F is the only part of the system control space that is neither NVIC nor SCB nor SysTick, and because ICTR is the register the RPM firmware itself uses to size the NVIC (it reads it in five places before touching ISER/IPR). ACTLR is never referenced by rpm.elf — the RPM runs with the reset value."]
@@ -4042,6 +7202,10 @@ pub struct Peripherals {
     pub rpm_qtmr_f0: RpmQtmrF0,
     #[doc = "RPM_QTMR_F1"]
     pub rpm_qtmr_f1: RpmQtmrF1,
+    #[doc = "RPM_GCC"]
+    pub rpm_gcc: RpmGcc,
+    #[doc = "RPM_PMIC_ARB"]
+    pub rpm_pmic_arb: RpmPmicArb,
     #[doc = "RPM_SCNSCB"]
     pub rpm_scnscb: RpmScnscb,
     #[doc = "RPM_SYSTICK"]
@@ -4078,6 +7242,8 @@ impl Peripherals {
             rpm_qtmr_ac: RpmQtmrAc::steal(),
             rpm_qtmr_f0: RpmQtmrF0::steal(),
             rpm_qtmr_f1: RpmQtmrF1::steal(),
+            rpm_gcc: RpmGcc::steal(),
+            rpm_pmic_arb: RpmPmicArb::steal(),
             rpm_scnscb: RpmScnscb::steal(),
             rpm_systick: RpmSystick::steal(),
             rpm_nvic: RpmNvic::steal(),

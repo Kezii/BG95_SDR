@@ -50,7 +50,7 @@ const TF: usize = 0x100;
 
 /// UART0_DM (sim console; the QEMU board's chardev is attached to this one).
 #[cfg(feature = "sim")]
-pub const BASE: usize = 0x078A_F000;
+pub const BASE: usize = bg95_pac::a7::Uart0Dm::ADDR;
 
 /// Base recorded for [`raw_puts`] (0 = not yet initialised).
 static RAW_BASE: AtomicUsize = AtomicUsize::new(0);

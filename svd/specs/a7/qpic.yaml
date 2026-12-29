@@ -76,3 +76,205 @@ registers:
     confidence: medium
     evidence: "array base/stride derived from the MPU_MPU1132_8 sub-region (+0x31000, 0x600 = 0x200 + 8*0x80); descriptor field layout not recovered"
     description: "Start of QPIC MPU region descriptor n (0x80-byte record, first word only modelled). Field layout not recovered."
+  # --- EBI2ND (NANDC) core registers (+0x30000 = PA 0x079B_0000) -------------
+  - name: NAND_FLASH_CMD
+    offset: 0x30000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 Winbond W25N512GW SPI-NAND flasher"
+    description: "QPIC EBI2ND flash command opcode register."
+  - name: NAND_ADDR0
+    offset: 0x30004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "QPIC EBI2ND address word 0 (column + low row address)."
+  - name: NAND_ADDR1
+    offset: 0x30008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "QPIC EBI2ND address word 1 (high row address)."
+  - name: NAND_FLASH_CHIP_SELECT
+    offset: 0x3000c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "Chip select / DM enable control register."
+  - name: NANDC_EXEC_CMD
+    offset: 0x30010
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher (write 1 to execute)"
+    description: "Execute command trigger (write 1 to launch NAND_FLASH_CMD)."
+  - name: NAND_FLASH_STATUS
+    offset: 0x30014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher (reads status and writes 0x0F sentinel / 0x20 idle)"
+    description: "NAND flash controller status (bit 0..3 OP_STATUS, bit 4 OP_ERR, bit 7 MPU_ERR, bit 8 PROG_ERASE_OP_RESULT)."
+  - name: NANDC_BUFFER_STATUS
+    offset: 0x30018
+    size: 32
+    access: r
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "Codeword ECC/buffer status (uncorrectable / corrected bit counts)."
+  - name: NAND_DEV0_CFG0
+    offset: 0x30020
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56738 and real BG95-M3 SPI-NAND flasher"
+    description: "Device 0 geometry config 0 (CW_PER_PAGE, UD_SIZE_BYTES, SPARE_SIZE_BYTES, NUM_ADDR_CYCLES)."
+  - name: NAND_DEV0_CFG1
+    offset: 0x30024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56738 and real BG95-M3 SPI-NAND flasher"
+    description: "Device 0 timing/ECC config 1 (ECC_DISABLE, BAD_BLOCK_BYTE_NUM, SPI_NAND_MODE, BCH_ECC)."
+  - name: NAND_DEV0_ECC_CFG
+    offset: 0x30028
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56738 and real BG95-M3 SPI-NAND flasher"
+    description: "Device 0 BCH ECC configuration (ECC_DISABLE, ECC_SW_RESET, ECC_MODE, ECC_NUM_DATA_BYTES, ECC_PARITY_SIZE_BYTES)."
+  - name: NAND_FLASH_READ_ID
+    offset: 0x30040
+    size: 32
+    access: r
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher (reads 0x0020BAEF for W25N512GW)"
+    description: "JEDEC ID word returned by FETCH_ID command."
+  - name: NAND_FLASH_READ_STATUS
+    offset: 0x30044
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher (reads status and clears to 0 on idle)"
+    description: "NAND status word returned by READ_STATUS / GET_FEATURE."
+  - name: NAND_ERASED_CW_DETECT_CFG
+    offset: 0x300e8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "Erased codeword detector configuration."
+  - name: NAND_ERASED_CW_DETECT_STATUS
+    offset: 0x300ec
+    size: 32
+    access: r
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "Erased codeword detector status."
+  - name: EBI2_ECC_BUF_CFG
+    offset: 0x300f0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "ECC data buffer size in bytes (515 = 516 - 1 for 4-bit BCH codeword)."
+  - name: NAND_FLASH_BUFFER%s
+    offset: 0x30100
+    dim: 132
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher (528-byte PIO codeword SRAM)"
+    description: "Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words)."
+  - name: QPIC_NAND_CTRL
+    offset: 0x30f00
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "QPIC NAND global control (BAM_MODE_EN = 0 for PIO mode)."
+  - name: NAND_FLASH_FEATURES
+    offset: 0x30f64
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf and real BG95-M3 SPI-NAND flasher"
+    description: "SPI-NAND GET_FEATURE / SET_FEATURE argument and result register."
+  # --- Serial SPI-NAND wrapper & IO macro (+0x37070..+0x370D0) --------------
+  - name: SPI_TIMING%s
+    offset: 0x37070
+    dim: 7
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c1c154 and real BG95-M3 W25N512GW flasher"
+    description: "Serial SPI-NAND 7-word timing table registers."
+  - name: SPI_CFG0
+    offset: 0x370a0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 SPI-NAND flasher"
+    description: "Serial SPI-NAND protocol config 0."
+  - name: SPI_CFG1
+    offset: 0x370a4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 SPI-NAND flasher"
+    description: "Serial SPI-NAND protocol config 1."
+  - name: SPI_CFG2
+    offset: 0x370a8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 SPI-NAND flasher"
+    description: "Serial SPI-NAND protocol config 2."
+  - name: QPIC_IO_MACRO_CFG
+    offset: 0x370ac
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56d90 and real BG95-M3 SPI-NAND flasher"
+    description: "QPIC IO macro mode configuration (0x0D = SPI-NAND mode)."
+  - name: SPI_CFG4
+    offset: 0x370b0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 SPI-NAND flasher"
+    description: "Serial SPI-NAND protocol config 4."
+  - name: SPI_CTRL
+    offset: 0x370c0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 SPI-NAND flasher"
+    description: "Serial SPI-NAND control register."
+  - name: SPI_QUAD_CFG
+    offset: 0x370c4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c65d78 and real BG95-M3 W25N512GW flasher"
+    description: "Serial SPI-NAND quad-I/O opcode configuration."
+  - name: SPI_CFG5
+    offset: 0x370c8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 SPI-NAND flasher"
+    description: "Serial SPI-NAND protocol config 5."
+  - name: SPI_CFG3
+    offset: 0x370d0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "prog_firehose_nand_mdm9x05.elf @0x08c56ef4 and real BG95-M3 SPI-NAND flasher"
+    description: "Serial SPI-NAND protocol config 3."

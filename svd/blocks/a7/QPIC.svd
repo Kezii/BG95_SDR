@@ -84,6 +84,208 @@
           <size>32</size>
           <access>read-write</access>
         </register>
+        <register>
+          <name>NAND_FLASH_CMD</name>
+          <description>QPIC EBI2ND flash command opcode register.</description>
+          <addressOffset>0x30000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ADDR0</name>
+          <description>QPIC EBI2ND address word 0 (column + low row address).</description>
+          <addressOffset>0x30004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ADDR1</name>
+          <description>QPIC EBI2ND address word 1 (high row address).</description>
+          <addressOffset>0x30008</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_CHIP_SELECT</name>
+          <description>Chip select / DM enable control register.</description>
+          <addressOffset>0x3000C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NANDC_EXEC_CMD</name>
+          <description>Execute command trigger (write 1 to launch NAND_FLASH_CMD).</description>
+          <addressOffset>0x30010</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_STATUS</name>
+          <description>NAND flash controller status (bit 0..3 OP_STATUS, bit 4 OP_ERR, bit 7 MPU_ERR, bit 8 PROG_ERASE_OP_RESULT).</description>
+          <addressOffset>0x30014</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NANDC_BUFFER_STATUS</name>
+          <description>Codeword ECC/buffer status (uncorrectable / corrected bit counts).</description>
+          <addressOffset>0x30018</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>NAND_DEV0_CFG0</name>
+          <description>Device 0 geometry config 0 (CW_PER_PAGE, UD_SIZE_BYTES, SPARE_SIZE_BYTES, NUM_ADDR_CYCLES).</description>
+          <addressOffset>0x30020</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_DEV0_CFG1</name>
+          <description>Device 0 timing/ECC config 1 (ECC_DISABLE, BAD_BLOCK_BYTE_NUM, SPI_NAND_MODE, BCH_ECC).</description>
+          <addressOffset>0x30024</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_DEV0_ECC_CFG</name>
+          <description>Device 0 BCH ECC configuration (ECC_DISABLE, ECC_SW_RESET, ECC_MODE, ECC_NUM_DATA_BYTES, ECC_PARITY_SIZE_BYTES).</description>
+          <addressOffset>0x30028</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_READ_ID</name>
+          <description>JEDEC ID word returned by FETCH_ID command.</description>
+          <addressOffset>0x30040</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_READ_STATUS</name>
+          <description>NAND status word returned by READ_STATUS / GET_FEATURE.</description>
+          <addressOffset>0x30044</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ERASED_CW_DETECT_CFG</name>
+          <description>Erased codeword detector configuration.</description>
+          <addressOffset>0x300E8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_ERASED_CW_DETECT_STATUS</name>
+          <description>Erased codeword detector status.</description>
+          <addressOffset>0x300EC</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>EBI2_ECC_BUF_CFG</name>
+          <description>ECC data buffer size in bytes (515 = 516 - 1 for 4-bit BCH codeword).</description>
+          <addressOffset>0x300F0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_BUFFER%s</name>
+          <dim>132</dim>
+          <dimIncrement>0x4</dimIncrement>
+          <dimIndex>0-131</dimIndex>
+          <description>Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words).</description>
+          <addressOffset>0x30100</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QPIC_NAND_CTRL</name>
+          <description>QPIC NAND global control (BAM_MODE_EN = 0 for PIO mode).</description>
+          <addressOffset>0x30F00</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NAND_FLASH_FEATURES</name>
+          <description>SPI-NAND GET_FEATURE / SET_FEATURE argument and result register.</description>
+          <addressOffset>0x30F64</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_TIMING%s</name>
+          <dim>7</dim>
+          <dimIncrement>0x4</dimIncrement>
+          <dimIndex>0-6</dimIndex>
+          <description>Serial SPI-NAND 7-word timing table registers.</description>
+          <addressOffset>0x37070</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG0</name>
+          <description>Serial SPI-NAND protocol config 0.</description>
+          <addressOffset>0x370A0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG1</name>
+          <description>Serial SPI-NAND protocol config 1.</description>
+          <addressOffset>0x370A4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG2</name>
+          <description>Serial SPI-NAND protocol config 2.</description>
+          <addressOffset>0x370A8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QPIC_IO_MACRO_CFG</name>
+          <description>QPIC IO macro mode configuration (0x0D = SPI-NAND mode).</description>
+          <addressOffset>0x370AC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG4</name>
+          <description>Serial SPI-NAND protocol config 4.</description>
+          <addressOffset>0x370B0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CTRL</name>
+          <description>Serial SPI-NAND control register.</description>
+          <addressOffset>0x370C0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_QUAD_CFG</name>
+          <description>Serial SPI-NAND quad-I/O opcode configuration.</description>
+          <addressOffset>0x370C4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG5</name>
+          <description>Serial SPI-NAND protocol config 5.</description>
+          <addressOffset>0x370C8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPI_CFG3</name>
+          <description>Serial SPI-NAND protocol config 3.</description>
+          <addressOffset>0x370D0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

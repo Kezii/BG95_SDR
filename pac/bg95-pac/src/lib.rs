@@ -11,3 +11,21 @@ pub mod a7;
 pub mod dsp;
 pub mod rpm;
 pub mod silicon;
+
+impl<RB, const A: usize> a7::generic::Periph<RB, A> {
+    /// Peripheral base address as a const-eval-safe `usize` (extracted directly
+    /// from the `svd2rust`-generated `Periph<RB, A>` const generic).
+    pub const ADDR: usize = A;
+}
+
+impl<RB, const A: usize> dsp::generic::Periph<RB, A> {
+    /// Peripheral base address as a const-eval-safe `usize` (extracted directly
+    /// from the `svd2rust`-generated `Periph<RB, A>` const generic).
+    pub const ADDR: usize = A;
+}
+
+impl<RB, const A: usize> rpm::generic::Periph<RB, A> {
+    /// Peripheral base address as a const-eval-safe `usize` (extracted directly
+    /// from the `svd2rust`-generated `Periph<RB, A>` const generic).
+    pub const ADDR: usize = A;
+}

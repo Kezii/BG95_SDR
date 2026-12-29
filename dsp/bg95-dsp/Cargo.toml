@@ -22,6 +22,7 @@ sim = []
 [dependencies]
 bg95-pac = { path = "../../pac/bg95-pac" }
 bg95-embassy-time = { path = "../../crates/bg95-embassy-time" }
+bg95-sdr-proto = { path = "../../crates/bg95-sdr-proto" }
 bg95-hal = { path = "../../hal/bg95-hal" }
 bg95-rf = { path = "../../rf" }
 embassy-executor = { version = "0.10", features = ["platform-spin", "executor-thread"] }

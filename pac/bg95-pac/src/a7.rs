@@ -5546,58 +5546,61 @@ pub mod security_control_core {
         _reserved24: [u8; 0x08],
         qfprom_raw_pk_hash_row0_lsb: QfpromRawPkHashRow0Lsb,
         qfprom_raw_pk_hash_row0_msb: QfpromRawPkHashRow0Msb,
-        _reserved26: [u8; 0x0148],
+        _reserved26: [u8; 0x012c],
+        qfprom_raw_iref_sel: QfpromRawIrefSel,
+        _reserved27: [u8; 0x18],
         qfprom_tbl_1f8: QfpromTbl1f8,
-        _reserved27: [u8; 0x04],
+        _reserved28: [u8; 0x04],
         qfprom_raw_acc_private: [QfpromRawAccPrivate; 10],
-        _reserved28: [u8; 0x02d0],
+        _reserved29: [u8; 0x02d0],
         qfprom_tbl_4f8: QfpromTbl4f8,
-        _reserved29: [u8; 0x1b40],
+        _reserved30: [u8; 0x1b40],
         qfprom_cfg_203c: QfpromCfg203c,
-        _reserved30: [u8; 0x04],
+        _reserved31: [u8; 0x04],
         qfprom_cfg_2044: QfpromCfg2044,
-        _reserved31: [u8; 0x10],
+        _reserved32: [u8; 0x10],
         qfprom_stat_2058: QfpromStat2058,
-        _reserved32: [u8; 0x1fa4],
+        _reserved33: [u8; 0x1fa4],
         qfprom_corr_jtag_id: QfpromCorrJtagId,
-        _reserved33: [u8; 0x04],
+        _reserved34: [u8; 0x04],
         qfprom_corr_serial_num: QfpromCorrSerialNum,
-        _reserved34: [u8; 0x24],
+        _reserved35: [u8; 0x24],
         qfprom_corr_oem_config_row0_lsb: QfpromCorrOemConfigRow0Lsb,
         qfprom_corr_oem_config_row0_msb: QfpromCorrOemConfigRow0Msb,
-        _reserved36: [u8; 0x08],
+        _reserved37: [u8; 0x08],
         qfprom_corr_feat_config_row0_lsb: QfpromCorrFeatConfigRow0Lsb,
-        _reserved37: [u8; 0x54],
+        _reserved38: [u8; 0x54],
         qfprom_corr_oem_sec_boot_row0_lsb: QfpromCorrOemSecBootRow0Lsb,
-        _reserved38: [u8; 0x0c],
+        _reserved39: [u8; 0x0c],
         qfprom_corr_pk_hash_row0_lsb: QfpromCorrPkHashRow0Lsb,
-        _reserved39: [u8; 0xec],
+        _reserved40: [u8; 0xec],
         qfprom_corr_stat_4198: QfpromCorrStat4198,
-        _reserved40: [u8; 0x04],
-        qfprom_corr_stat_41a0: QfpromCorrStat41a0,
         _reserved41: [u8; 0x04],
+        qfprom_corr_stat_41a0: QfpromCorrStat41a0,
+        _reserved42: [u8; 0x04],
         qfprom_corr_stat_41a8: QfpromCorrStat41a8,
-        _reserved42: [u8; 0x4c],
+        _reserved43: [u8; 0x4c],
         qfprom_corr_tbl_41f8: QfpromCorrTbl41f8,
-        _reserved43: [u8; 0x5c],
+        _reserved44: [u8; 0x58],
+        qfprom_corr_txdac_trim: QfpromCorrTxdacTrim,
         qfprom_corr_calib_4258: QfpromCorrCalib4258,
         qfprom_corr_calib_425c: QfpromCorrCalib425c,
         qfprom_corr_calib_4260: QfpromCorrCalib4260,
-        _reserved46: [u8; 0x0294],
+        _reserved48: [u8; 0x0294],
         qfprom_corr_tbl_44f8: QfpromCorrTbl44f8,
-        _reserved47: [u8; 0x1b04],
+        _reserved49: [u8; 0x1b04],
         sec_ctrl_hw_version: SecCtrlHwVersion,
-        _reserved48: [u8; 0x28],
+        _reserved50: [u8; 0x28],
         sec_ctrl_boot_config: SecCtrlBootConfig,
-        _reserved49: [u8; 0x04],
+        _reserved51: [u8; 0x04],
         sec_ctrl_secure_boot1: SecCtrlSecureBoot1,
-        _reserved50: [u8; 0x38],
+        _reserved52: [u8; 0x38],
         sec_ctrl_app_proc_cfg: SecCtrlAppProcCfg,
         sec_ctrl_mss_proc_cfg: SecCtrlMssProcCfg,
         qfprom_clk_ctl: QfpromClkCtl,
         sec_ctrl_jtag_id: SecCtrlJtagId,
         sec_ctrl_oem_id: SecCtrlOemId,
-        _reserved55: [u8; 0x04],
+        _reserved57: [u8; 0x04],
         sec_ctrl_spdm_dyn_secure_mode: SecCtrlSpdmDynSecureMode,
     }
     impl RegisterBlock {
@@ -5731,6 +5734,11 @@ pub mod security_control_core {
         pub const fn qfprom_raw_pk_hash_row0_msb(&self) -> &QfpromRawPkHashRow0Msb {
             &self.qfprom_raw_pk_hash_row0_msb
         }
+        #[doc = "0x1dc - QFPROM raw TXDAC IREF variant selector fuse word."]
+        #[inline(always)]
+        pub const fn qfprom_raw_iref_sel(&self) -> &QfpromRawIrefSel {
+            &self.qfprom_raw_iref_sel
+        }
         #[doc = "0x1f8 - Address-derived name. First word of an array of 8-byte slots that the modem's QFPROM driver treats as the base-0 address list of the secured region descriptor table; the parallel base-1 list is QFPROM_TBL_4F8. These words live in the fuse array itself (vendor-programmed region table), which is why the corrected copies exist at +0x41f8/+0x44f8."]
         #[inline(always)]
         pub const fn qfprom_tbl_1f8(&self) -> &QfpromTbl1f8 {
@@ -5821,6 +5829,11 @@ pub mod security_control_core {
         #[inline(always)]
         pub const fn qfprom_corr_tbl_41f8(&self) -> &QfpromCorrTbl41f8 {
             &self.qfprom_corr_tbl_41f8
+        }
+        #[doc = "0x4254 - QFPROM ECC-corrected TXDAC calibration trim word."]
+        #[inline(always)]
+        pub const fn qfprom_corr_txdac_trim(&self) -> &QfpromCorrTxdacTrim {
+            &self.qfprom_corr_txdac_trim
         }
         #[doc = "0x4258 - Address-derived name. VADC calibration/select word: the A7 MPM2/VADC driver reads four packed 6-bit codes plus an 8-bit index (used as a *4 byte offset). Field meanings per channel are mapped in mpm2_vadc.c, which treats the codes as per-channel ADC offset trims."]
         #[inline(always)]
@@ -7624,6 +7637,50 @@ pub mod security_control_core {
         impl crate::a7::Readable for SecCtrlSpdmDynSecureModeSpec {}
         #[doc = "`reset()` method sets SEC_CTRL_SPDM_DYN_SECURE_MODE to value 0"]
         impl crate::a7::Resettable for SecCtrlSpdmDynSecureModeSpec {}
+    }
+    #[doc = "QFPROM_RAW_IREF_SEL (r) register accessor: QFPROM raw TXDAC IREF variant selector fuse word.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qfprom_raw_iref_sel::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qfprom_raw_iref_sel`] module"]
+    #[doc(alias = "QFPROM_RAW_IREF_SEL")]
+    pub type QfpromRawIrefSel = crate::a7::Reg<qfprom_raw_iref_sel::QfpromRawIrefSelSpec>;
+    #[doc = "QFPROM raw TXDAC IREF variant selector fuse word."]
+    pub mod qfprom_raw_iref_sel {
+        #[doc = "Register `QFPROM_RAW_IREF_SEL` reader"]
+        pub type R = crate::a7::R<QfpromRawIrefSelSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "QFPROM raw TXDAC IREF variant selector fuse word.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qfprom_raw_iref_sel::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct QfpromRawIrefSelSpec;
+        impl crate::a7::RegisterSpec for QfpromRawIrefSelSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qfprom_raw_iref_sel::R`](R) reader structure"]
+        impl crate::a7::Readable for QfpromRawIrefSelSpec {}
+        #[doc = "`reset()` method sets QFPROM_RAW_IREF_SEL to value 0"]
+        impl crate::a7::Resettable for QfpromRawIrefSelSpec {}
+    }
+    #[doc = "QFPROM_CORR_TXDAC_TRIM (r) register accessor: QFPROM ECC-corrected TXDAC calibration trim word.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qfprom_corr_txdac_trim::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qfprom_corr_txdac_trim`] module"]
+    #[doc(alias = "QFPROM_CORR_TXDAC_TRIM")]
+    pub type QfpromCorrTxdacTrim = crate::a7::Reg<qfprom_corr_txdac_trim::QfpromCorrTxdacTrimSpec>;
+    #[doc = "QFPROM ECC-corrected TXDAC calibration trim word."]
+    pub mod qfprom_corr_txdac_trim {
+        #[doc = "Register `QFPROM_CORR_TXDAC_TRIM` reader"]
+        pub type R = crate::a7::R<QfpromCorrTxdacTrimSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "QFPROM ECC-corrected TXDAC calibration trim word.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qfprom_corr_txdac_trim::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct QfpromCorrTxdacTrimSpec;
+        impl crate::a7::RegisterSpec for QfpromCorrTxdacTrimSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qfprom_corr_txdac_trim::R`](R) reader structure"]
+        impl crate::a7::Readable for QfpromCorrTxdacTrimSpec {}
+        #[doc = "`reset()` method sets QFPROM_CORR_TXDAC_TRIM to value 0"]
+        impl crate::a7::Resettable for QfpromCorrTxdacTrimSpec {}
     }
 }
 #[doc = "XPU2 access-protection unit for the SECURITY_CONTROL (QFPROM) block: the 'SEC_CTRL_APU_APU1132_19' leaf of the SECURITY_CONTROL container. It decides which masters (by VMID) may read or write which region of the fuse controller — i.e. it is the gating point for \"can the non-secure A7 read OOM_CALIB/OEM rows at all\". The sub-block name is identical to the msm8909 one (APU1132, 19 VMIDs), and the register file is the generic XPU2 one, so the offsets transfer from the msm8909 map (where the same block sits at SECURITY_CONTROL+0x7000); the bit assignment inside RACR/WACR is NOT recovered (presumably one bit per VMID, 0..18). Modelled because a bare-metal driver that wants direct QFPROM or PRNG/CE access has to know that this unit exists and where its error/status registers are; changing it is the secure world's job and will fault if attempted from the non-secure world."]
@@ -15329,26 +15386,26 @@ pub mod tlmm {
         tlmm_xpu_prt_cntl1: (),
     }
     impl RegisterBlock {
-        #[doc = "0x00..0x274 - Per-pin configuration: output enable, drive strength, function select, pull. Pin n at 0x01000000 + 0x1000*n."]
+        #[doc = "0x00..0x140 - Per-pin configuration: output enable, drive strength, function select, pull. Pin n at 0x01000000 + 0x1000*n."]
         #[inline(always)]
         pub const fn gpio_cfg(&self, n: usize) -> &GpioCfg {
             #[allow(clippy::no_effect)]
-            [(); 157][n];
+            [(); 80][n];
             unsafe { &*core::ptr::from_ref(self).cast::<u8>().add(4096 * n).cast() }
         }
         #[doc = "Iterator for array of:"]
-        #[doc = "0x00..0x274 - Per-pin configuration: output enable, drive strength, function select, pull. Pin n at 0x01000000 + 0x1000*n."]
+        #[doc = "0x00..0x140 - Per-pin configuration: output enable, drive strength, function select, pull. Pin n at 0x01000000 + 0x1000*n."]
         #[inline(always)]
         pub fn gpio_cfg_iter(&self) -> impl Iterator<Item = &GpioCfg> {
-            (0..157).map(move |n| unsafe {
+            (0..80).map(move |n| unsafe {
                 &*core::ptr::from_ref(self).cast::<u8>().add(4096 * n).cast()
             })
         }
-        #[doc = "0x04..0x278 - Per-pin input/output data. Bit0 is the sampled pad level, bit1 the driven value (valid when GPIO_CFG.GPIO_OE=1)."]
+        #[doc = "0x04..0x144 - Per-pin input/output data. Bit0 is the sampled pad level, bit1 the driven value (valid when GPIO_CFG.GPIO_OE=1)."]
         #[inline(always)]
         pub const fn gpio_in_out(&self, n: usize) -> &GpioInOut {
             #[allow(clippy::no_effect)]
-            [(); 157][n];
+            [(); 80][n];
             unsafe {
                 &*core::ptr::from_ref(self)
                     .cast::<u8>()
@@ -15358,10 +15415,10 @@ pub mod tlmm {
             }
         }
         #[doc = "Iterator for array of:"]
-        #[doc = "0x04..0x278 - Per-pin input/output data. Bit0 is the sampled pad level, bit1 the driven value (valid when GPIO_CFG.GPIO_OE=1)."]
+        #[doc = "0x04..0x144 - Per-pin input/output data. Bit0 is the sampled pad level, bit1 the driven value (valid when GPIO_CFG.GPIO_OE=1)."]
         #[inline(always)]
         pub fn gpio_in_out_iter(&self) -> impl Iterator<Item = &GpioInOut> {
-            (0..157).map(move |n| unsafe {
+            (0..80).map(move |n| unsafe {
                 &*core::ptr::from_ref(self)
                     .cast::<u8>()
                     .add(4)
@@ -15369,11 +15426,11 @@ pub mod tlmm {
                     .cast()
             })
         }
-        #[doc = "0x08..0x27c - Per-pin interrupt configuration: enable, raw/dual-edge status select, polarity and detection type (edge/level)."]
+        #[doc = "0x08..0x148 - Per-pin interrupt configuration (80 MDM9205 GPIOs): enable, polarity, detection, raw status, target processor, and direct-connect enable."]
         #[inline(always)]
         pub const fn gpio_intr_cfg(&self, n: usize) -> &GpioIntrCfg {
             #[allow(clippy::no_effect)]
-            [(); 157][n];
+            [(); 80][n];
             unsafe {
                 &*core::ptr::from_ref(self)
                     .cast::<u8>()
@@ -15383,10 +15440,10 @@ pub mod tlmm {
             }
         }
         #[doc = "Iterator for array of:"]
-        #[doc = "0x08..0x27c - Per-pin interrupt configuration: enable, raw/dual-edge status select, polarity and detection type (edge/level)."]
+        #[doc = "0x08..0x148 - Per-pin interrupt configuration (80 MDM9205 GPIOs): enable, polarity, detection, raw status, target processor, and direct-connect enable."]
         #[inline(always)]
         pub fn gpio_intr_cfg_iter(&self) -> impl Iterator<Item = &GpioIntrCfg> {
-            (0..157).map(move |n| unsafe {
+            (0..80).map(move |n| unsafe {
                 &*core::ptr::from_ref(self)
                     .cast::<u8>()
                     .add(8)
@@ -15394,11 +15451,11 @@ pub mod tlmm {
                     .cast()
             })
         }
-        #[doc = "0x0c..0x280 - Per-pin interrupt status (write 1 to clear on this IP family). Bit0 is the only implemented bit."]
+        #[doc = "0x0c..0x14c - Per-pin interrupt status (write 1 to clear on this IP family). Bit0 is the only implemented bit."]
         #[inline(always)]
         pub const fn gpio_intr_status(&self, n: usize) -> &GpioIntrStatus {
             #[allow(clippy::no_effect)]
-            [(); 157][n];
+            [(); 80][n];
             unsafe {
                 &*core::ptr::from_ref(self)
                     .cast::<u8>()
@@ -15408,10 +15465,10 @@ pub mod tlmm {
             }
         }
         #[doc = "Iterator for array of:"]
-        #[doc = "0x0c..0x280 - Per-pin interrupt status (write 1 to clear on this IP family). Bit0 is the only implemented bit."]
+        #[doc = "0x0c..0x14c - Per-pin interrupt status (write 1 to clear on this IP family). Bit0 is the only implemented bit."]
         #[inline(always)]
         pub fn gpio_intr_status_iter(&self) -> impl Iterator<Item = &GpioIntrStatus> {
-            (0..157).map(move |n| unsafe {
+            (0..80).map(move |n| unsafe {
                 &*core::ptr::from_ref(self)
                     .cast::<u8>()
                     .add(12)
@@ -15453,13 +15510,13 @@ pub mod tlmm {
         ) -> impl Iterator<Item = &TlmmDirConnIntrCfgMss> {
             self.tlmm_dir_conn_intr_cfg_mss.iter()
         }
-        #[doc = "0x102000..0x102020 - Direct-connect interrupt configuration for the APSS (A7) execution environment, 8 registers (pins 0-127 at 16 pins/register). Same 2-bit-per-pin encoding as the MSS variant, unverified here."]
+        #[doc = "0x102000..0x102020 - Direct-connect interrupt configuration for APSS/MSS (8 lines at PA 0x01102000 + n*4)."]
         #[inline(always)]
         pub const fn tlmm_dir_conn_intr_cfg_apss(&self, n: usize) -> &TlmmDirConnIntrCfgApss {
             &self.tlmm_dir_conn_intr_cfg_apss[n]
         }
         #[doc = "Iterator for array of:"]
-        #[doc = "0x102000..0x102020 - Direct-connect interrupt configuration for the APSS (A7) execution environment, 8 registers (pins 0-127 at 16 pins/register). Same 2-bit-per-pin encoding as the MSS variant, unverified here."]
+        #[doc = "0x102000..0x102020 - Direct-connect interrupt configuration for APSS/MSS (8 lines at PA 0x01102000 + n*4)."]
         #[inline(always)]
         pub fn tlmm_dir_conn_intr_cfg_apss_iter(
             &self,
@@ -16278,184 +16335,186 @@ pub mod tlmm {
         #[doc = "`reset()` method sets GPIO_IN_OUT%s to value 0"]
         impl crate::a7::Resettable for GpioInOutSpec {}
     }
-    #[doc = "GPIO_INTR_CFG (rw) register accessor: Per-pin interrupt configuration: enable, raw/dual-edge status select, polarity and detection type (edge/level).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gpio_intr_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gpio_intr_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gpio_intr_cfg`] module"]
+    #[doc = "GPIO_INTR_CFG (rw) register accessor: Per-pin interrupt configuration (80 MDM9205 GPIOs): enable, polarity, detection, raw status, target processor, and direct-connect enable.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gpio_intr_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gpio_intr_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gpio_intr_cfg`] module"]
     #[doc(alias = "GPIO_INTR_CFG")]
     pub type GpioIntrCfg = crate::a7::Reg<gpio_intr_cfg::GpioIntrCfgSpec>;
-    #[doc = "Per-pin interrupt configuration: enable, raw/dual-edge status select, polarity and detection type (edge/level)."]
+    #[doc = "Per-pin interrupt configuration (80 MDM9205 GPIOs): enable, polarity, detection, raw status, target processor, and direct-connect enable."]
     pub mod gpio_intr_cfg {
         #[doc = "Register `GPIO_INTR_CFG%s` reader"]
         pub type R = crate::a7::R<GpioIntrCfgSpec>;
         #[doc = "Register `GPIO_INTR_CFG%s` writer"]
         pub type W = crate::a7::W<GpioIntrCfgSpec>;
-        #[doc = "Field `INTR_EN` reader - Interrupt enable for this pin (1 = enabled). Mask/unmask is a read-modify-write of this bit in the IP family"]
+        #[doc = "Field `INTR_EN` reader - Interrupt enable for this pin (1 = enabled)"]
         pub type IntrEnR = crate::a7::BitReader;
-        #[doc = "Field `INTR_EN` writer - Interrupt enable for this pin (1 = enabled). Mask/unmask is a read-modify-write of this bit in the IP family"]
+        #[doc = "Field `INTR_EN` writer - Interrupt enable for this pin (1 = enabled)"]
         pub type IntrEnW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `RAW_STATUS_SEL` reader - Selects the raw pad level instead of the latched event for GPIO_INTR_STATUS; set for dual-edge detection"]
-        pub type RawStatusSelR = crate::a7::BitReader;
-        #[doc = "Field `RAW_STATUS_SEL` writer - Selects the raw pad level instead of the latched event for GPIO_INTR_STATUS; set for dual-edge detection"]
-        pub type RawStatusSelW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `POLARITY` reader - Interrupt polarity select (IP family: 0 = active-high/rising, 1 = active-low/falling). Encoding not independently verified"]
-        pub type PolarityR = crate::a7::FieldReader;
-        #[doc = "Field `POLARITY` writer - Interrupt polarity select (IP family: 0 = active-high/rising, 1 = active-low/falling). Encoding not independently verified"]
-        pub type PolarityW<'a, REG> = crate::a7::FieldWriter<'a, REG, 2>;
+        #[doc = "Field `POL_CTL` reader - Interrupt polarity (0 = active low/falling, 1 = active high/rising)"]
+        pub type PolCtlR = crate::a7::BitReader;
+        #[doc = "Field `POL_CTL` writer - Interrupt polarity (0 = active low/falling, 1 = active high/rising)"]
+        pub type PolCtlW<'a, REG> = crate::a7::BitWriter<'a, REG>;
         #[doc = "Interrupt detection type\n\nValue on reset: 0"]
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         #[repr(u8)]
-        pub enum DetectCtl {
-            #[doc = "0: Detection disabled"]
-            Disabled = 0,
-            #[doc = "1: Positive edge"]
+        pub enum DectCtl {
+            #[doc = "0: LEVEL"]
+            Level = 0,
+            #[doc = "1: POS_EDGE"]
             PosEdge = 1,
-            #[doc = "2: Negative edge"]
+            #[doc = "2: NEG_EDGE"]
             NegEdge = 2,
-            #[doc = "3: Both edges"]
-            BothEdges = 3,
-            #[doc = "4: Level high"]
-            LevelHigh = 4,
-            #[doc = "5: Level low"]
-            LevelLow = 5,
+            #[doc = "3: DUAL_EDGE"]
+            DualEdge = 3,
         }
-        impl From<DetectCtl> for u8 {
+        impl From<DectCtl> for u8 {
             #[inline(always)]
-            fn from(variant: DetectCtl) -> Self {
+            fn from(variant: DectCtl) -> Self {
                 variant as _
             }
         }
-        impl crate::a7::FieldSpec for DetectCtl {
+        impl crate::a7::FieldSpec for DectCtl {
             type Ux = u8;
         }
-        impl crate::a7::IsEnum for DetectCtl {}
-        #[doc = "Field `DETECT_CTL` reader - Interrupt detection type"]
-        pub type DetectCtlR = crate::a7::FieldReader<DetectCtl>;
-        impl DetectCtlR {
+        impl crate::a7::IsEnum for DectCtl {}
+        #[doc = "Field `DECT_CTL` reader - Interrupt detection type"]
+        pub type DectCtlR = crate::a7::FieldReader<DectCtl>;
+        impl DectCtlR {
             #[doc = "Get enumerated values variant"]
             #[inline(always)]
-            pub const fn variant(&self) -> Option<DetectCtl> {
+            pub const fn variant(&self) -> DectCtl {
                 match self.bits {
-                    0 => Some(DetectCtl::Disabled),
-                    1 => Some(DetectCtl::PosEdge),
-                    2 => Some(DetectCtl::NegEdge),
-                    3 => Some(DetectCtl::BothEdges),
-                    4 => Some(DetectCtl::LevelHigh),
-                    5 => Some(DetectCtl::LevelLow),
-                    _ => None,
+                    0 => DectCtl::Level,
+                    1 => DectCtl::PosEdge,
+                    2 => DectCtl::NegEdge,
+                    3 => DectCtl::DualEdge,
+                    _ => unreachable!(),
                 }
             }
-            #[doc = "Detection disabled"]
+            #[doc = "LEVEL"]
             #[inline(always)]
-            pub fn is_disabled(&self) -> bool {
-                *self == DetectCtl::Disabled
+            pub fn is_level(&self) -> bool {
+                *self == DectCtl::Level
             }
-            #[doc = "Positive edge"]
+            #[doc = "POS_EDGE"]
             #[inline(always)]
             pub fn is_pos_edge(&self) -> bool {
-                *self == DetectCtl::PosEdge
+                *self == DectCtl::PosEdge
             }
-            #[doc = "Negative edge"]
+            #[doc = "NEG_EDGE"]
             #[inline(always)]
             pub fn is_neg_edge(&self) -> bool {
-                *self == DetectCtl::NegEdge
+                *self == DectCtl::NegEdge
             }
-            #[doc = "Both edges"]
+            #[doc = "DUAL_EDGE"]
             #[inline(always)]
-            pub fn is_both_edges(&self) -> bool {
-                *self == DetectCtl::BothEdges
-            }
-            #[doc = "Level high"]
-            #[inline(always)]
-            pub fn is_level_high(&self) -> bool {
-                *self == DetectCtl::LevelHigh
-            }
-            #[doc = "Level low"]
-            #[inline(always)]
-            pub fn is_level_low(&self) -> bool {
-                *self == DetectCtl::LevelLow
+            pub fn is_dual_edge(&self) -> bool {
+                *self == DectCtl::DualEdge
             }
         }
-        #[doc = "Field `DETECT_CTL` writer - Interrupt detection type"]
-        pub type DetectCtlW<'a, REG> = crate::a7::FieldWriter<'a, REG, 3, DetectCtl>;
-        impl<'a, REG> DetectCtlW<'a, REG>
+        #[doc = "Field `DECT_CTL` writer - Interrupt detection type"]
+        pub type DectCtlW<'a, REG> = crate::a7::FieldWriter<'a, REG, 2, DectCtl, crate::a7::Safe>;
+        impl<'a, REG> DectCtlW<'a, REG>
         where
             REG: crate::a7::Writable + crate::a7::RegisterSpec,
             REG::Ux: From<u8>,
         {
-            #[doc = "Detection disabled"]
+            #[doc = "LEVEL"]
             #[inline(always)]
-            pub fn disabled(self) -> &'a mut crate::a7::W<REG> {
-                self.variant(DetectCtl::Disabled)
+            pub fn level(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(DectCtl::Level)
             }
-            #[doc = "Positive edge"]
+            #[doc = "POS_EDGE"]
             #[inline(always)]
             pub fn pos_edge(self) -> &'a mut crate::a7::W<REG> {
-                self.variant(DetectCtl::PosEdge)
+                self.variant(DectCtl::PosEdge)
             }
-            #[doc = "Negative edge"]
+            #[doc = "NEG_EDGE"]
             #[inline(always)]
             pub fn neg_edge(self) -> &'a mut crate::a7::W<REG> {
-                self.variant(DetectCtl::NegEdge)
+                self.variant(DectCtl::NegEdge)
             }
-            #[doc = "Both edges"]
+            #[doc = "DUAL_EDGE"]
             #[inline(always)]
-            pub fn both_edges(self) -> &'a mut crate::a7::W<REG> {
-                self.variant(DetectCtl::BothEdges)
-            }
-            #[doc = "Level high"]
-            #[inline(always)]
-            pub fn level_high(self) -> &'a mut crate::a7::W<REG> {
-                self.variant(DetectCtl::LevelHigh)
-            }
-            #[doc = "Level low"]
-            #[inline(always)]
-            pub fn level_low(self) -> &'a mut crate::a7::W<REG> {
-                self.variant(DetectCtl::LevelLow)
+            pub fn dual_edge(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(DectCtl::DualEdge)
             }
         }
+        #[doc = "Field `RAW_STATUS_EN` reader - Raw status enable"]
+        pub type RawStatusEnR = crate::a7::BitReader;
+        #[doc = "Field `RAW_STATUS_EN` writer - Raw status enable"]
+        pub type RawStatusEnW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `TARGET_PROC` reader - Target processor summary IRQ routing (0=LPASS, 1=RPM, 3=APPS, 4=MSS, 7=NONE)"]
+        pub type TargetProcR = crate::a7::FieldReader;
+        #[doc = "Field `TARGET_PROC` writer - Target processor summary IRQ routing (0=LPASS, 1=RPM, 3=APPS, 4=MSS, 7=NONE)"]
+        pub type TargetProcW<'a, REG> = crate::a7::FieldWriter<'a, REG, 3>;
+        #[doc = "Field `DIR_CONN_EN` reader - Route pin through TLMM direct-connect interrupt line"]
+        pub type DirConnEnR = crate::a7::BitReader;
+        #[doc = "Field `DIR_CONN_EN` writer - Route pin through TLMM direct-connect interrupt line"]
+        pub type DirConnEnW<'a, REG> = crate::a7::BitWriter<'a, REG>;
         impl R {
-            #[doc = "Bit 0 - Interrupt enable for this pin (1 = enabled). Mask/unmask is a read-modify-write of this bit in the IP family"]
+            #[doc = "Bit 0 - Interrupt enable for this pin (1 = enabled)"]
             #[inline(always)]
             pub fn intr_en(&self) -> IntrEnR {
                 IntrEnR::new((self.bits & 1) != 0)
             }
-            #[doc = "Bit 1 - Selects the raw pad level instead of the latched event for GPIO_INTR_STATUS; set for dual-edge detection"]
+            #[doc = "Bit 1 - Interrupt polarity (0 = active low/falling, 1 = active high/rising)"]
             #[inline(always)]
-            pub fn raw_status_sel(&self) -> RawStatusSelR {
-                RawStatusSelR::new(((self.bits >> 1) & 1) != 0)
+            pub fn pol_ctl(&self) -> PolCtlR {
+                PolCtlR::new(((self.bits >> 1) & 1) != 0)
             }
-            #[doc = "Bits 8:9 - Interrupt polarity select (IP family: 0 = active-high/rising, 1 = active-low/falling). Encoding not independently verified"]
+            #[doc = "Bits 2:3 - Interrupt detection type"]
             #[inline(always)]
-            pub fn polarity(&self) -> PolarityR {
-                PolarityR::new(((self.bits >> 8) & 3) as u8)
+            pub fn dect_ctl(&self) -> DectCtlR {
+                DectCtlR::new(((self.bits >> 2) & 3) as u8)
             }
-            #[doc = "Bits 16:18 - Interrupt detection type"]
+            #[doc = "Bit 4 - Raw status enable"]
             #[inline(always)]
-            pub fn detect_ctl(&self) -> DetectCtlR {
-                DetectCtlR::new(((self.bits >> 16) & 7) as u8)
+            pub fn raw_status_en(&self) -> RawStatusEnR {
+                RawStatusEnR::new(((self.bits >> 4) & 1) != 0)
+            }
+            #[doc = "Bits 5:7 - Target processor summary IRQ routing (0=LPASS, 1=RPM, 3=APPS, 4=MSS, 7=NONE)"]
+            #[inline(always)]
+            pub fn target_proc(&self) -> TargetProcR {
+                TargetProcR::new(((self.bits >> 5) & 7) as u8)
+            }
+            #[doc = "Bit 8 - Route pin through TLMM direct-connect interrupt line"]
+            #[inline(always)]
+            pub fn dir_conn_en(&self) -> DirConnEnR {
+                DirConnEnR::new(((self.bits >> 8) & 1) != 0)
             }
         }
         impl W {
-            #[doc = "Bit 0 - Interrupt enable for this pin (1 = enabled). Mask/unmask is a read-modify-write of this bit in the IP family"]
+            #[doc = "Bit 0 - Interrupt enable for this pin (1 = enabled)"]
             #[inline(always)]
             pub fn intr_en(&mut self) -> IntrEnW<'_, GpioIntrCfgSpec> {
                 IntrEnW::new(self, 0)
             }
-            #[doc = "Bit 1 - Selects the raw pad level instead of the latched event for GPIO_INTR_STATUS; set for dual-edge detection"]
+            #[doc = "Bit 1 - Interrupt polarity (0 = active low/falling, 1 = active high/rising)"]
             #[inline(always)]
-            pub fn raw_status_sel(&mut self) -> RawStatusSelW<'_, GpioIntrCfgSpec> {
-                RawStatusSelW::new(self, 1)
+            pub fn pol_ctl(&mut self) -> PolCtlW<'_, GpioIntrCfgSpec> {
+                PolCtlW::new(self, 1)
             }
-            #[doc = "Bits 8:9 - Interrupt polarity select (IP family: 0 = active-high/rising, 1 = active-low/falling). Encoding not independently verified"]
+            #[doc = "Bits 2:3 - Interrupt detection type"]
             #[inline(always)]
-            pub fn polarity(&mut self) -> PolarityW<'_, GpioIntrCfgSpec> {
-                PolarityW::new(self, 8)
+            pub fn dect_ctl(&mut self) -> DectCtlW<'_, GpioIntrCfgSpec> {
+                DectCtlW::new(self, 2)
             }
-            #[doc = "Bits 16:18 - Interrupt detection type"]
+            #[doc = "Bit 4 - Raw status enable"]
             #[inline(always)]
-            pub fn detect_ctl(&mut self) -> DetectCtlW<'_, GpioIntrCfgSpec> {
-                DetectCtlW::new(self, 16)
+            pub fn raw_status_en(&mut self) -> RawStatusEnW<'_, GpioIntrCfgSpec> {
+                RawStatusEnW::new(self, 4)
+            }
+            #[doc = "Bits 5:7 - Target processor summary IRQ routing (0=LPASS, 1=RPM, 3=APPS, 4=MSS, 7=NONE)"]
+            #[inline(always)]
+            pub fn target_proc(&mut self) -> TargetProcW<'_, GpioIntrCfgSpec> {
+                TargetProcW::new(self, 5)
+            }
+            #[doc = "Bit 8 - Route pin through TLMM direct-connect interrupt line"]
+            #[inline(always)]
+            pub fn dir_conn_en(&mut self) -> DirConnEnW<'_, GpioIntrCfgSpec> {
+                DirConnEnW::new(self, 8)
             }
         }
-        #[doc = "Per-pin interrupt configuration: enable, raw/dual-edge status select, polarity and detection type (edge/level).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gpio_intr_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gpio_intr_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Per-pin interrupt configuration (80 MDM9205 GPIOs): enable, polarity, detection, raw status, target processor, and direct-connect enable.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gpio_intr_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gpio_intr_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct GpioIntrCfgSpec;
         impl crate::a7::RegisterSpec for GpioIntrCfgSpec {
             type Ux = u32;
@@ -16627,23 +16686,63 @@ pub mod tlmm {
         #[doc = "`reset()` method sets TLMM_DIR_CONN_INTR_CFG_MSS%s to value 0"]
         impl crate::a7::Resettable for TlmmDirConnIntrCfgMssSpec {}
     }
-    #[doc = "TLMM_DIR_CONN_INTR_CFG_APSS (rw) register accessor: Direct-connect interrupt configuration for the APSS (A7) execution environment, 8 registers (pins 0-127 at 16 pins/register). Same 2-bit-per-pin encoding as the MSS variant, unverified here.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`tlmm_dir_conn_intr_cfg_apss::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`tlmm_dir_conn_intr_cfg_apss::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tlmm_dir_conn_intr_cfg_apss`] module"]
+    #[doc = "TLMM_DIR_CONN_INTR_CFG_APSS (rw) register accessor: Direct-connect interrupt configuration for APSS/MSS (8 lines at PA 0x01102000 + n*4).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`tlmm_dir_conn_intr_cfg_apss::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`tlmm_dir_conn_intr_cfg_apss::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tlmm_dir_conn_intr_cfg_apss`] module"]
     #[doc(alias = "TLMM_DIR_CONN_INTR_CFG_APSS")]
     pub type TlmmDirConnIntrCfgApss =
         crate::a7::Reg<tlmm_dir_conn_intr_cfg_apss::TlmmDirConnIntrCfgApssSpec>;
-    #[doc = "Direct-connect interrupt configuration for the APSS (A7) execution environment, 8 registers (pins 0-127 at 16 pins/register). Same 2-bit-per-pin encoding as the MSS variant, unverified here."]
+    #[doc = "Direct-connect interrupt configuration for APSS/MSS (8 lines at PA 0x01102000 + n*4)."]
     pub mod tlmm_dir_conn_intr_cfg_apss {
         #[doc = "Register `TLMM_DIR_CONN_INTR_CFG_APSS%s` reader"]
         pub type R = crate::a7::R<TlmmDirConnIntrCfgApssSpec>;
         #[doc = "Register `TLMM_DIR_CONN_INTR_CFG_APSS%s` writer"]
         pub type W = crate::a7::W<TlmmDirConnIntrCfgApssSpec>;
-        impl core::fmt::Debug for R {
-            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-                write!(f, "{}", self.bits())
+        #[doc = "Field `GPIO_SEL` reader - Selected GPIO number (0..79; 0xFF = none)"]
+        pub type GpioSelR = crate::a7::FieldReader;
+        #[doc = "Field `GPIO_SEL` writer - Selected GPIO number (0..79; 0xFF = none)"]
+        pub type GpioSelW<'a, REG> = crate::a7::FieldWriter<'a, REG, 8>;
+        #[doc = "Field `POL_HIGH` reader - 1 = active high, 0 = active low"]
+        pub type PolHighR = crate::a7::BitReader;
+        #[doc = "Field `POL_HIGH` writer - 1 = active high, 0 = active low"]
+        pub type PolHighW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `ENABLE` reader - 1 = direct-connect line enabled"]
+        pub type EnableR = crate::a7::BitReader;
+        #[doc = "Field `ENABLE` writer - 1 = direct-connect line enabled"]
+        pub type EnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bits 0:7 - Selected GPIO number (0..79; 0xFF = none)"]
+            #[inline(always)]
+            pub fn gpio_sel(&self) -> GpioSelR {
+                GpioSelR::new((self.bits & 0xff) as u8)
+            }
+            #[doc = "Bit 8 - 1 = active high, 0 = active low"]
+            #[inline(always)]
+            pub fn pol_high(&self) -> PolHighR {
+                PolHighR::new(((self.bits >> 8) & 1) != 0)
+            }
+            #[doc = "Bit 9 - 1 = direct-connect line enabled"]
+            #[inline(always)]
+            pub fn enable(&self) -> EnableR {
+                EnableR::new(((self.bits >> 9) & 1) != 0)
             }
         }
-        impl W {}
-        #[doc = "Direct-connect interrupt configuration for the APSS (A7) execution environment, 8 registers (pins 0-127 at 16 pins/register). Same 2-bit-per-pin encoding as the MSS variant, unverified here.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`tlmm_dir_conn_intr_cfg_apss::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`tlmm_dir_conn_intr_cfg_apss::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        impl W {
+            #[doc = "Bits 0:7 - Selected GPIO number (0..79; 0xFF = none)"]
+            #[inline(always)]
+            pub fn gpio_sel(&mut self) -> GpioSelW<'_, TlmmDirConnIntrCfgApssSpec> {
+                GpioSelW::new(self, 0)
+            }
+            #[doc = "Bit 8 - 1 = active high, 0 = active low"]
+            #[inline(always)]
+            pub fn pol_high(&mut self) -> PolHighW<'_, TlmmDirConnIntrCfgApssSpec> {
+                PolHighW::new(self, 8)
+            }
+            #[doc = "Bit 9 - 1 = direct-connect line enabled"]
+            #[inline(always)]
+            pub fn enable(&mut self) -> EnableW<'_, TlmmDirConnIntrCfgApssSpec> {
+                EnableW::new(self, 9)
+            }
+        }
+        #[doc = "Direct-connect interrupt configuration for APSS/MSS (8 lines at PA 0x01102000 + n*4).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`tlmm_dir_conn_intr_cfg_apss::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`tlmm_dir_conn_intr_cfg_apss::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct TlmmDirConnIntrCfgApssSpec;
         impl crate::a7::RegisterSpec for TlmmDirConnIntrCfgApssSpec {
             type Ux = u32;
@@ -18682,49 +18781,68 @@ pub mod gcc {
         gcc_gpll2_user_ctl: GccGpll2UserCtl,
         _reserved26: [u8; 0x2018],
         gcc_pcnoc_cbcr_02702c: GccPcnocCbcr02702c,
-        _reserved27: [u8; 0x1fd4],
+        _reserved27: [u8; 0x04],
+        gcc_pcnoc_usb_hs_cbcr: GccPcnocUsbHsCbcr,
+        _reserved28: [u8; 0x1fcc],
         gcc_qdss_dap_ahb_cbcr: GccQdssDapAhbCbcr,
-        _reserved28: [u8; 0x1c],
+        _reserved29: [u8; 0x1c],
         gcc_qdss_at_cbcr: GccQdssAtCbcr,
         gcc_qdss_etr_usb_cbcr: GccQdssEtrUsbCbcr,
-        _reserved30: [u8; 0x18],
-        gcc_qdss_stm_cbcr: GccQdssStmCbcr,
         _reserved31: [u8; 0x18],
+        gcc_qdss_stm_cbcr: GccQdssStmCbcr,
+        _reserved32: [u8; 0x18],
         gcc_qdss_traceclkin_cbcr: GccQdssTraceclkinCbcr,
-        _reserved32: [u8; 0x1fa0],
+        _reserved33: [u8; 0x1fa0],
         gcc_msg_ram_ahb_cbcr: GccMsgRamAhbCbcr,
-        _reserved33: [u8; 0x3ffc],
+        _reserved34: [u8; 0x3ffc],
         gcc_spdm_cfg_ahb_cbcr: GccSpdmCfgAhbCbcr,
-        _reserved34: [u8; 0x2004],
+        _reserved35: [u8; 0x2004],
         gcc_bimc_cfg_ahb_cbcr: GccBimcCfgAhbCbcr,
-        _reserved35: [u8; 0x08],
+        _reserved36: [u8; 0x08],
         gcc_bimc_misc: GccBimcMisc,
-        _reserved36: [u8; 0x4fe4],
+        _reserved37: [u8; 0x4fe4],
         gcc_rpm_gpll_ena_vote: GccRpmGpllEnaVote,
         gcc_rpm_clock_branch_ena_vote: GccRpmClockBranchEnaVote,
-        _reserved38: [u8; 0x7ff8],
+        _reserved39: [u8; 0x7ff8],
         gcc_mss_restart: GccMssRestart,
-        _reserved39: [u8; 0x1ffc],
+        _reserved40: [u8; 0x1000],
+        gcc_qpic_cmd_rcgr: GccQpicCmdRcgr,
+        gcc_qpic_cfg_rcgr: GccQpicCfgRcgr,
+        _reserved42: [u8; 0x0c],
+        gcc_qpic_cbcr: GccQpicCbcr,
+        gcc_qpic_ahb_cbcr: GccQpicAhbCbcr,
+        gcc_qpic_system_cbcr: GccQpicSystemCbcr,
+        gcc_qpic_io_macro_cbcr: GccQpicIoMacroCbcr,
+        gcc_qpic_io_macro_cmd_rcgr: GccQpicIoMacroCmdRcgr,
+        gcc_qpic_io_macro_cfg_rcgr: GccQpicIoMacroCfgRcgr,
+        _reserved48: [u8; 0x0fd0],
         gcc_usb_boot_clock_ctl: GccUsbBootClockCtl,
-        _reserved40: [u8; 0x0ffc],
+        _reserved49: [u8; 0x0ffc],
         gcc_usb_hs_bcr: GccUsbHsBcr,
-        _reserved41: [u8; 0x2c],
+        gcc_usb_hs_system_cbcr: GccUsbHsSystemCbcr,
+        _reserved51: [u8; 0x04],
+        gcc_usb_hs_inactivity_timers_cbcr: GccUsbHsInactivityTimersCbcr,
+        gcc_usb_hs_system_cmd_rcgr: GccUsbHsSystemCmdRcgr,
+        gcc_usb_hs_system_cfg_rcgr: GccUsbHsSystemCfgRcgr,
+        _reserved54: [u8; 0x14],
+        gcc_usb2a_phy_sleep_cbcr: GccUsb2aPhySleepCbcr,
         gcc_usb_hs_phy_cfg_ahb_cbcr: GccUsbHsPhyCfgAhbCbcr,
-        _reserved42: [u8; 0x08],
+        _reserved56: [u8; 0x08],
         gcc_qusb2_phy_bcr: GccQusb2PhyBcr,
-        _reserved43: [u8; 0x3fc4],
+        _reserved57: [u8; 0x3fc0],
+        gcc_apcs_gpll_ena_vote: GccApcsGpllEnaVote,
         gcc_apcs_clock_branch_ena_vote: GccApcsClockBranchEnaVote,
-        _reserved44: [u8; 0x1010],
+        _reserved59: [u8; 0x1010],
         gcc_apss_ahb_misc: GccApssAhbMisc,
-        _reserved45: [u8; 0x2fe4],
+        _reserved60: [u8; 0x2fe4],
         gcc_mss_cfg_ahb_cbcr: GccMssCfgAhbCbcr,
         gcc_mss_q6_bimc_axi_cbcr: GccMssQ6BimcAxiCbcr,
         gcc_mss_cbcr_049008: GccMssCbcr049008,
         gcc_mss_cbcr_04900c: GccMssCbcr04900c,
-        _reserved49: [u8; 0x7ffc],
+        _reserved64: [u8; 0x7ffc],
         gcc_cbcr_05100c: GccCbcr05100c,
         gcc_cbcr_051010: GccCbcr051010,
-        _reserved51: [u8; 0x0ff4],
+        _reserved66: [u8; 0x0ff4],
         gcc_mclk0_m: GccMclk0M,
     }
     impl RegisterBlock {
@@ -18867,6 +18985,11 @@ pub mod gcc {
         pub const fn gcc_pcnoc_cbcr_02702c(&self) -> &GccPcnocCbcr02702c {
             &self.gcc_pcnoc_cbcr_02702c
         }
+        #[doc = "0x27034 - PCNOC USB HS AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_pcnoc_usb_hs_cbcr(&self) -> &GccPcnocUsbHsCbcr {
+            &self.gcc_pcnoc_usb_hs_cbcr
+        }
         #[doc = "0x29004 - QDSS debug-access-port AHB branch clock, enabled by TZ for the debug block."]
         #[inline(always)]
         pub const fn gcc_qdss_dap_ahb_cbcr(&self) -> &GccQdssDapAhbCbcr {
@@ -18927,6 +19050,46 @@ pub mod gcc {
         pub const fn gcc_mss_restart(&self) -> &GccMssRestart {
             &self.gcc_mss_restart
         }
+        #[doc = "0x3f004 - QPIC root clock generator command register (bit 0 UPDATE, bit 31 ROOT_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_qpic_cmd_rcgr(&self) -> &GccQpicCmdRcgr {
+            &self.gcc_qpic_cmd_rcgr
+        }
+        #[doc = "0x3f008 - QPIC root clock generator configuration register (SRC_SEL and SRC_DIV)."]
+        #[inline(always)]
+        pub const fn gcc_qpic_cfg_rcgr(&self) -> &GccQpicCfgRcgr {
+            &self.gcc_qpic_cfg_rcgr
+        }
+        #[doc = "0x3f018 - QPIC core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_qpic_cbcr(&self) -> &GccQpicCbcr {
+            &self.gcc_qpic_cbcr
+        }
+        #[doc = "0x3f01c - QPIC AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_qpic_ahb_cbcr(&self) -> &GccQpicAhbCbcr {
+            &self.gcc_qpic_ahb_cbcr
+        }
+        #[doc = "0x3f020 - QPIC system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_qpic_system_cbcr(&self) -> &GccQpicSystemCbcr {
+            &self.gcc_qpic_system_cbcr
+        }
+        #[doc = "0x3f024 - QPIC Serial SPI-NAND IO macro clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_qpic_io_macro_cbcr(&self) -> &GccQpicIoMacroCbcr {
+            &self.gcc_qpic_io_macro_cbcr
+        }
+        #[doc = "0x3f028 - QPIC IO macro root clock generator command register (bit 0 UPDATE)."]
+        #[inline(always)]
+        pub const fn gcc_qpic_io_macro_cmd_rcgr(&self) -> &GccQpicIoMacroCmdRcgr {
+            &self.gcc_qpic_io_macro_cmd_rcgr
+        }
+        #[doc = "0x3f02c - QPIC IO macro root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn gcc_qpic_io_macro_cfg_rcgr(&self) -> &GccQpicIoMacroCfgRcgr {
+            &self.gcc_qpic_io_macro_cfg_rcgr
+        }
         #[doc = "0x40000 - USB boot-clock control: bit0 keeps the USB boot clock running across the boot-chain hand-off; SBL1 clears it when it tears the USB path down."]
         #[inline(always)]
         pub const fn gcc_usb_boot_clock_ctl(&self) -> &GccUsbBootClockCtl {
@@ -18937,6 +19100,31 @@ pub mod gcc {
         pub const fn gcc_usb_hs_bcr(&self) -> &GccUsbHsBcr {
             &self.gcc_usb_hs_bcr
         }
+        #[doc = "0x41004 - USB HS system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_usb_hs_system_cbcr(&self) -> &GccUsbHsSystemCbcr {
+            &self.gcc_usb_hs_system_cbcr
+        }
+        #[doc = "0x4100c - USB HS inactivity timers clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_usb_hs_inactivity_timers_cbcr(&self) -> &GccUsbHsInactivityTimersCbcr {
+            &self.gcc_usb_hs_inactivity_timers_cbcr
+        }
+        #[doc = "0x41010 - USB HS system root clock generator command register (bit 0 UPDATE)."]
+        #[inline(always)]
+        pub const fn gcc_usb_hs_system_cmd_rcgr(&self) -> &GccUsbHsSystemCmdRcgr {
+            &self.gcc_usb_hs_system_cmd_rcgr
+        }
+        #[doc = "0x41014 - USB HS system root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn gcc_usb_hs_system_cfg_rcgr(&self) -> &GccUsbHsSystemCfgRcgr {
+            &self.gcc_usb_hs_system_cfg_rcgr
+        }
+        #[doc = "0x4102c - USB2A PHY sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_usb2a_phy_sleep_cbcr(&self) -> &GccUsb2aPhySleepCbcr {
+            &self.gcc_usb2a_phy_sleep_cbcr
+        }
         #[doc = "0x41030 - USB HS PHY configuration AHB branch clock. SBL1 disables it (clear bit0) when it hands the port over."]
         #[inline(always)]
         pub const fn gcc_usb_hs_phy_cfg_ahb_cbcr(&self) -> &GccUsbHsPhyCfgAhbCbcr {
@@ -18946,6 +19134,11 @@ pub mod gcc {
         #[inline(always)]
         pub const fn gcc_qusb2_phy_bcr(&self) -> &GccQusb2PhyBcr {
             &self.gcc_qusb2_phy_bcr
+        }
+        #[doc = "0x45000 - APSS GPLL enable vote register (bit 0 = GPLL0, bit 1 = GPLL1, bit 2 = GPLL2)."]
+        #[inline(always)]
+        pub const fn gcc_apcs_gpll_ena_vote(&self) -> &GccApcsGpllEnaVote {
+            &self.gcc_apcs_gpll_ena_vote
         }
         #[doc = "0x45004 - APSS branch-enable vote bank — the register a bare-metal A7 has to use to keep BLSP1 (UART/I2C/SPI) or PRNG alive. SBL1 votes BLSP1 AHB + BLSP1 sleep; the apps PRNG bootstrap votes PRNG AHB. Same bit assignment as GCC_RPM_CLOCK_BRANCH_ENA_VOTE."]
         #[inline(always)]
@@ -22488,6 +22681,716 @@ pub mod gcc {
         #[doc = "`reset()` method sets GCC_MCLK0_M to value 0"]
         impl crate::a7::Resettable for GccMclk0MSpec {}
     }
+    #[doc = "GCC_PCNOC_USB_HS_CBCR (rw) register accessor: PCNOC USB HS AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_pcnoc_usb_hs_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_pcnoc_usb_hs_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_pcnoc_usb_hs_cbcr`] module"]
+    #[doc(alias = "GCC_PCNOC_USB_HS_CBCR")]
+    pub type GccPcnocUsbHsCbcr = crate::a7::Reg<gcc_pcnoc_usb_hs_cbcr::GccPcnocUsbHsCbcrSpec>;
+    #[doc = "PCNOC USB HS AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_pcnoc_usb_hs_cbcr {
+        #[doc = "Register `GCC_PCNOC_USB_HS_CBCR` reader"]
+        pub type R = crate::a7::R<GccPcnocUsbHsCbcrSpec>;
+        #[doc = "Register `GCC_PCNOC_USB_HS_CBCR` writer"]
+        pub type W = crate::a7::W<GccPcnocUsbHsCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_pcnoc_usb_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_pcnoc_usb_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_pcnoc_usb_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_pcnoc_usb_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccPcnocUsbHsCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccPcnocUsbHsCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "PCNOC USB HS AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_pcnoc_usb_hs_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_pcnoc_usb_hs_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccPcnocUsbHsCbcrSpec;
+        impl crate::a7::RegisterSpec for GccPcnocUsbHsCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_pcnoc_usb_hs_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccPcnocUsbHsCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_pcnoc_usb_hs_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccPcnocUsbHsCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_PCNOC_USB_HS_CBCR to value 0"]
+        impl crate::a7::Resettable for GccPcnocUsbHsCbcrSpec {}
+    }
+    #[doc = "GCC_QPIC_CMD_RCGR (rw) register accessor: QPIC root clock generator command register (bit 0 UPDATE, bit 31 ROOT_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_cmd_rcgr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_cmd_rcgr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_cmd_rcgr`] module"]
+    #[doc(alias = "GCC_QPIC_CMD_RCGR")]
+    pub type GccQpicCmdRcgr = crate::a7::Reg<gcc_qpic_cmd_rcgr::GccQpicCmdRcgrSpec>;
+    #[doc = "QPIC root clock generator command register (bit 0 UPDATE, bit 31 ROOT_OFF)."]
+    pub mod gcc_qpic_cmd_rcgr {
+        #[doc = "Register `GCC_QPIC_CMD_RCGR` reader"]
+        pub type R = crate::a7::R<GccQpicCmdRcgrSpec>;
+        #[doc = "Register `GCC_QPIC_CMD_RCGR` writer"]
+        pub type W = crate::a7::W<GccQpicCmdRcgrSpec>;
+        #[doc = "Field `UPDATE` reader - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateR = crate::a7::BitReader;
+        #[doc = "Field `UPDATE` writer - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `ROOT_OFF` reader - 1 while the root clock is off."]
+        pub type RootOffR = crate::a7::BitReader;
+        #[doc = "Field `ROOT_OFF` writer - 1 while the root clock is off."]
+        pub type RootOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&self) -> UpdateR {
+                UpdateR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the root clock is off."]
+            #[inline(always)]
+            pub fn root_off(&self) -> RootOffR {
+                RootOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&mut self) -> UpdateW<'_, GccQpicCmdRcgrSpec> {
+                UpdateW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the root clock is off."]
+            #[inline(always)]
+            pub fn root_off(&mut self) -> RootOffW<'_, GccQpicCmdRcgrSpec> {
+                RootOffW::new(self, 31)
+            }
+        }
+        #[doc = "QPIC root clock generator command register (bit 0 UPDATE, bit 31 ROOT_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_cmd_rcgr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_cmd_rcgr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicCmdRcgrSpec;
+        impl crate::a7::RegisterSpec for GccQpicCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_cmd_rcgr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_cmd_rcgr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicCmdRcgrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_CMD_RCGR to value 0"]
+        impl crate::a7::Resettable for GccQpicCmdRcgrSpec {}
+    }
+    #[doc = "GCC_QPIC_CFG_RCGR (rw) register accessor: QPIC root clock generator configuration register (SRC_SEL and SRC_DIV).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_cfg_rcgr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_cfg_rcgr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_cfg_rcgr`] module"]
+    #[doc(alias = "GCC_QPIC_CFG_RCGR")]
+    pub type GccQpicCfgRcgr = crate::a7::Reg<gcc_qpic_cfg_rcgr::GccQpicCfgRcgrSpec>;
+    #[doc = "QPIC root clock generator configuration register (SRC_SEL and SRC_DIV)."]
+    pub mod gcc_qpic_cfg_rcgr {
+        #[doc = "Register `GCC_QPIC_CFG_RCGR` reader"]
+        pub type R = crate::a7::R<GccQpicCfgRcgrSpec>;
+        #[doc = "Register `GCC_QPIC_CFG_RCGR` writer"]
+        pub type W = crate::a7::W<GccQpicCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QPIC root clock generator configuration register (SRC_SEL and SRC_DIV).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_cfg_rcgr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_cfg_rcgr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicCfgRcgrSpec;
+        impl crate::a7::RegisterSpec for GccQpicCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_cfg_rcgr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_cfg_rcgr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicCfgRcgrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_CFG_RCGR to value 0"]
+        impl crate::a7::Resettable for GccQpicCfgRcgrSpec {}
+    }
+    #[doc = "GCC_QPIC_CBCR (rw) register accessor: QPIC core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_cbcr`] module"]
+    #[doc(alias = "GCC_QPIC_CBCR")]
+    pub type GccQpicCbcr = crate::a7::Reg<gcc_qpic_cbcr::GccQpicCbcrSpec>;
+    #[doc = "QPIC core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_qpic_cbcr {
+        #[doc = "Register `GCC_QPIC_CBCR` reader"]
+        pub type R = crate::a7::R<GccQpicCbcrSpec>;
+        #[doc = "Register `GCC_QPIC_CBCR` writer"]
+        pub type W = crate::a7::W<GccQpicCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_qpic_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_qpic_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_qpic_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_qpic_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccQpicCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccQpicCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "QPIC core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicCbcrSpec;
+        impl crate::a7::RegisterSpec for GccQpicCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_CBCR to value 0"]
+        impl crate::a7::Resettable for GccQpicCbcrSpec {}
+    }
+    #[doc = "GCC_QPIC_AHB_CBCR (rw) register accessor: QPIC AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_ahb_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_ahb_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_ahb_cbcr`] module"]
+    #[doc(alias = "GCC_QPIC_AHB_CBCR")]
+    pub type GccQpicAhbCbcr = crate::a7::Reg<gcc_qpic_ahb_cbcr::GccQpicAhbCbcrSpec>;
+    #[doc = "QPIC AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_qpic_ahb_cbcr {
+        #[doc = "Register `GCC_QPIC_AHB_CBCR` reader"]
+        pub type R = crate::a7::R<GccQpicAhbCbcrSpec>;
+        #[doc = "Register `GCC_QPIC_AHB_CBCR` writer"]
+        pub type W = crate::a7::W<GccQpicAhbCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_qpic_ahb_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_qpic_ahb_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_qpic_ahb_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_qpic_ahb_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccQpicAhbCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccQpicAhbCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "QPIC AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_ahb_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_ahb_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicAhbCbcrSpec;
+        impl crate::a7::RegisterSpec for GccQpicAhbCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_ahb_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicAhbCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_ahb_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicAhbCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_AHB_CBCR to value 0"]
+        impl crate::a7::Resettable for GccQpicAhbCbcrSpec {}
+    }
+    #[doc = "GCC_QPIC_SYSTEM_CBCR (rw) register accessor: QPIC system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_system_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_system_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_system_cbcr`] module"]
+    #[doc(alias = "GCC_QPIC_SYSTEM_CBCR")]
+    pub type GccQpicSystemCbcr = crate::a7::Reg<gcc_qpic_system_cbcr::GccQpicSystemCbcrSpec>;
+    #[doc = "QPIC system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_qpic_system_cbcr {
+        #[doc = "Register `GCC_QPIC_SYSTEM_CBCR` reader"]
+        pub type R = crate::a7::R<GccQpicSystemCbcrSpec>;
+        #[doc = "Register `GCC_QPIC_SYSTEM_CBCR` writer"]
+        pub type W = crate::a7::W<GccQpicSystemCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_qpic_system_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_qpic_system_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_qpic_system_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_qpic_system_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccQpicSystemCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccQpicSystemCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "QPIC system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_system_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_system_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicSystemCbcrSpec;
+        impl crate::a7::RegisterSpec for GccQpicSystemCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_system_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicSystemCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_system_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicSystemCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_SYSTEM_CBCR to value 0"]
+        impl crate::a7::Resettable for GccQpicSystemCbcrSpec {}
+    }
+    #[doc = "GCC_QPIC_IO_MACRO_CBCR (rw) register accessor: QPIC Serial SPI-NAND IO macro clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_io_macro_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_io_macro_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_io_macro_cbcr`] module"]
+    #[doc(alias = "GCC_QPIC_IO_MACRO_CBCR")]
+    pub type GccQpicIoMacroCbcr = crate::a7::Reg<gcc_qpic_io_macro_cbcr::GccQpicIoMacroCbcrSpec>;
+    #[doc = "QPIC Serial SPI-NAND IO macro clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_qpic_io_macro_cbcr {
+        #[doc = "Register `GCC_QPIC_IO_MACRO_CBCR` reader"]
+        pub type R = crate::a7::R<GccQpicIoMacroCbcrSpec>;
+        #[doc = "Register `GCC_QPIC_IO_MACRO_CBCR` writer"]
+        pub type W = crate::a7::W<GccQpicIoMacroCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_qpic_io_macro_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_qpic_io_macro_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_qpic_io_macro_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_qpic_io_macro_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccQpicIoMacroCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccQpicIoMacroCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "QPIC Serial SPI-NAND IO macro clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_io_macro_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_io_macro_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicIoMacroCbcrSpec;
+        impl crate::a7::RegisterSpec for GccQpicIoMacroCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_io_macro_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicIoMacroCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_io_macro_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicIoMacroCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_IO_MACRO_CBCR to value 0"]
+        impl crate::a7::Resettable for GccQpicIoMacroCbcrSpec {}
+    }
+    #[doc = "GCC_QPIC_IO_MACRO_CMD_RCGR (rw) register accessor: QPIC IO macro root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_io_macro_cmd_rcgr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_io_macro_cmd_rcgr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_io_macro_cmd_rcgr`] module"]
+    #[doc(alias = "GCC_QPIC_IO_MACRO_CMD_RCGR")]
+    pub type GccQpicIoMacroCmdRcgr =
+        crate::a7::Reg<gcc_qpic_io_macro_cmd_rcgr::GccQpicIoMacroCmdRcgrSpec>;
+    #[doc = "QPIC IO macro root clock generator command register (bit 0 UPDATE)."]
+    pub mod gcc_qpic_io_macro_cmd_rcgr {
+        #[doc = "Register `GCC_QPIC_IO_MACRO_CMD_RCGR` reader"]
+        pub type R = crate::a7::R<GccQpicIoMacroCmdRcgrSpec>;
+        #[doc = "Register `GCC_QPIC_IO_MACRO_CMD_RCGR` writer"]
+        pub type W = crate::a7::W<GccQpicIoMacroCmdRcgrSpec>;
+        #[doc = "Field `UPDATE` reader - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateR = crate::a7::BitReader;
+        #[doc = "Field `UPDATE` writer - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&self) -> UpdateR {
+                UpdateR::new((self.bits & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&mut self) -> UpdateW<'_, GccQpicIoMacroCmdRcgrSpec> {
+                UpdateW::new(self, 0)
+            }
+        }
+        #[doc = "QPIC IO macro root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_io_macro_cmd_rcgr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_io_macro_cmd_rcgr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicIoMacroCmdRcgrSpec;
+        impl crate::a7::RegisterSpec for GccQpicIoMacroCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_io_macro_cmd_rcgr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicIoMacroCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_io_macro_cmd_rcgr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicIoMacroCmdRcgrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_IO_MACRO_CMD_RCGR to value 0"]
+        impl crate::a7::Resettable for GccQpicIoMacroCmdRcgrSpec {}
+    }
+    #[doc = "GCC_QPIC_IO_MACRO_CFG_RCGR (rw) register accessor: QPIC IO macro root clock generator configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_io_macro_cfg_rcgr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_io_macro_cfg_rcgr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_qpic_io_macro_cfg_rcgr`] module"]
+    #[doc(alias = "GCC_QPIC_IO_MACRO_CFG_RCGR")]
+    pub type GccQpicIoMacroCfgRcgr =
+        crate::a7::Reg<gcc_qpic_io_macro_cfg_rcgr::GccQpicIoMacroCfgRcgrSpec>;
+    #[doc = "QPIC IO macro root clock generator configuration register."]
+    pub mod gcc_qpic_io_macro_cfg_rcgr {
+        #[doc = "Register `GCC_QPIC_IO_MACRO_CFG_RCGR` reader"]
+        pub type R = crate::a7::R<GccQpicIoMacroCfgRcgrSpec>;
+        #[doc = "Register `GCC_QPIC_IO_MACRO_CFG_RCGR` writer"]
+        pub type W = crate::a7::W<GccQpicIoMacroCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QPIC IO macro root clock generator configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_qpic_io_macro_cfg_rcgr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_qpic_io_macro_cfg_rcgr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccQpicIoMacroCfgRcgrSpec;
+        impl crate::a7::RegisterSpec for GccQpicIoMacroCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_qpic_io_macro_cfg_rcgr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccQpicIoMacroCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_qpic_io_macro_cfg_rcgr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccQpicIoMacroCfgRcgrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_QPIC_IO_MACRO_CFG_RCGR to value 0"]
+        impl crate::a7::Resettable for GccQpicIoMacroCfgRcgrSpec {}
+    }
+    #[doc = "GCC_USB_HS_SYSTEM_CBCR (rw) register accessor: USB HS system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_system_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_system_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_usb_hs_system_cbcr`] module"]
+    #[doc(alias = "GCC_USB_HS_SYSTEM_CBCR")]
+    pub type GccUsbHsSystemCbcr = crate::a7::Reg<gcc_usb_hs_system_cbcr::GccUsbHsSystemCbcrSpec>;
+    #[doc = "USB HS system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_usb_hs_system_cbcr {
+        #[doc = "Register `GCC_USB_HS_SYSTEM_CBCR` reader"]
+        pub type R = crate::a7::R<GccUsbHsSystemCbcrSpec>;
+        #[doc = "Register `GCC_USB_HS_SYSTEM_CBCR` writer"]
+        pub type W = crate::a7::W<GccUsbHsSystemCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_usb_hs_system_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_usb_hs_system_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_usb_hs_system_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_usb_hs_system_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccUsbHsSystemCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccUsbHsSystemCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "USB HS system clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_system_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_system_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccUsbHsSystemCbcrSpec;
+        impl crate::a7::RegisterSpec for GccUsbHsSystemCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_usb_hs_system_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccUsbHsSystemCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_usb_hs_system_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccUsbHsSystemCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_USB_HS_SYSTEM_CBCR to value 0"]
+        impl crate::a7::Resettable for GccUsbHsSystemCbcrSpec {}
+    }
+    #[doc = "GCC_USB_HS_INACTIVITY_TIMERS_CBCR (rw) register accessor: USB HS inactivity timers clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_inactivity_timers_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_inactivity_timers_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_usb_hs_inactivity_timers_cbcr`] module"]
+    #[doc(alias = "GCC_USB_HS_INACTIVITY_TIMERS_CBCR")]
+    pub type GccUsbHsInactivityTimersCbcr =
+        crate::a7::Reg<gcc_usb_hs_inactivity_timers_cbcr::GccUsbHsInactivityTimersCbcrSpec>;
+    #[doc = "USB HS inactivity timers clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_usb_hs_inactivity_timers_cbcr {
+        #[doc = "Register `GCC_USB_HS_INACTIVITY_TIMERS_CBCR` reader"]
+        pub type R = crate::a7::R<GccUsbHsInactivityTimersCbcrSpec>;
+        #[doc = "Register `GCC_USB_HS_INACTIVITY_TIMERS_CBCR` writer"]
+        pub type W = crate::a7::W<GccUsbHsInactivityTimersCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_usb_hs_inactivity_timers_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_usb_hs_inactivity_timers_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_usb_hs_inactivity_timers_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_usb_hs_inactivity_timers_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccUsbHsInactivityTimersCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccUsbHsInactivityTimersCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "USB HS inactivity timers clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_inactivity_timers_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_inactivity_timers_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccUsbHsInactivityTimersCbcrSpec;
+        impl crate::a7::RegisterSpec for GccUsbHsInactivityTimersCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_usb_hs_inactivity_timers_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccUsbHsInactivityTimersCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_usb_hs_inactivity_timers_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccUsbHsInactivityTimersCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_USB_HS_INACTIVITY_TIMERS_CBCR to value 0"]
+        impl crate::a7::Resettable for GccUsbHsInactivityTimersCbcrSpec {}
+    }
+    #[doc = "GCC_USB_HS_SYSTEM_CMD_RCGR (rw) register accessor: USB HS system root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_system_cmd_rcgr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_system_cmd_rcgr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_usb_hs_system_cmd_rcgr`] module"]
+    #[doc(alias = "GCC_USB_HS_SYSTEM_CMD_RCGR")]
+    pub type GccUsbHsSystemCmdRcgr =
+        crate::a7::Reg<gcc_usb_hs_system_cmd_rcgr::GccUsbHsSystemCmdRcgrSpec>;
+    #[doc = "USB HS system root clock generator command register (bit 0 UPDATE)."]
+    pub mod gcc_usb_hs_system_cmd_rcgr {
+        #[doc = "Register `GCC_USB_HS_SYSTEM_CMD_RCGR` reader"]
+        pub type R = crate::a7::R<GccUsbHsSystemCmdRcgrSpec>;
+        #[doc = "Register `GCC_USB_HS_SYSTEM_CMD_RCGR` writer"]
+        pub type W = crate::a7::W<GccUsbHsSystemCmdRcgrSpec>;
+        #[doc = "Field `UPDATE` reader - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateR = crate::a7::BitReader;
+        #[doc = "Field `UPDATE` writer - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&self) -> UpdateR {
+                UpdateR::new((self.bits & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&mut self) -> UpdateW<'_, GccUsbHsSystemCmdRcgrSpec> {
+                UpdateW::new(self, 0)
+            }
+        }
+        #[doc = "USB HS system root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_system_cmd_rcgr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_system_cmd_rcgr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccUsbHsSystemCmdRcgrSpec;
+        impl crate::a7::RegisterSpec for GccUsbHsSystemCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_usb_hs_system_cmd_rcgr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccUsbHsSystemCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_usb_hs_system_cmd_rcgr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccUsbHsSystemCmdRcgrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_USB_HS_SYSTEM_CMD_RCGR to value 0"]
+        impl crate::a7::Resettable for GccUsbHsSystemCmdRcgrSpec {}
+    }
+    #[doc = "GCC_USB_HS_SYSTEM_CFG_RCGR (rw) register accessor: USB HS system root clock generator configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_system_cfg_rcgr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_system_cfg_rcgr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_usb_hs_system_cfg_rcgr`] module"]
+    #[doc(alias = "GCC_USB_HS_SYSTEM_CFG_RCGR")]
+    pub type GccUsbHsSystemCfgRcgr =
+        crate::a7::Reg<gcc_usb_hs_system_cfg_rcgr::GccUsbHsSystemCfgRcgrSpec>;
+    #[doc = "USB HS system root clock generator configuration register."]
+    pub mod gcc_usb_hs_system_cfg_rcgr {
+        #[doc = "Register `GCC_USB_HS_SYSTEM_CFG_RCGR` reader"]
+        pub type R = crate::a7::R<GccUsbHsSystemCfgRcgrSpec>;
+        #[doc = "Register `GCC_USB_HS_SYSTEM_CFG_RCGR` writer"]
+        pub type W = crate::a7::W<GccUsbHsSystemCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "USB HS system root clock generator configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb_hs_system_cfg_rcgr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb_hs_system_cfg_rcgr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccUsbHsSystemCfgRcgrSpec;
+        impl crate::a7::RegisterSpec for GccUsbHsSystemCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_usb_hs_system_cfg_rcgr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccUsbHsSystemCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_usb_hs_system_cfg_rcgr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccUsbHsSystemCfgRcgrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_USB_HS_SYSTEM_CFG_RCGR to value 0"]
+        impl crate::a7::Resettable for GccUsbHsSystemCfgRcgrSpec {}
+    }
+    #[doc = "GCC_USB2A_PHY_SLEEP_CBCR (rw) register accessor: USB2A PHY sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb2a_phy_sleep_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb2a_phy_sleep_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_usb2a_phy_sleep_cbcr`] module"]
+    #[doc(alias = "GCC_USB2A_PHY_SLEEP_CBCR")]
+    pub type GccUsb2aPhySleepCbcr = crate::a7::Reg<gcc_usb2a_phy_sleep_cbcr::GccUsb2aPhySleepCbcrSpec>;
+    #[doc = "USB2A PHY sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_usb2a_phy_sleep_cbcr {
+        #[doc = "Register `GCC_USB2A_PHY_SLEEP_CBCR` reader"]
+        pub type R = crate::a7::R<GccUsb2aPhySleepCbcrSpec>;
+        #[doc = "Register `GCC_USB2A_PHY_SLEEP_CBCR` writer"]
+        pub type W = crate::a7::W<GccUsb2aPhySleepCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_usb2a_phy_sleep_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_usb2a_phy_sleep_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_usb2a_phy_sleep_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_usb2a_phy_sleep_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccUsb2aPhySleepCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccUsb2aPhySleepCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "USB2A PHY sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_usb2a_phy_sleep_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_usb2a_phy_sleep_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccUsb2aPhySleepCbcrSpec;
+        impl crate::a7::RegisterSpec for GccUsb2aPhySleepCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_usb2a_phy_sleep_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccUsb2aPhySleepCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_usb2a_phy_sleep_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccUsb2aPhySleepCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_USB2A_PHY_SLEEP_CBCR to value 0"]
+        impl crate::a7::Resettable for GccUsb2aPhySleepCbcrSpec {}
+    }
+    #[doc = "GCC_APCS_GPLL_ENA_VOTE (rw) register accessor: APSS GPLL enable vote register (bit 0 = GPLL0, bit 1 = GPLL1, bit 2 = GPLL2).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_apcs_gpll_ena_vote::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_apcs_gpll_ena_vote::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_apcs_gpll_ena_vote`] module"]
+    #[doc(alias = "GCC_APCS_GPLL_ENA_VOTE")]
+    pub type GccApcsGpllEnaVote = crate::a7::Reg<gcc_apcs_gpll_ena_vote::GccApcsGpllEnaVoteSpec>;
+    #[doc = "APSS GPLL enable vote register (bit 0 = GPLL0, bit 1 = GPLL1, bit 2 = GPLL2)."]
+    pub mod gcc_apcs_gpll_ena_vote {
+        #[doc = "Register `GCC_APCS_GPLL_ENA_VOTE` reader"]
+        pub type R = crate::a7::R<GccApcsGpllEnaVoteSpec>;
+        #[doc = "Register `GCC_APCS_GPLL_ENA_VOTE` writer"]
+        pub type W = crate::a7::W<GccApcsGpllEnaVoteSpec>;
+        #[doc = "Field `GPLL0` reader - Vote GPLL0 (800 MHz) on from APSS."]
+        pub type Gpll0R = crate::a7::BitReader;
+        #[doc = "Field `GPLL0` writer - Vote GPLL0 (800 MHz) on from APSS."]
+        pub type Gpll0W<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Vote GPLL0 (800 MHz) on from APSS."]
+            #[inline(always)]
+            pub fn gpll0(&self) -> Gpll0R {
+                Gpll0R::new((self.bits & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Vote GPLL0 (800 MHz) on from APSS."]
+            #[inline(always)]
+            pub fn gpll0(&mut self) -> Gpll0W<'_, GccApcsGpllEnaVoteSpec> {
+                Gpll0W::new(self, 0)
+            }
+        }
+        #[doc = "APSS GPLL enable vote register (bit 0 = GPLL0, bit 1 = GPLL1, bit 2 = GPLL2).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_apcs_gpll_ena_vote::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_apcs_gpll_ena_vote::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccApcsGpllEnaVoteSpec;
+        impl crate::a7::RegisterSpec for GccApcsGpllEnaVoteSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_apcs_gpll_ena_vote::R`](R) reader structure"]
+        impl crate::a7::Readable for GccApcsGpllEnaVoteSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_apcs_gpll_ena_vote::W`](W) writer structure"]
+        impl crate::a7::Writable for GccApcsGpllEnaVoteSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_APCS_GPLL_ENA_VOTE to value 0"]
+        impl crate::a7::Resettable for GccApcsGpllEnaVoteSpec {}
+    }
 }
 #[doc = "CORE_TOP_CSR — the top-level control/status block: hardware mutexes, the TCSR_REGS window (XPU/VMIDMT interrupt enables, boot-mode latches, reset debug, SoC version, MSS halt handshakes) and the TCSR APU window. The DAL region is 0x01900000 + 0x100000 and splits into three sub-regions (maps.json): TCSR_TCSR_MUTEX +0x5000 (size 0x20000, i.e. 32 mutex pages at 0x1000 stride), TCSR_REGS_APU1132_16 +0x36000 (size 0xA00) and TCSR_TCSR_REGS +0x37000 (size 0x21000). All three are modelled here as one peripheral because the register offsets do not overlap and SVD has no way to express \"container plus leaves\"; the APU window carries no register access in any image, so it appears only as a described extent, not as a register. Who touches it: the SBL1 boot path (boot-mode detection, SoC version) and the TZ monitor (mutexes, XPU/VMIDMT interrupt enables, the reset-debug entry, MSS halt/reset handshakes). The A7 apps image does not access this block at all. Names come from the msm8909 reference map (msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, A: addresses) where the same absolute address exists there; the msm8909 TCSR_REGS base is also CORE_TOP_CSR + 0x37000, so the window and the offsets line up exactly for every register the firmware touches."]
 pub type Tcsr = crate::a7::Periph<tcsr::RegisterBlock, 0x0190_0000>;
@@ -23144,77 +24047,84 @@ pub mod usb_dwc3 {
         _reserved0: [u8; 0xc100],
         gsbuscfg0: Gsbuscfg0,
         gsbuscfg1: Gsbuscfg1,
-        _reserved2: [u8; 0x08],
+        gtxthrcfg: Gtxthrcfg,
+        grxthrcfg: Grxthrcfg,
         gctl: Gctl,
-        _reserved3: [u8; 0x04],
-        gsts: Gsts,
-        _reserved4: [u8; 0x04],
-        gsnpsid: Gsnpsid,
         _reserved5: [u8; 0x04],
+        gsts: Gsts,
+        _reserved6: [u8; 0x04],
+        gsnpsid: Gsnpsid,
+        ggpio: Ggpio,
         guid: Guid,
-        _reserved6: [u8; 0x20],
+        guctl: Guctl,
+        _reserved10: [u8; 0x1c],
         ghwparams3: Ghwparams3,
-        _reserved7: [u8; 0x14],
+        _reserved11: [u8; 0x14],
         ghwparams_164: Ghwparams164,
-        _reserved8: [u8; 0x98],
+        _reserved12: [u8; 0x98],
         gusb2phycfg0: Gusb2phycfg0,
-        _reserved9: [u8; 0xbc],
+        _reserved13: [u8; 0xbc],
         gusb3pipectl0: Gusb3pipectl0,
-        _reserved10: [u8; 0x3c],
+        _reserved14: [u8; 0x3c],
         gtxfifosiz: [Gtxfifosiz; 8],
-        _reserved11: [u8; 0x60],
+        _reserved15: [u8; 0x60],
         grxfifosiz: [Grxfifosiz; 8],
-        _reserved12: [u8; 0x60],
-        gevntadrlo: Gevntadrlo,
-        gevntadrhi: Gevntadrhi,
-        gevntsiz: Gevntsiz,
-        gevntcount: Gevntcount,
-        _reserved16: [u8; 0x0220],
+        _reserved16: [u8; 0x60],
+        gevntadrlo: (),
+        _reserved17: [u8; 0x04],
+        gevntadrhi: (),
+        _reserved18: [u8; 0x04],
+        gevntsiz: (),
+        _reserved19: [u8; 0x04],
+        gevntcount: (),
+        _reserved20: [u8; 0x0224],
         gfladj: Gfladj,
-        _reserved17: [u8; 0xcc],
+        _reserved21: [u8; 0xcc],
         dcfg: Dcfg,
         dctl: Dctl,
         devten: Devten,
         dsts: Dsts,
         dgcmdpar: Dgcmdpar,
         dgcmd: Dgcmd,
-        _reserved23: [u8; 0x08],
+        _reserved27: [u8; 0x08],
         dalepena: Dalepena,
-        _reserved24: [u8; 0xdc],
+        _reserved28: [u8; 0xdc],
         depcmdpar2: (),
-        _reserved25: [u8; 0x04],
+        _reserved29: [u8; 0x04],
         depcmdpar1: (),
-        _reserved26: [u8; 0x04],
+        _reserved30: [u8; 0x04],
         depcmdpar0: (),
-        _reserved27: [u8; 0x04],
+        _reserved31: [u8; 0x04],
         depcmd: (),
-        _reserved28: [u8; 0x03f4],
+        _reserved32: [u8; 0x03f4],
         depxfercfg: [Depxfercfg; 8],
-        _reserved29: [u8; 0xe0],
+        _reserved33: [u8; 0xe0],
         dtxfsts: [Dtxfsts; 8],
-        _reserved30: [u8; 0x000e_b2e0],
+        _reserved34: [u8; 0x000e_b2e0],
         dbm_epcmd: [DbmEpcmd; 4],
-        _reserved31: [u8; 0x70],
+        _reserved35: [u8; 0x70],
         dbm_cfg_080: [DbmCfg080; 4],
-        _reserved32: [u8; 0x70],
+        _reserved36: [u8; 0x70],
         dbm_cfg_100: (),
-        _reserved33: [u8; 0x0100],
+        _reserved37: [u8; 0x0100],
         dbm_cfg_200: [DbmCfg200; 2],
-        _reserved34: [u8; 0x04],
+        _reserved38: [u8; 0x04],
         dbm_reset: DbmReset,
         dbm_cfg_210: DbmCfg210,
-        _reserved36: [u8; 0x4c],
+        _reserved40: [u8; 0x4c],
         dbm_epcfg: [DbmEpcfg; 3],
-        _reserved37: [u8; 0x2c],
+        _reserved41: [u8; 0x2c],
         dbm_epxfer: DbmEpxfer,
-        _reserved38: [u8; 0x056c],
+        _reserved42: [u8; 0x056c],
         qscratch_008: Qscratch008,
         qscratch_00c: Qscratch00c,
         qscratch_010: Qscratch010,
-        _reserved41: [u8; 0x44],
+        _reserved45: [u8; 0x1c],
+        qscratch_ss_phy_ctrl: QscratchSsPhyCtrl,
+        _reserved46: [u8; 0x24],
         qscratch_058: Qscratch058,
         qscratch_05c: Qscratch05c,
-        _reserved43: [u8; 0x98],
+        _reserved48: [u8; 0x98],
         qscratch_0f8: Qscratch0f8,
         qscratch_0fc: Qscratch0fc,
     }
@@ -23224,10 +24134,20 @@ pub mod usb_dwc3 {
         pub const fn gsbuscfg0(&self) -> &Gsbuscfg0 {
             &self.gsbuscfg0
         }
-        #[doc = "0xc104 - Global SoC bus configuration 1. Offset is observed; the field names are the databook ones and unverified. Note that 0xC108/0xC10C are the TX/RX throttling control registers in the databook, not FIFO sizes (an earlier revision of this file said otherwise)."]
+        #[doc = "0xc104 - Global SoC bus configuration 1."]
         #[inline(always)]
         pub const fn gsbuscfg1(&self) -> &Gsbuscfg1 {
             &self.gsbuscfg1
+        }
+        #[doc = "0xc108 - Global TX threshold control."]
+        #[inline(always)]
+        pub const fn gtxthrcfg(&self) -> &Gtxthrcfg {
+            &self.gtxthrcfg
+        }
+        #[doc = "0xc10c - Global RX threshold control."]
+        #[inline(always)]
+        pub const fn grxthrcfg(&self) -> &Grxthrcfg {
+            &self.grxthrcfg
         }
         #[doc = "0xc110 - Global control: core soft reset, PHY soft resets, port capability direction, clock gating."]
         #[inline(always)]
@@ -23239,17 +24159,27 @@ pub mod usb_dwc3 {
         pub const fn gsts(&self) -> &Gsts {
             &self.gsts
         }
-        #[doc = "0xc120 - Synopsys IP ID/release number. Read this first: it decides whether the rest of this map applies verbatim."]
+        #[doc = "0xc120 - Synopsys IP ID/release number (MDM9205 silicon: 0x5533320A = DWC_usb3 3.20a)."]
         #[inline(always)]
         pub const fn gsnpsid(&self) -> &Gsnpsid {
             &self.gsnpsid
         }
-        #[doc = "0xc128 - User-defined ID (databook), normally a customer-programmed constant."]
+        #[doc = "0xc124 - Global general purpose input/output register."]
+        #[inline(always)]
+        pub const fn ggpio(&self) -> &Ggpio {
+            &self.ggpio
+        }
+        #[doc = "0xc128 - User-defined ID."]
         #[inline(always)]
         pub const fn guid(&self) -> &Guid {
             &self.guid
         }
-        #[doc = "0xc14c - Hardware parameter register used to size the endpoint tables. The two fields below are exactly what the firmware extracts; other bits unknown."]
+        #[doc = "0xc12c - Global user control register."]
+        #[inline(always)]
+        pub const fn guctl(&self) -> &Guctl {
+            &self.guctl
+        }
+        #[doc = "0xc14c - Hardware parameter register 3 (MDM9205 silicon: 0x08210084 -> 16 total EPs, 8 IN EPs)."]
         #[inline(always)]
         pub const fn ghwparams3(&self) -> &Ghwparams3 {
             &self.ghwparams3
@@ -23291,25 +24221,105 @@ pub mod usb_dwc3 {
         pub fn grxfifosiz_iter(&self) -> impl Iterator<Item = &Grxfifosiz> {
             self.grxfifosiz.iter()
         }
-        #[doc = "0xc400 - Event buffer address, low 32 bits (event buffer n at +0x10n)."]
+        #[doc = "0xc400..0xc410 - Event buffer address, low 32 bits (event buffer n at +0x10*n)."]
         #[inline(always)]
-        pub const fn gevntadrlo(&self) -> &Gevntadrlo {
-            &self.gevntadrlo
+        pub const fn gevntadrlo(&self, n: usize) -> &Gevntadrlo {
+            #[allow(clippy::no_effect)]
+            [(); 4][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50176)
+                    .add(16 * n)
+                    .cast()
+            }
         }
-        #[doc = "0xc404 - Event buffer address, high 32 bits. Written 0: the A7 event buffer lives in the low 4 GB."]
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc400..0xc410 - Event buffer address, low 32 bits (event buffer n at +0x10*n)."]
         #[inline(always)]
-        pub const fn gevntadrhi(&self) -> &Gevntadrhi {
-            &self.gevntadrhi
+        pub fn gevntadrlo_iter(&self) -> impl Iterator<Item = &Gevntadrlo> {
+            (0..4).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50176)
+                    .add(16 * n)
+                    .cast()
+            })
         }
-        #[doc = "0xc408 - Event buffer size and interrupt masking."]
+        #[doc = "0xc404..0xc414 - Event buffer address, high 32 bits."]
         #[inline(always)]
-        pub const fn gevntsiz(&self) -> &Gevntsiz {
-            &self.gevntsiz
+        pub const fn gevntadrhi(&self, n: usize) -> &Gevntadrhi {
+            #[allow(clippy::no_effect)]
+            [(); 4][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50180)
+                    .add(16 * n)
+                    .cast()
+            }
         }
-        #[doc = "0xc40c - Event buffer byte count. Writing it clears the events already consumed."]
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc404..0xc414 - Event buffer address, high 32 bits."]
         #[inline(always)]
-        pub const fn gevntcount(&self) -> &Gevntcount {
-            &self.gevntcount
+        pub fn gevntadrhi_iter(&self) -> impl Iterator<Item = &Gevntadrhi> {
+            (0..4).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50180)
+                    .add(16 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0xc408..0xc418 - Event buffer size and interrupt masking."]
+        #[inline(always)]
+        pub const fn gevntsiz(&self, n: usize) -> &Gevntsiz {
+            #[allow(clippy::no_effect)]
+            [(); 4][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50184)
+                    .add(16 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc408..0xc418 - Event buffer size and interrupt masking."]
+        #[inline(always)]
+        pub fn gevntsiz_iter(&self) -> impl Iterator<Item = &Gevntsiz> {
+            (0..4).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50184)
+                    .add(16 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0xc40c..0xc41c - Event buffer byte count. Writing consumed bytes decrements the count and re-arms IRQ."]
+        #[inline(always)]
+        pub const fn gevntcount(&self, n: usize) -> &Gevntcount {
+            #[allow(clippy::no_effect)]
+            [(); 4][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50188)
+                    .add(16 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xc40c..0xc41c - Event buffer byte count. Writing consumed bytes decrements the count and re-arms IRQ."]
+        #[inline(always)]
+        pub fn gevntcount_iter(&self) -> impl Iterator<Item = &Gevntcount> {
+            (0..4).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(50188)
+                    .add(16 * n)
+                    .cast()
+            })
         }
         #[doc = "0xc630 - Global frame length adjustment (SOF/ITP interval trimming, 30 MHz reference). Databook layout, unverified here; needed if the reference clock is not exactly 30 MHz."]
         #[inline(always)]
@@ -23326,12 +24336,12 @@ pub mod usb_dwc3 {
         pub const fn dctl(&self) -> &Dctl {
             &self.dctl
         }
-        #[doc = "0xc708 - Device event enable. 0x277 = disconnect + connect-done + USB reset + link-state change + SOF + error-tic + vendor-test, i.e. the standard device-mode set."]
+        #[doc = "0xc708 - Device event enable (bit k enables DEVT event type k)."]
         #[inline(always)]
         pub const fn devten(&self) -> &Devten {
             &self.devten
         }
-        #[doc = "0xc70c - Device status. Only the connect-speed field is exercised; the rest is databook."]
+        #[doc = "0xc70c - Device status: negotiated speed, SOF frame number, RX FIFO empty, link state, and halt status."]
         #[inline(always)]
         pub const fn dsts(&self) -> &Dsts {
             &self.dsts
@@ -23426,7 +24436,7 @@ pub mod usb_dwc3 {
                     .cast()
             })
         }
-        #[doc = "0xc80c..0xc88c - Endpoint command, one slot per physical endpoint (0x10 stride). CMDACT is proven; CMDTYPE/PARAM and the status field position are databook."]
+        #[doc = "0xc80c..0xc88c - Endpoint command, one slot per physical endpoint (0x10 stride). STARTTRANSFER takes PAR0=TDAddrHi, PAR1=TDAddrLo."]
         #[inline(always)]
         pub const fn depcmd(&self, n: usize) -> &Depcmd {
             #[allow(clippy::no_effect)]
@@ -23440,7 +24450,7 @@ pub mod usb_dwc3 {
             }
         }
         #[doc = "Iterator for array of:"]
-        #[doc = "0xc80c..0xc88c - Endpoint command, one slot per physical endpoint (0x10 stride). CMDACT is proven; CMDTYPE/PARAM and the status field position are databook."]
+        #[doc = "0xc80c..0xc88c - Endpoint command, one slot per physical endpoint (0x10 stride). STARTTRANSFER takes PAR0=TDAddrHi, PAR1=TDAddrLo."]
         #[inline(always)]
         pub fn depcmd_iter(&self) -> impl Iterator<Item = &Depcmd> {
             (0..32).map(move |n| unsafe {
@@ -23567,12 +24577,17 @@ pub mod usb_dwc3 {
         pub const fn qscratch_00c(&self) -> &Qscratch00c {
             &self.qscratch_00c
         }
-        #[doc = "0xf8810 - VBUS/session control: bits 20 and 28 are set when VBUS is applied and cleared on disconnect. These are the only two bits the firmware touches."]
+        #[doc = "0xf8810 - QSCRATCH HS_PHY_CTRL (PA 0x01AF8810): USB 2.0 HS PHY VBUS/session override control."]
         #[inline(always)]
         pub const fn qscratch_010(&self) -> &Qscratch010 {
             &self.qscratch_010
         }
-        #[doc = "0xf8858 - Interrupt status read by the device interrupt handler and written back unchanged (a read/clear status register): bit 4 and bit 5 are the two events it distinguishes (it sets its own status bits 2 and 3 accordingly, and reads 0xF88F8 when both are set), and bit 24 makes it clear DCTL bits 8:5 and then set bit 8."]
+        #[doc = "0xf8830 - QSCRATCH SS_PHY_CTRL (PA 0x01AF8830): SuperSpeed PHY lane power present."]
+        #[inline(always)]
+        pub const fn qscratch_ss_phy_ctrl(&self) -> &QscratchSsPhyCtrl {
+            &self.qscratch_ss_phy_ctrl
+        }
+        #[doc = "0xf8858 - QSCRATCH_PWR_EVNT_IRQ_STAT (PA 0x01AF8858): read/write-1-to-clear power event interrupt status."]
         #[inline(always)]
         pub const fn qscratch_058(&self) -> &Qscratch058 {
             &self.qscratch_058
@@ -23619,13 +24634,15 @@ pub mod usb_dwc3 {
         impl crate::a7::Writable for Gsbuscfg0Spec {
             type Safety = crate::a7::Unsafe;
         }
-        #[doc = "`reset()` method sets GSBUSCFG0 to value 0"]
-        impl crate::a7::Resettable for Gsbuscfg0Spec {}
+        #[doc = "`reset()` method sets GSBUSCFG0 to value 0x0e"]
+        impl crate::a7::Resettable for Gsbuscfg0Spec {
+            const RESET_VALUE: u32 = 0x0e;
+        }
     }
-    #[doc = "GSBUSCFG1 (rw) register accessor: Global SoC bus configuration 1. Offset is observed; the field names are the databook ones and unverified. Note that 0xC108/0xC10C are the TX/RX throttling control registers in the databook, not FIFO sizes (an earlier revision of this file said otherwise).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsbuscfg1::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gsbuscfg1::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gsbuscfg1`] module"]
+    #[doc = "GSBUSCFG1 (rw) register accessor: Global SoC bus configuration 1.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsbuscfg1::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gsbuscfg1::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gsbuscfg1`] module"]
     #[doc(alias = "GSBUSCFG1")]
     pub type Gsbuscfg1 = crate::a7::Reg<gsbuscfg1::Gsbuscfg1Spec>;
-    #[doc = "Global SoC bus configuration 1. Offset is observed; the field names are the databook ones and unverified. Note that 0xC108/0xC10C are the TX/RX throttling control registers in the databook, not FIFO sizes (an earlier revision of this file said otherwise)."]
+    #[doc = "Global SoC bus configuration 1."]
     pub mod gsbuscfg1 {
         #[doc = "Register `GSBUSCFG1` reader"]
         pub type R = crate::a7::R<Gsbuscfg1Spec>;
@@ -23637,7 +24654,7 @@ pub mod usb_dwc3 {
             }
         }
         impl W {}
-        #[doc = "Global SoC bus configuration 1. Offset is observed; the field names are the databook ones and unverified. Note that 0xC108/0xC10C are the TX/RX throttling control registers in the databook, not FIFO sizes (an earlier revision of this file said otherwise).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsbuscfg1::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gsbuscfg1::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Global SoC bus configuration 1.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsbuscfg1::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gsbuscfg1::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct Gsbuscfg1Spec;
         impl crate::a7::RegisterSpec for Gsbuscfg1Spec {
             type Ux = u32;
@@ -23648,8 +24665,68 @@ pub mod usb_dwc3 {
         impl crate::a7::Writable for Gsbuscfg1Spec {
             type Safety = crate::a7::Unsafe;
         }
-        #[doc = "`reset()` method sets GSBUSCFG1 to value 0"]
-        impl crate::a7::Resettable for Gsbuscfg1Spec {}
+        #[doc = "`reset()` method sets GSBUSCFG1 to value 0x1000"]
+        impl crate::a7::Resettable for Gsbuscfg1Spec {
+            const RESET_VALUE: u32 = 0x1000;
+        }
+    }
+    #[doc = "GTXTHRCFG (rw) register accessor: Global TX threshold control.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gtxthrcfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gtxthrcfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gtxthrcfg`] module"]
+    #[doc(alias = "GTXTHRCFG")]
+    pub type Gtxthrcfg = crate::a7::Reg<gtxthrcfg::GtxthrcfgSpec>;
+    #[doc = "Global TX threshold control."]
+    pub mod gtxthrcfg {
+        #[doc = "Register `GTXTHRCFG` reader"]
+        pub type R = crate::a7::R<GtxthrcfgSpec>;
+        #[doc = "Register `GTXTHRCFG` writer"]
+        pub type W = crate::a7::W<GtxthrcfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Global TX threshold control.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gtxthrcfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gtxthrcfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GtxthrcfgSpec;
+        impl crate::a7::RegisterSpec for GtxthrcfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gtxthrcfg::R`](R) reader structure"]
+        impl crate::a7::Readable for GtxthrcfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gtxthrcfg::W`](W) writer structure"]
+        impl crate::a7::Writable for GtxthrcfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GTXTHRCFG to value 0"]
+        impl crate::a7::Resettable for GtxthrcfgSpec {}
+    }
+    #[doc = "GRXTHRCFG (rw) register accessor: Global RX threshold control.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`grxthrcfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`grxthrcfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@grxthrcfg`] module"]
+    #[doc(alias = "GRXTHRCFG")]
+    pub type Grxthrcfg = crate::a7::Reg<grxthrcfg::GrxthrcfgSpec>;
+    #[doc = "Global RX threshold control."]
+    pub mod grxthrcfg {
+        #[doc = "Register `GRXTHRCFG` reader"]
+        pub type R = crate::a7::R<GrxthrcfgSpec>;
+        #[doc = "Register `GRXTHRCFG` writer"]
+        pub type W = crate::a7::W<GrxthrcfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Global RX threshold control.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`grxthrcfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`grxthrcfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GrxthrcfgSpec;
+        impl crate::a7::RegisterSpec for GrxthrcfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`grxthrcfg::R`](R) reader structure"]
+        impl crate::a7::Readable for GrxthrcfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`grxthrcfg::W`](W) writer structure"]
+        impl crate::a7::Writable for GrxthrcfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GRXTHRCFG to value 0"]
+        impl crate::a7::Resettable for GrxthrcfgSpec {}
     }
     #[doc = "GCTL (rw) register accessor: Global control: core soft reset, PHY soft resets, port capability direction, clock gating.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gctl::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gctl::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gctl`] module"]
     #[doc(alias = "GCTL")]
@@ -23668,7 +24745,7 @@ pub mod usb_dwc3 {
         pub type CoresoftresetR = crate::a7::BitReader;
         #[doc = "Field `CORESOFTRESET` writer - Core soft reset (databook bit 11). Set then cleared by maybe_hsu_conf_sel_usb_phy_reset with 100 ms delays - the observed sequence matches the databook."]
         pub type CoresoftresetW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Port capability direction; the firmware writes 2 (device) in hsu_init_snps_usb and snps_dcd_ops_config_core.\n\nValue on reset: 0"]
+        #[doc = "Port capability direction; the firmware writes 2 (device) in hsu_init_snps_usb and snps_dcd_ops_config_core.\n\nValue on reset: 2"]
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         #[repr(u8)]
         pub enum Prtcapdir {
@@ -23786,8 +24863,10 @@ pub mod usb_dwc3 {
         impl crate::a7::Writable for GctlSpec {
             type Safety = crate::a7::Unsafe;
         }
-        #[doc = "`reset()` method sets GCTL to value 0"]
-        impl crate::a7::Resettable for GctlSpec {}
+        #[doc = "`reset()` method sets GCTL to value 0x0010_2001"]
+        impl crate::a7::Resettable for GctlSpec {
+            const RESET_VALUE: u32 = 0x0010_2001;
+        }
     }
     #[doc = "GSTS (r) register accessor: Global status (core idle, DMA busy, queue flush). Databook layout only; bits not verified on this silicon.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsts::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gsts`] module"]
     #[doc(alias = "GSTS")]
@@ -23811,10 +24890,10 @@ pub mod usb_dwc3 {
         #[doc = "`reset()` method sets GSTS to value 0"]
         impl crate::a7::Resettable for GstsSpec {}
     }
-    #[doc = "GSNPSID (r) register accessor: Synopsys IP ID/release number. Read this first: it decides whether the rest of this map applies verbatim.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsnpsid::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gsnpsid`] module"]
+    #[doc = "GSNPSID (r) register accessor: Synopsys IP ID/release number (MDM9205 silicon: 0x5533320A = DWC_usb3 3.20a).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsnpsid::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gsnpsid`] module"]
     #[doc(alias = "GSNPSID")]
     pub type Gsnpsid = crate::a7::Reg<gsnpsid::GsnpsidSpec>;
-    #[doc = "Synopsys IP ID/release number. Read this first: it decides whether the rest of this map applies verbatim."]
+    #[doc = "Synopsys IP ID/release number (MDM9205 silicon: 0x5533320A = DWC_usb3 3.20a)."]
     pub mod gsnpsid {
         #[doc = "Register `GSNPSID` reader"]
         pub type R = crate::a7::R<GsnpsidSpec>;
@@ -23823,42 +24902,109 @@ pub mod usb_dwc3 {
                 write!(f, "{}", self.bits())
             }
         }
-        #[doc = "Synopsys IP ID/release number. Read this first: it decides whether the rest of this map applies verbatim.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsnpsid::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Synopsys IP ID/release number (MDM9205 silicon: 0x5533320A = DWC_usb3 3.20a).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gsnpsid::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct GsnpsidSpec;
         impl crate::a7::RegisterSpec for GsnpsidSpec {
             type Ux = u32;
         }
         #[doc = "`read()` method returns [`gsnpsid::R`](R) reader structure"]
         impl crate::a7::Readable for GsnpsidSpec {}
-        #[doc = "`reset()` method sets GSNPSID to value 0"]
-        impl crate::a7::Resettable for GsnpsidSpec {}
+        #[doc = "`reset()` method sets GSNPSID to value 0x5533_320a"]
+        impl crate::a7::Resettable for GsnpsidSpec {
+            const RESET_VALUE: u32 = 0x5533_320a;
+        }
     }
-    #[doc = "GUID (r) register accessor: User-defined ID (databook), normally a customer-programmed constant.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`guid::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@guid`] module"]
-    #[doc(alias = "GUID")]
-    pub type Guid = crate::a7::Reg<guid::GuidSpec>;
-    #[doc = "User-defined ID (databook), normally a customer-programmed constant."]
-    pub mod guid {
-        #[doc = "Register `GUID` reader"]
-        pub type R = crate::a7::R<GuidSpec>;
+    #[doc = "GGPIO (rw) register accessor: Global general purpose input/output register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ggpio::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`ggpio::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ggpio`] module"]
+    #[doc(alias = "GGPIO")]
+    pub type Ggpio = crate::a7::Reg<ggpio::GgpioSpec>;
+    #[doc = "Global general purpose input/output register."]
+    pub mod ggpio {
+        #[doc = "Register `GGPIO` reader"]
+        pub type R = crate::a7::R<GgpioSpec>;
+        #[doc = "Register `GGPIO` writer"]
+        pub type W = crate::a7::W<GgpioSpec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
                 write!(f, "{}", self.bits())
             }
         }
-        #[doc = "User-defined ID (databook), normally a customer-programmed constant.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`guid::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        impl W {}
+        #[doc = "Global general purpose input/output register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ggpio::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`ggpio::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GgpioSpec;
+        impl crate::a7::RegisterSpec for GgpioSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`ggpio::R`](R) reader structure"]
+        impl crate::a7::Readable for GgpioSpec {}
+        #[doc = "`write(|w| ..)` method takes [`ggpio::W`](W) writer structure"]
+        impl crate::a7::Writable for GgpioSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GGPIO to value 0"]
+        impl crate::a7::Resettable for GgpioSpec {}
+    }
+    #[doc = "GUID (rw) register accessor: User-defined ID.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`guid::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`guid::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@guid`] module"]
+    #[doc(alias = "GUID")]
+    pub type Guid = crate::a7::Reg<guid::GuidSpec>;
+    #[doc = "User-defined ID."]
+    pub mod guid {
+        #[doc = "Register `GUID` reader"]
+        pub type R = crate::a7::R<GuidSpec>;
+        #[doc = "Register `GUID` writer"]
+        pub type W = crate::a7::W<GuidSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "User-defined ID.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`guid::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`guid::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct GuidSpec;
         impl crate::a7::RegisterSpec for GuidSpec {
             type Ux = u32;
         }
         #[doc = "`read()` method returns [`guid::R`](R) reader structure"]
         impl crate::a7::Readable for GuidSpec {}
+        #[doc = "`write(|w| ..)` method takes [`guid::W`](W) writer structure"]
+        impl crate::a7::Writable for GuidSpec {
+            type Safety = crate::a7::Unsafe;
+        }
         #[doc = "`reset()` method sets GUID to value 0"]
         impl crate::a7::Resettable for GuidSpec {}
     }
-    #[doc = "GHWPARAMS3 (r) register accessor: Hardware parameter register used to size the endpoint tables. The two fields below are exactly what the firmware extracts; other bits unknown.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ghwparams3::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ghwparams3`] module"]
+    #[doc = "GUCTL (rw) register accessor: Global user control register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`guctl::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`guctl::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@guctl`] module"]
+    #[doc(alias = "GUCTL")]
+    pub type Guctl = crate::a7::Reg<guctl::GuctlSpec>;
+    #[doc = "Global user control register."]
+    pub mod guctl {
+        #[doc = "Register `GUCTL` reader"]
+        pub type R = crate::a7::R<GuctlSpec>;
+        #[doc = "Register `GUCTL` writer"]
+        pub type W = crate::a7::W<GuctlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Global user control register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`guctl::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`guctl::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GuctlSpec;
+        impl crate::a7::RegisterSpec for GuctlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`guctl::R`](R) reader structure"]
+        impl crate::a7::Readable for GuctlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`guctl::W`](W) writer structure"]
+        impl crate::a7::Writable for GuctlSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GUCTL to value 0"]
+        impl crate::a7::Resettable for GuctlSpec {}
+    }
+    #[doc = "GHWPARAMS3 (r) register accessor: Hardware parameter register 3 (MDM9205 silicon: 0x08210084 -> 16 total EPs, 8 IN EPs).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ghwparams3::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ghwparams3`] module"]
     #[doc(alias = "GHWPARAMS3")]
     pub type Ghwparams3 = crate::a7::Reg<ghwparams3::Ghwparams3Spec>;
-    #[doc = "Hardware parameter register used to size the endpoint tables. The two fields below are exactly what the firmware extracts; other bits unknown."]
+    #[doc = "Hardware parameter register 3 (MDM9205 silicon: 0x08210084 -> 16 total EPs, 8 IN EPs)."]
     pub mod ghwparams3 {
         #[doc = "Register `GHWPARAMS3` reader"]
         pub type R = crate::a7::R<Ghwparams3Spec>;
@@ -23878,15 +25024,17 @@ pub mod usb_dwc3 {
                 NumInEpsR::new(((self.bits >> 18) & 0x1f) as u8)
             }
         }
-        #[doc = "Hardware parameter register used to size the endpoint tables. The two fields below are exactly what the firmware extracts; other bits unknown.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ghwparams3::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Hardware parameter register 3 (MDM9205 silicon: 0x08210084 -> 16 total EPs, 8 IN EPs).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ghwparams3::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct Ghwparams3Spec;
         impl crate::a7::RegisterSpec for Ghwparams3Spec {
             type Ux = u32;
         }
         #[doc = "`read()` method returns [`ghwparams3::R`](R) reader structure"]
         impl crate::a7::Readable for Ghwparams3Spec {}
-        #[doc = "`reset()` method sets GHWPARAMS3 to value 0"]
-        impl crate::a7::Resettable for Ghwparams3Spec {}
+        #[doc = "`reset()` method sets GHWPARAMS3 to value 0x0821_0084"]
+        impl crate::a7::Resettable for Ghwparams3Spec {
+            const RESET_VALUE: u32 = 0x0821_0084;
+        }
     }
     #[doc = "GHWPARAMS_164 (r) register accessor: Read-only parameter/status word consulted on the LPM (suspend) path. Purpose unknown; it sits in the databook's GHWPARAMS block but the access pattern does not match a documented parameter field.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ghwparams_164::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ghwparams_164`] module"]
     #[doc(alias = "GHWPARAMS_164")]
@@ -24066,14 +25214,14 @@ pub mod usb_dwc3 {
         #[doc = "`reset()` method sets GRXFIFOSIZ%s to value 0"]
         impl crate::a7::Resettable for GrxfifosizSpec {}
     }
-    #[doc = "GEVNTADRLO (rw) register accessor: Event buffer address, low 32 bits (event buffer n at +0x10n).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrlo::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrlo::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gevntadrlo`] module"]
+    #[doc = "GEVNTADRLO (rw) register accessor: Event buffer address, low 32 bits (event buffer n at +0x10*n).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrlo::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrlo::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gevntadrlo`] module"]
     #[doc(alias = "GEVNTADRLO")]
     pub type Gevntadrlo = crate::a7::Reg<gevntadrlo::GevntadrloSpec>;
-    #[doc = "Event buffer address, low 32 bits (event buffer n at +0x10n)."]
+    #[doc = "Event buffer address, low 32 bits (event buffer n at +0x10*n)."]
     pub mod gevntadrlo {
-        #[doc = "Register `GEVNTADRLO` reader"]
+        #[doc = "Register `GEVNTADRLO%s` reader"]
         pub type R = crate::a7::R<GevntadrloSpec>;
-        #[doc = "Register `GEVNTADRLO` writer"]
+        #[doc = "Register `GEVNTADRLO%s` writer"]
         pub type W = crate::a7::W<GevntadrloSpec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
@@ -24081,7 +25229,7 @@ pub mod usb_dwc3 {
             }
         }
         impl W {}
-        #[doc = "Event buffer address, low 32 bits (event buffer n at +0x10n).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrlo::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrlo::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Event buffer address, low 32 bits (event buffer n at +0x10*n).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrlo::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrlo::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct GevntadrloSpec;
         impl crate::a7::RegisterSpec for GevntadrloSpec {
             type Ux = u32;
@@ -24092,17 +25240,17 @@ pub mod usb_dwc3 {
         impl crate::a7::Writable for GevntadrloSpec {
             type Safety = crate::a7::Unsafe;
         }
-        #[doc = "`reset()` method sets GEVNTADRLO to value 0"]
+        #[doc = "`reset()` method sets GEVNTADRLO%s to value 0"]
         impl crate::a7::Resettable for GevntadrloSpec {}
     }
-    #[doc = "GEVNTADRHI (rw) register accessor: Event buffer address, high 32 bits. Written 0: the A7 event buffer lives in the low 4 GB.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrhi::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrhi::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gevntadrhi`] module"]
+    #[doc = "GEVNTADRHI (rw) register accessor: Event buffer address, high 32 bits.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrhi::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrhi::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gevntadrhi`] module"]
     #[doc(alias = "GEVNTADRHI")]
     pub type Gevntadrhi = crate::a7::Reg<gevntadrhi::GevntadrhiSpec>;
-    #[doc = "Event buffer address, high 32 bits. Written 0: the A7 event buffer lives in the low 4 GB."]
+    #[doc = "Event buffer address, high 32 bits."]
     pub mod gevntadrhi {
-        #[doc = "Register `GEVNTADRHI` reader"]
+        #[doc = "Register `GEVNTADRHI%s` reader"]
         pub type R = crate::a7::R<GevntadrhiSpec>;
-        #[doc = "Register `GEVNTADRHI` writer"]
+        #[doc = "Register `GEVNTADRHI%s` writer"]
         pub type W = crate::a7::W<GevntadrhiSpec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
@@ -24110,7 +25258,7 @@ pub mod usb_dwc3 {
             }
         }
         impl W {}
-        #[doc = "Event buffer address, high 32 bits. Written 0: the A7 event buffer lives in the low 4 GB.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrhi::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrhi::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Event buffer address, high 32 bits.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntadrhi::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntadrhi::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct GevntadrhiSpec;
         impl crate::a7::RegisterSpec for GevntadrhiSpec {
             type Ux = u32;
@@ -24121,7 +25269,7 @@ pub mod usb_dwc3 {
         impl crate::a7::Writable for GevntadrhiSpec {
             type Safety = crate::a7::Unsafe;
         }
-        #[doc = "`reset()` method sets GEVNTADRHI to value 0"]
+        #[doc = "`reset()` method sets GEVNTADRHI%s to value 0"]
         impl crate::a7::Resettable for GevntadrhiSpec {}
     }
     #[doc = "GEVNTSIZ (rw) register accessor: Event buffer size and interrupt masking.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntsiz::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntsiz::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gevntsiz`] module"]
@@ -24129,17 +25277,17 @@ pub mod usb_dwc3 {
     pub type Gevntsiz = crate::a7::Reg<gevntsiz::GevntsizSpec>;
     #[doc = "Event buffer size and interrupt masking."]
     pub mod gevntsiz {
-        #[doc = "Register `GEVNTSIZ` reader"]
+        #[doc = "Register `GEVNTSIZ%s` reader"]
         pub type R = crate::a7::R<GevntsizSpec>;
-        #[doc = "Register `GEVNTSIZ` writer"]
+        #[doc = "Register `GEVNTSIZ%s` writer"]
         pub type W = crate::a7::W<GevntsizSpec>;
         #[doc = "Field `EVENTSIZ` reader - Event buffer size in bytes (low 16 bits are the size field)"]
         pub type EventsizR = crate::a7::FieldReader<u16>;
         #[doc = "Field `EVENTSIZ` writer - Event buffer size in bytes (low 16 bits are the size field)"]
         pub type EventsizW<'a, REG> = crate::a7::FieldWriter<'a, REG, 16, u16>;
-        #[doc = "Field `EVNTINTRPTMASK` reader - When set, the core does not assert the event interrupt (bit 31 is preserved by the size write and toggled by the HS-flag helper)"]
+        #[doc = "Field `EVNTINTRPTMASK` reader - When set, the core does not assert the event interrupt"]
         pub type EvntintrptmaskR = crate::a7::BitReader;
-        #[doc = "Field `EVNTINTRPTMASK` writer - When set, the core does not assert the event interrupt (bit 31 is preserved by the size write and toggled by the HS-flag helper)"]
+        #[doc = "Field `EVNTINTRPTMASK` writer - When set, the core does not assert the event interrupt"]
         pub type EvntintrptmaskW<'a, REG> = crate::a7::BitWriter<'a, REG>;
         impl R {
             #[doc = "Bits 0:15 - Event buffer size in bytes (low 16 bits are the size field)"]
@@ -24147,7 +25295,7 @@ pub mod usb_dwc3 {
             pub fn eventsiz(&self) -> EventsizR {
                 EventsizR::new((self.bits & 0xffff) as u16)
             }
-            #[doc = "Bit 31 - When set, the core does not assert the event interrupt (bit 31 is preserved by the size write and toggled by the HS-flag helper)"]
+            #[doc = "Bit 31 - When set, the core does not assert the event interrupt"]
             #[inline(always)]
             pub fn evntintrptmask(&self) -> EvntintrptmaskR {
                 EvntintrptmaskR::new(((self.bits >> 31) & 1) != 0)
@@ -24159,7 +25307,7 @@ pub mod usb_dwc3 {
             pub fn eventsiz(&mut self) -> EventsizW<'_, GevntsizSpec> {
                 EventsizW::new(self, 0)
             }
-            #[doc = "Bit 31 - When set, the core does not assert the event interrupt (bit 31 is preserved by the size write and toggled by the HS-flag helper)"]
+            #[doc = "Bit 31 - When set, the core does not assert the event interrupt"]
             #[inline(always)]
             pub fn evntintrptmask(&mut self) -> EvntintrptmaskW<'_, GevntsizSpec> {
                 EvntintrptmaskW::new(self, 31)
@@ -24176,37 +25324,37 @@ pub mod usb_dwc3 {
         impl crate::a7::Writable for GevntsizSpec {
             type Safety = crate::a7::Unsafe;
         }
-        #[doc = "`reset()` method sets GEVNTSIZ to value 0"]
+        #[doc = "`reset()` method sets GEVNTSIZ%s to value 0"]
         impl crate::a7::Resettable for GevntsizSpec {}
     }
-    #[doc = "GEVNTCOUNT (rw) register accessor: Event buffer byte count. Writing it clears the events already consumed.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntcount::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntcount::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gevntcount`] module"]
+    #[doc = "GEVNTCOUNT (rw) register accessor: Event buffer byte count. Writing consumed bytes decrements the count and re-arms IRQ.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntcount::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntcount::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gevntcount`] module"]
     #[doc(alias = "GEVNTCOUNT")]
     pub type Gevntcount = crate::a7::Reg<gevntcount::GevntcountSpec>;
-    #[doc = "Event buffer byte count. Writing it clears the events already consumed."]
+    #[doc = "Event buffer byte count. Writing consumed bytes decrements the count and re-arms IRQ."]
     pub mod gevntcount {
-        #[doc = "Register `GEVNTCOUNT` reader"]
+        #[doc = "Register `GEVNTCOUNT%s` reader"]
         pub type R = crate::a7::R<GevntcountSpec>;
-        #[doc = "Register `GEVNTCOUNT` writer"]
+        #[doc = "Register `GEVNTCOUNT%s` writer"]
         pub type W = crate::a7::W<GevntcountSpec>;
-        #[doc = "Field `EVNTCOUNT` reader - Valid bytes in the event buffer; the driver reads and then writes back the consumed amount"]
+        #[doc = "Field `EVNTCOUNT` reader - Valid bytes in the event buffer; write consumed byte count to clear"]
         pub type EvntcountR = crate::a7::FieldReader<u16>;
-        #[doc = "Field `EVNTCOUNT` writer - Valid bytes in the event buffer; the driver reads and then writes back the consumed amount"]
+        #[doc = "Field `EVNTCOUNT` writer - Valid bytes in the event buffer; write consumed byte count to clear"]
         pub type EvntcountW<'a, REG> = crate::a7::FieldWriter<'a, REG, 16, u16>;
         impl R {
-            #[doc = "Bits 0:15 - Valid bytes in the event buffer; the driver reads and then writes back the consumed amount"]
+            #[doc = "Bits 0:15 - Valid bytes in the event buffer; write consumed byte count to clear"]
             #[inline(always)]
             pub fn evntcount(&self) -> EvntcountR {
                 EvntcountR::new((self.bits & 0xffff) as u16)
             }
         }
         impl W {
-            #[doc = "Bits 0:15 - Valid bytes in the event buffer; the driver reads and then writes back the consumed amount"]
+            #[doc = "Bits 0:15 - Valid bytes in the event buffer; write consumed byte count to clear"]
             #[inline(always)]
             pub fn evntcount(&mut self) -> EvntcountW<'_, GevntcountSpec> {
                 EvntcountW::new(self, 0)
             }
         }
-        #[doc = "Event buffer byte count. Writing it clears the events already consumed.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntcount::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntcount::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Event buffer byte count. Writing consumed bytes decrements the count and re-arms IRQ.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gevntcount::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gevntcount::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct GevntcountSpec;
         impl crate::a7::RegisterSpec for GevntcountSpec {
             type Ux = u32;
@@ -24217,7 +25365,7 @@ pub mod usb_dwc3 {
         impl crate::a7::Writable for GevntcountSpec {
             type Safety = crate::a7::Unsafe;
         }
-        #[doc = "`reset()` method sets GEVNTCOUNT to value 0"]
+        #[doc = "`reset()` method sets GEVNTCOUNT%s to value 0"]
         impl crate::a7::Resettable for GevntcountSpec {}
     }
     #[doc = "GFLADJ (rw) register accessor: Global frame length adjustment (SOF/ITP interval trimming, 30 MHz reference). Databook layout, unverified here; needed if the reference clock is not exactly 30 MHz.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gfladj::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gfladj::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gfladj`] module"]
@@ -24497,118 +25645,174 @@ pub mod usb_dwc3 {
         #[doc = "`reset()` method sets DCTL to value 0"]
         impl crate::a7::Resettable for DctlSpec {}
     }
-    #[doc = "DEVTEN (rw) register accessor: Device event enable. 0x277 = disconnect + connect-done + USB reset + link-state change + SOF + error-tic + vendor-test, i.e. the standard device-mode set.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`devten::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`devten::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@devten`] module"]
+    #[doc = "DEVTEN (rw) register accessor: Device event enable (bit k enables DEVT event type k).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`devten::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`devten::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@devten`] module"]
     #[doc(alias = "DEVTEN")]
     pub type Devten = crate::a7::Reg<devten::DevtenSpec>;
-    #[doc = "Device event enable. 0x277 = disconnect + connect-done + USB reset + link-state change + SOF + error-tic + vendor-test, i.e. the standard device-mode set."]
+    #[doc = "Device event enable (bit k enables DEVT event type k)."]
     pub mod devten {
         #[doc = "Register `DEVTEN` reader"]
         pub type R = crate::a7::R<DevtenSpec>;
         #[doc = "Register `DEVTEN` writer"]
         pub type W = crate::a7::W<DevtenSpec>;
-        #[doc = "Field `DISCONNEVTEN` reader - DISCONNEVTEN"]
-        pub type DisconnevtenR = crate::a7::BitReader;
-        #[doc = "Field `DISCONNEVTEN` writer - DISCONNEVTEN"]
-        pub type DisconnevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `CONNECTDONEEN` reader - CONNECTDONEEN"]
-        pub type ConnectdoneenR = crate::a7::BitReader;
-        #[doc = "Field `CONNECTDONEEN` writer - CONNECTDONEEN"]
-        pub type ConnectdoneenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `USBRSTEN` reader - USBRSTEN"]
-        pub type UsbrstenR = crate::a7::BitReader;
-        #[doc = "Field `USBRSTEN` writer - USBRSTEN"]
-        pub type UsbrstenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `DISSCONNEVTEN` reader - DISSCONNEVTEN"]
+        pub type DissconnevtenR = crate::a7::BitReader;
+        #[doc = "Field `DISSCONNEVTEN` writer - DISSCONNEVTEN"]
+        pub type DissconnevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `USBRSTEVTEN` reader - USBRSTEVTEN"]
+        pub type UsbrstevtenR = crate::a7::BitReader;
+        #[doc = "Field `USBRSTEVTEN` writer - USBRSTEVTEN"]
+        pub type UsbrstevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CONNECTDONEEVTEN` reader - CONNECTDONEEVTEN"]
+        pub type ConnectdoneevtenR = crate::a7::BitReader;
+        #[doc = "Field `CONNECTDONEEVTEN` writer - CONNECTDONEEVTEN"]
+        pub type ConnectdoneevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
         #[doc = "Field `ULSTCNGEN` reader - ULSTCNGEN"]
         pub type UlstcngenR = crate::a7::BitReader;
         #[doc = "Field `ULSTCNGEN` writer - ULSTCNGEN"]
         pub type UlstcngenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `SOFEN` reader - SOFEN"]
-        pub type SofenR = crate::a7::BitReader;
-        #[doc = "Field `SOFEN` writer - SOFEN"]
-        pub type SofenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `ERRTICERRSEN` reader - ERRTICERRSEN"]
-        pub type ErrticerrsenR = crate::a7::BitReader;
-        #[doc = "Field `ERRTICERRSEN` writer - ERRTICERRSEN"]
-        pub type ErrticerrsenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `VNDRDEVTSTRCVEDEN` reader - VNDRDEVTSTRCVEDEN"]
-        pub type VndrdevtstrcvedenR = crate::a7::BitReader;
-        #[doc = "Field `VNDRDEVTSTRCVEDEN` writer - VNDRDEVTSTRCVEDEN"]
-        pub type VndrdevtstrcvedenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `WKUPEVTEN` reader - WKUPEVTEN"]
+        pub type WkupevtenR = crate::a7::BitReader;
+        #[doc = "Field `WKUPEVTEN` writer - WKUPEVTEN"]
+        pub type WkupevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `HIBERREQEVTEN` reader - HIBERREQEVTEN"]
+        pub type HiberreqevtenR = crate::a7::BitReader;
+        #[doc = "Field `HIBERREQEVTEN` writer - HIBERREQEVTEN"]
+        pub type HiberreqevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `U3L2L1SUSPEN` reader - U3L2L1SUSPEN"]
+        pub type U3l2l1suspenR = crate::a7::BitReader;
+        #[doc = "Field `U3L2L1SUSPEN` writer - U3L2L1SUSPEN"]
+        pub type U3l2l1suspenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `SOFTEVTEN` reader - SOFTEVTEN"]
+        pub type SoftevtenR = crate::a7::BitReader;
+        #[doc = "Field `SOFTEVTEN` writer - SOFTEVTEN"]
+        pub type SoftevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `ERRTICERREVTEN` reader - ERRTICERREVTEN"]
+        pub type ErrticerrevtenR = crate::a7::BitReader;
+        #[doc = "Field `ERRTICERREVTEN` writer - ERRTICERREVTEN"]
+        pub type ErrticerrevtenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CMDCMPLTEN` reader - CMDCMPLTEN"]
+        pub type CmdcmpltenR = crate::a7::BitReader;
+        #[doc = "Field `CMDCMPLTEN` writer - CMDCMPLTEN"]
+        pub type CmdcmpltenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `EVNTOVERFLOWEN` reader - EVNTOVERFLOWEN"]
+        pub type EvntoverflowenR = crate::a7::BitReader;
+        #[doc = "Field `EVNTOVERFLOWEN` writer - EVNTOVERFLOWEN"]
+        pub type EvntoverflowenW<'a, REG> = crate::a7::BitWriter<'a, REG>;
         impl R {
-            #[doc = "Bit 0 - DISCONNEVTEN"]
+            #[doc = "Bit 0 - DISSCONNEVTEN"]
             #[inline(always)]
-            pub fn disconnevten(&self) -> DisconnevtenR {
-                DisconnevtenR::new((self.bits & 1) != 0)
+            pub fn dissconnevten(&self) -> DissconnevtenR {
+                DissconnevtenR::new((self.bits & 1) != 0)
             }
-            #[doc = "Bit 1 - CONNECTDONEEN"]
+            #[doc = "Bit 1 - USBRSTEVTEN"]
             #[inline(always)]
-            pub fn connectdoneen(&self) -> ConnectdoneenR {
-                ConnectdoneenR::new(((self.bits >> 1) & 1) != 0)
+            pub fn usbrstevten(&self) -> UsbrstevtenR {
+                UsbrstevtenR::new(((self.bits >> 1) & 1) != 0)
             }
-            #[doc = "Bit 2 - USBRSTEN"]
+            #[doc = "Bit 2 - CONNECTDONEEVTEN"]
             #[inline(always)]
-            pub fn usbrsten(&self) -> UsbrstenR {
-                UsbrstenR::new(((self.bits >> 2) & 1) != 0)
+            pub fn connectdoneevten(&self) -> ConnectdoneevtenR {
+                ConnectdoneevtenR::new(((self.bits >> 2) & 1) != 0)
             }
-            #[doc = "Bit 4 - ULSTCNGEN"]
+            #[doc = "Bit 3 - ULSTCNGEN"]
             #[inline(always)]
             pub fn ulstcngen(&self) -> UlstcngenR {
-                UlstcngenR::new(((self.bits >> 4) & 1) != 0)
+                UlstcngenR::new(((self.bits >> 3) & 1) != 0)
             }
-            #[doc = "Bit 5 - SOFEN"]
+            #[doc = "Bit 4 - WKUPEVTEN"]
             #[inline(always)]
-            pub fn sofen(&self) -> SofenR {
-                SofenR::new(((self.bits >> 5) & 1) != 0)
+            pub fn wkupevten(&self) -> WkupevtenR {
+                WkupevtenR::new(((self.bits >> 4) & 1) != 0)
             }
-            #[doc = "Bit 6 - ERRTICERRSEN"]
+            #[doc = "Bit 5 - HIBERREQEVTEN"]
             #[inline(always)]
-            pub fn errticerrsen(&self) -> ErrticerrsenR {
-                ErrticerrsenR::new(((self.bits >> 6) & 1) != 0)
+            pub fn hiberreqevten(&self) -> HiberreqevtenR {
+                HiberreqevtenR::new(((self.bits >> 5) & 1) != 0)
             }
-            #[doc = "Bit 9 - VNDRDEVTSTRCVEDEN"]
+            #[doc = "Bit 6 - U3L2L1SUSPEN"]
             #[inline(always)]
-            pub fn vndrdevtstrcveden(&self) -> VndrdevtstrcvedenR {
-                VndrdevtstrcvedenR::new(((self.bits >> 9) & 1) != 0)
+            pub fn u3l2l1suspen(&self) -> U3l2l1suspenR {
+                U3l2l1suspenR::new(((self.bits >> 6) & 1) != 0)
+            }
+            #[doc = "Bit 7 - SOFTEVTEN"]
+            #[inline(always)]
+            pub fn softevten(&self) -> SoftevtenR {
+                SoftevtenR::new(((self.bits >> 7) & 1) != 0)
+            }
+            #[doc = "Bit 9 - ERRTICERREVTEN"]
+            #[inline(always)]
+            pub fn errticerrevten(&self) -> ErrticerrevtenR {
+                ErrticerrevtenR::new(((self.bits >> 9) & 1) != 0)
+            }
+            #[doc = "Bit 10 - CMDCMPLTEN"]
+            #[inline(always)]
+            pub fn cmdcmplten(&self) -> CmdcmpltenR {
+                CmdcmpltenR::new(((self.bits >> 10) & 1) != 0)
+            }
+            #[doc = "Bit 11 - EVNTOVERFLOWEN"]
+            #[inline(always)]
+            pub fn evntoverflowen(&self) -> EvntoverflowenR {
+                EvntoverflowenR::new(((self.bits >> 11) & 1) != 0)
             }
         }
         impl W {
-            #[doc = "Bit 0 - DISCONNEVTEN"]
+            #[doc = "Bit 0 - DISSCONNEVTEN"]
             #[inline(always)]
-            pub fn disconnevten(&mut self) -> DisconnevtenW<'_, DevtenSpec> {
-                DisconnevtenW::new(self, 0)
+            pub fn dissconnevten(&mut self) -> DissconnevtenW<'_, DevtenSpec> {
+                DissconnevtenW::new(self, 0)
             }
-            #[doc = "Bit 1 - CONNECTDONEEN"]
+            #[doc = "Bit 1 - USBRSTEVTEN"]
             #[inline(always)]
-            pub fn connectdoneen(&mut self) -> ConnectdoneenW<'_, DevtenSpec> {
-                ConnectdoneenW::new(self, 1)
+            pub fn usbrstevten(&mut self) -> UsbrstevtenW<'_, DevtenSpec> {
+                UsbrstevtenW::new(self, 1)
             }
-            #[doc = "Bit 2 - USBRSTEN"]
+            #[doc = "Bit 2 - CONNECTDONEEVTEN"]
             #[inline(always)]
-            pub fn usbrsten(&mut self) -> UsbrstenW<'_, DevtenSpec> {
-                UsbrstenW::new(self, 2)
+            pub fn connectdoneevten(&mut self) -> ConnectdoneevtenW<'_, DevtenSpec> {
+                ConnectdoneevtenW::new(self, 2)
             }
-            #[doc = "Bit 4 - ULSTCNGEN"]
+            #[doc = "Bit 3 - ULSTCNGEN"]
             #[inline(always)]
             pub fn ulstcngen(&mut self) -> UlstcngenW<'_, DevtenSpec> {
-                UlstcngenW::new(self, 4)
+                UlstcngenW::new(self, 3)
             }
-            #[doc = "Bit 5 - SOFEN"]
+            #[doc = "Bit 4 - WKUPEVTEN"]
             #[inline(always)]
-            pub fn sofen(&mut self) -> SofenW<'_, DevtenSpec> {
-                SofenW::new(self, 5)
+            pub fn wkupevten(&mut self) -> WkupevtenW<'_, DevtenSpec> {
+                WkupevtenW::new(self, 4)
             }
-            #[doc = "Bit 6 - ERRTICERRSEN"]
+            #[doc = "Bit 5 - HIBERREQEVTEN"]
             #[inline(always)]
-            pub fn errticerrsen(&mut self) -> ErrticerrsenW<'_, DevtenSpec> {
-                ErrticerrsenW::new(self, 6)
+            pub fn hiberreqevten(&mut self) -> HiberreqevtenW<'_, DevtenSpec> {
+                HiberreqevtenW::new(self, 5)
             }
-            #[doc = "Bit 9 - VNDRDEVTSTRCVEDEN"]
+            #[doc = "Bit 6 - U3L2L1SUSPEN"]
             #[inline(always)]
-            pub fn vndrdevtstrcveden(&mut self) -> VndrdevtstrcvedenW<'_, DevtenSpec> {
-                VndrdevtstrcvedenW::new(self, 9)
+            pub fn u3l2l1suspen(&mut self) -> U3l2l1suspenW<'_, DevtenSpec> {
+                U3l2l1suspenW::new(self, 6)
+            }
+            #[doc = "Bit 7 - SOFTEVTEN"]
+            #[inline(always)]
+            pub fn softevten(&mut self) -> SoftevtenW<'_, DevtenSpec> {
+                SoftevtenW::new(self, 7)
+            }
+            #[doc = "Bit 9 - ERRTICERREVTEN"]
+            #[inline(always)]
+            pub fn errticerrevten(&mut self) -> ErrticerrevtenW<'_, DevtenSpec> {
+                ErrticerrevtenW::new(self, 9)
+            }
+            #[doc = "Bit 10 - CMDCMPLTEN"]
+            #[inline(always)]
+            pub fn cmdcmplten(&mut self) -> CmdcmpltenW<'_, DevtenSpec> {
+                CmdcmpltenW::new(self, 10)
+            }
+            #[doc = "Bit 11 - EVNTOVERFLOWEN"]
+            #[inline(always)]
+            pub fn evntoverflowen(&mut self) -> EvntoverflowenW<'_, DevtenSpec> {
+                EvntoverflowenW::new(self, 11)
             }
         }
-        #[doc = "Device event enable. 0x277 = disconnect + connect-done + USB reset + link-state change + SOF + error-tic + vendor-test, i.e. the standard device-mode set.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`devten::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`devten::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Device event enable (bit k enables DEVT event type k).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`devten::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`devten::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct DevtenSpec;
         impl crate::a7::RegisterSpec for DevtenSpec {
             type Ux = u32;
@@ -24622,23 +25826,51 @@ pub mod usb_dwc3 {
         #[doc = "`reset()` method sets DEVTEN to value 0"]
         impl crate::a7::Resettable for DevtenSpec {}
     }
-    #[doc = "DSTS (r) register accessor: Device status. Only the connect-speed field is exercised; the rest is databook.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`dsts::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dsts`] module"]
+    #[doc = "DSTS (r) register accessor: Device status: negotiated speed, SOF frame number, RX FIFO empty, link state, and halt status.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`dsts::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dsts`] module"]
     #[doc(alias = "DSTS")]
     pub type Dsts = crate::a7::Reg<dsts::DstsSpec>;
-    #[doc = "Device status. Only the connect-speed field is exercised; the rest is databook."]
+    #[doc = "Device status: negotiated speed, SOF frame number, RX FIFO empty, link state, and halt status."]
     pub mod dsts {
         #[doc = "Register `DSTS` reader"]
         pub type R = crate::a7::R<DstsSpec>;
-        #[doc = "Field `CONNECTSPD` reader - Negotiated speed; values above 4 are treated as invalid by snps_dcd_handle_connect"]
+        #[doc = "Field `CONNECTSPD` reader - Negotiated speed (0=High-Speed, 1=Full-Speed, 4=SuperSpeed)"]
         pub type ConnectspdR = crate::a7::FieldReader;
+        #[doc = "Field `SOFFN` reader - Frame/microframe number of received SOF"]
+        pub type SoffnR = crate::a7::FieldReader<u16>;
+        #[doc = "Field `RXFIFOEMPTY` reader - 1 = RX FIFO empty"]
+        pub type RxfifoemptyR = crate::a7::BitReader;
+        #[doc = "Field `USBLNKST` reader - USB link state (0=U0/ON, 3=U3/Suspend, 5=Rx.Detect, 14=Reset)"]
+        pub type UsblnkstR = crate::a7::FieldReader;
+        #[doc = "Field `DEVCTRLHLT` reader - 1 = device controller halted (RUN_STOP=0)"]
+        pub type DevctrlhltR = crate::a7::BitReader;
         impl R {
-            #[doc = "Bits 0:2 - Negotiated speed; values above 4 are treated as invalid by snps_dcd_handle_connect"]
+            #[doc = "Bits 0:2 - Negotiated speed (0=High-Speed, 1=Full-Speed, 4=SuperSpeed)"]
             #[inline(always)]
             pub fn connectspd(&self) -> ConnectspdR {
                 ConnectspdR::new((self.bits & 7) as u8)
             }
+            #[doc = "Bits 3:16 - Frame/microframe number of received SOF"]
+            #[inline(always)]
+            pub fn soffn(&self) -> SoffnR {
+                SoffnR::new(((self.bits >> 3) & 0x3fff) as u16)
+            }
+            #[doc = "Bit 17 - 1 = RX FIFO empty"]
+            #[inline(always)]
+            pub fn rxfifoempty(&self) -> RxfifoemptyR {
+                RxfifoemptyR::new(((self.bits >> 17) & 1) != 0)
+            }
+            #[doc = "Bits 18:21 - USB link state (0=U0/ON, 3=U3/Suspend, 5=Rx.Detect, 14=Reset)"]
+            #[inline(always)]
+            pub fn usblnkst(&self) -> UsblnkstR {
+                UsblnkstR::new(((self.bits >> 18) & 0x0f) as u8)
+            }
+            #[doc = "Bit 22 - 1 = device controller halted (RUN_STOP=0)"]
+            #[inline(always)]
+            pub fn devctrlhlt(&self) -> DevctrlhltR {
+                DevctrlhltR::new(((self.bits >> 22) & 1) != 0)
+            }
         }
-        #[doc = "Device status. Only the connect-speed field is exercised; the rest is databook.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`dsts::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Device status: negotiated speed, SOF frame number, RX FIFO empty, link state, and halt status.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`dsts::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct DstsSpec;
         impl crate::a7::RegisterSpec for DstsSpec {
             type Ux = u32;
@@ -24862,76 +26094,251 @@ pub mod usb_dwc3 {
         #[doc = "`reset()` method sets DEPCMDPAR0%s to value 0"]
         impl crate::a7::Resettable for Depcmdpar0Spec {}
     }
-    #[doc = "DEPCMD (rw) register accessor: Endpoint command, one slot per physical endpoint (0x10 stride). CMDACT is proven; CMDTYPE/PARAM and the status field position are databook.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`depcmd::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`depcmd::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@depcmd`] module"]
+    #[doc = "DEPCMD (rw) register accessor: Endpoint command, one slot per physical endpoint (0x10 stride). STARTTRANSFER takes PAR0=TDAddrHi, PAR1=TDAddrLo.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`depcmd::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`depcmd::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@depcmd`] module"]
     #[doc(alias = "DEPCMD")]
     pub type Depcmd = crate::a7::Reg<depcmd::DepcmdSpec>;
-    #[doc = "Endpoint command, one slot per physical endpoint (0x10 stride). CMDACT is proven; CMDTYPE/PARAM and the status field position are databook."]
+    #[doc = "Endpoint command, one slot per physical endpoint (0x10 stride). STARTTRANSFER takes PAR0=TDAddrHi, PAR1=TDAddrLo."]
     pub mod depcmd {
         #[doc = "Register `DEPCMD%s` reader"]
         pub type R = crate::a7::R<DepcmdSpec>;
         #[doc = "Register `DEPCMD%s` writer"]
         pub type W = crate::a7::W<DepcmdSpec>;
-        #[doc = "Field `CMDTYPE` reader - Command type (databook: 0x2 = SetEndpointConfiguration, 0x5 = StartTransfer, ...); the firmware passes the raw code in, so the exact encodings used are not enumerated here"]
-        pub type CmdtypeR = crate::a7::FieldReader;
-        #[doc = "Field `CMDTYPE` writer - Command type (databook: 0x2 = SetEndpointConfiguration, 0x5 = StartTransfer, ...); the firmware passes the raw code in, so the exact encodings used are not enumerated here"]
-        pub type CmdtypeW<'a, REG> = crate::a7::FieldWriter<'a, REG, 4>;
-        #[doc = "Field `PARAM` reader - Command parameter / endpoint number (databook)"]
-        pub type ParamR = crate::a7::FieldReader;
-        #[doc = "Field `PARAM` writer - Command parameter / endpoint number (databook)"]
-        pub type ParamW<'a, REG> = crate::a7::FieldWriter<'a, REG, 4>;
-        #[doc = "Field `CMDACT` reader - Command active; hardware clears it on completion (polled)"]
+        #[doc = "Endpoint command type (1..9)\n\nValue on reset: 0"]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[repr(u8)]
+        pub enum Cmdtyp {
+            #[doc = "1: SETEPCONFIG"]
+            Setepconfig = 1,
+            #[doc = "2: SETTRANSFRESOURCE"]
+            Settransfresource = 2,
+            #[doc = "3: GETEPSTATE"]
+            Getepstate = 3,
+            #[doc = "4: SETSTALL"]
+            Setstall = 4,
+            #[doc = "5: CLEARSTALL"]
+            Clearstall = 5,
+            #[doc = "6: STARTTRANSFER"]
+            Starttransfer = 6,
+            #[doc = "7: UPDATETRANSFER"]
+            Updatetransfer = 7,
+            #[doc = "8: ENDTRANSFER"]
+            Endtransfer = 8,
+            #[doc = "9: DEPSTARTCFG"]
+            Depstartcfg = 9,
+        }
+        impl From<Cmdtyp> for u8 {
+            #[inline(always)]
+            fn from(variant: Cmdtyp) -> Self {
+                variant as _
+            }
+        }
+        impl crate::a7::FieldSpec for Cmdtyp {
+            type Ux = u8;
+        }
+        impl crate::a7::IsEnum for Cmdtyp {}
+        #[doc = "Field `CMDTYP` reader - Endpoint command type (1..9)"]
+        pub type CmdtypR = crate::a7::FieldReader<Cmdtyp>;
+        impl CmdtypR {
+            #[doc = "Get enumerated values variant"]
+            #[inline(always)]
+            pub const fn variant(&self) -> Option<Cmdtyp> {
+                match self.bits {
+                    1 => Some(Cmdtyp::Setepconfig),
+                    2 => Some(Cmdtyp::Settransfresource),
+                    3 => Some(Cmdtyp::Getepstate),
+                    4 => Some(Cmdtyp::Setstall),
+                    5 => Some(Cmdtyp::Clearstall),
+                    6 => Some(Cmdtyp::Starttransfer),
+                    7 => Some(Cmdtyp::Updatetransfer),
+                    8 => Some(Cmdtyp::Endtransfer),
+                    9 => Some(Cmdtyp::Depstartcfg),
+                    _ => None,
+                }
+            }
+            #[doc = "SETEPCONFIG"]
+            #[inline(always)]
+            pub fn is_setepconfig(&self) -> bool {
+                *self == Cmdtyp::Setepconfig
+            }
+            #[doc = "SETTRANSFRESOURCE"]
+            #[inline(always)]
+            pub fn is_settransfresource(&self) -> bool {
+                *self == Cmdtyp::Settransfresource
+            }
+            #[doc = "GETEPSTATE"]
+            #[inline(always)]
+            pub fn is_getepstate(&self) -> bool {
+                *self == Cmdtyp::Getepstate
+            }
+            #[doc = "SETSTALL"]
+            #[inline(always)]
+            pub fn is_setstall(&self) -> bool {
+                *self == Cmdtyp::Setstall
+            }
+            #[doc = "CLEARSTALL"]
+            #[inline(always)]
+            pub fn is_clearstall(&self) -> bool {
+                *self == Cmdtyp::Clearstall
+            }
+            #[doc = "STARTTRANSFER"]
+            #[inline(always)]
+            pub fn is_starttransfer(&self) -> bool {
+                *self == Cmdtyp::Starttransfer
+            }
+            #[doc = "UPDATETRANSFER"]
+            #[inline(always)]
+            pub fn is_updatetransfer(&self) -> bool {
+                *self == Cmdtyp::Updatetransfer
+            }
+            #[doc = "ENDTRANSFER"]
+            #[inline(always)]
+            pub fn is_endtransfer(&self) -> bool {
+                *self == Cmdtyp::Endtransfer
+            }
+            #[doc = "DEPSTARTCFG"]
+            #[inline(always)]
+            pub fn is_depstartcfg(&self) -> bool {
+                *self == Cmdtyp::Depstartcfg
+            }
+        }
+        #[doc = "Field `CMDTYP` writer - Endpoint command type (1..9)"]
+        pub type CmdtypW<'a, REG> = crate::a7::FieldWriter<'a, REG, 4, Cmdtyp>;
+        impl<'a, REG> CmdtypW<'a, REG>
+        where
+            REG: crate::a7::Writable + crate::a7::RegisterSpec,
+            REG::Ux: From<u8>,
+        {
+            #[doc = "SETEPCONFIG"]
+            #[inline(always)]
+            pub fn setepconfig(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Setepconfig)
+            }
+            #[doc = "SETTRANSFRESOURCE"]
+            #[inline(always)]
+            pub fn settransfresource(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Settransfresource)
+            }
+            #[doc = "GETEPSTATE"]
+            #[inline(always)]
+            pub fn getepstate(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Getepstate)
+            }
+            #[doc = "SETSTALL"]
+            #[inline(always)]
+            pub fn setstall(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Setstall)
+            }
+            #[doc = "CLEARSTALL"]
+            #[inline(always)]
+            pub fn clearstall(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Clearstall)
+            }
+            #[doc = "STARTTRANSFER"]
+            #[inline(always)]
+            pub fn starttransfer(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Starttransfer)
+            }
+            #[doc = "UPDATETRANSFER"]
+            #[inline(always)]
+            pub fn updatetransfer(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Updatetransfer)
+            }
+            #[doc = "ENDTRANSFER"]
+            #[inline(always)]
+            pub fn endtransfer(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Endtransfer)
+            }
+            #[doc = "DEPSTARTCFG"]
+            #[inline(always)]
+            pub fn depstartcfg(self) -> &'a mut crate::a7::W<REG> {
+                self.variant(Cmdtyp::Depstartcfg)
+            }
+        }
+        #[doc = "Field `CMDIOC` reader - Command interrupt on complete (generates DEPEVT_EPCMDCMPLT)"]
+        pub type CmdiocR = crate::a7::BitReader;
+        #[doc = "Field `CMDIOC` writer - Command interrupt on complete (generates DEPEVT_EPCMDCMPLT)"]
+        pub type CmdiocW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CMDACT` reader - Command active; software sets 1, hardware clears on completion"]
         pub type CmdactR = crate::a7::BitReader;
-        #[doc = "Field `CMDACT` writer - Command active; hardware clears it on completion (polled)"]
+        #[doc = "Field `CMDACT` writer - Command active; software sets 1, hardware clears on completion"]
         pub type CmdactW<'a, REG> = crate::a7::BitWriter<'a, REG>;
-        #[doc = "Field `CMDSTATUS` reader - Completion status: snps_dcd_write_ep_command returns (cmd >> 16) as a 16-bit status. The databook puts CMDSTATUS in bits 15:12 instead, so the field position here is unverified - always mask and check both halves."]
-        pub type CmdstatusR = crate::a7::FieldReader<u16>;
-        #[doc = "Field `CMDSTATUS` writer - Completion status: snps_dcd_write_ep_command returns (cmd >> 16) as a 16-bit status. The databook puts CMDSTATUS in bits 15:12 instead, so the field position here is unverified - always mask and check both halves."]
-        pub type CmdstatusW<'a, REG> = crate::a7::FieldWriter<'a, REG, 16, u16>;
+        #[doc = "Field `HIPRI_FORCERM` reader - High priority / ForceRM (used with ENDTRANSFER)"]
+        pub type HipriForcermR = crate::a7::BitReader;
+        #[doc = "Field `HIPRI_FORCERM` writer - High priority / ForceRM (used with ENDTRANSFER)"]
+        pub type HipriForcermW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CMDSTATUS` reader - Command completion status (0 = success)"]
+        pub type CmdstatusR = crate::a7::FieldReader;
+        #[doc = "Field `CMDSTATUS` writer - Command completion status (0 = success)"]
+        pub type CmdstatusW<'a, REG> = crate::a7::FieldWriter<'a, REG, 4>;
+        #[doc = "Field `PARAM_RSC_IDX` reader - Command parameter / returned XferRscIdx in bits \\[22:16\\]"]
+        pub type ParamRscIdxR = crate::a7::FieldReader<u16>;
+        #[doc = "Field `PARAM_RSC_IDX` writer - Command parameter / returned XferRscIdx in bits \\[22:16\\]"]
+        pub type ParamRscIdxW<'a, REG> = crate::a7::FieldWriter<'a, REG, 16, u16>;
         impl R {
-            #[doc = "Bits 0:3 - Command type (databook: 0x2 = SetEndpointConfiguration, 0x5 = StartTransfer, ...); the firmware passes the raw code in, so the exact encodings used are not enumerated here"]
+            #[doc = "Bits 0:3 - Endpoint command type (1..9)"]
             #[inline(always)]
-            pub fn cmdtype(&self) -> CmdtypeR {
-                CmdtypeR::new((self.bits & 0x0f) as u8)
+            pub fn cmdtyp(&self) -> CmdtypR {
+                CmdtypR::new((self.bits & 0x0f) as u8)
             }
-            #[doc = "Bits 4:7 - Command parameter / endpoint number (databook)"]
+            #[doc = "Bit 8 - Command interrupt on complete (generates DEPEVT_EPCMDCMPLT)"]
             #[inline(always)]
-            pub fn param(&self) -> ParamR {
-                ParamR::new(((self.bits >> 4) & 0x0f) as u8)
+            pub fn cmdioc(&self) -> CmdiocR {
+                CmdiocR::new(((self.bits >> 8) & 1) != 0)
             }
-            #[doc = "Bit 10 - Command active; hardware clears it on completion (polled)"]
+            #[doc = "Bit 10 - Command active; software sets 1, hardware clears on completion"]
             #[inline(always)]
             pub fn cmdact(&self) -> CmdactR {
                 CmdactR::new(((self.bits >> 10) & 1) != 0)
             }
-            #[doc = "Bits 16:31 - Completion status: snps_dcd_write_ep_command returns (cmd >> 16) as a 16-bit status. The databook puts CMDSTATUS in bits 15:12 instead, so the field position here is unverified - always mask and check both halves."]
+            #[doc = "Bit 11 - High priority / ForceRM (used with ENDTRANSFER)"]
+            #[inline(always)]
+            pub fn hipri_forcerm(&self) -> HipriForcermR {
+                HipriForcermR::new(((self.bits >> 11) & 1) != 0)
+            }
+            #[doc = "Bits 12:15 - Command completion status (0 = success)"]
             #[inline(always)]
             pub fn cmdstatus(&self) -> CmdstatusR {
-                CmdstatusR::new(((self.bits >> 16) & 0xffff) as u16)
+                CmdstatusR::new(((self.bits >> 12) & 0x0f) as u8)
+            }
+            #[doc = "Bits 16:31 - Command parameter / returned XferRscIdx in bits \\[22:16\\]"]
+            #[inline(always)]
+            pub fn param_rsc_idx(&self) -> ParamRscIdxR {
+                ParamRscIdxR::new(((self.bits >> 16) & 0xffff) as u16)
             }
         }
         impl W {
-            #[doc = "Bits 0:3 - Command type (databook: 0x2 = SetEndpointConfiguration, 0x5 = StartTransfer, ...); the firmware passes the raw code in, so the exact encodings used are not enumerated here"]
+            #[doc = "Bits 0:3 - Endpoint command type (1..9)"]
             #[inline(always)]
-            pub fn cmdtype(&mut self) -> CmdtypeW<'_, DepcmdSpec> {
-                CmdtypeW::new(self, 0)
+            pub fn cmdtyp(&mut self) -> CmdtypW<'_, DepcmdSpec> {
+                CmdtypW::new(self, 0)
             }
-            #[doc = "Bits 4:7 - Command parameter / endpoint number (databook)"]
+            #[doc = "Bit 8 - Command interrupt on complete (generates DEPEVT_EPCMDCMPLT)"]
             #[inline(always)]
-            pub fn param(&mut self) -> ParamW<'_, DepcmdSpec> {
-                ParamW::new(self, 4)
+            pub fn cmdioc(&mut self) -> CmdiocW<'_, DepcmdSpec> {
+                CmdiocW::new(self, 8)
             }
-            #[doc = "Bit 10 - Command active; hardware clears it on completion (polled)"]
+            #[doc = "Bit 10 - Command active; software sets 1, hardware clears on completion"]
             #[inline(always)]
             pub fn cmdact(&mut self) -> CmdactW<'_, DepcmdSpec> {
                 CmdactW::new(self, 10)
             }
-            #[doc = "Bits 16:31 - Completion status: snps_dcd_write_ep_command returns (cmd >> 16) as a 16-bit status. The databook puts CMDSTATUS in bits 15:12 instead, so the field position here is unverified - always mask and check both halves."]
+            #[doc = "Bit 11 - High priority / ForceRM (used with ENDTRANSFER)"]
+            #[inline(always)]
+            pub fn hipri_forcerm(&mut self) -> HipriForcermW<'_, DepcmdSpec> {
+                HipriForcermW::new(self, 11)
+            }
+            #[doc = "Bits 12:15 - Command completion status (0 = success)"]
             #[inline(always)]
             pub fn cmdstatus(&mut self) -> CmdstatusW<'_, DepcmdSpec> {
-                CmdstatusW::new(self, 16)
+                CmdstatusW::new(self, 12)
+            }
+            #[doc = "Bits 16:31 - Command parameter / returned XferRscIdx in bits \\[22:16\\]"]
+            #[inline(always)]
+            pub fn param_rsc_idx(&mut self) -> ParamRscIdxW<'_, DepcmdSpec> {
+                ParamRscIdxW::new(self, 16)
             }
         }
-        #[doc = "Endpoint command, one slot per physical endpoint (0x10 stride). CMDACT is proven; CMDTYPE/PARAM and the status field position are databook.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`depcmd::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`depcmd::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Endpoint command, one slot per physical endpoint (0x10 stride). STARTTRANSFER takes PAR0=TDAddrHi, PAR1=TDAddrLo.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`depcmd::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`depcmd::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct DepcmdSpec;
         impl crate::a7::RegisterSpec for DepcmdSpec {
             type Ux = u32;
@@ -25054,22 +26461,48 @@ pub mod usb_dwc3 {
         #[doc = "`reset()` method sets QSCRATCH_00C to value 0"]
         impl crate::a7::Resettable for Qscratch00cSpec {}
     }
-    #[doc = "QSCRATCH_010 (rw) register accessor: VBUS/session control: bits 20 and 28 are set when VBUS is applied and cleared on disconnect. These are the only two bits the firmware touches.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_010::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_010::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qscratch_010`] module"]
+    #[doc = "QSCRATCH_010 (rw) register accessor: QSCRATCH HS_PHY_CTRL (PA 0x01AF8810): USB 2.0 HS PHY VBUS/session override control.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_010::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_010::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qscratch_010`] module"]
     #[doc(alias = "QSCRATCH_010")]
     pub type Qscratch010 = crate::a7::Reg<qscratch_010::Qscratch010Spec>;
-    #[doc = "VBUS/session control: bits 20 and 28 are set when VBUS is applied and cleared on disconnect. These are the only two bits the firmware touches."]
+    #[doc = "QSCRATCH HS_PHY_CTRL (PA 0x01AF8810): USB 2.0 HS PHY VBUS/session override control."]
     pub mod qscratch_010 {
         #[doc = "Register `QSCRATCH_010` reader"]
         pub type R = crate::a7::R<Qscratch010Spec>;
         #[doc = "Register `QSCRATCH_010` writer"]
         pub type W = crate::a7::W<Qscratch010Spec>;
-        impl core::fmt::Debug for R {
-            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-                write!(f, "{}", self.bits())
+        #[doc = "Field `UTMI_OTG_VBUS_VALID` reader - Assert UTMI OTG VBUS valid to DWC3 core"]
+        pub type UtmiOtgVbusValidR = crate::a7::BitReader;
+        #[doc = "Field `UTMI_OTG_VBUS_VALID` writer - Assert UTMI OTG VBUS valid to DWC3 core"]
+        pub type UtmiOtgVbusValidW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `SW_SESSVLD_SEL` reader - Select software VBUS session-valid override"]
+        pub type SwSessvldSelR = crate::a7::BitReader;
+        #[doc = "Field `SW_SESSVLD_SEL` writer - Select software VBUS session-valid override"]
+        pub type SwSessvldSelW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 20 - Assert UTMI OTG VBUS valid to DWC3 core"]
+            #[inline(always)]
+            pub fn utmi_otg_vbus_valid(&self) -> UtmiOtgVbusValidR {
+                UtmiOtgVbusValidR::new(((self.bits >> 20) & 1) != 0)
+            }
+            #[doc = "Bit 28 - Select software VBUS session-valid override"]
+            #[inline(always)]
+            pub fn sw_sessvld_sel(&self) -> SwSessvldSelR {
+                SwSessvldSelR::new(((self.bits >> 28) & 1) != 0)
             }
         }
-        impl W {}
-        #[doc = "VBUS/session control: bits 20 and 28 are set when VBUS is applied and cleared on disconnect. These are the only two bits the firmware touches.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_010::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_010::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        impl W {
+            #[doc = "Bit 20 - Assert UTMI OTG VBUS valid to DWC3 core"]
+            #[inline(always)]
+            pub fn utmi_otg_vbus_valid(&mut self) -> UtmiOtgVbusValidW<'_, Qscratch010Spec> {
+                UtmiOtgVbusValidW::new(self, 20)
+            }
+            #[doc = "Bit 28 - Select software VBUS session-valid override"]
+            #[inline(always)]
+            pub fn sw_sessvld_sel(&mut self) -> SwSessvldSelW<'_, Qscratch010Spec> {
+                SwSessvldSelW::new(self, 28)
+            }
+        }
+        #[doc = "QSCRATCH HS_PHY_CTRL (PA 0x01AF8810): USB 2.0 HS PHY VBUS/session override control.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_010::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_010::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct Qscratch010Spec;
         impl crate::a7::RegisterSpec for Qscratch010Spec {
             type Ux = u32;
@@ -25083,25 +26516,73 @@ pub mod usb_dwc3 {
         #[doc = "`reset()` method sets QSCRATCH_010 to value 0"]
         impl crate::a7::Resettable for Qscratch010Spec {}
     }
-    #[doc = "QSCRATCH_058 (r) register accessor: Interrupt status read by the device interrupt handler and written back unchanged (a read/clear status register): bit 4 and bit 5 are the two events it distinguishes (it sets its own status bits 2 and 3 accordingly, and reads 0xF88F8 when both are set), and bit 24 makes it clear DCTL bits 8:5 and then set bit 8.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_058::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qscratch_058`] module"]
+    #[doc = "QSCRATCH_SS_PHY_CTRL (rw) register accessor: QSCRATCH SS_PHY_CTRL (PA 0x01AF8830): SuperSpeed PHY lane power present.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_ss_phy_ctrl::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_ss_phy_ctrl::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qscratch_ss_phy_ctrl`] module"]
+    #[doc(alias = "QSCRATCH_SS_PHY_CTRL")]
+    pub type QscratchSsPhyCtrl = crate::a7::Reg<qscratch_ss_phy_ctrl::QscratchSsPhyCtrlSpec>;
+    #[doc = "QSCRATCH SS_PHY_CTRL (PA 0x01AF8830): SuperSpeed PHY lane power present."]
+    pub mod qscratch_ss_phy_ctrl {
+        #[doc = "Register `QSCRATCH_SS_PHY_CTRL` reader"]
+        pub type R = crate::a7::R<QscratchSsPhyCtrlSpec>;
+        #[doc = "Register `QSCRATCH_SS_PHY_CTRL` writer"]
+        pub type W = crate::a7::W<QscratchSsPhyCtrlSpec>;
+        #[doc = "Field `LANE0_PWR_PRESENT` reader - Lane 0 VBUS/power present indicator"]
+        pub type Lane0PwrPresentR = crate::a7::BitReader;
+        #[doc = "Field `LANE0_PWR_PRESENT` writer - Lane 0 VBUS/power present indicator"]
+        pub type Lane0PwrPresentW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 24 - Lane 0 VBUS/power present indicator"]
+            #[inline(always)]
+            pub fn lane0_pwr_present(&self) -> Lane0PwrPresentR {
+                Lane0PwrPresentR::new(((self.bits >> 24) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 24 - Lane 0 VBUS/power present indicator"]
+            #[inline(always)]
+            pub fn lane0_pwr_present(&mut self) -> Lane0PwrPresentW<'_, QscratchSsPhyCtrlSpec> {
+                Lane0PwrPresentW::new(self, 24)
+            }
+        }
+        #[doc = "QSCRATCH SS_PHY_CTRL (PA 0x01AF8830): SuperSpeed PHY lane power present.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_ss_phy_ctrl::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_ss_phy_ctrl::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct QscratchSsPhyCtrlSpec;
+        impl crate::a7::RegisterSpec for QscratchSsPhyCtrlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qscratch_ss_phy_ctrl::R`](R) reader structure"]
+        impl crate::a7::Readable for QscratchSsPhyCtrlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qscratch_ss_phy_ctrl::W`](W) writer structure"]
+        impl crate::a7::Writable for QscratchSsPhyCtrlSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets QSCRATCH_SS_PHY_CTRL to value 0"]
+        impl crate::a7::Resettable for QscratchSsPhyCtrlSpec {}
+    }
+    #[doc = "QSCRATCH_058 (rw) register accessor: QSCRATCH_PWR_EVNT_IRQ_STAT (PA 0x01AF8858): read/write-1-to-clear power event interrupt status.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_058::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_058::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qscratch_058`] module"]
     #[doc(alias = "QSCRATCH_058")]
     pub type Qscratch058 = crate::a7::Reg<qscratch_058::Qscratch058Spec>;
-    #[doc = "Interrupt status read by the device interrupt handler and written back unchanged (a read/clear status register): bit 4 and bit 5 are the two events it distinguishes (it sets its own status bits 2 and 3 accordingly, and reads 0xF88F8 when both are set), and bit 24 makes it clear DCTL bits 8:5 and then set bit 8."]
+    #[doc = "QSCRATCH_PWR_EVNT_IRQ_STAT (PA 0x01AF8858): read/write-1-to-clear power event interrupt status."]
     pub mod qscratch_058 {
         #[doc = "Register `QSCRATCH_058` reader"]
         pub type R = crate::a7::R<Qscratch058Spec>;
+        #[doc = "Register `QSCRATCH_058` writer"]
+        pub type W = crate::a7::W<Qscratch058Spec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
                 write!(f, "{}", self.bits())
             }
         }
-        #[doc = "Interrupt status read by the device interrupt handler and written back unchanged (a read/clear status register): bit 4 and bit 5 are the two events it distinguishes (it sets its own status bits 2 and 3 accordingly, and reads 0xF88F8 when both are set), and bit 24 makes it clear DCTL bits 8:5 and then set bit 8.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_058::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        impl W {}
+        #[doc = "QSCRATCH_PWR_EVNT_IRQ_STAT (PA 0x01AF8858): read/write-1-to-clear power event interrupt status.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qscratch_058::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qscratch_058::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct Qscratch058Spec;
         impl crate::a7::RegisterSpec for Qscratch058Spec {
             type Ux = u32;
         }
         #[doc = "`read()` method returns [`qscratch_058::R`](R) reader structure"]
         impl crate::a7::Readable for Qscratch058Spec {}
+        #[doc = "`write(|w| ..)` method takes [`qscratch_058::W`](W) writer structure"]
+        impl crate::a7::Writable for Qscratch058Spec {
+            type Safety = crate::a7::Unsafe;
+        }
         #[doc = "`reset()` method sets QSCRATCH_058 to value 0"]
         impl crate::a7::Resettable for Qscratch058Spec {}
     }
@@ -25435,27 +26916,31 @@ pub mod spmi_cfg_top {
         spmi_geni_errstat: SpmiGeniErrstat,
         _reserved2: [u8; 0x0fd0],
         spmi_cfg_errstat: SpmiCfgErrstat,
-        _reserved3: [u8; 0x003f_4ffc],
+        _reserved3: [u8; 0x47fc],
+        pmic_arb_chan_tbl: [PmicArbChanTbl; 64],
+        _reserved4: [u8; 0x003f_0700],
         arb_ch_cmd: (),
-        _reserved4: [u8; 0x08],
-        arb_ch_status: (),
         _reserved5: [u8; 0x08],
+        arb_ch_status: (),
+        _reserved6: [u8; 0x08],
         arb_ch_tx_data0: (),
-        _reserved6: [u8; 0x04],
+        _reserved7: [u8; 0x04],
         arb_ch_tx_data1: (),
-        _reserved7: [u8; 0x007f_ffec],
+        _reserved8: [u8; 0x007f_ffec],
         arb_ch_obs_cmd: (),
-        _reserved8: [u8; 0x08],
+        _reserved9: [u8; 0x08],
         arb_ch_obs_status: (),
-        _reserved9: [u8; 0x10],
+        _reserved10: [u8; 0x10],
         arb_ch_obs_data0: (),
-        _reserved10: [u8; 0x04],
+        _reserved11: [u8; 0x04],
         arb_ch_obs_data1: (),
-        _reserved11: [u8; 0x00bf_ffe8],
+        _reserved12: [u8; 0x00bf_ffe4],
+        spmi_pic_ch_acc_enable: (),
+        _reserved13: [u8; 0x04],
         spmi_pic_ch_status: (),
-        _reserved12: [u8; 0x04],
+        _reserved14: [u8; 0x04],
         spmi_pic_ch_ack: (),
-        _reserved13: [u8; 0x000f_fff8],
+        _reserved15: [u8; 0x000f_fff8],
         spmi_pic_pend: (),
     }
     impl RegisterBlock {
@@ -25473,6 +26958,17 @@ pub mod spmi_cfg_top {
         #[inline(always)]
         pub const fn spmi_cfg_errstat(&self) -> &SpmiCfgErrstat {
             &self.spmi_cfg_errstat
+        }
+        #[doc = "0xf800..0xf900 - PMIC arbiter v2 channel assignment table (64 entries, PA 0x0200F800). Maps arbiter channel index to SPMI (USID, PID)."]
+        #[inline(always)]
+        pub const fn pmic_arb_chan_tbl(&self, n: usize) -> &PmicArbChanTbl {
+            &self.pmic_arb_chan_tbl[n]
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0xf800..0xf900 - PMIC arbiter v2 channel assignment table (64 entries, PA 0x0200F800). Maps arbiter channel index to SPMI (USID, PID)."]
+        #[inline(always)]
+        pub fn pmic_arb_chan_tbl_iter(&self) -> impl Iterator<Item = &PmicArbChanTbl> {
+            self.pmic_arb_chan_tbl.iter()
         }
         #[doc = "0x400000..0x400400 - PMIC arbiter channel command (write side), one page per channel; the low 12 bits of the 4 KiB page hold 8 owner sub-pages (owner*0x1000) of which this build uses the one from its SPMI 'owner' property. Writing this register issues a write/read command on the channel (the channel is pre-bound to one slave id + peripheral, so the command does not carry the slave id)."]
         #[inline(always)]
@@ -35914,6 +37410,351 @@ pub mod spmi_cfg_top {
         pub const fn arb_ch255_obs_data1(&self) -> &ArbChObsData1 {
             self.arb_ch_obs_data1(255)
         }
+        #[doc = "0x1800000..0x1800100 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch_acc_enable(&self, n: usize) -> &SpmiPicChAccEnable {
+            #[allow(clippy::no_effect)]
+            [(); 64][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(25165824)
+                    .add(4096 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x1800000..0x1800100 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub fn spmi_pic_ch_acc_enable_iter(&self) -> impl Iterator<Item = &SpmiPicChAccEnable> {
+            (0..64).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(25165824)
+                    .add(4096 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x1800000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch0_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(0)
+        }
+        #[doc = "0x1801000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch1_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(1)
+        }
+        #[doc = "0x1802000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch2_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(2)
+        }
+        #[doc = "0x1803000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch3_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(3)
+        }
+        #[doc = "0x1804000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch4_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(4)
+        }
+        #[doc = "0x1805000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch5_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(5)
+        }
+        #[doc = "0x1806000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch6_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(6)
+        }
+        #[doc = "0x1807000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch7_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(7)
+        }
+        #[doc = "0x1808000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch8_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(8)
+        }
+        #[doc = "0x1809000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch9_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(9)
+        }
+        #[doc = "0x180a000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch10_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(10)
+        }
+        #[doc = "0x180b000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch11_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(11)
+        }
+        #[doc = "0x180c000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch12_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(12)
+        }
+        #[doc = "0x180d000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch13_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(13)
+        }
+        #[doc = "0x180e000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch14_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(14)
+        }
+        #[doc = "0x180f000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch15_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(15)
+        }
+        #[doc = "0x1810000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch16_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(16)
+        }
+        #[doc = "0x1811000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch17_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(17)
+        }
+        #[doc = "0x1812000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch18_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(18)
+        }
+        #[doc = "0x1813000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch19_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(19)
+        }
+        #[doc = "0x1814000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch20_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(20)
+        }
+        #[doc = "0x1815000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch21_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(21)
+        }
+        #[doc = "0x1816000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch22_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(22)
+        }
+        #[doc = "0x1817000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch23_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(23)
+        }
+        #[doc = "0x1818000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch24_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(24)
+        }
+        #[doc = "0x1819000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch25_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(25)
+        }
+        #[doc = "0x181a000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch26_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(26)
+        }
+        #[doc = "0x181b000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch27_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(27)
+        }
+        #[doc = "0x181c000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch28_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(28)
+        }
+        #[doc = "0x181d000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch29_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(29)
+        }
+        #[doc = "0x181e000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch30_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(30)
+        }
+        #[doc = "0x181f000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch31_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(31)
+        }
+        #[doc = "0x1820000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch32_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(32)
+        }
+        #[doc = "0x1821000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch33_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(33)
+        }
+        #[doc = "0x1822000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch34_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(34)
+        }
+        #[doc = "0x1823000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch35_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(35)
+        }
+        #[doc = "0x1824000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch36_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(36)
+        }
+        #[doc = "0x1825000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch37_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(37)
+        }
+        #[doc = "0x1826000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch38_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(38)
+        }
+        #[doc = "0x1827000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch39_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(39)
+        }
+        #[doc = "0x1828000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch40_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(40)
+        }
+        #[doc = "0x1829000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch41_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(41)
+        }
+        #[doc = "0x182a000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch42_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(42)
+        }
+        #[doc = "0x182b000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch43_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(43)
+        }
+        #[doc = "0x182c000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch44_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(44)
+        }
+        #[doc = "0x182d000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch45_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(45)
+        }
+        #[doc = "0x182e000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch46_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(46)
+        }
+        #[doc = "0x182f000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch47_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(47)
+        }
+        #[doc = "0x1830000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch48_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(48)
+        }
+        #[doc = "0x1831000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch49_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(49)
+        }
+        #[doc = "0x1832000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch50_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(50)
+        }
+        #[doc = "0x1833000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch51_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(51)
+        }
+        #[doc = "0x1834000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch52_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(52)
+        }
+        #[doc = "0x1835000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch53_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(53)
+        }
+        #[doc = "0x1836000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch54_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(54)
+        }
+        #[doc = "0x1837000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch55_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(55)
+        }
+        #[doc = "0x1838000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch56_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(56)
+        }
+        #[doc = "0x1839000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch57_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(57)
+        }
+        #[doc = "0x183a000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch58_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(58)
+        }
+        #[doc = "0x183b000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch59_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(59)
+        }
+        #[doc = "0x183c000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch60_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(60)
+        }
+        #[doc = "0x183d000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch61_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(61)
+        }
+        #[doc = "0x183e000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch62_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(62)
+        }
+        #[doc = "0x183f000 - SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+        #[inline(always)]
+        pub const fn spmi_pic_ch63_acc_enable(&self) -> &SpmiPicChAccEnable {
+            self.spmi_pic_ch_acc_enable(63)
+        }
         #[doc = "0x1800004..0x1800804 - SPMI peripheral-interrupt status of one SPMI channel (slave+peripheral pair), bit per interrupt number inside that peripheral. The build reads the word and uses bits 7:0."]
         #[inline(always)]
         pub const fn spmi_pic_ch_status(&self, n: usize) -> &SpmiPicChStatus {
@@ -41110,6 +42951,61 @@ pub mod spmi_cfg_top {
             })
         }
     }
+    #[doc = "PMIC_ARB_CHAN_TBL (rw) register accessor: PMIC arbiter v2 channel assignment table (64 entries, PA 0x0200F800). Maps arbiter channel index to SPMI (USID, PID).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`pmic_arb_chan_tbl::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`pmic_arb_chan_tbl::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@pmic_arb_chan_tbl`] module"]
+    #[doc(alias = "PMIC_ARB_CHAN_TBL")]
+    pub type PmicArbChanTbl = crate::a7::Reg<pmic_arb_chan_tbl::PmicArbChanTblSpec>;
+    #[doc = "PMIC arbiter v2 channel assignment table (64 entries, PA 0x0200F800). Maps arbiter channel index to SPMI (USID, PID)."]
+    pub mod pmic_arb_chan_tbl {
+        #[doc = "Register `PMIC_ARB_CHAN_TBL%s` reader"]
+        pub type R = crate::a7::R<PmicArbChanTblSpec>;
+        #[doc = "Register `PMIC_ARB_CHAN_TBL%s` writer"]
+        pub type W = crate::a7::W<PmicArbChanTblSpec>;
+        #[doc = "Field `PID` reader - SPMI peripheral ID (e.g. 0x01 REVID, 0x08 PON, 0x31 VADC1, 0x60 RTC, 0xC0 VREGMGR/VBUS)"]
+        pub type PidR = crate::a7::FieldReader;
+        #[doc = "Field `PID` writer - SPMI peripheral ID (e.g. 0x01 REVID, 0x08 PON, 0x31 VADC1, 0x60 RTC, 0xC0 VREGMGR/VBUS)"]
+        pub type PidW<'a, REG> = crate::a7::FieldWriter<'a, REG, 8>;
+        #[doc = "Field `USID` reader - SPMI slave ID (0 = primary PME9205)"]
+        pub type UsidR = crate::a7::FieldReader;
+        #[doc = "Field `USID` writer - SPMI slave ID (0 = primary PME9205)"]
+        pub type UsidW<'a, REG> = crate::a7::FieldWriter<'a, REG, 4>;
+        impl R {
+            #[doc = "Bits 8:15 - SPMI peripheral ID (e.g. 0x01 REVID, 0x08 PON, 0x31 VADC1, 0x60 RTC, 0xC0 VREGMGR/VBUS)"]
+            #[inline(always)]
+            pub fn pid(&self) -> PidR {
+                PidR::new(((self.bits >> 8) & 0xff) as u8)
+            }
+            #[doc = "Bits 16:19 - SPMI slave ID (0 = primary PME9205)"]
+            #[inline(always)]
+            pub fn usid(&self) -> UsidR {
+                UsidR::new(((self.bits >> 16) & 0x0f) as u8)
+            }
+        }
+        impl W {
+            #[doc = "Bits 8:15 - SPMI peripheral ID (e.g. 0x01 REVID, 0x08 PON, 0x31 VADC1, 0x60 RTC, 0xC0 VREGMGR/VBUS)"]
+            #[inline(always)]
+            pub fn pid(&mut self) -> PidW<'_, PmicArbChanTblSpec> {
+                PidW::new(self, 8)
+            }
+            #[doc = "Bits 16:19 - SPMI slave ID (0 = primary PME9205)"]
+            #[inline(always)]
+            pub fn usid(&mut self) -> UsidW<'_, PmicArbChanTblSpec> {
+                UsidW::new(self, 16)
+            }
+        }
+        #[doc = "PMIC arbiter v2 channel assignment table (64 entries, PA 0x0200F800). Maps arbiter channel index to SPMI (USID, PID).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`pmic_arb_chan_tbl::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`pmic_arb_chan_tbl::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct PmicArbChanTblSpec;
+        impl crate::a7::RegisterSpec for PmicArbChanTblSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`pmic_arb_chan_tbl::R`](R) reader structure"]
+        impl crate::a7::Readable for PmicArbChanTblSpec {}
+        #[doc = "`write(|w| ..)` method takes [`pmic_arb_chan_tbl::W`](W) writer structure"]
+        impl crate::a7::Writable for PmicArbChanTblSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets PMIC_ARB_CHAN_TBL%s to value 0"]
+        impl crate::a7::Resettable for PmicArbChanTblSpec {}
+    }
     #[doc = "SPMI_GENI_STAT (r) register accessor: SPMI serial-engine status inside SPMI_GENI_CFG (0xA000+0x700). Only bit 0 is used by this build: it discriminates \"transaction refused/denied\" from \"timeout\" in the channel error decode. Register name is address-derived; no field beyond bit 0 is known.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_stat::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_geni_stat`] module"]
     #[doc(alias = "SPMI_GENI_STAT")]
     pub type SpmiGeniStat = crate::a7::Reg<spmi_geni_stat::SpmiGeniStatSpec>;
@@ -41503,6 +43399,35 @@ pub mod spmi_cfg_top {
         impl crate::a7::Readable for ArbChObsData1Spec {}
         #[doc = "`reset()` method sets ARB_CH%s_OBS_DATA1 to value 0"]
         impl crate::a7::Resettable for ArbChObsData1Spec {}
+    }
+    #[doc = "SPMI_PIC_CH_ACC_ENABLE (rw) register accessor: SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_pic_ch_acc_enable::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_pic_ch_acc_enable::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_pic_ch_acc_enable`] module"]
+    #[doc(alias = "SPMI_PIC_CH_ACC_ENABLE")]
+    pub type SpmiPicChAccEnable = crate::a7::Reg<spmi_pic_ch_acc_enable::SpmiPicChAccEnableSpec>;
+    #[doc = "SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000)."]
+    pub mod spmi_pic_ch_acc_enable {
+        #[doc = "Register `SPMI_PIC_CH%s_ACC_ENABLE` reader"]
+        pub type R = crate::a7::R<SpmiPicChAccEnableSpec>;
+        #[doc = "Register `SPMI_PIC_CH%s_ACC_ENABLE` writer"]
+        pub type W = crate::a7::W<SpmiPicChAccEnableSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPMI PIC per-channel interrupt accumulator enable (PA 0x03800000 + ch*0x1000).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_pic_ch_acc_enable::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_pic_ch_acc_enable::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpmiPicChAccEnableSpec;
+        impl crate::a7::RegisterSpec for SpmiPicChAccEnableSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spmi_pic_ch_acc_enable::R`](R) reader structure"]
+        impl crate::a7::Readable for SpmiPicChAccEnableSpec {}
+        #[doc = "`write(|w| ..)` method takes [`spmi_pic_ch_acc_enable::W`](W) writer structure"]
+        impl crate::a7::Writable for SpmiPicChAccEnableSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPMI_PIC_CH%s_ACC_ENABLE to value 0"]
+        impl crate::a7::Resettable for SpmiPicChAccEnableSpec {}
     }
     #[doc = "SPMI_PIC_CH_STATUS (r) register accessor: SPMI peripheral-interrupt status of one SPMI channel (slave+peripheral pair), bit per interrupt number inside that peripheral. The build reads the word and uses bits 7:0.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_pic_ch_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_pic_ch_status`] module"]
     #[doc(alias = "SPMI_PIC_CH_STATUS")]
@@ -57301,8 +59226,47 @@ pub mod qpic {
         bam_irq_srcs_unmasked: BamIrqSrcsUnmasked,
         bam_irq_stts: BamIrqStts,
         bam_irq_clr: BamIrqClr,
-        _reserved5: [u8; 0x0002_d1e0],
+        _reserved5: [u8; 0x0002_bfe0],
+        nand_flash_cmd: NandFlashCmd,
+        nand_addr0: NandAddr0,
+        nand_addr1: NandAddr1,
+        nand_flash_chip_select: NandFlashChipSelect,
+        nandc_exec_cmd: NandcExecCmd,
+        nand_flash_status: NandFlashStatus,
+        nandc_buffer_status: NandcBufferStatus,
+        _reserved12: [u8; 0x04],
+        nand_dev0_cfg0: NandDev0Cfg0,
+        nand_dev0_cfg1: NandDev0Cfg1,
+        nand_dev0_ecc_cfg: NandDev0EccCfg,
+        _reserved15: [u8; 0x14],
+        nand_flash_read_id: NandFlashReadId,
+        nand_flash_read_status: NandFlashReadStatus,
+        _reserved17: [u8; 0xa0],
+        nand_erased_cw_detect_cfg: NandErasedCwDetectCfg,
+        nand_erased_cw_detect_status: NandErasedCwDetectStatus,
+        ebi2_ecc_buf_cfg: Ebi2EccBufCfg,
+        _reserved20: [u8; 0x0c],
+        nand_flash_buffer: [NandFlashBuffer; 132],
+        _reserved21: [u8; 0x0bf0],
+        qpic_nand_ctrl: QpicNandCtrl,
+        _reserved22: [u8; 0x60],
+        nand_flash_features: NandFlashFeatures,
+        _reserved23: [u8; 0x0298],
         qpic_mpu_region: (),
+        _reserved24: [u8; 0x5e70],
+        spi_timing: [SpiTiming; 7],
+        _reserved25: [u8; 0x14],
+        spi_cfg0: SpiCfg0,
+        spi_cfg1: SpiCfg1,
+        spi_cfg2: SpiCfg2,
+        qpic_io_macro_cfg: QpicIoMacroCfg,
+        spi_cfg4: SpiCfg4,
+        _reserved30: [u8; 0x0c],
+        spi_ctrl: SpiCtrl,
+        spi_quad_cfg: SpiQuadCfg,
+        spi_cfg5: SpiCfg5,
+        _reserved33: [u8; 0x04],
+        spi_cfg3: SpiCfg3,
     }
     impl RegisterBlock {
         #[doc = "0x4000 - BAM control (enable, IRQ global enable). Fields not recovered for this instance."]
@@ -57330,6 +59294,102 @@ pub mod qpic {
         pub const fn bam_irq_clr(&self) -> &BamIrqClr {
             &self.bam_irq_clr
         }
+        #[doc = "0x30000 - QPIC EBI2ND flash command opcode register."]
+        #[inline(always)]
+        pub const fn nand_flash_cmd(&self) -> &NandFlashCmd {
+            &self.nand_flash_cmd
+        }
+        #[doc = "0x30004 - QPIC EBI2ND address word 0 (column + low row address)."]
+        #[inline(always)]
+        pub const fn nand_addr0(&self) -> &NandAddr0 {
+            &self.nand_addr0
+        }
+        #[doc = "0x30008 - QPIC EBI2ND address word 1 (high row address)."]
+        #[inline(always)]
+        pub const fn nand_addr1(&self) -> &NandAddr1 {
+            &self.nand_addr1
+        }
+        #[doc = "0x3000c - Chip select / DM enable control register."]
+        #[inline(always)]
+        pub const fn nand_flash_chip_select(&self) -> &NandFlashChipSelect {
+            &self.nand_flash_chip_select
+        }
+        #[doc = "0x30010 - Execute command trigger (write 1 to launch NAND_FLASH_CMD)."]
+        #[inline(always)]
+        pub const fn nandc_exec_cmd(&self) -> &NandcExecCmd {
+            &self.nandc_exec_cmd
+        }
+        #[doc = "0x30014 - NAND flash controller status (bit 0..3 OP_STATUS, bit 4 OP_ERR, bit 7 MPU_ERR, bit 8 PROG_ERASE_OP_RESULT)."]
+        #[inline(always)]
+        pub const fn nand_flash_status(&self) -> &NandFlashStatus {
+            &self.nand_flash_status
+        }
+        #[doc = "0x30018 - Codeword ECC/buffer status (uncorrectable / corrected bit counts)."]
+        #[inline(always)]
+        pub const fn nandc_buffer_status(&self) -> &NandcBufferStatus {
+            &self.nandc_buffer_status
+        }
+        #[doc = "0x30020 - Device 0 geometry config 0 (CW_PER_PAGE, UD_SIZE_BYTES, SPARE_SIZE_BYTES, NUM_ADDR_CYCLES)."]
+        #[inline(always)]
+        pub const fn nand_dev0_cfg0(&self) -> &NandDev0Cfg0 {
+            &self.nand_dev0_cfg0
+        }
+        #[doc = "0x30024 - Device 0 timing/ECC config 1 (ECC_DISABLE, BAD_BLOCK_BYTE_NUM, SPI_NAND_MODE, BCH_ECC)."]
+        #[inline(always)]
+        pub const fn nand_dev0_cfg1(&self) -> &NandDev0Cfg1 {
+            &self.nand_dev0_cfg1
+        }
+        #[doc = "0x30028 - Device 0 BCH ECC configuration (ECC_DISABLE, ECC_SW_RESET, ECC_MODE, ECC_NUM_DATA_BYTES, ECC_PARITY_SIZE_BYTES)."]
+        #[inline(always)]
+        pub const fn nand_dev0_ecc_cfg(&self) -> &NandDev0EccCfg {
+            &self.nand_dev0_ecc_cfg
+        }
+        #[doc = "0x30040 - JEDEC ID word returned by FETCH_ID command."]
+        #[inline(always)]
+        pub const fn nand_flash_read_id(&self) -> &NandFlashReadId {
+            &self.nand_flash_read_id
+        }
+        #[doc = "0x30044 - NAND status word returned by READ_STATUS / GET_FEATURE."]
+        #[inline(always)]
+        pub const fn nand_flash_read_status(&self) -> &NandFlashReadStatus {
+            &self.nand_flash_read_status
+        }
+        #[doc = "0x300e8 - Erased codeword detector configuration."]
+        #[inline(always)]
+        pub const fn nand_erased_cw_detect_cfg(&self) -> &NandErasedCwDetectCfg {
+            &self.nand_erased_cw_detect_cfg
+        }
+        #[doc = "0x300ec - Erased codeword detector status."]
+        #[inline(always)]
+        pub const fn nand_erased_cw_detect_status(&self) -> &NandErasedCwDetectStatus {
+            &self.nand_erased_cw_detect_status
+        }
+        #[doc = "0x300f0 - ECC data buffer size in bytes (515 = 516 - 1 for 4-bit BCH codeword)."]
+        #[inline(always)]
+        pub const fn ebi2_ecc_buf_cfg(&self) -> &Ebi2EccBufCfg {
+            &self.ebi2_ecc_buf_cfg
+        }
+        #[doc = "0x30100..0x30310 - Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words)."]
+        #[inline(always)]
+        pub const fn nand_flash_buffer(&self, n: usize) -> &NandFlashBuffer {
+            &self.nand_flash_buffer[n]
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x30100..0x30310 - Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words)."]
+        #[inline(always)]
+        pub fn nand_flash_buffer_iter(&self) -> impl Iterator<Item = &NandFlashBuffer> {
+            self.nand_flash_buffer.iter()
+        }
+        #[doc = "0x30f00 - QPIC NAND global control (BAM_MODE_EN = 0 for PIO mode)."]
+        #[inline(always)]
+        pub const fn qpic_nand_ctrl(&self) -> &QpicNandCtrl {
+            &self.qpic_nand_ctrl
+        }
+        #[doc = "0x30f64 - SPI-NAND GET_FEATURE / SET_FEATURE argument and result register."]
+        #[inline(always)]
+        pub const fn nand_flash_features(&self) -> &NandFlashFeatures {
+            &self.nand_flash_features
+        }
         #[doc = "0x31200..0x31220 - Start of QPIC MPU region descriptor n (0x80-byte record, first word only modelled). Field layout not recovered."]
         #[inline(always)]
         pub const fn qpic_mpu_region(&self, n: usize) -> &QpicMpuRegion {
@@ -57354,6 +59414,62 @@ pub mod qpic {
                     .add(128 * n)
                     .cast()
             })
+        }
+        #[doc = "0x37070..0x3708c - Serial SPI-NAND 7-word timing table registers."]
+        #[inline(always)]
+        pub const fn spi_timing(&self, n: usize) -> &SpiTiming {
+            &self.spi_timing[n]
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x37070..0x3708c - Serial SPI-NAND 7-word timing table registers."]
+        #[inline(always)]
+        pub fn spi_timing_iter(&self) -> impl Iterator<Item = &SpiTiming> {
+            self.spi_timing.iter()
+        }
+        #[doc = "0x370a0 - Serial SPI-NAND protocol config 0."]
+        #[inline(always)]
+        pub const fn spi_cfg0(&self) -> &SpiCfg0 {
+            &self.spi_cfg0
+        }
+        #[doc = "0x370a4 - Serial SPI-NAND protocol config 1."]
+        #[inline(always)]
+        pub const fn spi_cfg1(&self) -> &SpiCfg1 {
+            &self.spi_cfg1
+        }
+        #[doc = "0x370a8 - Serial SPI-NAND protocol config 2."]
+        #[inline(always)]
+        pub const fn spi_cfg2(&self) -> &SpiCfg2 {
+            &self.spi_cfg2
+        }
+        #[doc = "0x370ac - QPIC IO macro mode configuration (0x0D = SPI-NAND mode)."]
+        #[inline(always)]
+        pub const fn qpic_io_macro_cfg(&self) -> &QpicIoMacroCfg {
+            &self.qpic_io_macro_cfg
+        }
+        #[doc = "0x370b0 - Serial SPI-NAND protocol config 4."]
+        #[inline(always)]
+        pub const fn spi_cfg4(&self) -> &SpiCfg4 {
+            &self.spi_cfg4
+        }
+        #[doc = "0x370c0 - Serial SPI-NAND control register."]
+        #[inline(always)]
+        pub const fn spi_ctrl(&self) -> &SpiCtrl {
+            &self.spi_ctrl
+        }
+        #[doc = "0x370c4 - Serial SPI-NAND quad-I/O opcode configuration."]
+        #[inline(always)]
+        pub const fn spi_quad_cfg(&self) -> &SpiQuadCfg {
+            &self.spi_quad_cfg
+        }
+        #[doc = "0x370c8 - Serial SPI-NAND protocol config 5."]
+        #[inline(always)]
+        pub const fn spi_cfg5(&self) -> &SpiCfg5 {
+            &self.spi_cfg5
+        }
+        #[doc = "0x370d0 - Serial SPI-NAND protocol config 3."]
+        #[inline(always)]
+        pub const fn spi_cfg3(&self) -> &SpiCfg3 {
+            &self.spi_cfg3
         }
     }
     #[doc = "BAM_CTRL (rw) register accessor: BAM control (enable, IRQ global enable). Fields not recovered for this instance.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`bam_ctrl::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`bam_ctrl::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@bam_ctrl`] module"]
@@ -57504,6 +59620,799 @@ pub mod qpic {
         }
         #[doc = "`reset()` method sets QPIC_MPU_REGION%s to value 0"]
         impl crate::a7::Resettable for QpicMpuRegionSpec {}
+    }
+    #[doc = "NAND_FLASH_CMD (rw) register accessor: QPIC EBI2ND flash command opcode register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_cmd::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_cmd::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_flash_cmd`] module"]
+    #[doc(alias = "NAND_FLASH_CMD")]
+    pub type NandFlashCmd = crate::a7::Reg<nand_flash_cmd::NandFlashCmdSpec>;
+    #[doc = "QPIC EBI2ND flash command opcode register."]
+    pub mod nand_flash_cmd {
+        #[doc = "Register `NAND_FLASH_CMD` reader"]
+        pub type R = crate::a7::R<NandFlashCmdSpec>;
+        #[doc = "Register `NAND_FLASH_CMD` writer"]
+        pub type W = crate::a7::W<NandFlashCmdSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QPIC EBI2ND flash command opcode register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_cmd::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_cmd::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandFlashCmdSpec;
+        impl crate::a7::RegisterSpec for NandFlashCmdSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_flash_cmd::R`](R) reader structure"]
+        impl crate::a7::Readable for NandFlashCmdSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_flash_cmd::W`](W) writer structure"]
+        impl crate::a7::Writable for NandFlashCmdSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_FLASH_CMD to value 0"]
+        impl crate::a7::Resettable for NandFlashCmdSpec {}
+    }
+    #[doc = "NAND_ADDR0 (rw) register accessor: QPIC EBI2ND address word 0 (column + low row address).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_addr0::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_addr0::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_addr0`] module"]
+    #[doc(alias = "NAND_ADDR0")]
+    pub type NandAddr0 = crate::a7::Reg<nand_addr0::NandAddr0Spec>;
+    #[doc = "QPIC EBI2ND address word 0 (column + low row address)."]
+    pub mod nand_addr0 {
+        #[doc = "Register `NAND_ADDR0` reader"]
+        pub type R = crate::a7::R<NandAddr0Spec>;
+        #[doc = "Register `NAND_ADDR0` writer"]
+        pub type W = crate::a7::W<NandAddr0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QPIC EBI2ND address word 0 (column + low row address).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_addr0::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_addr0::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandAddr0Spec;
+        impl crate::a7::RegisterSpec for NandAddr0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_addr0::R`](R) reader structure"]
+        impl crate::a7::Readable for NandAddr0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_addr0::W`](W) writer structure"]
+        impl crate::a7::Writable for NandAddr0Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_ADDR0 to value 0"]
+        impl crate::a7::Resettable for NandAddr0Spec {}
+    }
+    #[doc = "NAND_ADDR1 (rw) register accessor: QPIC EBI2ND address word 1 (high row address).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_addr1::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_addr1::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_addr1`] module"]
+    #[doc(alias = "NAND_ADDR1")]
+    pub type NandAddr1 = crate::a7::Reg<nand_addr1::NandAddr1Spec>;
+    #[doc = "QPIC EBI2ND address word 1 (high row address)."]
+    pub mod nand_addr1 {
+        #[doc = "Register `NAND_ADDR1` reader"]
+        pub type R = crate::a7::R<NandAddr1Spec>;
+        #[doc = "Register `NAND_ADDR1` writer"]
+        pub type W = crate::a7::W<NandAddr1Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QPIC EBI2ND address word 1 (high row address).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_addr1::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_addr1::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandAddr1Spec;
+        impl crate::a7::RegisterSpec for NandAddr1Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_addr1::R`](R) reader structure"]
+        impl crate::a7::Readable for NandAddr1Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_addr1::W`](W) writer structure"]
+        impl crate::a7::Writable for NandAddr1Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_ADDR1 to value 0"]
+        impl crate::a7::Resettable for NandAddr1Spec {}
+    }
+    #[doc = "NAND_FLASH_CHIP_SELECT (rw) register accessor: Chip select / DM enable control register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_chip_select::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_chip_select::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_flash_chip_select`] module"]
+    #[doc(alias = "NAND_FLASH_CHIP_SELECT")]
+    pub type NandFlashChipSelect = crate::a7::Reg<nand_flash_chip_select::NandFlashChipSelectSpec>;
+    #[doc = "Chip select / DM enable control register."]
+    pub mod nand_flash_chip_select {
+        #[doc = "Register `NAND_FLASH_CHIP_SELECT` reader"]
+        pub type R = crate::a7::R<NandFlashChipSelectSpec>;
+        #[doc = "Register `NAND_FLASH_CHIP_SELECT` writer"]
+        pub type W = crate::a7::W<NandFlashChipSelectSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Chip select / DM enable control register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_chip_select::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_chip_select::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandFlashChipSelectSpec;
+        impl crate::a7::RegisterSpec for NandFlashChipSelectSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_flash_chip_select::R`](R) reader structure"]
+        impl crate::a7::Readable for NandFlashChipSelectSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_flash_chip_select::W`](W) writer structure"]
+        impl crate::a7::Writable for NandFlashChipSelectSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_FLASH_CHIP_SELECT to value 0"]
+        impl crate::a7::Resettable for NandFlashChipSelectSpec {}
+    }
+    #[doc = "NANDC_EXEC_CMD (rw) register accessor: Execute command trigger (write 1 to launch NAND_FLASH_CMD).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nandc_exec_cmd::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nandc_exec_cmd::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nandc_exec_cmd`] module"]
+    #[doc(alias = "NANDC_EXEC_CMD")]
+    pub type NandcExecCmd = crate::a7::Reg<nandc_exec_cmd::NandcExecCmdSpec>;
+    #[doc = "Execute command trigger (write 1 to launch NAND_FLASH_CMD)."]
+    pub mod nandc_exec_cmd {
+        #[doc = "Register `NANDC_EXEC_CMD` reader"]
+        pub type R = crate::a7::R<NandcExecCmdSpec>;
+        #[doc = "Register `NANDC_EXEC_CMD` writer"]
+        pub type W = crate::a7::W<NandcExecCmdSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Execute command trigger (write 1 to launch NAND_FLASH_CMD).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nandc_exec_cmd::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nandc_exec_cmd::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandcExecCmdSpec;
+        impl crate::a7::RegisterSpec for NandcExecCmdSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nandc_exec_cmd::R`](R) reader structure"]
+        impl crate::a7::Readable for NandcExecCmdSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nandc_exec_cmd::W`](W) writer structure"]
+        impl crate::a7::Writable for NandcExecCmdSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NANDC_EXEC_CMD to value 0"]
+        impl crate::a7::Resettable for NandcExecCmdSpec {}
+    }
+    #[doc = "NAND_FLASH_STATUS (rw) register accessor: NAND flash controller status (bit 0..3 OP_STATUS, bit 4 OP_ERR, bit 7 MPU_ERR, bit 8 PROG_ERASE_OP_RESULT).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_status::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_status::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_flash_status`] module"]
+    #[doc(alias = "NAND_FLASH_STATUS")]
+    pub type NandFlashStatus = crate::a7::Reg<nand_flash_status::NandFlashStatusSpec>;
+    #[doc = "NAND flash controller status (bit 0..3 OP_STATUS, bit 4 OP_ERR, bit 7 MPU_ERR, bit 8 PROG_ERASE_OP_RESULT)."]
+    pub mod nand_flash_status {
+        #[doc = "Register `NAND_FLASH_STATUS` reader"]
+        pub type R = crate::a7::R<NandFlashStatusSpec>;
+        #[doc = "Register `NAND_FLASH_STATUS` writer"]
+        pub type W = crate::a7::W<NandFlashStatusSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "NAND flash controller status (bit 0..3 OP_STATUS, bit 4 OP_ERR, bit 7 MPU_ERR, bit 8 PROG_ERASE_OP_RESULT).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_status::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_status::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandFlashStatusSpec;
+        impl crate::a7::RegisterSpec for NandFlashStatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_flash_status::R`](R) reader structure"]
+        impl crate::a7::Readable for NandFlashStatusSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_flash_status::W`](W) writer structure"]
+        impl crate::a7::Writable for NandFlashStatusSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_FLASH_STATUS to value 0"]
+        impl crate::a7::Resettable for NandFlashStatusSpec {}
+    }
+    #[doc = "NANDC_BUFFER_STATUS (r) register accessor: Codeword ECC/buffer status (uncorrectable / corrected bit counts).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nandc_buffer_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nandc_buffer_status`] module"]
+    #[doc(alias = "NANDC_BUFFER_STATUS")]
+    pub type NandcBufferStatus = crate::a7::Reg<nandc_buffer_status::NandcBufferStatusSpec>;
+    #[doc = "Codeword ECC/buffer status (uncorrectable / corrected bit counts)."]
+    pub mod nandc_buffer_status {
+        #[doc = "Register `NANDC_BUFFER_STATUS` reader"]
+        pub type R = crate::a7::R<NandcBufferStatusSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "Codeword ECC/buffer status (uncorrectable / corrected bit counts).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nandc_buffer_status::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandcBufferStatusSpec;
+        impl crate::a7::RegisterSpec for NandcBufferStatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nandc_buffer_status::R`](R) reader structure"]
+        impl crate::a7::Readable for NandcBufferStatusSpec {}
+        #[doc = "`reset()` method sets NANDC_BUFFER_STATUS to value 0"]
+        impl crate::a7::Resettable for NandcBufferStatusSpec {}
+    }
+    #[doc = "NAND_DEV0_CFG0 (rw) register accessor: Device 0 geometry config 0 (CW_PER_PAGE, UD_SIZE_BYTES, SPARE_SIZE_BYTES, NUM_ADDR_CYCLES).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_dev0_cfg0::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_dev0_cfg0::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_dev0_cfg0`] module"]
+    #[doc(alias = "NAND_DEV0_CFG0")]
+    pub type NandDev0Cfg0 = crate::a7::Reg<nand_dev0_cfg0::NandDev0Cfg0Spec>;
+    #[doc = "Device 0 geometry config 0 (CW_PER_PAGE, UD_SIZE_BYTES, SPARE_SIZE_BYTES, NUM_ADDR_CYCLES)."]
+    pub mod nand_dev0_cfg0 {
+        #[doc = "Register `NAND_DEV0_CFG0` reader"]
+        pub type R = crate::a7::R<NandDev0Cfg0Spec>;
+        #[doc = "Register `NAND_DEV0_CFG0` writer"]
+        pub type W = crate::a7::W<NandDev0Cfg0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Device 0 geometry config 0 (CW_PER_PAGE, UD_SIZE_BYTES, SPARE_SIZE_BYTES, NUM_ADDR_CYCLES).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_dev0_cfg0::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_dev0_cfg0::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandDev0Cfg0Spec;
+        impl crate::a7::RegisterSpec for NandDev0Cfg0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_dev0_cfg0::R`](R) reader structure"]
+        impl crate::a7::Readable for NandDev0Cfg0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_dev0_cfg0::W`](W) writer structure"]
+        impl crate::a7::Writable for NandDev0Cfg0Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_DEV0_CFG0 to value 0"]
+        impl crate::a7::Resettable for NandDev0Cfg0Spec {}
+    }
+    #[doc = "NAND_DEV0_CFG1 (rw) register accessor: Device 0 timing/ECC config 1 (ECC_DISABLE, BAD_BLOCK_BYTE_NUM, SPI_NAND_MODE, BCH_ECC).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_dev0_cfg1::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_dev0_cfg1::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_dev0_cfg1`] module"]
+    #[doc(alias = "NAND_DEV0_CFG1")]
+    pub type NandDev0Cfg1 = crate::a7::Reg<nand_dev0_cfg1::NandDev0Cfg1Spec>;
+    #[doc = "Device 0 timing/ECC config 1 (ECC_DISABLE, BAD_BLOCK_BYTE_NUM, SPI_NAND_MODE, BCH_ECC)."]
+    pub mod nand_dev0_cfg1 {
+        #[doc = "Register `NAND_DEV0_CFG1` reader"]
+        pub type R = crate::a7::R<NandDev0Cfg1Spec>;
+        #[doc = "Register `NAND_DEV0_CFG1` writer"]
+        pub type W = crate::a7::W<NandDev0Cfg1Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Device 0 timing/ECC config 1 (ECC_DISABLE, BAD_BLOCK_BYTE_NUM, SPI_NAND_MODE, BCH_ECC).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_dev0_cfg1::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_dev0_cfg1::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandDev0Cfg1Spec;
+        impl crate::a7::RegisterSpec for NandDev0Cfg1Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_dev0_cfg1::R`](R) reader structure"]
+        impl crate::a7::Readable for NandDev0Cfg1Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_dev0_cfg1::W`](W) writer structure"]
+        impl crate::a7::Writable for NandDev0Cfg1Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_DEV0_CFG1 to value 0"]
+        impl crate::a7::Resettable for NandDev0Cfg1Spec {}
+    }
+    #[doc = "NAND_DEV0_ECC_CFG (rw) register accessor: Device 0 BCH ECC configuration (ECC_DISABLE, ECC_SW_RESET, ECC_MODE, ECC_NUM_DATA_BYTES, ECC_PARITY_SIZE_BYTES).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_dev0_ecc_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_dev0_ecc_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_dev0_ecc_cfg`] module"]
+    #[doc(alias = "NAND_DEV0_ECC_CFG")]
+    pub type NandDev0EccCfg = crate::a7::Reg<nand_dev0_ecc_cfg::NandDev0EccCfgSpec>;
+    #[doc = "Device 0 BCH ECC configuration (ECC_DISABLE, ECC_SW_RESET, ECC_MODE, ECC_NUM_DATA_BYTES, ECC_PARITY_SIZE_BYTES)."]
+    pub mod nand_dev0_ecc_cfg {
+        #[doc = "Register `NAND_DEV0_ECC_CFG` reader"]
+        pub type R = crate::a7::R<NandDev0EccCfgSpec>;
+        #[doc = "Register `NAND_DEV0_ECC_CFG` writer"]
+        pub type W = crate::a7::W<NandDev0EccCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Device 0 BCH ECC configuration (ECC_DISABLE, ECC_SW_RESET, ECC_MODE, ECC_NUM_DATA_BYTES, ECC_PARITY_SIZE_BYTES).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_dev0_ecc_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_dev0_ecc_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandDev0EccCfgSpec;
+        impl crate::a7::RegisterSpec for NandDev0EccCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_dev0_ecc_cfg::R`](R) reader structure"]
+        impl crate::a7::Readable for NandDev0EccCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_dev0_ecc_cfg::W`](W) writer structure"]
+        impl crate::a7::Writable for NandDev0EccCfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_DEV0_ECC_CFG to value 0"]
+        impl crate::a7::Resettable for NandDev0EccCfgSpec {}
+    }
+    #[doc = "NAND_FLASH_READ_ID (r) register accessor: JEDEC ID word returned by FETCH_ID command.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_read_id::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_flash_read_id`] module"]
+    #[doc(alias = "NAND_FLASH_READ_ID")]
+    pub type NandFlashReadId = crate::a7::Reg<nand_flash_read_id::NandFlashReadIdSpec>;
+    #[doc = "JEDEC ID word returned by FETCH_ID command."]
+    pub mod nand_flash_read_id {
+        #[doc = "Register `NAND_FLASH_READ_ID` reader"]
+        pub type R = crate::a7::R<NandFlashReadIdSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "JEDEC ID word returned by FETCH_ID command.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_read_id::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandFlashReadIdSpec;
+        impl crate::a7::RegisterSpec for NandFlashReadIdSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_flash_read_id::R`](R) reader structure"]
+        impl crate::a7::Readable for NandFlashReadIdSpec {}
+        #[doc = "`reset()` method sets NAND_FLASH_READ_ID to value 0"]
+        impl crate::a7::Resettable for NandFlashReadIdSpec {}
+    }
+    #[doc = "NAND_FLASH_READ_STATUS (rw) register accessor: NAND status word returned by READ_STATUS / GET_FEATURE.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_read_status::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_read_status::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_flash_read_status`] module"]
+    #[doc(alias = "NAND_FLASH_READ_STATUS")]
+    pub type NandFlashReadStatus = crate::a7::Reg<nand_flash_read_status::NandFlashReadStatusSpec>;
+    #[doc = "NAND status word returned by READ_STATUS / GET_FEATURE."]
+    pub mod nand_flash_read_status {
+        #[doc = "Register `NAND_FLASH_READ_STATUS` reader"]
+        pub type R = crate::a7::R<NandFlashReadStatusSpec>;
+        #[doc = "Register `NAND_FLASH_READ_STATUS` writer"]
+        pub type W = crate::a7::W<NandFlashReadStatusSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "NAND status word returned by READ_STATUS / GET_FEATURE.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_read_status::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_read_status::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandFlashReadStatusSpec;
+        impl crate::a7::RegisterSpec for NandFlashReadStatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_flash_read_status::R`](R) reader structure"]
+        impl crate::a7::Readable for NandFlashReadStatusSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_flash_read_status::W`](W) writer structure"]
+        impl crate::a7::Writable for NandFlashReadStatusSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_FLASH_READ_STATUS to value 0"]
+        impl crate::a7::Resettable for NandFlashReadStatusSpec {}
+    }
+    #[doc = "NAND_ERASED_CW_DETECT_CFG (rw) register accessor: Erased codeword detector configuration.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_erased_cw_detect_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_erased_cw_detect_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_erased_cw_detect_cfg`] module"]
+    #[doc(alias = "NAND_ERASED_CW_DETECT_CFG")]
+    pub type NandErasedCwDetectCfg =
+        crate::a7::Reg<nand_erased_cw_detect_cfg::NandErasedCwDetectCfgSpec>;
+    #[doc = "Erased codeword detector configuration."]
+    pub mod nand_erased_cw_detect_cfg {
+        #[doc = "Register `NAND_ERASED_CW_DETECT_CFG` reader"]
+        pub type R = crate::a7::R<NandErasedCwDetectCfgSpec>;
+        #[doc = "Register `NAND_ERASED_CW_DETECT_CFG` writer"]
+        pub type W = crate::a7::W<NandErasedCwDetectCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Erased codeword detector configuration.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_erased_cw_detect_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_erased_cw_detect_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandErasedCwDetectCfgSpec;
+        impl crate::a7::RegisterSpec for NandErasedCwDetectCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_erased_cw_detect_cfg::R`](R) reader structure"]
+        impl crate::a7::Readable for NandErasedCwDetectCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_erased_cw_detect_cfg::W`](W) writer structure"]
+        impl crate::a7::Writable for NandErasedCwDetectCfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_ERASED_CW_DETECT_CFG to value 0"]
+        impl crate::a7::Resettable for NandErasedCwDetectCfgSpec {}
+    }
+    #[doc = "NAND_ERASED_CW_DETECT_STATUS (r) register accessor: Erased codeword detector status.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_erased_cw_detect_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_erased_cw_detect_status`] module"]
+    #[doc(alias = "NAND_ERASED_CW_DETECT_STATUS")]
+    pub type NandErasedCwDetectStatus =
+        crate::a7::Reg<nand_erased_cw_detect_status::NandErasedCwDetectStatusSpec>;
+    #[doc = "Erased codeword detector status."]
+    pub mod nand_erased_cw_detect_status {
+        #[doc = "Register `NAND_ERASED_CW_DETECT_STATUS` reader"]
+        pub type R = crate::a7::R<NandErasedCwDetectStatusSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "Erased codeword detector status.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_erased_cw_detect_status::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandErasedCwDetectStatusSpec;
+        impl crate::a7::RegisterSpec for NandErasedCwDetectStatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_erased_cw_detect_status::R`](R) reader structure"]
+        impl crate::a7::Readable for NandErasedCwDetectStatusSpec {}
+        #[doc = "`reset()` method sets NAND_ERASED_CW_DETECT_STATUS to value 0"]
+        impl crate::a7::Resettable for NandErasedCwDetectStatusSpec {}
+    }
+    #[doc = "EBI2_ECC_BUF_CFG (rw) register accessor: ECC data buffer size in bytes (515 = 516 - 1 for 4-bit BCH codeword).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ebi2_ecc_buf_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`ebi2_ecc_buf_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ebi2_ecc_buf_cfg`] module"]
+    #[doc(alias = "EBI2_ECC_BUF_CFG")]
+    pub type Ebi2EccBufCfg = crate::a7::Reg<ebi2_ecc_buf_cfg::Ebi2EccBufCfgSpec>;
+    #[doc = "ECC data buffer size in bytes (515 = 516 - 1 for 4-bit BCH codeword)."]
+    pub mod ebi2_ecc_buf_cfg {
+        #[doc = "Register `EBI2_ECC_BUF_CFG` reader"]
+        pub type R = crate::a7::R<Ebi2EccBufCfgSpec>;
+        #[doc = "Register `EBI2_ECC_BUF_CFG` writer"]
+        pub type W = crate::a7::W<Ebi2EccBufCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ECC data buffer size in bytes (515 = 516 - 1 for 4-bit BCH codeword).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`ebi2_ecc_buf_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`ebi2_ecc_buf_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Ebi2EccBufCfgSpec;
+        impl crate::a7::RegisterSpec for Ebi2EccBufCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`ebi2_ecc_buf_cfg::R`](R) reader structure"]
+        impl crate::a7::Readable for Ebi2EccBufCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`ebi2_ecc_buf_cfg::W`](W) writer structure"]
+        impl crate::a7::Writable for Ebi2EccBufCfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets EBI2_ECC_BUF_CFG to value 0"]
+        impl crate::a7::Resettable for Ebi2EccBufCfgSpec {}
+    }
+    #[doc = "NAND_FLASH_BUFFER (rw) register accessor: Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_buffer::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_buffer::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_flash_buffer`] module"]
+    #[doc(alias = "NAND_FLASH_BUFFER")]
+    pub type NandFlashBuffer = crate::a7::Reg<nand_flash_buffer::NandFlashBufferSpec>;
+    #[doc = "Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words)."]
+    pub mod nand_flash_buffer {
+        #[doc = "Register `NAND_FLASH_BUFFER%s` reader"]
+        pub type R = crate::a7::R<NandFlashBufferSpec>;
+        #[doc = "Register `NAND_FLASH_BUFFER%s` writer"]
+        pub type W = crate::a7::W<NandFlashBufferSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Internal 528-byte codeword PIO SRAM buffer (132 x 32-bit words).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_buffer::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_buffer::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandFlashBufferSpec;
+        impl crate::a7::RegisterSpec for NandFlashBufferSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_flash_buffer::R`](R) reader structure"]
+        impl crate::a7::Readable for NandFlashBufferSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_flash_buffer::W`](W) writer structure"]
+        impl crate::a7::Writable for NandFlashBufferSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_FLASH_BUFFER%s to value 0"]
+        impl crate::a7::Resettable for NandFlashBufferSpec {}
+    }
+    #[doc = "QPIC_NAND_CTRL (rw) register accessor: QPIC NAND global control (BAM_MODE_EN = 0 for PIO mode).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qpic_nand_ctrl::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qpic_nand_ctrl::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qpic_nand_ctrl`] module"]
+    #[doc(alias = "QPIC_NAND_CTRL")]
+    pub type QpicNandCtrl = crate::a7::Reg<qpic_nand_ctrl::QpicNandCtrlSpec>;
+    #[doc = "QPIC NAND global control (BAM_MODE_EN = 0 for PIO mode)."]
+    pub mod qpic_nand_ctrl {
+        #[doc = "Register `QPIC_NAND_CTRL` reader"]
+        pub type R = crate::a7::R<QpicNandCtrlSpec>;
+        #[doc = "Register `QPIC_NAND_CTRL` writer"]
+        pub type W = crate::a7::W<QpicNandCtrlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QPIC NAND global control (BAM_MODE_EN = 0 for PIO mode).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qpic_nand_ctrl::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qpic_nand_ctrl::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct QpicNandCtrlSpec;
+        impl crate::a7::RegisterSpec for QpicNandCtrlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qpic_nand_ctrl::R`](R) reader structure"]
+        impl crate::a7::Readable for QpicNandCtrlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qpic_nand_ctrl::W`](W) writer structure"]
+        impl crate::a7::Writable for QpicNandCtrlSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets QPIC_NAND_CTRL to value 0"]
+        impl crate::a7::Resettable for QpicNandCtrlSpec {}
+    }
+    #[doc = "NAND_FLASH_FEATURES (rw) register accessor: SPI-NAND GET_FEATURE / SET_FEATURE argument and result register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_features::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_features::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nand_flash_features`] module"]
+    #[doc(alias = "NAND_FLASH_FEATURES")]
+    pub type NandFlashFeatures = crate::a7::Reg<nand_flash_features::NandFlashFeaturesSpec>;
+    #[doc = "SPI-NAND GET_FEATURE / SET_FEATURE argument and result register."]
+    pub mod nand_flash_features {
+        #[doc = "Register `NAND_FLASH_FEATURES` reader"]
+        pub type R = crate::a7::R<NandFlashFeaturesSpec>;
+        #[doc = "Register `NAND_FLASH_FEATURES` writer"]
+        pub type W = crate::a7::W<NandFlashFeaturesSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPI-NAND GET_FEATURE / SET_FEATURE argument and result register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`nand_flash_features::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`nand_flash_features::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NandFlashFeaturesSpec;
+        impl crate::a7::RegisterSpec for NandFlashFeaturesSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nand_flash_features::R`](R) reader structure"]
+        impl crate::a7::Readable for NandFlashFeaturesSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nand_flash_features::W`](W) writer structure"]
+        impl crate::a7::Writable for NandFlashFeaturesSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAND_FLASH_FEATURES to value 0"]
+        impl crate::a7::Resettable for NandFlashFeaturesSpec {}
+    }
+    #[doc = "SPI_TIMING (rw) register accessor: Serial SPI-NAND 7-word timing table registers.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_timing::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_timing::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_timing`] module"]
+    #[doc(alias = "SPI_TIMING")]
+    pub type SpiTiming = crate::a7::Reg<spi_timing::SpiTimingSpec>;
+    #[doc = "Serial SPI-NAND 7-word timing table registers."]
+    pub mod spi_timing {
+        #[doc = "Register `SPI_TIMING%s` reader"]
+        pub type R = crate::a7::R<SpiTimingSpec>;
+        #[doc = "Register `SPI_TIMING%s` writer"]
+        pub type W = crate::a7::W<SpiTimingSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND 7-word timing table registers.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_timing::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_timing::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiTimingSpec;
+        impl crate::a7::RegisterSpec for SpiTimingSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_timing::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiTimingSpec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_timing::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiTimingSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_TIMING%s to value 0"]
+        impl crate::a7::Resettable for SpiTimingSpec {}
+    }
+    #[doc = "SPI_CFG0 (rw) register accessor: Serial SPI-NAND protocol config 0.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg0::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg0::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_cfg0`] module"]
+    #[doc(alias = "SPI_CFG0")]
+    pub type SpiCfg0 = crate::a7::Reg<spi_cfg0::SpiCfg0Spec>;
+    #[doc = "Serial SPI-NAND protocol config 0."]
+    pub mod spi_cfg0 {
+        #[doc = "Register `SPI_CFG0` reader"]
+        pub type R = crate::a7::R<SpiCfg0Spec>;
+        #[doc = "Register `SPI_CFG0` writer"]
+        pub type W = crate::a7::W<SpiCfg0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND protocol config 0.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg0::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg0::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiCfg0Spec;
+        impl crate::a7::RegisterSpec for SpiCfg0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_cfg0::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiCfg0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_cfg0::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiCfg0Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_CFG0 to value 0"]
+        impl crate::a7::Resettable for SpiCfg0Spec {}
+    }
+    #[doc = "SPI_CFG1 (rw) register accessor: Serial SPI-NAND protocol config 1.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg1::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg1::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_cfg1`] module"]
+    #[doc(alias = "SPI_CFG1")]
+    pub type SpiCfg1 = crate::a7::Reg<spi_cfg1::SpiCfg1Spec>;
+    #[doc = "Serial SPI-NAND protocol config 1."]
+    pub mod spi_cfg1 {
+        #[doc = "Register `SPI_CFG1` reader"]
+        pub type R = crate::a7::R<SpiCfg1Spec>;
+        #[doc = "Register `SPI_CFG1` writer"]
+        pub type W = crate::a7::W<SpiCfg1Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND protocol config 1.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg1::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg1::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiCfg1Spec;
+        impl crate::a7::RegisterSpec for SpiCfg1Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_cfg1::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiCfg1Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_cfg1::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiCfg1Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_CFG1 to value 0"]
+        impl crate::a7::Resettable for SpiCfg1Spec {}
+    }
+    #[doc = "SPI_CFG2 (rw) register accessor: Serial SPI-NAND protocol config 2.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg2::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg2::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_cfg2`] module"]
+    #[doc(alias = "SPI_CFG2")]
+    pub type SpiCfg2 = crate::a7::Reg<spi_cfg2::SpiCfg2Spec>;
+    #[doc = "Serial SPI-NAND protocol config 2."]
+    pub mod spi_cfg2 {
+        #[doc = "Register `SPI_CFG2` reader"]
+        pub type R = crate::a7::R<SpiCfg2Spec>;
+        #[doc = "Register `SPI_CFG2` writer"]
+        pub type W = crate::a7::W<SpiCfg2Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND protocol config 2.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg2::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg2::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiCfg2Spec;
+        impl crate::a7::RegisterSpec for SpiCfg2Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_cfg2::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiCfg2Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_cfg2::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiCfg2Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_CFG2 to value 0"]
+        impl crate::a7::Resettable for SpiCfg2Spec {}
+    }
+    #[doc = "QPIC_IO_MACRO_CFG (rw) register accessor: QPIC IO macro mode configuration (0x0D = SPI-NAND mode).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qpic_io_macro_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qpic_io_macro_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qpic_io_macro_cfg`] module"]
+    #[doc(alias = "QPIC_IO_MACRO_CFG")]
+    pub type QpicIoMacroCfg = crate::a7::Reg<qpic_io_macro_cfg::QpicIoMacroCfgSpec>;
+    #[doc = "QPIC IO macro mode configuration (0x0D = SPI-NAND mode)."]
+    pub mod qpic_io_macro_cfg {
+        #[doc = "Register `QPIC_IO_MACRO_CFG` reader"]
+        pub type R = crate::a7::R<QpicIoMacroCfgSpec>;
+        #[doc = "Register `QPIC_IO_MACRO_CFG` writer"]
+        pub type W = crate::a7::W<QpicIoMacroCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QPIC IO macro mode configuration (0x0D = SPI-NAND mode).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`qpic_io_macro_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`qpic_io_macro_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct QpicIoMacroCfgSpec;
+        impl crate::a7::RegisterSpec for QpicIoMacroCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qpic_io_macro_cfg::R`](R) reader structure"]
+        impl crate::a7::Readable for QpicIoMacroCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qpic_io_macro_cfg::W`](W) writer structure"]
+        impl crate::a7::Writable for QpicIoMacroCfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets QPIC_IO_MACRO_CFG to value 0"]
+        impl crate::a7::Resettable for QpicIoMacroCfgSpec {}
+    }
+    #[doc = "SPI_CFG4 (rw) register accessor: Serial SPI-NAND protocol config 4.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg4::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg4::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_cfg4`] module"]
+    #[doc(alias = "SPI_CFG4")]
+    pub type SpiCfg4 = crate::a7::Reg<spi_cfg4::SpiCfg4Spec>;
+    #[doc = "Serial SPI-NAND protocol config 4."]
+    pub mod spi_cfg4 {
+        #[doc = "Register `SPI_CFG4` reader"]
+        pub type R = crate::a7::R<SpiCfg4Spec>;
+        #[doc = "Register `SPI_CFG4` writer"]
+        pub type W = crate::a7::W<SpiCfg4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND protocol config 4.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg4::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg4::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiCfg4Spec;
+        impl crate::a7::RegisterSpec for SpiCfg4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_cfg4::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiCfg4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_cfg4::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiCfg4Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_CFG4 to value 0"]
+        impl crate::a7::Resettable for SpiCfg4Spec {}
+    }
+    #[doc = "SPI_CTRL (rw) register accessor: Serial SPI-NAND control register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_ctrl::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_ctrl::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_ctrl`] module"]
+    #[doc(alias = "SPI_CTRL")]
+    pub type SpiCtrl = crate::a7::Reg<spi_ctrl::SpiCtrlSpec>;
+    #[doc = "Serial SPI-NAND control register."]
+    pub mod spi_ctrl {
+        #[doc = "Register `SPI_CTRL` reader"]
+        pub type R = crate::a7::R<SpiCtrlSpec>;
+        #[doc = "Register `SPI_CTRL` writer"]
+        pub type W = crate::a7::W<SpiCtrlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND control register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_ctrl::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_ctrl::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiCtrlSpec;
+        impl crate::a7::RegisterSpec for SpiCtrlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_ctrl::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiCtrlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_ctrl::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiCtrlSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_CTRL to value 0"]
+        impl crate::a7::Resettable for SpiCtrlSpec {}
+    }
+    #[doc = "SPI_QUAD_CFG (rw) register accessor: Serial SPI-NAND quad-I/O opcode configuration.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_quad_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_quad_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_quad_cfg`] module"]
+    #[doc(alias = "SPI_QUAD_CFG")]
+    pub type SpiQuadCfg = crate::a7::Reg<spi_quad_cfg::SpiQuadCfgSpec>;
+    #[doc = "Serial SPI-NAND quad-I/O opcode configuration."]
+    pub mod spi_quad_cfg {
+        #[doc = "Register `SPI_QUAD_CFG` reader"]
+        pub type R = crate::a7::R<SpiQuadCfgSpec>;
+        #[doc = "Register `SPI_QUAD_CFG` writer"]
+        pub type W = crate::a7::W<SpiQuadCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND quad-I/O opcode configuration.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_quad_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_quad_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiQuadCfgSpec;
+        impl crate::a7::RegisterSpec for SpiQuadCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_quad_cfg::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiQuadCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_quad_cfg::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiQuadCfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_QUAD_CFG to value 0"]
+        impl crate::a7::Resettable for SpiQuadCfgSpec {}
+    }
+    #[doc = "SPI_CFG5 (rw) register accessor: Serial SPI-NAND protocol config 5.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg5::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg5::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_cfg5`] module"]
+    #[doc(alias = "SPI_CFG5")]
+    pub type SpiCfg5 = crate::a7::Reg<spi_cfg5::SpiCfg5Spec>;
+    #[doc = "Serial SPI-NAND protocol config 5."]
+    pub mod spi_cfg5 {
+        #[doc = "Register `SPI_CFG5` reader"]
+        pub type R = crate::a7::R<SpiCfg5Spec>;
+        #[doc = "Register `SPI_CFG5` writer"]
+        pub type W = crate::a7::W<SpiCfg5Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND protocol config 5.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg5::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg5::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiCfg5Spec;
+        impl crate::a7::RegisterSpec for SpiCfg5Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_cfg5::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiCfg5Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_cfg5::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiCfg5Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_CFG5 to value 0"]
+        impl crate::a7::Resettable for SpiCfg5Spec {}
+    }
+    #[doc = "SPI_CFG3 (rw) register accessor: Serial SPI-NAND protocol config 3.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg3::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg3::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spi_cfg3`] module"]
+    #[doc(alias = "SPI_CFG3")]
+    pub type SpiCfg3 = crate::a7::Reg<spi_cfg3::SpiCfg3Spec>;
+    #[doc = "Serial SPI-NAND protocol config 3."]
+    pub mod spi_cfg3 {
+        #[doc = "Register `SPI_CFG3` reader"]
+        pub type R = crate::a7::R<SpiCfg3Spec>;
+        #[doc = "Register `SPI_CFG3` writer"]
+        pub type W = crate::a7::W<SpiCfg3Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Serial SPI-NAND protocol config 3.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spi_cfg3::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spi_cfg3::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpiCfg3Spec;
+        impl crate::a7::RegisterSpec for SpiCfg3Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spi_cfg3::R`](R) reader structure"]
+        impl crate::a7::Readable for SpiCfg3Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spi_cfg3::W`](W) writer structure"]
+        impl crate::a7::Writable for SpiCfg3Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPI_CFG3 to value 0"]
+        impl crate::a7::Resettable for SpiCfg3Spec {}
     }
 }
 #[doc = "APCS QGIC2, the Cortex-A7 GIC-400 (\"qgic2\" in Qualcomm's device trees). The DAL sub-region APCS_QGIC2 is a 0x6000 window at the base of A7SS. Layout as proven by this firmware: distributor (GICD) at +0x0000, CPU interface (GICC) at +0x2000, GICC_DIR page at +0x3000, virtual-interface control (GICH) at +0x4000, virtual CPU interface (GICV) at +0x5000. Note that the distributor is at +0x0000, NOT at the +0x1000 of the generic GIC-400 TRM page layout: apps.elf's ARM IRQ entry reads GICC_IAR from 0x0B00200C but disables/re-enables the source through GICD_ICENABLER = 0x0B000180 and GICD_ISENABLER = 0x0B000100, i.e. the distributor block starts at 0x0B000000, and GICD_IGROUPR = 0x0B000080 appears in the APSS register table at apps.elf 0x8165201c. The window size (0x6000 = six 4 KB pages) then fits GICD/GICC/GICC_DIR/GICH/GICV exactly; a GICV_DIR page would land at 0x0B006000, outside the mapped region, so it is not modelled. The 0x0B001000 page is listed by both tz.elf (0x81f4b57c: 0x0B000000, 0x0B002000, 0x0B001000, 0x0B004000) and sbl1_main.elf/firehose.elf (0x8611694 / 0x860ee70) next to the GIC bases but no register in it is ever accessed; it is left out rather than guessed at (most likely a secure/non- secure alias of the distributor). Register offsets inside each block are the architectural GIC-400 ones; bitfields are from the GIC-400/GICv2 architecture (Medium confidence only where noted). Interrupt ids below come from the A7's own DAL INTERRUPT_CONFIG_DATA table, not from the DSP's 153-entry table - see the interrupts evidence, the two tables disagree and only the A7 one is in GIC id form (the DSP table even lists the three QTimer IRQs as ids 2/3/4, which are SGIs, so it is a QuRT/Q6 numbering, not a GIC SPI map)."]

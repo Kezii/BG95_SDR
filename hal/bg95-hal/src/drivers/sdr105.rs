@@ -10,7 +10,7 @@
 //!   IOTFE Bus 1, `0x0E` QM52042 FEM Bus 1); and
 //! - Legacy packed CCS RFFE command mailbox (`0x0431_FD38` / `0x0431_FD3C`).
 
-use crate::sdr_proto::{Antenna, ProtoError, MAX_FREQ_HZ, MIN_FREQ_HZ};
+use bg95_sdr_proto::{Antenna, ProtoError, MAX_FREQ_HZ, MIN_FREQ_HZ};
 use crate::XO_HZ;
 
 /// MIPI RFFE bus & authentic silicon `HWID 0x21B` USID assignments for BG95-M3 RF front-end.
@@ -297,8 +297,8 @@ pub struct RxfeRateConfig {
 /// Compute RXFE decimation and SDR105 analog LPF code from `(rate_hz, bw_hz)`.
 pub fn rxfe_config_for_rate_bw(rate_hz: u32, bw_hz: u32) -> RxfeRateConfig {
     const ADC_HZ: u32 = 30_720_000;
-    let snapped_rate = crate::sdr_proto::nearest_sample_rate(rate_hz);
-    let snapped_bw = crate::sdr_proto::nearest_bandwidth(bw_hz);
+    let snapped_rate = bg95_sdr_proto::nearest_sample_rate(rate_hz);
+    let snapped_bw = bg95_sdr_proto::nearest_bandwidth(bw_hz);
     let decimation = (ADC_HZ / snapped_rate) as u16;
     let ch_mode_018 = if snapped_rate <= 1_920_000 { 4 } else { 8 };
     let tia_lpf_code = match snapped_bw {

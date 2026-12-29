@@ -26,17 +26,17 @@ use bg95_embassy_usb::dwc3::{
     Dwc3EndpointOut, Dwc3State, HS_BULK_MPS,
 };
 use bg95_embassy_usb::regs::DWC3_BASE;
-use bg95_hal::sdr_proto::{encode_usb_string_desc, STRING_LANGID};
+use bg95_hal::a7::qpic_nand::{
+    NandError, PageState, QpicNand, ALLOW_APPS_SECTORS, ALLOW_APPS_START_SECTOR,
+    ALLOW_QDSP_SECTORS, ALLOW_QDSP_START_SECTOR, PAGES_PER_BLOCK, PAGE_SIZE, TOTAL_BLOCKS,
+    TOTAL_SECTORS,
+};
+use bg95_sdr_proto::{encode_usb_string_desc, STRING_LANGID};
 use critical_section::Mutex;
 use embassy_executor::Spawner;
 
 use crate::dsp_boot;
 use crate::println;
-use crate::qpic_nand::{
-    NandError, PageState, QpicNand, ALLOW_APPS_SECTORS, ALLOW_APPS_START_SECTOR,
-    ALLOW_QDSP_SECTORS, ALLOW_QDSP_START_SECTOR, PAGES_PER_BLOCK, PAGE_SIZE, TOTAL_BLOCKS,
-    TOTAL_SECTORS,
-};
 
 // ---------------------------------------------------------------------------
 // USB Descriptors (`VID 0x05C6, PID 0x9008, bcdDevice 0x0196`: BG95SDR Open Flasher)

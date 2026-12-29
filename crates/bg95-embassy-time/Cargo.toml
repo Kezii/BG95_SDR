@@ -7,6 +7,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]
+bg95-pac = { path = "../../pac/bg95-pac" }
 embassy-time-driver = "0.2"
 embassy-time-queue-utils = "0.3"
 critical-section = "1.2"

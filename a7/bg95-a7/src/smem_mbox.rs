@@ -273,7 +273,7 @@ impl Responder {
                         return (ST_ERR_UNCONFIGURED, 0, 0, 0);
                     }
                     let mut b = [0u8; 1];
-                    let spmi = crate::soc::pmic::Spmi::new(crate::soc::pmic::BASE, owner);
+                    let spmi = bg95_hal::a7::pmic::Spmi::new(bg95_hal::a7::pmic::BASE, owner);
                     match spmi.read(channel, arg1 as u8, &mut b) {
                         Ok(()) => (ST_OK, b[0] as u32, 0, 0),
                         Err(_) => (ST_ERR_PMIC, 0, 0, 0),

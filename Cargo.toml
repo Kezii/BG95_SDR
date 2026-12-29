@@ -4,6 +4,7 @@ members = [
     "pac/bg95-pac",
     "crates/bg95-embassy-time",
     "crates/bg95-embassy-usb",
+    "crates/bg95-sdr-proto",
     "hal/bg95-hal",
     "rf",
     "a7/bg95-a7",
@@ -15,6 +16,7 @@ default-members = [
     "pac/bg95-pac",
     "crates/bg95-embassy-time",
     "crates/bg95-embassy-usb",
+    "crates/bg95-sdr-proto",
     "hal/bg95-hal",
     "rf",
 ]

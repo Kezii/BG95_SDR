@@ -553,10 +553,10 @@ registers:
   - name: QSCRATCH_058
     offset: 0xF8858
     size: 32
-    access: r
+    access: rw
     confidence: high
-    evidence: "snps_dcd_intr reads 0x01af8858 and tests bits 0x10, 0x20 and 0x1000000 (literal @0x8153a7a4)"
-    description: "Interrupt status read by the device interrupt handler and written back unchanged (a read/clear status register): bit 4 and bit 5 are the two events it distinguishes (it sets its own status bits 2 and 3 accordingly, and reads 0xF88F8 when both are set), and bit 24 makes it clear DCTL bits 8:5 and then set bit 8."
+    evidence: "snps_dcd_intr reads 0x01af8858 and writes back W1C to clear; tests bits 0x10, 0x20 and 0x1000000 (literal @0x8153a7a4)"
+    description: "QSCRATCH_PWR_EVNT_IRQ_STAT (PA 0x01AF8858): read/write-1-to-clear power event interrupt status."
   - name: QSCRATCH_05C
     offset: 0xF885C
     size: 32

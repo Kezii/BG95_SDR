@@ -702,3 +702,17 @@ registers:
     confidence: low
     evidence: "hwio.cmm HWIO_SPDM_DYN_SECURE_MODE @ 0xa6088; name only, no bit layout in any file here"
     description: "SPDM dynamic secure-mode control/status. Semantics and bit layout unknown; listed only so the offset is not mistaken for something else."
+  - name: QFPROM_RAW_IREF_SEL
+    offset: 0x01dc
+    size: 32
+    access: r
+    confidence: high
+    evidence: "qdsp6sw.elf TXDAC cal and real BG95-M3 silicon TX bring-up (PA 0x000A_01DC, DSP VA 0xE09A_01DC)"
+    description: "QFPROM raw TXDAC IREF variant selector fuse word."
+  - name: QFPROM_CORR_TXDAC_TRIM
+    offset: 0x4254
+    size: 32
+    access: r
+    confidence: high
+    evidence: "qdsp6sw.elf TXDAC cal and real BG95-M3 silicon TX bring-up (PA 0x000A_4254, DSP VA 0xE09A_4254)"
+    description: "QFPROM ECC-corrected TXDAC calibration trim word."

@@ -153,7 +153,7 @@ async fn yield_once() {
 /// even if a downstream hardware peripheral traps or blocks.
 #[inline]
 pub fn smem_breadcrumb(stage: u32) {
-    use bg95_hal::sdr_proto::smem_ipc::{SdrSmemCtrl, SDR_CTRL_MAGIC, SDR_CTRL_VERSION};
+    use bg95_sdr_proto::smem_ipc::{SdrSmemCtrl, SDR_CTRL_MAGIC, SDR_CTRL_VERSION};
     let p = board::SDR_CTRL_BASE as *mut SdrSmemCtrl;
     unsafe {
         if core::ptr::read_volatile(core::ptr::addr_of!((*p).magic)) != SDR_CTRL_MAGIC {

@@ -84,7 +84,7 @@ use crate::tick;
 /// DSP code uses (`maybe_timer_base_addr = 0xEC12_0000` + frame stride).
 ///
 /// With the Q6 **MMU off** the same frame is at physical [`MSS_QTMR_F0_PA`].
-pub const MSS_QTMR_F0_BASE: usize = 0xEC12_1000;
+pub const MSS_QTMR_F0_BASE: usize = bg95_pac::dsp::MssQtmrF0::ADDR;
 
 /// Short alias of [`MSS_QTMR_F0_BASE`] (frame 0, virtual).
 pub const QTMR_F0_BASE: usize = MSS_QTMR_F0_BASE;

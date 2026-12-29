@@ -10,20 +10,23 @@
 
 #![cfg_attr(feature = "flasher", allow(dead_code))]
 
+#[cfg(not(all(feature = "edl", not(feature = "edl-secure-world"))))]
 use core::ptr;
 #[cfg(feature = "edl")]
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use aarch32_cpu::asm::{dsb, isb};
 #[cfg(not(all(feature = "edl", not(feature = "edl-secure-world"))))]
-use bg95_hal::sdr_proto::DSP_STATE_LOADED;
-use bg95_hal::sdr_proto::{
+use aarch32_cpu::asm::dsb;
+use bg95_hal::a7::wdt;
+#[cfg(not(all(feature = "edl", not(feature = "edl-secure-world"))))]
+use bg95_sdr_proto::DSP_STATE_LOADED;
+#[cfg(feature = "edl")]
+use bg95_sdr_proto::DSP_BOOT_FLAG_RF_RAILS;
+use bg95_sdr_proto::{
     DspStatusResp, DSP_BOOT_FLAG_HW_RESET, DSP_DDR_BASE, DSP_LOAD_CHUNK_MAX, DSP_OCIMEM_BASE,
     DSP_OCIMEM_MAX_LEN, DSP_STATE_BOOTING, DSP_STATE_ERR, DSP_STATE_IDLE, DSP_STATE_RUNNING,
     DSP_TARGET_DDR, DSP_TARGET_OCIMEM,
 };
-#[cfg(feature = "edl")]
-use bg95_hal::sdr_proto::DSP_BOOT_FLAG_RF_RAILS;
 #[cfg(feature = "edl-secure-world")]
 use bg95_rf::pmic_rf_rails::{MmioBus, PmicArbV2, Q6ssBootSeq, RfRailConfig};
 
@@ -225,17 +228,6 @@ pub fn bringup_edl_rf_rails() -> (u32, bool) {
     (mask, false)
 }
 
-/// `TCSR_BOOT_MISC_DETECT` (`0x0193_D100`): `1` = warm-reboot into PBL EDL (`05c6:9008`),
-/// `0` = warm-reboot into stock boot (`2c7c:0700`).
-#[cfg(not(feature = "edl"))]
-const TCSR_BOOT_MISC_DETECT: usize = 0x0193_D100;
-
-/// `APCS_WDT` (`0x0B01_7000`): KPSS/APCS watchdog (`svd/specs/a7/apcs_wdt.yaml`).
-const APCS_WDT_BASE: usize = 0x0B01_7000;
-const APCS_WDT_RESET: usize = APCS_WDT_BASE + 0x04;
-const APCS_WDT_CTL: usize = APCS_WDT_BASE + 0x08;
-const APCS_WDT_BITE_TIME: usize = APCS_WDT_BASE + 0x14;
-
 /// Maximum DDR DSP load window (`0x8000_0000..0x8120_0000`, 18 MiB DSP DDR half).
 const DSP_DDR_MAX_LEN: usize = 0x0120_0000;
 
@@ -399,50 +391,13 @@ impl DspBootState {
     }
 }
 
-/// Invoke Qualcomm TZ SCM `IO_WRITE` (`0x0200_0502`) to write Secure-owned
-/// `TCSR_BOOT_MISC_DETECT` (`0x0193_D100`) from Non-Secure `apps.mbn`.
-#[cfg(all(not(feature = "sim"), not(feature = "edl")))]
-fn tz_scm_write_boot_misc(val: u32) {
-    const SCM_IO_WRITE: u32 = 0x0200_0502;
-    const SCM_INTERRUPTED: u32 = 1;
-    for _ in 0..16u32 {
-        let mut r0 = SCM_IO_WRITE;
-        let mut r1 = 2u32;
-        let mut r2 = TCSR_BOOT_MISC_DETECT as u32;
-        let mut r3 = val;
-        // SAFETY: ARMv7 TrustZone SMC fast call to QSEE (`tz.mbn`) IO_WRITE.
-        // Save/restore r4-r6 on the stack because LLVM reserves r6 internally.
-        unsafe {
-            core::arch::asm!(
-                ".arch_extension sec",
-                "push {{r4, r5, r6, lr}}",
-                "mov r4, #0",
-                "mov r5, #0",
-                "mov r6, #0",
-                "smc #0",
-                "pop {{r4, r5, r6, lr}}",
-                inout("r0") r0,
-                inout("r1") r1,
-                inout("r2") r2,
-                inout("r3") r3,
-                lateout("r12") _,
-            );
-        }
-        let _ = (r1, r2, r3);
-        if r0 != SCM_INTERRUPTED {
-            break;
-        }
-    }
-    dsb();
-}
-
 /// Set or clear the PBL EDL warm-boot cookie (`TCSR_BOOT_MISC_DETECT` bit 0)
 /// via TZ SCM `0x0200_0502`. Armed on entry to `main()` and cleared only after
 /// USB `SET_CONFIGURATION(1)` succeeds so even an unexpected TZ External Abort
 /// during early bring-up auto-recovers into PBL EDL (`05c6:9008`).
 pub fn set_edl_cookie(enable: bool) {
     #[cfg(all(not(feature = "sim"), not(feature = "edl")))]
-    tz_scm_write_boot_misc(if enable { 1 } else { 0 });
+    wdt::set_boot_misc_scm(if enable { 1 } else { 0 });
     #[cfg(any(feature = "sim", feature = "edl"))]
     let _ = enable;
 }
@@ -450,38 +405,19 @@ pub fn set_edl_cookie(enable: bool) {
 /// Trigger a warm SoC reset back to stock (`to_edl == false`) or EDL (`to_edl == true`).
 ///
 /// - In `apps.mbn` (`not(sim), not(edl)`): writes `TCSR_BOOT_MISC_DETECT` via
-///   TZ SCM `0x0200_0502` (never direct Secure MMIO), then fires `APCS_WDT` +
-///   `MPM2_MPM_PS_HOLD`.
+///   TZ SCM `0x0200_0502`, then fires `APCS_WDT` + `MPM2_MPM_PS_HOLD`.
 /// - In `edl` (NS-SVC under XBL_SEC): skips `TCSR_BOOT_MISC_DETECT` and triggers
 ///   `APCS_WDT` + `MPM2_MPM_PS_HOLD`.
 /// - In `sim` (QEMU): writes `TCSR_BOOT_MISC_DETECT` + `APCS_WDT` directly.
 pub fn reboot_warm(to_edl: bool) {
     #[cfg(all(not(feature = "sim"), not(feature = "edl")))]
-    {
-        tz_scm_write_boot_misc(if to_edl { 1 } else { 0 });
-    }
+    wdt::set_boot_misc_scm(if to_edl { 1 } else { 0 });
     #[cfg(feature = "sim")]
-    {
-        let mode_val: u32 = if to_edl { 1 } else { 0 };
-        unsafe {
-            ptr::write_volatile(TCSR_BOOT_MISC_DETECT as *mut u32, mode_val);
-            dsb();
-        }
-    }
+    wdt::set_boot_misc_direct(if to_edl { 1 } else { 0 });
     #[cfg(feature = "edl")]
-    {
-        let _ = to_edl;
-    }
-    unsafe {
-        ptr::write_volatile(APCS_WDT_CTL as *mut u32, 1);
-        ptr::write_volatile(APCS_WDT_BITE_TIME as *mut u32, 1);
-        ptr::write_volatile(APCS_WDT_RESET as *mut u32, 1);
-        dsb();
-        // Fallback: drop MPM2_MPM_PS_HOLD (0x004A_B000 = 0) for immediate PMIC warm reset.
-        ptr::write_volatile(0x004A_B000 as *mut u32, 0);
-        dsb();
-        isb();
-    }
+    let _ = to_edl;
+
+    wdt::trigger_warm_reset();
 
     // On real hardware, park in WFI while WDT/PS_HOLD resets the SoC (~30 us).
     #[cfg(not(feature = "sim"))]
