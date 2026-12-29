@@ -10,10 +10,11 @@ publish = false
 bg95-pac = { path = "../../pac/bg95-pac" }
 bg95-embassy-time = { path = "../../crates/bg95-embassy-time" }
 bg95-embassy-usb = { path = "../../crates/bg95-embassy-usb" }
-bg95-sdr-proto = { path = "../../crates/bg95-sdr-proto" }
+bg95-rf = { path = "../../rf" }
 embassy-time-driver = "0.2"
 embassy-time-queue-utils = "0.3"
 critical-section = "1.2"
+embedded-hal = "1.0"
 embedded-io = "0.6"
 
 [target.'cfg(target_arch = "arm")'.dependencies]

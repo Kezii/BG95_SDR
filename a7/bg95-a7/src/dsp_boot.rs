@@ -110,17 +110,7 @@ impl MmioBus for EdlMmioBus {
     }
 
     fn delay_us(&mut self, us: u32) {
-        if us == 0 {
-            return;
-        }
-        let ticks = (us.saturating_mul(192) + 9) / 10;
-        let qtmr = unsafe { &*bg95_pac::a7::QtmrF0::PTR };
-        let start = qtmr.cntpct_lo().read().bits();
-        let mut guard = 0u32;
-        while qtmr.cntpct_lo().read().bits().wrapping_sub(start) < ticks && guard < 4_000_000 {
-            guard += 1;
-            core::hint::spin_loop();
-        }
+        bg95_hal::delay::busy_wait_us(us);
     }
 }
 

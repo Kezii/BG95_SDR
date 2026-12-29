@@ -7,9 +7,10 @@
 use core::ptr;
 
 use aarch32_cpu::asm::dsb;
-use bg95_pac::a7::{Gcc, QtmrF0, Tlmm, Usb2Phy, UsbDwc3};
+use bg95_pac::a7::{Gcc, Tlmm, Usb2Phy, UsbDwc3};
 use bg95_pac::offsets::a7::usb2_phy as phy_reg;
 
+use crate::delay::busy_wait_us as delay_us_qtmr;
 use super::{gcc, glink_rpm};
 
 /// Exact `apps.elf` `FUN_8136bc1a(0x2007_C1D0)` encoding for TLMM GPIO 29:
@@ -47,18 +48,6 @@ const USB2_PHY_INIT_SEQ: [(usize, u8); 20] = [
 ];
 
 const POLL_LIMIT: u32 = 100_000;
-
-/// Bounded microsecond delay using NS-readable 19.2 MHz `APCS_QTMR_F0` (`0x0B02_1000`).
-fn delay_us_qtmr(us: u32) {
-    let ticks = (us.saturating_mul(192) + 9) / 10;
-    let qtmr = unsafe { &*QtmrF0::PTR };
-    let start = qtmr.cntpct_lo().read().bits();
-    let mut guard = 0u32;
-    while qtmr.cntpct_lo().read().bits().wrapping_sub(start) < ticks && guard < 4_000_000 {
-        guard += 1;
-        core::hint::spin_loop();
-    }
-}
 
 /// Bring up RPM USB/RF rails, TLMM GPIO 29, GPLL0, USB HS GCC clocks/resets,
 /// and QUSB2PHY before any DWC3 (`0x01A0_0000`) register access in `apps.mbn`.

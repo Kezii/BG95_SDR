@@ -10,8 +10,79 @@
 //!   IOTFE Bus 1, `0x0E` QM52042 FEM Bus 1); and
 //! - Legacy packed CCS RFFE command mailbox (`0x0431_FD38` / `0x0431_FD3C`).
 
-use bg95_sdr_proto::{Antenna, ProtoError, MAX_FREQ_HZ, MIN_FREQ_HZ};
 use crate::XO_HZ;
+
+/// SDR105 minimum tuning frequency (430 MHz: UHF div=16).
+pub const MIN_FREQ_HZ: u64 = 430_000_000;
+/// SDR105 maximum tuning frequency (2300 MHz: D=2 VCO silicon ceiling).
+pub const MAX_FREQ_HZ: u64 = 2_300_000_000;
+
+/// Supported baseband complex sample rates (Hz).
+pub const SUPPORTED_RATES: [u32; 9] = [
+    240_000,
+    480_000,
+    960_000,
+    1_920_000,
+    3_840_000,
+    7_680_000,
+    10_240_000,
+    12_288_000,
+    15_360_000,
+];
+
+/// Supported analog/RXFE filter bandwidths (Hz).
+pub const SUPPORTED_BANDWIDTHS: [u32; 7] = [
+    200_000,
+    1_400_000,
+    3_000_000,
+    5_000_000,
+    10_000_000,
+    15_000_000,
+    20_000_000,
+];
+
+/// RF antenna / path selection for SDR105 + FEM front-end switches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RfPath {
+    RxMain,
+    RxAux,
+    TxMain,
+    Loopback,
+}
+
+/// Errors returned by SDR105 tuning/planning helpers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RfError {
+    OutOfRange,
+}
+
+/// Snap a sample rate to the nearest entry in [`SUPPORTED_RATES`].
+pub fn nearest_sample_rate(rate_hz: u32) -> u32 {
+    let mut best = SUPPORTED_RATES[0];
+    let mut best_diff = rate_hz.abs_diff(best);
+    for &r in &SUPPORTED_RATES[1..] {
+        let d = rate_hz.abs_diff(r);
+        if d < best_diff {
+            best = r;
+            best_diff = d;
+        }
+    }
+    best
+}
+
+/// Snap a bandwidth to the nearest entry in [`SUPPORTED_BANDWIDTHS`].
+pub fn nearest_bandwidth(bw_hz: u32) -> u32 {
+    let mut best = SUPPORTED_BANDWIDTHS[0];
+    let mut best_diff = bw_hz.abs_diff(best);
+    for &b in &SUPPORTED_BANDWIDTHS[1..] {
+        let d = bw_hz.abs_diff(b);
+        if d < best_diff {
+            best = b;
+            best_diff = d;
+        }
+    }
+    best
+}
 
 /// MIPI RFFE bus & authentic silicon `HWID 0x21B` USID assignments for BG95-M3 RF front-end.
 pub const RFFE_BUS_TRANSCEIVER: u8 = 0;
@@ -208,20 +279,20 @@ pub struct PllConfig {
 }
 
 /// Select the [`BandPlan`] covering `freq_hz` (`699..=2200 MHz`).
-pub fn select_band(freq_hz: u64) -> Result<BandPlan, ProtoError> {
+pub fn select_band(freq_hz: u64) -> Result<BandPlan, RfError> {
     if !(MIN_FREQ_HZ..=MAX_FREQ_HZ).contains(&freq_hz) {
-        return Err(ProtoError::OutOfRange);
+        return Err(RfError::OutOfRange);
     }
     for plan in BAND_TABLE {
         if freq_hz >= plan.min_hz && freq_hz <= plan.max_hz {
             return Ok(plan);
         }
     }
-    Err(ProtoError::OutOfRange)
+    Err(RfError::OutOfRange)
 }
 
 /// Compute exact 20-bit fractional-N PLL configuration from `XO_HZ = 19.2 MHz`.
-pub fn plan_tune(freq_hz: u64) -> Result<PllConfig, ProtoError> {
+pub fn plan_tune(freq_hz: u64) -> Result<PllConfig, RfError> {
     let band = select_band(freq_hz)?;
     let vco_hz = freq_hz * (band.lo_div as u64);
     let xo = XO_HZ as u64;
@@ -299,8 +370,8 @@ pub struct RxfeRateConfig {
 /// Compute RXFE decimation and SDR105 analog LPF code from `(rate_hz, bw_hz)`.
 pub fn rxfe_config_for_rate_bw(rate_hz: u32, bw_hz: u32) -> RxfeRateConfig {
     const ADC_HZ: u32 = 30_720_000;
-    let snapped_rate = bg95_sdr_proto::nearest_sample_rate(rate_hz);
-    let snapped_bw = bg95_sdr_proto::nearest_bandwidth(bw_hz);
+    let snapped_rate = nearest_sample_rate(rate_hz);
+    let snapped_bw = nearest_bandwidth(bw_hz);
     let decimation = (ADC_HZ / snapped_rate) as u16;
     let ch_mode_018 = if snapped_rate <= 1_920_000 { 4 } else { 8 };
     let tia_lpf_code = match snapped_bw {
@@ -409,7 +480,7 @@ impl Default for CcsRffeCmdList {
 }
 
 /// Build the full CCS TQ0 MIPI RFFE command sequence to tune SDR105 + FEM + QFE.
-pub fn build_tune_cmds(freq_hz: u64, ant: Antenna) -> Result<CcsRffeCmdList, ProtoError> {
+pub fn build_tune_cmds(freq_hz: u64, ant: RfPath) -> Result<CcsRffeCmdList, RfError> {
     let pll = plan_tune(freq_hz)?;
     let mut list = CcsRffeCmdList::new();
     // 1. SDR105 PLL integer + 20-bit fractional dividers + LO divider/port
@@ -445,10 +516,10 @@ pub fn build_tune_cmds(freq_hz: u64, ant: Antenna) -> Result<CcsRffeCmdList, Pro
     ));
     // 2. FEM antenna switch + QFE APT rail
     let sw_code = match ant {
-        Antenna::RxMain => pll.band.fem_sw_code,
-        Antenna::RxAux => pll.band.fem_sw_code | 0x10,
-        Antenna::TxMain => pll.band.fem_sw_code | 0x20,
-        Antenna::Loopback => 0x80,
+        RfPath::RxMain => pll.band.fem_sw_code,
+        RfPath::RxAux => pll.band.fem_sw_code | 0x10,
+        RfPath::TxMain => pll.band.fem_sw_code | 0x20,
+        RfPath::Loopback => 0x80,
     };
     list.push(CcsRffeCmd::write(
         RFFE_BUS_FEM,
@@ -536,7 +607,7 @@ mod tests {
         assert_eq!(rx.ch_mode_018, 4);
         assert_eq!(rx.tia_lpf_code, 1);
 
-        let cmds = build_tune_cmds(915_000_000, Antenna::RxMain).unwrap();
+        let cmds = build_tune_cmds(915_000_000, RfPath::RxMain).unwrap();
         assert_eq!(cmds.len(), 7);
         let w = cmds.as_slice()[0].pack_word();
         assert_eq!((w >> 20) & 0xF, RFFE_USID_SDR105 as u32);

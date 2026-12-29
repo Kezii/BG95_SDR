@@ -101,10 +101,11 @@ dependencies = [
  "bg95-embassy-time",
  "bg95-embassy-usb",
  "bg95-pac",
- "bg95-sdr-proto",
+ "bg95-rf",
  "critical-section",
  "embassy-time-driver",
  "embassy-time-queue-utils",
+ "embedded-hal 1.0.0",
  "embedded-io",
 ]
 
