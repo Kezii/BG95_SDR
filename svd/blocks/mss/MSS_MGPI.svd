@@ -16,12 +16,10 @@
   <peripherals>
     <peripheral>
       <name>MSS_MGPI</name>
-      <description>      MSS general-purpose-input block (0x128 bytes) — modem-side status/sense inputs Two modem-
-      side analog/status windows.  MSS_MGPI is the "general purpose input" block the HWIO table
-      lists next to the TX DAC; MSS_CM_MANTICORE_ADC is the housekeeping ADC.  Neither has a
-      single register offset addressed by either DSP image (no 0xEC1B30xx / 0xEC1A10xx literal),
-      so both are published with base+size only — they were moved out of serial.yaml because
-      that file now carries the UART_DM register set, which these blocks must not inherit.</description>
+      <description>      MSS general-purpose-input block (DSP VA 0xEC1B3000, PA 0x041B3000, size 0x128) — modem-
+      side status/sense inputs. No literal 0xEC1B3xxx MMIO access appears in the shipped DSP
+      images, so it is published with base+size only. (MSS_ADC / MANTICORE_ADC was split into
+      svd/specs/mss/manticore_adc.yaml once its live silicon register layout was proven.)</description>
       <groupName>dsp</groupName>
       <baseAddress>0xEC1B3000</baseAddress>
       <size>0x128</size>

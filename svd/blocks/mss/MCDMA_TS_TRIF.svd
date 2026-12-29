@@ -16,12 +16,12 @@
   <peripherals>
     <peripheral>
       <name>MCDMA_TS_TRIF</name>
-      <description>      MCDMA trace interface (0x600 bytes) The modem's DMA engine for the MTC/DSP sample paths.
-      Its interrupt set is known from the QuRT interrupt table (ch0..ch3 done, vbuf done,
-      error), but no register inside the 0x400 control page is addressed directly by either DSP
-      image: the DMA rings in the firmware go through the L2VIC wake registers and the MTC_DBG
-      config word instead (dma_ring.c).  Published with base+size and the interrupt list; no
-      register offsets are invented.</description>
+      <description>      MCDMA trace interface (0x600 bytes) MTC-complex windows that no proven register access
+      points into (A2_MEM is RAM, the two TRIF/expy pages are trace/timer glue).  They are
+      published with base+size only; the register-bearing MTC pages are MTC_CONTROL (mtc.yaml),
+      MTC_CLK (mtc_clk.yaml), MCDMA (mcdma.yaml), A2 (a2.yaml), MTC_DBG (mtc_dbg.yaml), CCS
+      (ccs.yaml), ENCRYPT (encrypt.yaml) and UNIV_STMR (stmr.yaml).  Note that STMR_EXPY is
+      *not* the same block as UNIV_STMR: only the latter has static accesses (0xEC3288xx).</description>
       <groupName>dsp</groupName>
       <baseAddress>0xEC324000</baseAddress>
       <size>0x600</size>

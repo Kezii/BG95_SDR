@@ -44,20 +44,8 @@ use crate::bits::{bit_mask, word_index};
 
 /// Default DSP virtual base of `QDSP6SS_L2VIC` (from `bg95-pac`).
 pub const DEFAULT_VA_BASE: usize = bg95_pac::dsp::Qdsp6ssL2vic::ADDR;
-
-/// `L2VIC_180`, role unknown (`svd/specs/mss/l2vic.yaml` L2VIC_180 offset
-/// 0x180, `confidence: medium`, "referenced during QuRT boot").
-const L2VIC_180: usize = 0x180;
-/// `L2VIC_DISPATCH_400` — written with the current thread/context field on every
-/// QuRT context switch. `svd/specs/mss/l2vic.yaml` offset 0x400, access w,
-/// `confidence: high`.
-const L2VIC_DISPATCH_400: usize = 0x400;
-/// `L2VIC_WAKE_480` — written with a resource/channel id to wake an entity.
-/// `svd/specs/mss/l2vic.yaml` offset 0x480, access w, `confidence: high`.
-const L2VIC_WAKE_480: usize = 0x480;
-/// `L2VIC_STATUS_500` — status word read back after the 0x400/0x480 writes.
-/// `svd/specs/mss/l2vic.yaml` offset 0x500, access r, `confidence: high`.
-const L2VIC_STATUS_500: usize = 0x500;
+/// Default DSP physical base of `QDSP6SS_L2VIC` (from `bg95-pac`).
+pub const DEFAULT_PA_BASE: usize = bg95_pac::dsp::Qdsp6ssL2vic::PA_ADDR;
 
 /// Value returned by [`L2Vic::ack`] when nothing can be acknowledged.
 ///
@@ -102,29 +90,17 @@ impl L2Vic {
         self.base
     }
 
-    // -- raw access --------------------------------------------------------
+    // -- typed PAC register view -------------------------------------------
 
     #[inline(always)]
-    fn read(&self, off: usize) -> u32 {
-        // SAFETY: `off` is one of the three proven offsets and `base` is the
-        // block base (see `new`). Volatile: hardware-owned status word.
-        unsafe { core::ptr::read_volatile((self.base + off) as *const u32) }
-    }
-
-    #[inline(always)]
-    fn write(&self, off: usize, value: u32) {
-        // SAFETY: as `read`; only the proven write offsets are used.
-        unsafe { core::ptr::write_volatile((self.base + off) as *mut u32, value) }
+    fn regs(&self) -> &bg95_pac::dsp::qdsp6ss_l2vic::RegisterBlock {
+        // SAFETY: `self.base` is `Qdsp6ssL2vic::ADDR` (VA) or `Qdsp6ssL2vic::PA_ADDR` (PA).
+        unsafe { &*(self.base as *const bg95_pac::dsp::qdsp6ss_l2vic::RegisterBlock) }
     }
 
     // -- contract API ------------------------------------------------------
 
     /// Read the block once so a bring-up log can show it answers.
-    ///
-    /// Reads the unknown-role `0x180` word and the `0x500` status word and
-    /// discards both: **no write is performed**, because the only recovered
-    /// writes (`0x400`, `0x480`) belong to QuRT's scheduler and are not this
-    /// driver's business. Use [`Self::probes`] if you want the two values.
     pub fn init(&mut self) {
         let _ = self.probes();
     }
@@ -132,7 +108,8 @@ impl L2Vic {
     /// The two readable words this block is known to have, for a bring-up log:
     /// `(L2VIC_180, L2VIC_STATUS_500)`. No MMIO write.
     pub fn probes(&mut self) -> (u32, u32) {
-        (self.read(L2VIC_180), self.read(L2VIC_STATUS_500))
+        let r = self.regs();
+        (r.l2vic_180().read().bits(), r.l2vic_status_500().read().bits())
     }
 
     /// Record that source `src` should be enabled.
@@ -184,26 +161,28 @@ impl L2Vic {
 
     // -- proven raw accesses ----------------------------------------------
 
-    /// Write the `0x400` dispatch/context word (the value QuRT writes on every
-    /// thread switch). Proven writable; semantics unknown.
+    /// Write the `0x400` dispatch/context word.
     pub fn write_dispatch(&mut self, value: u32) {
-        self.write(L2VIC_DISPATCH_400, value);
+        self.regs()
+            .l2vic_dispatch_400()
+            .write(|w| unsafe { w.bits(value) });
     }
 
-    /// Write the `0x480` wake/arm word (QuRT writes a resource or channel id
-    /// here). Proven writable; semantics unknown.
+    /// Write the `0x480` wake/arm word.
     pub fn write_wake(&mut self, value: u32) {
-        self.write(L2VIC_WAKE_480, value);
+        self.regs()
+            .l2vic_wake_480()
+            .write(|w| unsafe { w.bits(value) });
     }
 
-    /// Read the `0x500` status word. Proven readable; bit meanings unknown.
+    /// Read the `0x500` status word.
     pub fn status(&mut self) -> u32 {
-        self.read(L2VIC_STATUS_500)
+        self.regs().l2vic_status_500().read().bits()
     }
 
-    /// Read the unknown-role `0x180` word that QuRT init touches.
+    /// Read the unknown-role `0x180` word.
     pub fn boot_word(&mut self) -> u32 {
-        self.read(L2VIC_180)
+        self.regs().l2vic_180().read().bits()
     }
 }
 

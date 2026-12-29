@@ -273,3 +273,72 @@ registers:
       window; %s here is the owner/EE index (0..7), matching the owner sub-page stride of the
       arbiter channel pages. Only the first word (peripheral 0) is modelled; add the +4 stride
       in the driver.
+  - name: SPMI_GENI_CFG
+    offset: 0xA000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0200_A000)"
+    description: "SPMI GENI master core configuration register."
+  - name: SPMI_GENI_CFG_18
+    offset: 0xA018
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0200_A018)"
+    description: "SPMI GENI bus timing/control register at +0xA018."
+  - name: SPMI_GENI_48
+    offset: 0xA048
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0200_A048)"
+    description: "SPMI GENI bus register at +0xA048."
+  - name: SPMI_PIC_OWNER
+    offset: 0xA700
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0200_A700)"
+    description: "SPMI PIC per-channel EE owner mapping table base."
+  - name: SPMI_PVC_CFG
+    offset: 0xAB00
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0200_AB00)"
+    description: "SPMI PMIC Voltage Control (PVC) port configuration base."
+  - name: SPMI_GENI_AF04
+    offset: 0xAF04
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0200_AF04)"
+    description: "SPMI GENI auxiliary register at +0xAF04."
+  - name: ARB_CH%s_CONFIG
+    offset: 0x400004
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "pmic_rf_rails.rs PMIC_ARB_CORE_OFF + ch*0x8000 + 0x04"
+    description: "Per-channel SPMI arbiter configuration register."
+  - name: ARB_CH%s_RDATA0
+    offset: 0x400018
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "pmic_rf_rails.rs PMIC_ARB_CORE_OFF + ch*0x8000 + 0x18"
+    description: "Per-channel SPMI arbiter core read-data word 0."
+  - name: ARB_CH%s_RDATA1
+    offset: 0x40001C
+    dim: 256
+    dimIncrement: 0x8000
+    size: 32
+    access: r
+    confidence: high
+    evidence: "pmic_rf_rails.rs PMIC_ARB_CORE_OFF + ch*0x8000 + 0x1C"
+    description: "Per-channel SPMI arbiter core read-data word 1."

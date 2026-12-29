@@ -32,23 +32,86 @@
       </addressBlock>
       <registers>
         <register>
+          <name>TOP_EN_000</name>
+          <description>RXFE top-level global enable register.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_MUX_004</name>
+          <description>RXFE top-level ADC input multiplexer control.</description>
+          <addressOffset>0x4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
           <name>TOP_STATE_CTRL_018</name>
-          <description>State/reset word of the RXFE top-level block.  The stock code writes 0 to it immediately before clearing the per-bit registers below; role otherwise unknown.
+          <description>State/reset word of the RXFE top-level block (ADC-&gt;WB0 routing / state).
 </description>
           <addressOffset>0x18</addressOffset>
           <size>32</size>
-          <access>write-only</access>
+          <access>read-write</access>
         </register>
         <register>
           <name>TOP_CLEAR_02C%s</name>
-          <dim>32</dim>
+          <dim>8</dim>
           <dimIncrement>0x4</dimIncrement>
-          <dimIndex>0-31</dimIndex>
-          <description>Clear-on-index register array: one 32-bit slot per bit of the caller's pending mask (bit N -&gt; offset 0x02C + 4*N, N = 0..31).  Every access writes the constant 0, so the read side and the meaning of the value are unknown.
+          <dimIndex>0-7</dimIndex>
+          <description>Clear-on-index register array: one 32-bit slot per NB chain / bit (offset 0x02C + 4*N, N = 0..7).
 </description>
           <addressOffset>0x2C</addressOffset>
           <size>32</size>
-          <access>write-only</access>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TOP_STATUS_04C</name>
+          <description>RXFE top-level status register (mask 0x187).</description>
+          <addressOffset>0x4C</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>TOP_ADC_SEL_050</name>
+          <description>RXFE top-level shifted ADC routing selection word.</description>
+          <addressOffset>0x50</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TOP_STATUS_084</name>
+          <description>RXFE top-level 32-bit status word.</description>
+          <addressOffset>0x84</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>TOP_CFG_090</name>
+          <description>RXFE top-level config word 0 (mask 0x61).</description>
+          <addressOffset>0x90</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TOP_CFG_094</name>
+          <description>RXFE top-level config word 1 (mask 0x3C7).</description>
+          <addressOffset>0x94</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TOP_CFG_098</name>
+          <description>RXFE top-level config word 2.</description>
+          <addressOffset>0x98</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TOP_CLK_MODE_09C</name>
+          <description>RXFE top-level clock/rate mode register (bits [10:0], RMW mask 0x60E).</description>
+          <addressOffset>0x9C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
         </register>
       </registers>
     </peripheral>

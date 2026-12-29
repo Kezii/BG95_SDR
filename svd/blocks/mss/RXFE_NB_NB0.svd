@@ -194,6 +194,153 @@
           <size>32</size>
           <access>read-only</access>
         </register>
+        <register>
+          <name>NB_CTRL_000</name>
+          <description>RXFE NB chain top control register.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_SRC_SEL_004</name>
+          <description>RXFE NB input source selector.</description>
+          <addressOffset>0x4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_STATUS_008</name>
+          <description>RXFE NB status register 008.</description>
+          <addressOffset>0x8</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>NB_CFG_00C</name>
+          <description>RXFE NB configuration register 00C.</description>
+          <addressOffset>0xC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CH_EXTRA_01C</name>
+          <description>RXFE NB channel extra config 01C.</description>
+          <addressOffset>0x1C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CH_CFG_024</name>
+          <description>RXFE NB channel config 024.</description>
+          <addressOffset>0x24</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_ROT_DCOC_06C</name>
+          <description>RXFE NB rotator / DCOC word 06C.</description>
+          <addressOffset>0x6C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_ROT_DCOC_070</name>
+          <description>RXFE NB rotator / DCOC word 070.</description>
+          <addressOffset>0x70</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_ROT_DCOC_074</name>
+          <description>RXFE NB rotator / DCOC word 074.</description>
+          <addressOffset>0x74</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_ROT_DCOC_078</name>
+          <description>RXFE NB rotator / DCOC word 078.</description>
+          <addressOffset>0x78</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_ROT_DCOC_07C</name>
+          <description>RXFE NB rotator / DCOC word 07C.</description>
+          <addressOffset>0x7C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_HAZARD_080</name>
+          <description>RXFE NB internal state word 080.</description>
+          <addressOffset>0x80</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_ROT_CFG_084</name>
+          <description>RXFE NB rotator configuration 084.</description>
+          <addressOffset>0x84</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_SAMP_CFG_0AC</name>
+          <description>RXFE NB sample packing configuration 0AC.</description>
+          <addressOffset>0xAC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CAP_CFG_0B0</name>
+          <description>RXFE NB capture window length/enable config.</description>
+          <addressOffset>0xB0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CAP_WIN_0B8</name>
+          <description>RXFE NB capture window parameter 0.</description>
+          <addressOffset>0xB8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CAP_WIN_0BC</name>
+          <description>RXFE NB capture window parameter 1.</description>
+          <addressOffset>0xBC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CAP_WIN_0C0</name>
+          <description>RXFE NB capture window parameter 2.</description>
+          <addressOffset>0xC0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CAP_WIN_0C4</name>
+          <description>RXFE NB capture window parameter 3.</description>
+          <addressOffset>0xC4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CAP_WIN_0C8</name>
+          <description>RXFE NB capture window parameter 4.</description>
+          <addressOffset>0xC8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>NB_CAP_EXTRA_0DC</name>
+          <description>RXFE NB capture extra parameter 0DC.</description>
+          <addressOffset>0xDC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

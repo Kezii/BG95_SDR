@@ -16,13 +16,9 @@
   <peripherals>
     <peripheral>
       <name>DEMBACK_BRDG</name>
-      <description>      Demod back-end bridge (0x100 bytes) The remaining demodulator back-end blocks.  Listed
-      with their real sizes and deliberately without registers: no literal MMIO access to
-      0xEC341000-0xEC35FFFF exists in either PD (no immediate operand in that range in
-      qdsp6sw.elf, and no 'Ramec34xxxx' reference in the decompiled export), and the ELF holds
-      no pointer to any of these bases, so nothing is reachable indirectly either.  The only
-      demod back-end register recovered in this study is DB_COMMON_004, which lives in
-      demback.yaml.</description>
+      <description>      Demodulator back-end bridge (DSP VA 0xEC340100, PA 0x04340100, size 0x100). Offset +0x090
+      (PA 0x04340190) is proven in live BG95-M3 silicon bring-up (d8 @ 0xD8003910 &amp; 0xD80015EC;
+      BG95_SDR sdr_engine.rs).</description>
       <groupName>rf</groupName>
       <baseAddress>0xEC340100</baseAddress>
       <size>0x100</size>
@@ -31,6 +27,15 @@
         <size>0x100</size>
         <usage>registers</usage>
       </addressBlock>
+      <registers>
+        <register>
+          <name>BRDG_EN_090</name>
+          <description>Demodulator back-end bridge enable register.</description>
+          <addressOffset>0x90</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+      </registers>
     </peripheral>
   </peripherals>
 </device>

@@ -33,40 +33,6 @@ use crate::bits::{bit_mask, gic_it_lines, word_index};
 /// Default A7 physical base of GIC-400 (`APCS_QGIC2`, from `bg95-pac`).
 pub const DEFAULT_BASE: usize = bg95_pac::a7::Qgic2::ADDR;
 
-/// `GICD_CTLR` — distributor control. `svd/specs/a7/qgic.yaml` GICD_CTLR 0x0000.
-const GICD_CTLR: usize = 0x0000;
-/// `GICD_TYPER` — read-only: `ITLinesNumber` bits 4:0, `CPUNumber` bits 7:5.
-/// `svd/specs/a7/qgic.yaml` GICD_TYPER 0x0004.
-const GICD_TYPER: usize = 0x0004;
-/// `GICD_IGROUPR<n>` — group of each interrupt, 32 per word.
-/// `svd/specs/a7/qgic.yaml` GICD_IGROUPR 0x0080.
-const GICD_IGROUPR: usize = 0x0080;
-/// `GICD_ISENABLER<n>`. `svd/specs/a7/qgic.yaml` GICD_ISENABLER 0x0100.
-const GICD_ISENABLER: usize = 0x0100;
-/// `GICD_ICENABLER<n>`. `svd/specs/a7/qgic.yaml` GICD_ICENABLER 0x0180.
-const GICD_ICENABLER: usize = 0x0180;
-/// `GICD_ICPENDR<n>` — write 1 to clear pending. `svd/specs/a7/qgic.yaml`.
-const GICD_ICPENDR: usize = 0x0280;
-/// `GICD_IPRIORITYR<n>` — one byte per interrupt.
-/// `svd/specs/a7/qgic.yaml` GICD_IPRIORITYR 0x0400.
-const GICD_IPRIORITYR: usize = 0x0400;
-/// `GICD_ITARGETSR<n>` — one byte per interrupt, bit per CPU.
-/// `svd/specs/a7/qgic.yaml` GICD_ITARGETSR 0x0800.
-const GICD_ITARGETSR: usize = 0x0800;
-
-/// `GICC_CTLR` — CPU interface control. `svd/specs/a7/qgic.yaml` GICC_CTLR 0x2000.
-const GICC_CTLR: usize = 0x2000;
-/// `GICC_PMR` — priority mask: only interrupts with a *lower* priority value
-/// (numerically) than this pass. `svd/specs/a7/qgic.yaml` GICC_PMR 0x2004.
-const GICC_PMR: usize = 0x2004;
-/// `GICC_BPR` — binary point. `svd/specs/a7/qgic.yaml` GICC_BPR 0x2008.
-const GICC_BPR: usize = 0x2008;
-/// `GICC_IAR` — acknowledge: bits 9:0 interrupt id (1023 = spurious),
-/// bits 12:10 the acknowledging CPU. `svd/specs/a7/qgic.yaml` GICC_IAR 0x200C.
-const GICC_IAR: usize = 0x200C;
-/// `GICC_EOIR` — end of interrupt. `svd/specs/a7/qgic.yaml` GICC_EOIR 0x2010.
-const GICC_EOIR: usize = 0x2010;
-
 /// `GICD_CTLR.EnableGrp0` (bit 0) — secure group.
 /// `svd/specs/a7/qgic.yaml` GICD_CTLR field `EnableGrp0` bitOffset 0.
 const GICD_CTLR_ENABLE_GRP0: u32 = 1 << 0;
@@ -158,86 +124,54 @@ impl Gic {
         self.base
     }
 
-    // -- raw access --------------------------------------------------------
+    // -- typed PAC register view -------------------------------------------
 
     #[inline(always)]
-    fn read(&self, off: usize) -> u32 {
-        // SAFETY: `off` is a GICD/GICC offset from svd/specs/a7/qgic.yaml and
-        // `base` is the block base (see `new`).
-        unsafe { core::ptr::read_volatile((self.base + off) as *const u32) }
-    }
-
-    #[inline(always)]
-    fn write(&self, off: usize, value: u32) {
-        // SAFETY: as `read`.
-        unsafe { core::ptr::write_volatile((self.base + off) as *mut u32, value) }
+    fn regs(&self) -> &bg95_pac::a7::qgic2::RegisterBlock {
+        // SAFETY: `self.base` is the A7 `APCS_QGIC2` GIC-400 block (`0x0B00_0000`).
+        unsafe { &*(self.base as *const bg95_pac::a7::qgic2::RegisterBlock) }
     }
 
     // -- init --------------------------------------------------------------
 
     /// Distributor + CPU interface up for the **non-secure** group (group 1).
-    ///
-    /// This is the right call for the `apps` image; see the module docs.
     pub fn init(&mut self) {
         self.init_group(Group::NonSecure);
     }
 
     /// Same as [`Self::init`] but choosing the group explicitly.
-    ///
-    /// Steps:
-    ///
-    /// 1. read `GICD_TYPER` to size the line space (architectural);
-    /// 2. put every SPI (32..lines) in `group`, at [`DEFAULT_PRIORITY`],
-    ///    targeted at CPU 0 (writes the secure side owns are ignored, which is
-    ///    the intended behaviour for a non-secure image);
-    /// 3. CPU interface: `PMR = 0xF0` (accept all), `BPR = 0`, `CTLR |= group`;
-    /// 4. distributor: `CTLR |= group`.
-    ///
-    /// It does **not** enable any line and does not change the trigger type of
-    /// PPIs (they are level-sensitive at reset, which is correct for the
-    /// generic timer). Use [`Self::enable_spi`] / [`Self::enable_ppi`].
-    ///
-    /// Re-running `init` is safe (everything it does is idempotent).
     pub fn init_group(&mut self, group: Group) {
         self.group = group;
 
-        let lines = gic_it_lines(self.read(GICD_TYPER));
+        let lines = gic_it_lines(self.regs().gicd_typer().read().bits());
 
-        // 2. SPI configuration: group, priority, target.
         let mut irq = 32u16;
         while (irq as u32) < lines {
             self.set_group(irq, group);
             self.set_priority(irq, DEFAULT_PRIORITY);
             self.set_target_cpu0(irq);
-            // SPIs are level-sensitive at reset for the GIC-400; leave ICFGR
-            // alone rather than guess each peripheral's signalling.
             irq += 1;
         }
 
-        // 3. CPU interface. PMR first (a stale PMR of 0 masks everything).
-        self.write(GICC_PMR, PMR_ACCEPT_ALL);
-        self.write(GICC_BPR, 0);
-        let ctlr = self.read(GICC_CTLR);
-        self.write(GICC_CTLR, ctlr | group_gicc_bit(group));
+        let r = self.regs();
+        r.gicc_pmr().write(|w| unsafe { w.bits(PMR_ACCEPT_ALL) });
+        r.gicc_bpr().write(|w| unsafe { w.bits(0) });
+        r.gicc_ctlr()
+            .modify(|cur, w| unsafe { w.bits(cur.bits() | group_gicc_bit(group)) });
         barrier_dsb();
 
-        // 4. Distributor.
-        let ctlr = self.read(GICD_CTLR);
-        self.write(GICD_CTLR, ctlr | group_ctlr_bit(group));
+        r.gicd_ctlr()
+            .modify(|cur, w| unsafe { w.bits(cur.bits() | group_ctlr_bit(group)) });
         barrier_dsb();
         barrier_isb();
     }
 
-    /// Initialize GIC-400 in **Secure SVC mode** (e.g., volatile PBL EDL image):
-    /// assigns PPIs and SPIs to Group 0 (Secure), enables BOTH Group 0 and
-    /// Group 1 in `GICD_CTLR` and `GICC_CTLR`, and ensures `FIQEn = 0` so all
-    /// interrupts (`APCS QTMR SPI 38`, `USB20S_EE1 SPI 75`) arrive as IRQ.
+    /// Initialize GIC-400 in **Secure SVC mode** (Group 0 + Group 1 enabled, `FIQEn = 0`).
     pub fn init_secure_all(&mut self) {
         self.group = Group::Secure;
-        let lines = gic_it_lines(self.read(GICD_TYPER));
+        let lines = gic_it_lines(self.regs().gicd_typer().read().bits());
 
-        // Put PPIs/SGIs (word 0) and all SPIs into Group 0 (Secure).
-        self.write(GICD_IGROUPR, 0);
+        self.regs().gicd_igroupr(0).write(|w| unsafe { w.bits(0) });
         let mut irq = 32u16;
         while (irq as u32) < lines {
             self.set_group(irq, Group::Secure);
@@ -246,128 +180,116 @@ impl Gic {
             irq += 1;
         }
 
-        // CPU interface: accept all priorities, enable Grp0 + Grp1, FIQEn = 0.
-        self.write(GICC_PMR, PMR_ACCEPT_ALL);
-        self.write(GICC_BPR, 0);
-        self.write(GICC_CTLR, GICC_CTLR_ENABLE_GRP0 | GICC_CTLR_ENABLE_GRP1);
+        let r = self.regs();
+        r.gicc_pmr().write(|w| unsafe { w.bits(PMR_ACCEPT_ALL) });
+        r.gicc_bpr().write(|w| unsafe { w.bits(0) });
+        r.gicc_ctlr()
+            .write(|w| unsafe { w.bits(GICC_CTLR_ENABLE_GRP0 | GICC_CTLR_ENABLE_GRP1) });
         barrier_dsb();
 
-        // Distributor: enable Grp0 + Grp1.
-        self.write(GICD_CTLR, GICD_CTLR_ENABLE_GRP0 | GICD_CTLR_ENABLE_GRP1);
+        r.gicd_ctlr()
+            .write(|w| unsafe { w.bits(GICD_CTLR_ENABLE_GRP0 | GICD_CTLR_ENABLE_GRP1) });
         barrier_dsb();
         barrier_isb();
     }
 
-    /// Number of interrupt IDs this distributor implements (`(ITLinesNumber + 1)
-    /// × 32`, architectural).
+    /// Number of interrupt IDs this distributor implements (`(ITLinesNumber + 1) * 32`).
     pub fn it_lines(&self) -> u32 {
-        gic_it_lines(self.read(GICD_TYPER))
+        gic_it_lines(self.regs().gicd_typer().read().bits())
     }
 
     // -- configuration -----------------------------------------------------
 
-    /// Set the group of one line (banked/writable per the GICv2 rules; a
-    /// non-secure write to a secure line is ignored).
+    /// Set the group of one line.
     pub fn set_group(&mut self, irq: u16, group: Group) {
-        let off = GICD_IGROUPR + 4 * word_index(irq);
+        let idx = word_index(irq);
         let mask = bit_mask(irq);
-        let mut v = self.read(off);
-        match group {
-            Group::Secure => v &= !mask,
-            Group::NonSecure => v |= mask,
-        }
-        self.write(off, v);
+        self.regs().gicd_igroupr(idx).modify(|r, w| unsafe {
+            let mut v = r.bits();
+            match group {
+                Group::Secure => v &= !mask,
+                Group::NonSecure => v |= mask,
+            }
+            w.bits(v)
+        });
     }
 
     /// Set the priority of one line (one byte per interrupt).
     pub fn set_priority(&mut self, irq: u16, priority: u8) {
-        let off = GICD_IPRIORITYR + (irq as usize & !3);
+        let idx = (irq as usize) >> 2;
         let shift = 8 * (irq as usize & 3);
-        let mut v = self.read(off);
-        v &= !(0xff << shift);
-        v |= (priority as u32) << shift;
-        self.write(off, v);
+        self.regs().gicd_ipriorityr(idx).modify(|r, w| unsafe {
+            let v = (r.bits() & !(0xff << shift)) | ((priority as u32) << shift);
+            w.bits(v)
+        });
     }
 
     /// Target one line at CPU 0 (`GICD_ITARGETSR` byte = 0b0001).
-    ///
-    /// Only meaningful for SPIs: `ITARGETSR` for the banked PPIs/SGIs is
-    /// per-CPU and reads back as the current CPU.
     pub fn set_target_cpu0(&mut self, irq: u16) {
-        let off = GICD_ITARGETSR + (irq as usize & !3);
+        let idx = (irq as usize) >> 2;
         let shift = 8 * (irq as usize & 3);
-        let mut v = self.read(off);
-        v &= !(0xff << shift);
-        v |= 0x01 << shift;
-        self.write(off, v);
+        self.regs().gicd_itargetsr(idx).modify(|r, w| unsafe {
+            let v = (r.bits() & !(0xff << shift)) | (0x01 << shift);
+            w.bits(v)
+        });
     }
 
     // -- enable / disable --------------------------------------------------
 
     /// Enable one SPI (`irq >= 32`).
-    ///
-    /// Sets group/priority/CPU-0 target first, then `GICD_ISENABLER`. The
-    /// `ISENABLER` write is a plain store (no read-modify-write), so it cannot
-    /// race with another line in the same word.
     pub fn enable_spi(&mut self, irq: u16) {
         debug_assert!(irq >= 32, "SPI ids are 32..; use enable_ppi for 16..31");
         self.set_group(irq, self.group);
         self.set_priority(irq, DEFAULT_PRIORITY);
         self.set_target_cpu0(irq);
-        self.write(GICD_ISENABLER + 4 * word_index(irq), bit_mask(irq));
+        self.regs()
+            .gicd_isenabler(word_index(irq))
+            .write(|w| unsafe { w.bits(bit_mask(irq)) });
         barrier_dsb();
     }
 
     /// Enable one PPI (`16..=31`), e.g. [`PPI_GENERIC_TIMER`].
-    ///
-    /// PPIs are banked per CPU: the group/priority a non-secure image writes
-    /// apply to its own bank, and `ITARGETSR` is not used (the line is always
-    /// local).
     pub fn enable_ppi(&mut self, irq: u16) {
         debug_assert!((16..32).contains(&irq), "PPI ids are 16..=31");
         self.set_group(irq, self.group);
         self.set_priority(irq, DEFAULT_PRIORITY);
-        self.write(GICD_ISENABLER, bit_mask(irq));
+        self.regs()
+            .gicd_isenabler(0)
+            .write(|w| unsafe { w.bits(bit_mask(irq)) });
         barrier_dsb();
     }
 
     /// Disable one line (SPI or PPI).
     pub fn disable(&mut self, irq: u16) {
-        self.write(GICD_ICENABLER + 4 * word_index(irq), bit_mask(irq));
+        self.regs()
+            .gicd_icenabler(word_index(irq))
+            .write(|w| unsafe { w.bits(bit_mask(irq)) });
         barrier_dsb();
     }
 
     /// Clear the pending state of one line.
     pub fn clear_pending(&mut self, irq: u16) {
-        self.write(GICD_ICPENDR + 4 * word_index(irq), bit_mask(irq));
+        self.regs()
+            .gicd_icpendr(word_index(irq))
+            .write(|w| unsafe { w.bits(bit_mask(irq)) });
     }
 
     // -- acknowledge / complete -------------------------------------------
 
     /// Read `GICC_IAR`: the interrupt to service, or [`SPURIOUS`] (1023).
-    ///
-    /// Bits 12:10 (the acknowledging CPU) are masked off. A spurious read
-    /// **must not** be completed with `eoi` (architectural: writing 1023 to
-    /// `EOIR` is UNPREDICTABLE), which is why this returns a plain id and the
-    /// handler has to compare against [`SPURIOUS`].
     pub fn ack(&mut self) -> u16 {
-        let iar = self.read(GICC_IAR);
+        let iar = self.regs().gicc_iar().read().bits();
         barrier_isb();
         (iar & 0x3ff) as u16
     }
 
     /// Write `GICC_EOIR` for a *real* id returned by [`Self::ack`].
-    ///
-    /// A `DSB` separates the handler's peripheral accesses from the completion so
-    /// the interrupt cannot be re-taken before they retire; an `ISB` lets a
-    /// still-pending interrupt be taken on the next instruction.
     pub fn eoi(&mut self, irq: u16) {
         if irq >= SPURIOUS {
-            // Architecturally not allowed to complete a spurious id.
             return;
         }
         barrier_dsb();
-        self.write(GICC_EOIR, irq as u32);
+        self.regs().gicc_eoir().write(|w| unsafe { w.bits(irq as u32) });
         barrier_dsb();
         barrier_isb();
     }

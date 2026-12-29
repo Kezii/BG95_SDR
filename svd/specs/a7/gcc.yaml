@@ -1304,3 +1304,61 @@ registers:
         bitOffset: 0
         bitWidth: 1
         description: "Vote GPLL0 (800 MHz) on from APSS."
+  - name: GCC_MSS_GPLL_ENA_VOTE
+    offset: 0x1b000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "qdsp6sw.elf and BG95_SDR real-silicon DSP bring-up (PA 0x0181_B000)"
+    description: "MSS GPLL enable vote register."
+  - name: GCC_MSS_CLOCK_BRANCH_ENA_VOTE
+    offset: 0x1b004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "qdsp6sw.elf and BG95_SDR real-silicon DSP bring-up (PA 0x0181_B004)"
+    description: "MSS clock branch enable vote register."
+  - name: GCC_SPMI_SER_CBCR
+    offset: 0x2e01c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0182_E01C)"
+    description: "SPMI serial clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable gcc_spmi_ser_clk branch."
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 while the clock branch is off."
+  - name: GCC_SPMI_AHB_CBCR
+    offset: 0x2e03c
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sbl1_main.elf / pmic_rf_rails.rs (PA 0x0182_E03C)"
+    description: "SPMI AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."
+    fields:
+      - name: CLK_ENABLE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Enable gcc_spmi_ahb_clk branch."
+      - name: CLK_OFF
+        bitOffset: 31
+        bitWidth: 1
+        description: "1 while the clock branch is off."
+  - name: GCC_MSS_Q6_BIMC_AXI_CMD_RCGR
+    offset: 0x32004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "pmic_rf_rails.rs / Q6ssBootSeq (PA 0x0183_2004)"
+    description: "MSS Q6 BIMC AXI root clock generator command register (bit 0 UPDATE)."
+    fields:
+      - name: UPDATE
+        bitOffset: 0
+        bitWidth: 1
+        description: "Trigger RCG configuration update; self-clearing."

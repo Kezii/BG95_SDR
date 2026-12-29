@@ -23,37 +23,39 @@
 // 1. Direct CCS Hardware MIPI RFFE Master MMIO (`PA 0x0431FC00`) [P]
 // ============================================================================
 
-/// Physical base of `CCS CONTROL` (`M3 core 0x0031FC00`, `DSP VA 0xEC31FC00`) `[P]`.
-pub const CCS_CTRL_PA: u32 = 0x0431_FC00;
+use bg95_pac::offsets::dsp::mtc_control as ccs_reg;
+
+/// Physical base of `CCS CONTROL` (`M3 core 0x0031FC00`, `DSP VA 0xEC31FC00`, from `bg95-pac`) `[P]`.
+pub const CCS_CTRL_PA: u32 = ccs_reg::PA_BASE as u32;
 
 /// DSP virtual offset from physical address (`MSS_TOP VA = PA + 0xE8000000`) `[P]`.
-pub const MSS_PA_TO_DSP_VA: u32 = 0xE800_0000;
+pub const MSS_PA_TO_DSP_VA: u32 = bg95_pac::MSS_VA_TO_PA_DELTA as u32;
 
 /// `CCS_RESET_CTRL` (`PA 0x0431FC04`): write `0` to hold CCS M3 in reset for
 /// direct CPU-driven MIPI RFFE, or `0xFFF` to release `CT10_CCS` `[P]`.
-pub const CCS_RESET_CTRL_PA: u32 = CCS_CTRL_PA + 0x004;
+pub const CCS_RESET_CTRL_PA: u32 = CCS_CTRL_PA + ccs_reg::CCS_RESET_CTRL as u32;
 
 /// `CCS_RFFE_BUS_BUSY` (`PA 0x0431FD08`): RO busy bitmap; bit `6 + bus` is set
 /// while MIPI RFFE master `bus` (`0..=2`) is shifting a frame `[P]`.
-pub const CCS_RFFE_BUS_BUSY_PA: u32 = CCS_CTRL_PA + 0x108;
+pub const CCS_RFFE_BUS_BUSY_PA: u32 = CCS_CTRL_PA + ccs_reg::CCS_RFFE_BUSY as u32;
 
 /// Mask covering all 3 hardware RFFE bus busy bits (`bits [8:6]`) `[P]`.
 pub const CCS_RFFE_BUS_BUSY_ALL_MASK: u32 = 0x0000_01C0;
 
 /// Physical base of `RFFE_MASTER[0]` (`PA 0x0431FD14`) `[P]`.
-pub const CCS_RFFE_MASTER_BASE_PA: u32 = CCS_CTRL_PA + 0x114;
+pub const CCS_RFFE_MASTER_BASE_PA: u32 = CCS_CTRL_PA + ccs_reg::CCS_RFFE_M_CFG as u32;
 
 /// Byte stride between `RFFE_MASTER[0..2]` (`0x1C` = 28 bytes) `[P]`.
-pub const CCS_RFFE_MASTER_STRIDE: u32 = 0x1C;
+pub const CCS_RFFE_MASTER_STRIDE: u32 = ccs_reg::CCS_RFFE_M_CFG_STRIDE as u32;
 
 /// `CCS_GRFC_CFG` (`PA 0x0431FD6C`) `[P]`.
-pub const CCS_GRFC_CFG_PA: u32 = CCS_CTRL_PA + 0x16C;
+pub const CCS_GRFC_CFG_PA: u32 = CCS_CTRL_PA + ccs_reg::CCS_GRFC_CFG as u32;
 
 /// `CCS_GRFC_CTRL` (`PA 0x0431FD70`) `[P]`.
-pub const CCS_GRFC_CTRL_PA: u32 = CCS_CTRL_PA + 0x170;
+pub const CCS_GRFC_CTRL_PA: u32 = CCS_CTRL_PA + ccs_reg::CCS_GRFC_CTRL as u32;
 
 /// `CCS_GRFC_BUF` (`PA 0x0431FD7C`) `[P]`.
-pub const CCS_GRFC_BUF_PA: u32 = CCS_CTRL_PA + 0x17C;
+pub const CCS_GRFC_BUF_PA: u32 = CCS_CTRL_PA + ccs_reg::CCS_GRFC_BUF as u32;
 
 /// Physical MIPI RFFE bus index on MDM9205 (`RFFE_MASTER[0..2]`) `[P]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

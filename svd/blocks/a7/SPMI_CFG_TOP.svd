@@ -315,6 +315,78 @@
           <size>32</size>
           <access>read-only</access>
         </register>
+        <register>
+          <name>SPMI_GENI_CFG</name>
+          <description>SPMI GENI master core configuration register.</description>
+          <addressOffset>0xA000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_GENI_CFG_18</name>
+          <description>SPMI GENI bus timing/control register at +0xA018.</description>
+          <addressOffset>0xA018</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_GENI_48</name>
+          <description>SPMI GENI bus register at +0xA048.</description>
+          <addressOffset>0xA048</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_PIC_OWNER</name>
+          <description>SPMI PIC per-channel EE owner mapping table base.</description>
+          <addressOffset>0xA700</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_PVC_CFG</name>
+          <description>SPMI PMIC Voltage Control (PVC) port configuration base.</description>
+          <addressOffset>0xAB00</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_GENI_AF04</name>
+          <description>SPMI GENI auxiliary register at +0xAF04.</description>
+          <addressOffset>0xAF04</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ARB_CH%s_CONFIG</name>
+          <dim>256</dim>
+          <dimIncrement>0x8000</dimIncrement>
+          <dimIndex>0-255</dimIndex>
+          <description>Per-channel SPMI arbiter configuration register.</description>
+          <addressOffset>0x400004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ARB_CH%s_RDATA0</name>
+          <dim>256</dim>
+          <dimIncrement>0x8000</dimIncrement>
+          <dimIndex>0-255</dimIndex>
+          <description>Per-channel SPMI arbiter core read-data word 0.</description>
+          <addressOffset>0x400018</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>ARB_CH%s_RDATA1</name>
+          <dim>256</dim>
+          <dimIncrement>0x8000</dimIncrement>
+          <dimIndex>0-255</dimIndex>
+          <description>Per-channel SPMI arbiter core read-data word 1.</description>
+          <addressOffset>0x40001C</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

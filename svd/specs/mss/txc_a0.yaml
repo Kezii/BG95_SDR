@@ -83,3 +83,410 @@ registers:
         bitOffset: 0
         bitWidth: 1
         description: "Written 1 to start the chain entity"
+  - name: TXC_CTRL_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x000"
+    description: "TX chain A0 top control register."
+  - name: TXC_CFG_008
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x008"
+    description: "TXC_A0 configuration register 008."
+  - name: TXC_CFG_010
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x010"
+    description: "TXC_A0 configuration register 010."
+  - name: TXC_CFG_014
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x014"
+    description: "TXC_A0 configuration register 014."
+  - name: TXC_CFG_0B8
+    offset: 0x0B8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x0B8"
+    description: "TXC_A0 sample-rate / interpolation config 0B8."
+  - name: TXC_CFG_0BC
+    offset: 0x0BC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x0BC"
+    description: "TXC_A0 sample-rate / interpolation config 0BC."
+  - name: TXC_CFG_0D8
+    offset: 0x0D8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x0D8"
+    description: "TXC_A0 filter/gain config 0D8."
+  - name: TXC_CFG_0DC
+    offset: 0x0DC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x0DC"
+    description: "TXC_A0 filter/gain config 0DC."
+  - name: TXC_CFG_0F0
+    offset: 0x0F0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x0F0"
+    description: "TXC_A0 rotator/datapath config 0F0."
+  - name: TXC_CFG_0F4
+    offset: 0x0F4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x0F4"
+    description: "TXC_A0 rotator/datapath config 0F4."
+  - name: TXC_CFG_110
+    offset: 0x110
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x110"
+    description: "TXC_A0 datapath config 110."
+  - name: TXC_CFG_114
+    offset: 0x114
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x114"
+    description: "TXC_A0 datapath config 114."
+  - name: TXC_CFG_160
+    offset: 0x160
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x160"
+    description: "TXC_A0 datapath config 160."
+  - name: TXC_CFG_164
+    offset: 0x164
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x164"
+    description: "TXC_A0 datapath config 164."
+  - name: TXC_CFG_1B0
+    offset: 0x1B0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x1B0"
+    description: "TXC_A0 burst config 1B0."
+  - name: TXC_STAT_1B4
+    offset: 0x1B4
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs tx_top::TXC_STAT_1B4"
+    description: "TXC_A0 burst status 1B4."
+  - name: TXC_CFG_1B8
+    offset: 0x1B8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x1B8"
+    description: "TXC_A0 burst config 1B8."
+  - name: TXC_CFG_1C4
+    offset: 0x1C4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x1C4"
+    description: "TXC_A0 trigger/burst config 1C4."
+  - name: TXC_DESC_1C8
+    offset: 0x1C8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs / rxfe_tx_silicon.rs txc+0x1C8"
+    description: "TXC_A0 descriptor word 0."
+  - name: TXC_DESC_1CC
+    offset: 0x1CC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs tx_top::TXC_DESC_1CC"
+    description: "TXC_A0 descriptor word 1."
+  - name: TXC_DONE_1D0
+    offset: 0x1D0
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs tx_top::TXC_DONE_1D0"
+    description: "TXC_A0 burst done status."
+  - name: TXC_RING_1E0
+    offset: 0x1E0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x1E0"
+    description: "TXC_A0 circular ring config word 1E0."
+  - name: TXC_RING_1E4
+    offset: 0x1E4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x1E4"
+    description: "TXC_A0 circular ring config word 1E4."
+  - name: TXC_RING_1E8
+    offset: 0x1E8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x1E8"
+    description: "TXC_A0 circular ring config word 1E8."
+  - name: TXC_RING_1EC
+    offset: 0x1EC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x1EC"
+    description: "TXC_A0 circular ring config word 1EC."
+  - name: TXC_CFG_220
+    offset: 0x220
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x220"
+    description: "TXC_A0 post-chain config 220."
+  - name: TXC_CFG_224
+    offset: 0x224
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txc+0x224"
+    description: "TXC_A0 post-chain config 224."
+
+  - name: TXC_CFG_024
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x024"
+    description: "TXC_A0 TXLM Table 3 configuration word 024."
+  - name: TXC_CFG_028
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x028"
+    description: "TXC_A0 TXLM Table 3 configuration word 028."
+  - name: TXC_CFG_038
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x038"
+    description: "TXC_A0 TXLM Table 3 configuration word 038."
+  - name: TXC_CFG_03C
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x03C"
+    description: "TXC_A0 TXLM Table 3 configuration word 03C."
+  - name: TXC_CFG_040
+    offset: 0x040
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x040"
+    description: "TXC_A0 TXLM Table 3 configuration word 040."
+  - name: TXC_CFG_080
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x080"
+    description: "TXC_A0 TXLM Table 3 configuration word 080."
+  - name: TXC_CFG_084
+    offset: 0x084
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x084"
+    description: "TXC_A0 TXLM Table 3 configuration word 084."
+  - name: TXC_CFG_08C
+    offset: 0x08C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x08C"
+    description: "TXC_A0 TXLM Table 3 configuration word 08C."
+  - name: TXC_CFG_090
+    offset: 0x090
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x090"
+    description: "TXC_A0 TXLM Table 3 configuration word 090."
+  - name: TXC_CFG_0A4
+    offset: 0x0A4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0A4"
+    description: "TXC_A0 TXLM Table 3 configuration word 0A4."
+  - name: TXC_CFG_0A8
+    offset: 0x0A8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0A8"
+    description: "TXC_A0 TXLM Table 3 configuration word 0A8."
+  - name: TXC_CFG_0AC
+    offset: 0x0AC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0AC"
+    description: "TXC_A0 TXLM Table 3 configuration word 0AC."
+  - name: TXC_CFG_0B0
+    offset: 0x0B0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0B0"
+    description: "TXC_A0 TXLM Table 3 configuration word 0B0."
+  - name: TXC_CFG_0B4
+    offset: 0x0B4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0B4"
+    description: "TXC_A0 TXLM Table 3 configuration word 0B4."
+  - name: TXC_CFG_0D0
+    offset: 0x0D0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0D0"
+    description: "TXC_A0 TXLM Table 3 configuration word 0D0."
+  - name: TXC_CFG_0D4
+    offset: 0x0D4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0D4"
+    description: "TXC_A0 TXLM Table 3 configuration word 0D4."
+  - name: TXC_CFG_0F8
+    offset: 0x0F8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0F8"
+    description: "TXC_A0 TXLM Table 3 configuration word 0F8."
+  - name: TXC_CFG_0FC
+    offset: 0x0FC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x0FC"
+    description: "TXC_A0 TXLM Table 3 configuration word 0FC."
+  - name: TXC_CFG_100
+    offset: 0x100
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x100"
+    description: "TXC_A0 TXLM Table 3 configuration word 100."
+  - name: TXC_CFG_168
+    offset: 0x168
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x168"
+    description: "TXC_A0 TXLM Table 3 configuration word 168."
+  - name: TXC_CFG_16C
+    offset: 0x16C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x16C"
+    description: "TXC_A0 TXLM Table 3 configuration word 16C."
+  - name: TXC_CFG_170
+    offset: 0x170
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x170"
+    description: "TXC_A0 TXLM Table 3 configuration word 170."
+  - name: TXC_CFG_174
+    offset: 0x174
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x174"
+    description: "TXC_A0 TXLM Table 3 configuration word 174."
+  - name: TXC_CFG_178
+    offset: 0x178
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x178"
+    description: "TXC_A0 TXLM Table 3 configuration word 178."
+  - name: TXC_CFG_17C
+    offset: 0x17C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x17C"
+    description: "TXC_A0 TXLM Table 3 configuration word 17C."
+  - name: TXC_CFG_180
+    offset: 0x180
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x180"
+    description: "TXC_A0 TXLM Table 3 configuration word 180."
+  - name: TXC_CFG_190
+    offset: 0x190
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x190"
+    description: "TXC_A0 TXLM Table 3 configuration word 190."
+  - name: TXC_CFG_198
+    offset: 0x198
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x198"
+    description: "TXC_A0 TXLM Table 3 configuration word 198."
+  - name: TXC_CFG_1A8
+    offset: 0x1A8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x1A8"
+    description: "TXC_A0 TXLM Table 3 configuration word 1A8."
+  - name: TXC_CFG_230
+    offset: 0x230
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x230"
+    description: "TXC_A0 TXLM Table 3 configuration word 230."
+  - name: TXC_CFG_234
+    offset: 0x234
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txc+0x234"
+    description: "TXC_A0 TXLM Table 3 configuration word 234."

@@ -55,6 +55,13 @@ registers:
       Descriptor status/valid word.  Written 1 right after the address and length
       (so: 'valid'), and read-then-cleared to 0 by the commit path, which keeps the
       returned value and forwards it in an IPC message.  Read-clear semantics.
+  - name: BRDG_CFG_020
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs tx_top::TX_BRDG_CFG_020 (0x0438_3020)"
+    description: "TX bridge ring/mode configuration register."
   - name: BRDG_STATUS_028
     offset: 0x028
     size: 32

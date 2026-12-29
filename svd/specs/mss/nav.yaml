@@ -69,6 +69,13 @@ registers:
     confidence: high
     evidence: "mdm9205_gnss.h MDM9205_GNSS_REG_IRQ_CLEAR = 0x1A08"
     description: "NAV IRQ W1C clear."
+  - name: NAV_RST_CLAMP_128
+    offset: 0x128
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs (d8 @ 0xD8004814): PA 0x0420_1A28 = 0 before SHARED_MEM GDSC power-up"
+    description: "NAV_TOP reset/clamp control cleared before SHARED_MEM GDSC power-up."
   - name: GDSCR
     offset: 0x190
     size: 32

@@ -8,6 +8,10 @@ instances:
     size: 0x2000
     base: 0xEC322000
     description: "A2 coprocessor memory (8 KB) — data/program RAM for the A2 core, addressed as memory"
+  - name: MCDMA_TS_TRIF
+    size: 0x600
+    base: 0xEC324000
+    description: "MCDMA trace interface (0x600 bytes)"
   - name: DBG_TS_TRIF
     size: 0x400
     base: 0xEC324800

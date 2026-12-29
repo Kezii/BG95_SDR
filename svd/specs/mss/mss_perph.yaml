@@ -1,0 +1,410 @@
+peripheral: MSS_PERPH
+core: mss
+base: 0xEC180000
+size: 0x00002000
+group: clock
+description: >
+  Modem Subsystem Peripheral Control (MCPM power/clamps at +0x0000..+0x00FF) and
+  MSS Modem Clock Controller (MPLL1, ConfigBus/AXI/RFC/RFFE/ADC/L1S/TXDAC RCGs,
+  BCRs, CBCRs, and SHARED_MEM GDSC at +0x1000..+0x1FFF). Every register below is
+  proven on physical Quectel BG95-M3 silicon in BG95_SDR (sdr_engine.rs and
+  tx_silicon.rs) and qdsp6sw.elf.
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table: MSS_PERPH PA 0x04180000 / DSP VA 0xEC180000"
+  - "BG95_SDR dsp/bg95-dsp/src/sdr_engine.rs & tx_silicon.rs: live silicon RX/TX bring-up"
+registers:
+  # --- MCPM power/clamp control (+0x0000..+0x00FF) --------------------------
+  - name: MCPM_ENABLE
+    offset: 0x0000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x0000 (MSS_ENABLE: keep bit31, set bit0)"
+    description: "MSS MCPM modem top enable register."
+  - name: MSS_CLAMP_MEM
+    offset: 0x0004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x0004 (MSS_CLAMP_MEM)"
+    description: "MSS memory clamp release control."
+  - name: MSS_CLAMP_IO
+    offset: 0x0008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x0008 (MSS_CLAMP_IO)"
+    description: "MSS I/O clamp release control."
+  - name: MSS_MEM_SLP_CNTL
+    offset: 0x0060
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x0060 (MSS_MEM_SLP_CNTL)"
+    description: "MSS memory sleep/retention wake control."
+  - name: MCPM_TX_CFG
+    offset: 0x0098
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs perph+0x0098"
+    description: "MCPM TX power/clamp configuration."
+  - name: MSS_POWER
+    offset: 0x009C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x009C (write 1, poll bit 16 ack)"
+    description: "MSS power domain request and acknowledge (bit 0 REQ, bit 16 ACK)."
+  # --- MPLL1 & Modem Clock Controller (+0x1000..+0x1260) --------------------
+  - name: MPLL1_MODE
+    offset: 0x1020
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1020 (MPLL1 MODE: OUTCTRL/RESET_N/BYPASSNL)"
+    description: "Modem PLL1 mode register (bit 0 OUTCTRL, bit 1 RESET_N, bit 2 BYPASSNL)."
+  - name: MPLL1_L_VAL
+    offset: 0x1024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1024 (written 0x30 -> 460.8 MHz)"
+    description: "Modem PLL1 integer multiplier L value."
+  - name: MPLL1_M_VAL
+    offset: 0x1028
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1028"
+    description: "Modem PLL1 fractional M value."
+  - name: MPLL1_N_VAL
+    offset: 0x102C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x102C"
+    description: "Modem PLL1 fractional N value."
+  - name: MPLL1_USER_CTL
+    offset: 0x1030
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1030"
+    description: "Modem PLL1 user control (output enables and dividers)."
+  - name: MPLL1_CONFIG_CTL
+    offset: 0x1034
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1034 (written 0x4001_566D)"
+    description: "Modem PLL1 analog configuration word."
+  - name: MPLL1_TEST_CTL
+    offset: 0x1038
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1038 (written 0)"
+    description: "Modem PLL1 test control word."
+  - name: MPLL1_STATUS
+    offset: 0x103C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x103C (poll bit 16 PLL lock)"
+    description: "Modem PLL1 lock status (bit 16 LOCK_DET)."
+  - name: CLK_BUS_NC_HM_BRIDGE_BCR
+    offset: 0x106C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x106C"
+    description: "NC HM bridge bus clock block reset."
+  - name: CLK_BUS_NAV_BCR
+    offset: 0x1074
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1074 (cleared before enabling clk_bus_nav)"
+    description: "NAV bus block reset."
+  - name: CLK_BUS_CBCR_1088
+    offset: 0x1088
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1088"
+    description: "MSS bus clock branch CBCR at +0x1088."
+  - name: CLK_BUS_CBCR_1098
+    offset: 0x1098
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1098"
+    description: "MSS bus clock branch CBCR at +0x1098."
+  - name: CLK_BUS_CBCR_109C
+    offset: 0x109C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x109C"
+    description: "MSS bus clock branch CBCR at +0x109C."
+  - name: CLK_BUS_CBCR_10A0
+    offset: 0x10A0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10A0"
+    description: "MSS bus clock branch CBCR at +0x10A0."
+  - name: CLK_BUS_CBCR_10A4
+    offset: 0x10A4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10A4"
+    description: "MSS bus clock branch CBCR at +0x10A4."
+  - name: CLK_BUS_NC_HM_BRIDGE_CBCR
+    offset: 0x10A8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10A8"
+    description: "NC HM bridge bus clock branch CBCR."
+  - name: CLK_BUS_NAV_CBCR
+    offset: 0x10B0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10B0"
+    description: "NAV bus clock branch CBCR."
+  - name: CLK_BUS_CBCR_10C0
+    offset: 0x10C0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10C0"
+    description: "MSS bus clock branch CBCR at +0x10C0."
+  - name: CLK_BUS_CBCR_10C4
+    offset: 0x10C4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10C4"
+    description: "MSS bus clock branch CBCR at +0x10C4."
+  - name: CLK_BUS_COMBODAC_COMP_CBCR
+    offset: 0x10CC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs / tx_silicon.rs perph+0x10CC (clk_bus_combodac_comp)"
+    description: "ComboDAC compensation (DACC) bus clock branch CBCR."
+  - name: CLK_BUS_CBCR_10D4
+    offset: 0x10D4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10D4"
+    description: "MSS bus clock branch CBCR at +0x10D4."
+  - name: CLK_BUS_CBCR_10D8
+    offset: 0x10D8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10D8"
+    description: "MSS bus clock branch CBCR at +0x10D8."
+  - name: CLK_RFC_CMD_RCGR
+    offset: 0x10E4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10E4 (RFC/RFFE root CMD_RCGR)"
+    description: "RFC / RFFE root clock generator command register."
+  - name: CLK_RFC_CFG_RCGR
+    offset: 0x10E8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10E8 (RFC/RFFE root CFG_RCGR)"
+    description: "RFC / RFFE root clock generator configuration register."
+  - name: CLK_AXI_CMD_RCGR
+    offset: 0x10F0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10F0 (clk_AXI CMD_RCGR)"
+    description: "Modem AXI root clock generator command register."
+  - name: CLK_AXI_CFG_RCGR
+    offset: 0x10F4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10F4 (0x109 = MPLL1/5 = 92.16 MHz)"
+    description: "Modem AXI root clock generator configuration register."
+  - name: CLK_RFFE_DIV_CTL
+    offset: 0x10F8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x10F8 (RFC/RFFE divider control)"
+    description: "RFC / RFFE divider and mux control register."
+  - name: CLK_CONFIG_BUS_CMD_RCGR
+    offset: 0x1108
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1108 (ConfigBus CMD_RCGR)"
+    description: "Modem ConfigBus root clock generator command register."
+  - name: CLK_CONFIG_BUS_CFG_RCGR
+    offset: 0x110C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x110C (0x10B = MPLL1/6 = 76.8 MHz)"
+    description: "Modem ConfigBus root clock generator configuration register."
+  - name: CLK_MODEM_119C
+    offset: 0x119C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x119C"
+    description: "Modem clock control register at +0x119C."
+  - name: CLK_ADC_BCR
+    offset: 0x11C4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11C4 (clk_adc BCR)"
+    description: "RXFE / MANTICORE_ADC clock block reset."
+  - name: CLK_ADC_CBCR
+    offset: 0x11C8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11C8 (clk_adc CBCR)"
+    description: "RXFE / MANTICORE_ADC clock branch CBCR."
+  - name: CLK_L1S_MEM_CMD_RCGR
+    offset: 0x11CC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11CC (clk_l1s_mem CMD_RCGR)"
+    description: "L1S memory / silver root clock command register."
+  - name: CLK_L1S_MEM_CFG_RCGR
+    offset: 0x11D0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11D0 (0x0105)"
+    description: "L1S memory / silver root clock configuration register."
+  - name: CLK_SILVER_BCR
+    offset: 0x11D4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11D4"
+    description: "Silver / shared-memory clock block reset."
+  - name: CLK_SILVER_CBCR
+    offset: 0x11D8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11D8"
+    description: "Silver / shared-memory clock branch CBCR."
+  - name: SHARED_MEM_GDSC_CFG
+    offset: 0x11E4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11E4 (SHARED_MEM GDSC reset/cfg)"
+    description: "MSS Shared Sample SRAM GDSC configuration."
+  - name: SHARED_MEM_GDSC_CR
+    offset: 0x11E8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11E8 (SHARED_MEM GDSC power-up + bit31 PWR_ON)"
+    description: "MSS Shared Sample SRAM (PA 0x04600000) GDSC control/status."
+  - name: MODEM_NAV_MODE_SEL
+    offset: 0x11EC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x11EC (1 = Modem mode, 0 = GNSS mode)"
+    description: "Modem vs GNSS RF/ADC mode selector (1 = Modem)."
+  - name: MODEM_TX_CLK_CFG
+    offset: 0x11F4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs perph+0x11F4"
+    description: "Modem TX / TXDAC clock configuration register."
+  - name: MODEM_TXDAC_CLK_EN
+    offset: 0x11F8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs perph+0x11F8"
+    description: "Modem TXDAC clock branch enable CBCR."
+  - name: MODEM_TXDAC_CLK_11FC
+    offset: 0x11FC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs perph+0x11FC"
+    description: "Modem TXDAC auxiliary clock CBCR at +0x11FC."
+  - name: CLK_MODEM_AXI_BCR
+    offset: 0x1208
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1208"
+    description: "Modem AXI bus clock block reset."
+  - name: CLK_MODEM_AXI_CBCR
+    offset: 0x120C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x120C"
+    description: "Modem AXI bus clock branch CBCR."
+  - name: CLK_XO_BCR
+    offset: 0x1240
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1240"
+    description: "Modem XO branch block reset."
+  - name: CLK_TWO_XO_CBCR
+    offset: 0x1244
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1244 (clk_two_xo_cbc)"
+    description: "Modem 2x XO clock branch CBCR."
+  - name: CLK_ONE_XO_CBCR
+    offset: 0x1248
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1248 (clk_one_xo_cbc)"
+    description: "Modem 1x XO clock branch CBCR."
+  - name: CLK_HALF_XO_CBCR
+    offset: 0x124C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x124C (clk_half_xo_cbc)"
+    description: "Modem 0.5x XO clock branch CBCR."
+  - name: CLK_ADC_CMD_RCGR
+    offset: 0x1250
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1250 (RXFE/ADC root CMD_RCGR)"
+    description: "RXFE / MANTICORE_ADC root clock generator command register."
+  - name: CLK_ADC_CFG_RCGR
+    offset: 0x1254
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs perph+0x1254 (0x107 = 115.2 MHz nominal; 0x105/0x103/0x101 overclock)"
+    description: "RXFE / MANTICORE_ADC root clock generator configuration register."

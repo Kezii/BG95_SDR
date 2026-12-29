@@ -55,9 +55,71 @@ registers:
   - name: TX_CTRL_0C8
     offset: 0x0C8
     size: 32
-    access: w
+    access: rw
     confidence: high
     description: >
       Small control word written 9 when slot index 0 publishes a TX buffer and 0
       when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459).
-      Reads as a run/idle selector; semantics not established.
+  - name: TX_TOP_EN_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x000"
+    description: "TX top-level global enable register."
+  - name: TX_CFG_004
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x004"
+    description: "TX top-level configuration word 004."
+  - name: TX_CFG_00C
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x00C"
+    description: "TX top-level configuration word 00C."
+  - name: TX_MEM_ACCESS_030
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs / rxfe_tx_silicon.rs tx+0x030"
+    description: "TX memory access / bridge enable register."
+  - name: TX_CFG_038
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x038"
+    description: "TX top-level configuration word 038."
+  - name: TX_CFG_03C
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x03C"
+    description: "TX top-level configuration word 03C."
+  - name: TX_CFG_0BC
+    offset: 0x0BC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x0BC"
+    description: "TX top-level configuration word 0BC."
+  - name: TX_CTRL_0CC
+    offset: 0x0CC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x0CC"
+    description: "TX top-level control word 0CC."
+  - name: TX_CFG_0E4
+    offset: 0x0E4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs tx+0x0E4"
+    description: "TX top-level configuration word 0E4."

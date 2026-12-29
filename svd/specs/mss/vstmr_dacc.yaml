@@ -4,27 +4,92 @@ base: 0xEC1B2000
 size: 0x00001000
 group: rf
 description: >
-  MSS TXDAC calibration / VSTMR auxiliary window at PA 0x041B2000 (DSP VA
-  0xEC1B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Companion to
-  UNIV_STMR (PA 0x04328800, VA 0xEC328800) which hosts the proven 19.2 MHz
-  24-bit packed-time VSTMR port (+0x300) and 32-source file (+0x304).
+  MSS TXDAC compensation / calibration block (Chiltepin ComboDAC `DACC`, DSP VA
+  0xEC1B2000, PA 0x041B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0).
+  Every register below is proven on physical Quectel BG95-M3 silicon in
+  BG95_SDR (dsp/bg95-dsp/src/tx_silicon.rs: 2-phase cold cal, 88-code mission
+  load, and rflm_dtr_tx_dac_activate).
 confidence: high
 evidence:
   - "qdsp6sw.elf HWIO BaseMap @0x803383e8: PA 0x041B2000 size 0x1000 (DSP VA 0xEC1B2000)"
-  - "sim/dsp/qemu/dev/mdm9205_rf_subsys.h MDM9205_RF_DACC_BASE = 0x041B2000"
-  - "sim/dsp/qemu/dev/mdm9205_vstmr.h: 19.2 MHz XO / 30.72 MHz LTE Ts grid"
+  - "BG95_SDR dsp/bg95-dsp/src/tx_silicon.rs: live silicon TXDAC cold cal and mission activation"
 registers:
-  - name: DACC_CTRL
+  - name: DACC_CTRL_000
     offset: 0x000
     size: 32
     access: rw
-    confidence: medium
-    evidence: "mdm9205_rf_subsys.h region D (PA 0x041B2000) TXDAC/VSTMR control word"
-    description: "TXDAC / calibration control register."
-  - name: DACC_STATUS
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x000"
+    description: "Chiltepin ComboDAC top control / reset register."
+  - name: DACC_STATUS_004
     offset: 0x004
     size: 32
-    access: r
-    confidence: medium
-    evidence: "mdm9205_rf_subsys.h region D (PA 0x041B2000) calibration status"
-    description: "TXDAC calibration ready/status register."
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x004"
+    description: "ComboDAC calibration and power status register."
+  - name: DACC_CFG_008
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x008"
+    description: "ComboDAC configuration register 008."
+  - name: DACC_CFG_00C
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x00C"
+    description: "ComboDAC configuration register 00C."
+  - name: DACC_CAL_010
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x010"
+    description: "ComboDAC calibration control word 010."
+  - name: DACC_CAL_014
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x014 (bits [8:7] = 0x180 in rflm_dtr_tx_dac_activate)"
+    description: "ComboDAC activation/cal control word 014."
+  - name: DACC_CAL_018
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x018"
+    description: "ComboDAC calibration/trim control word 018."
+  - name: DACC_REGARRAY_CTL_01C
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x01C (0x0082_0007 mission 88-code load)"
+    description: "ComboDAC register-array load / mission-mode control."
+  - name: DACC_REGARRAY_DATA_030
+    offset: 0x030
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x030 (88-code calibration/mission data port)"
+    description: "ComboDAC register-array data port."
+  - name: DACC_REGARRAY_STAT_034
+    offset: 0x034
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x034"
+    description: "ComboDAC register-array status/auxiliary register."
+  - name: DAC_REGARRAY_0%s
+    offset: 0x404
+    dim: 37
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs dacc+0x404 + i*4 (i=0..37, 24-bit cold-cal words in DAC_REGARRAY_0[1..37])"
+    description: "ComboDAC calibration register array words 1..37 (37 x 24-bit words at +0x404..+0x494)."

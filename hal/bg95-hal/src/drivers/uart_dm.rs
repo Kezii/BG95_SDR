@@ -46,58 +46,6 @@ use core::fmt;
 pub type Byte = u8;
 
 // ---------------------------------------------------------------------------
-// Register offsets — svd/specs/a7/uart_dm.yaml (`registers:` entries).
-// `svd/SPEC_SCHEMA.md` offset field; comments name the SVD register.
-// ---------------------------------------------------------------------------
-
-/// Mode register 1 (character framing). `svd/specs/a7/uart_dm.yaml` MR1.
-const MR1: usize = 0x000;
-/// Mode register 2 (flow control). `svd/specs/a7/uart_dm.yaml` MR2.
-const MR2: usize = 0x004;
-/// Interrupt programming register. `svd/specs/a7/uart_dm.yaml` IPR.
-///
-/// Documented and deliberately left at its reset value (the SVD: "field layout
-/// not recovered … held at reset value by the stock port").
-#[allow(dead_code)]
-const IPR: usize = 0x018;
-/// TX FIFO watermark. `svd/specs/a7/uart_dm.yaml` TFWR. Left at reset.
-#[allow(dead_code)]
-const TFWR: usize = 0x01C;
-/// RX FIFO watermark. `svd/specs/a7/uart_dm.yaml` RFWR. Left at reset.
-#[allow(dead_code)]
-const RFWR: usize = 0x020;
-/// Data-mover enable. `svd/specs/a7/uart_dm.yaml` DMEN.
-const DMEN: usize = 0x03C;
-/// TX FIFO state, one bit per slot. `svd/specs/a7/uart_dm.yaml` TXFS.
-const TXFS: usize = 0x04C;
-/// RX FIFO state, one bit per slot. `svd/specs/a7/uart_dm.yaml` RXFS.
-const RXFS: usize = 0x050;
-/// Core control (write side of CSR/SR). `svd/specs/a7/uart_dm.yaml` CSR.
-///
-/// Documented and deliberately left at its reset value: the SVD says its field
-/// layout is not recovered, and it is the write side of the CSR/SR pair the
-/// stock port never touches.
-#[allow(dead_code)]
-const CSR: usize = 0x0A0;
-/// Status register. `svd/specs/a7/uart_dm.yaml` SR.
-const SR: usize = 0x0A4;
-/// Command register (write-only). `svd/specs/a7/uart_dm.yaml` CR.
-const CR: usize = 0x0A8;
-/// Interrupt mask. `svd/specs/a7/uart_dm.yaml` IMR.
-const IMR: usize = 0x0B0;
-/// Interrupt status, write-1-to-clear. `svd/specs/a7/uart_dm.yaml` ISR.
-const ISR: usize = 0x0B4;
-/// Hardware version — read it first on bring-up. `svd/specs/a7/uart_dm.yaml`
-/// HW_VERSION (the SVD rates this offset `high`).
-const HW_VERSION: usize = 0x0D8;
-/// TX FIFO, 16 slots at +0x000..+0x03C, write-only.
-/// `svd/specs/a7/uart_dm.yaml` TF (`dim: 16`, `dimIncrement: 4`).
-const TF: usize = 0x100;
-/// RX FIFO, 16 slots at +0x000..+0x03C, read-only.
-/// `svd/specs/a7/uart_dm.yaml` RF (`dim: 16`, `dimIncrement: 4`).
-const RF: usize = 0x140;
-
-// ---------------------------------------------------------------------------
 // Bit fields. All `[I]`: UART_DM IP-family layout, SVD confidence `medium`,
 // never observed in this firmware. Marked where used.
 // ---------------------------------------------------------------------------
@@ -205,82 +153,53 @@ impl UartDm {
         self.base
     }
 
-    // -- raw access --------------------------------------------------------
+    // -- typed PAC register view -------------------------------------------
 
     #[inline(always)]
-    fn read(&self, off: usize) -> u32 {
-        // SAFETY: `off` is one of the constants above, `base` is a UART_DM
-        // block (see `new`). Volatile because the value changes under us.
-        unsafe { core::ptr::read_volatile((self.base + off) as *const u32) }
-    }
-
-    #[inline(always)]
-    fn write(&self, off: usize, value: u32) {
-        // SAFETY: as `read`; the offsets used here are documented writable.
-        unsafe { core::ptr::write_volatile((self.base + off) as *mut u32, value) }
+    fn regs(&self) -> &bg95_pac::a7::uart0_dm::RegisterBlock {
+        // SAFETY: `self.base` points to any UART_DM instance (A7 `Uart0Dm..Uart3Dm`,
+        // DSP VA `MssUart0Dm..MssUart1Dm`, DSP PA `MssUart0Dm::PA_ADDR..`), all of
+        // which share the identical UART_DM `RegisterBlock` layout.
+        unsafe { &*(self.base as *const bg95_pac::a7::uart0_dm::RegisterBlock) }
     }
 
     // -- identification ----------------------------------------------------
 
-    /// `HW_VERSION` (`0x0D8`). The SVD rates this offset `high` and recommends
-    /// reading it first on bring-up: the bit layout of the block is
-    /// version-dependent.
+    /// `HW_VERSION` (`0x0D8`).
     pub fn hw_version(&self) -> u32 {
-        self.read(HW_VERSION)
+        self.regs().hw_version().read().bits()
     }
 
     /// Raw `SR` (`0x0A4`), for bring-up logging.
     pub fn status(&self) -> u32 {
-        self.read(SR)
+        self.regs().sr().read().bits()
     }
 
     /// Raw `ISR` (`0x0B4`).
     pub fn isr(&self) -> u32 {
-        self.read(ISR)
+        self.regs().isr().read().bits()
     }
 
     // -- init --------------------------------------------------------------
 
     /// 8N1, FIFOs reset, all interrupts masked.
-    ///
-    /// `ref_clk_hz` is the BLSP/MSS branch clock that feeds the block
-    /// (19_200_000 on both cores) and `baud` the wanted line rate; both are
-    /// accepted, and **neither can be programmed by this block** — see
-    /// [`Self::set_baud`].
-    ///
-    /// Sequence and confidence:
-    ///
-    /// 1. mask every interrupt (`IMR = all ones`) and clear pending (`ISR =
-    ///    all ones`, write-1-to-clear) — `[U]` that `IMR` is 1 = masked (the
-    ///    SVD says so; if the polarity is inverted this write simply masks
-    ///    everything, which is the safe direction);
-    /// 2. reset the RX and TX paths (`CR.RESET_RX | CR.RESET_TX`,
-    ///    self-clearing) and read `SR` back as an ordering barrier — no
-    ///    "reset done" status bit is recovered, so the read-back is the only
-    ///    synchronisation this driver can do;
-    /// 3. `MR1 = 8N1`, `MR2 = 0` (no CTS/RTS), `DMEN = 0` (CPU FIFO path
-    ///    instead of the BAM/data-mover path);
-    /// 4. enable RX and TX (`CR.ENABLE_RX | CR.ENABLE_TX`).
     pub fn init(&mut self, ref_clk_hz: u32, baud: u32) {
+        let r = self.regs();
         // 1. No interrupts from this block until somebody asks for them.
-        self.write(IMR, u32::MAX);
-        self.write(ISR, u32::MAX);
+        r.imr().write(|w| unsafe { w.bits(u32::MAX) });
+        r.isr().write(|w| unsafe { w.bits(u32::MAX) });
 
-        // 2. Reset both directions.
-        self.write(CR, CR_RESET_RX | CR_RESET_TX);
-        // Read-back barrier: forces the CR write to have taken effect before we
-        // reprogram the framing (there is no reset-complete status bit).
-        let _ = self.read(SR);
+        // 2. Reset both directions + read-back ordering barrier.
+        r.cr().write(|w| unsafe { w.bits(CR_RESET_RX | CR_RESET_TX) });
+        let _ = r.sr().read().bits();
 
-        // 3. Framing + FIFO path. TFWR/RFWR/IPR/CSR stay at their reset values:
-        //    the SVD says the stock port never touches them and their field
-        //    layouts are not recovered.
-        self.write(MR1, MR1_8N1);
-        self.write(MR2, 0);
-        self.write(DMEN, 0);
+        // 3. Framing + CPU FIFO path.
+        r.mr1().write(|w| unsafe { w.bits(MR1_8N1) });
+        r.mr2().write(|w| unsafe { w.bits(0) });
+        r.dmen().write(|w| unsafe { w.bits(0) });
 
         // 4. Enable the RX/TX paths.
-        self.write(CR, CR_ENABLE_RX | CR_ENABLE_TX);
+        r.cr().write(|w| unsafe { w.bits(CR_ENABLE_RX | CR_ENABLE_TX) });
 
         self.set_baud(ref_clk_hz, baud);
     }
@@ -322,14 +241,14 @@ impl UartDm {
     /// Returns `true` if the FIFO can take a byte **now**. `[I]` bit position.
     #[inline]
     pub fn tx_ready(&self) -> bool {
-        self.read(SR) & SR_TX_READY != 0
+        self.regs().sr().read().bits() & SR_TX_READY != 0
     }
 
     /// `true` when the transmitter FIFO and shift register are empty.
     /// `SR.TX_EMT`, `[I]`.
     #[inline]
     pub fn tx_empty(&self) -> bool {
-        self.read(SR) & SR_TX_EMT != 0
+        self.regs().sr().read().bits() & SR_TX_EMT != 0
     }
 
     /// Wait (bounded) for TX-ready and push `b`.
@@ -362,9 +281,8 @@ impl UartDm {
     /// that already polled. Writing an empty FIFO slot is not an error on this
     /// IP (the write is dropped), but the character is lost.
     pub fn write_byte_nowait(&mut self, b: u8) {
-        // TF is 16 words at +0x000..+0x03C; writing slot 0 pushes into the FIFO.
-        // `[I]` only the low byte of the word carries the character.
-        self.write(TF, b as u32);
+        // TF is 16 words at +0x100..+0x13C; writing slot 0 pushes into the FIFO.
+        self.regs().tf(0).write(|w| unsafe { w.bits(b as u32) });
     }
 
     /// Write a whole slice with a bounded wait per byte.
@@ -411,12 +329,11 @@ impl UartDm {
     /// diagnostics but is not used to gate anything.
     #[inline]
     pub fn try_read(&mut self) -> Option<Byte> {
-        if self.read(SR) & SR_RX_READY == 0 {
+        let r = self.regs();
+        if r.sr().read().bits() & SR_RX_READY == 0 {
             return None;
         }
-        // Low byte carries the character (`[I]`); the rest of the word is
-        // config/status bits on this IP.
-        Some((self.read(RF) & 0xff) as Byte)
+        Some((r.rf(0).read().bits() & 0xff) as Byte)
     }
 
     /// Bounded blocking read: polls `SR.RX_READY` for at most [`FLUSH_SPIN`]
@@ -441,18 +358,17 @@ impl UartDm {
     /// this bit position `medium`).
     #[inline]
     pub fn rx_full(&self) -> bool {
-        self.read(SR) & SR_RX_FULL != 0
+        self.regs().sr().read().bits() & SR_RX_FULL != 0
     }
 
-    /// Number of bytes currently in the TX FIFO, from `TXFS` (one bit per
-    /// occupied slot, `svd/specs/a7/uart_dm.yaml` TXFS).
+    /// Number of bytes currently in the TX FIFO, from `TXFS`.
     pub fn tx_fifo_level(&self) -> u32 {
-        self.read(TXFS).count_ones()
+        self.regs().txfs().read().bits().count_ones()
     }
 
     /// Number of bytes currently in the RX FIFO, from `RXFS`.
     pub fn rx_fifo_level(&self) -> u32 {
-        self.read(RXFS).count_ones()
+        self.regs().rxfs().read().bits().count_ones()
     }
 
     // -- interrupts --------------------------------------------------------
@@ -474,34 +390,27 @@ impl UartDm {
     /// `confidence: medium`.
     pub fn enable_rx_irq(&mut self) {
         // 1 = masked ⇒ write 0 to the sources we want.
-        self.write(IMR, !ISR_RX_SOURCES);
+        self.regs().imr().write(|w| unsafe { w.bits(!ISR_RX_SOURCES) });
     }
 
     /// Mask every interrupt source again (`IMR = all ones`).
     pub fn disable_rx_irq(&mut self) {
-        self.write(IMR, u32::MAX);
+        self.regs().imr().write(|w| unsafe { w.bits(u32::MAX) });
     }
 
     /// Handler-side service: clear whatever fired, then return one byte.
-    ///
-    /// Reads `ISR`, writes it back (write-1-to-clear, `[I]`), and returns
-    /// [`Self::try_read`]. The ISR bit meanings are deliberately **not**
-    /// decoded (nothing in this repo recovers them), so this cannot tell "RX
-    /// fired" from "modem-status fired"; it only guarantees the interrupt is
-    /// acknowledged so it does not re-enter forever, and hands back a byte if
-    /// one happens to be available.
     pub fn take_rx_irq(&mut self) -> Option<Byte> {
-        let isr = self.read(ISR);
+        let isr = self.regs().isr().read().bits();
         if isr != 0 {
-            self.write(ISR, isr);
+            self.regs().isr().write(|w| unsafe { w.bits(isr) });
         }
         self.try_read()
     }
 
-    /// Raw `IMR`/`ISR`, for the one hardware session that will settle the bit
-    /// layout (read them back after `enable_rx_irq` and after a byte arrives).
+    /// Raw `IMR`/`ISR`.
     pub fn irq_state(&self) -> (u32, u32) {
-        (self.read(IMR), self.read(ISR))
+        let r = self.regs();
+        (r.imr().read().bits(), r.isr().read().bits())
     }
 }
 
@@ -565,14 +474,17 @@ mod tests {
 
     #[test]
     fn offsets_match_the_svd() {
-        // Pinned so a refactor cannot silently move a register.
-        assert_eq!((MR1, MR2), (0x000, 0x004));
-        assert_eq!((SR, CR), (0x0A4, 0x0A8));
-        assert_eq!((IMR, ISR), (0x0B0, 0x0B4));
-        assert_eq!(TF, 0x100);
-        assert_eq!(RF, 0x140);
-        // TF/RF are 16 words of 4 bytes (SVD dim/dimIncrement).
-        assert!(RF - TF >= 16 * 4);
+        // Verify the bg95-pac generated RegisterBlock offsets directly.
+        let mut fake = [0u32; 128];
+        let base = fake.as_mut_ptr() as usize;
+        let r = unsafe { &*(base as *const bg95_pac::a7::uart0_dm::RegisterBlock) };
+        let off = |p: *const _| (p as usize) - base;
+        assert_eq!((off(r.mr1().as_ptr()), off(r.mr2().as_ptr())), (0x000, 0x004));
+        assert_eq!((off(r.sr().as_ptr()), off(r.cr().as_ptr())), (0x0A4, 0x0A8));
+        assert_eq!((off(r.imr().as_ptr()), off(r.isr().as_ptr())), (0x0B0, 0x0B4));
+        assert_eq!(off(r.tf(0).as_ptr()), 0x100);
+        assert_eq!(off(r.rf(0).as_ptr()), 0x140);
+        assert!(off(r.rf(0).as_ptr()) - off(r.tf(0).as_ptr()) >= 16 * 4);
     }
 
     #[test]

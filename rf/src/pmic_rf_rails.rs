@@ -50,58 +50,63 @@ pub trait MmioBus {
 // Physical Base Addresses & Register Offsets (All [P] Stock-Proven)
 // ============================================================================
 
-/// SPMI `PMIC_ARB v2` physical base (`apps.elf` BaseMap #37, `sbl1_main.elf`).
-pub const PMIC_ARB_BASE: usize = 0x0200_0000;
+use bg95_pac::offsets::a7::{gcc as gcc_reg, spmi_cfg_top as spmi_reg, tcsr as tcsr_reg};
+use bg95_pac::offsets::dsp::qdsp6ss_pub as q6_reg;
+
+/// SPMI `PMIC_ARB v2` physical base (`apps.elf` BaseMap #37, `sbl1_main.elf`, from `bg95-pac`).
+pub const PMIC_ARB_BASE: usize = spmi_reg::BASE;
 /// `SPMI_GENI_CFG` offset (`+0xA000`): `+0x00` enable, `+0x18` cfg (`0x17F`),
 /// `+0x28` halt status, `+0x2C` errstat, `+0x48` ctrl.
-pub const SPMI_GENI_CFG_OFF: usize = 0x0000_A000;
+pub const SPMI_GENI_CFG_OFF: usize = spmi_reg::SPMI_GENI_CFG;
 /// `SPMI_GENI_CFG + 0x18` (`0x0200_A018`; SBL1 sets `0x17F`).
-pub const SPMI_GENI_CFG_18_OFF: usize = 0x0000_A018;
+pub const SPMI_GENI_CFG_18_OFF: usize = spmi_reg::SPMI_GENI_CFG_18;
 /// `SPMI_GENI_CFG + 0x28` (`0x0200_A028`; bit 0 == 0 when bus running).
-pub const SPMI_GENI_STAT_OFF: usize = 0x0000_A028;
+pub const SPMI_GENI_STAT_OFF: usize = spmi_reg::SPMI_GENI_STAT;
 /// `SPMI_GENI_CFG + 0x2C` (`0x0200_A02C`; bit 0 checked by `SpmiCfg_Init`).
-pub const SPMI_GENI_ERRSTAT_OFF: usize = 0x0000_A02C;
+pub const SPMI_GENI_ERRSTAT_OFF: usize = spmi_reg::SPMI_GENI_ERRSTAT;
 /// `SPMI_GENI_CFG + 0x48` (`0x0200_A048`; bit 0 cleared by `SpmiCfg_Init`).
-pub const SPMI_GENI_48_OFF: usize = 0x0000_A048;
+pub const SPMI_GENI_48_OFF: usize = spmi_reg::SPMI_GENI_48;
 /// `SPMI_PIC_OWNER` per-channel owner EE table (`0x0200_A700 + 4*ch`).
-pub const SPMI_PIC_OWNER_OFF: usize = 0x0000_A700;
+pub const SPMI_PIC_OWNER_OFF: usize = spmi_reg::SPMI_PIC_OWNER;
 /// `SPMI_PVC_CFG` (`0x0200_AB00`, cleared by `SpmiCfg_Init`).
-pub const SPMI_PVC_CFG_OFF: usize = 0x0000_AB00;
+pub const SPMI_PVC_CFG_OFF: usize = spmi_reg::SPMI_PVC_CFG;
 /// `SPMI_GENI_CTRL` (`0x0200_AF04`; bit 8 `0x100` set by `SpmiCfg_Init`).
-pub const SPMI_GENI_AF04_OFF: usize = 0x0000_AF04;
+pub const SPMI_GENI_AF04_OFF: usize = spmi_reg::SPMI_GENI_AF04;
 /// `SPMI_CFG` (`0x0200_B000`).
-pub const SPMI_CFG_OFF: usize = 0x0000_B000;
+pub const SPMI_CFG_OFF: usize = spmi_reg::SPMI_CFG_ERRSTAT;
 /// `PMIC_ARB_CHAN_TBL` (`0x0200_F800`, 128 × 32-bit entries `(usid<<16)|(pid<<8)`).
-pub const PMIC_ARB_CHAN_TBL_OFF: usize = 0x0000_F800;
+pub const PMIC_ARB_CHAN_TBL_OFF: usize = spmi_reg::PMIC_ARB_CHAN_TBL;
 /// Total hardware channel slots in `PMIC_ARB_CHAN_TBL`.
 pub const PMIC_ARB_MAX_CHANS: usize = 128;
 /// `PMIC_ARB_CORE` owner/write command window (`+0x400000`).
-pub const PMIC_ARB_CORE_OFF: usize = 0x0040_0000;
+pub const PMIC_ARB_CORE_OFF: usize = spmi_reg::ARB_CH_CMD;
 /// `PMIC_ARB_OBS` observer/read command window (`+0xC00000`).
-pub const PMIC_ARB_OBS_OFF: usize = 0x00C0_0000;
+pub const PMIC_ARB_OBS_OFF: usize = spmi_reg::ARB_CH_OBS_CMD;
 /// `SPMI_PIC` per-channel IRQ control (`+0x1800000 + ch*0x1000`).
-pub const SPMI_PIC_OFF: usize = 0x0180_0000;
+pub const SPMI_PIC_OFF: usize = spmi_reg::SPMI_PIC_CH_ACC_ENABLE;
 /// Stride per SPMI channel inside `CORE` and `OBS` windows (`ch << 15`).
-pub const PMIC_ARB_CH_STRIDE: usize = 0x0000_8000;
+pub const PMIC_ARB_CH_STRIDE: usize = spmi_reg::ARB_CH_CMD_STRIDE;
 /// Stride per Execution Environment inside a channel page (`ee << 12`).
-pub const PMIC_ARB_EE_STRIDE: usize = 0x0000_1000;
+pub const PMIC_ARB_EE_STRIDE: usize = spmi_reg::SPMI_PIC_PEND_STRIDE;
 
 /// Per-channel `PMIC_ARB` register offsets (`apps.elf 0x81540520`, `rpm.elf 0x205e18`).
 pub mod arb_reg {
+    use bg95_pac::offsets::a7::spmi_cfg_top as spmi_reg;
+
     /// Command trigger register (`OPCODE[31:27] | PRIO[26] | ADDR[11:4] | LEN_M1[2:0]`).
-    pub const CMD: usize = 0x00;
+    pub const CMD: usize = 0;
     /// Channel priority/arbitration config.
-    pub const CONFIG: usize = 0x04;
+    pub const CONFIG: usize = spmi_reg::ARB_CH_CONFIG - spmi_reg::ARB_CH_CMD;
     /// Transaction status (`DONE[0]`, `FAILURE[1]`, `DENIED[2]`, `DROPPED[3]`).
-    pub const STATUS: usize = 0x08;
+    pub const STATUS: usize = spmi_reg::ARB_CH_STATUS - spmi_reg::ARB_CH_CMD;
     /// Write payload bytes `0..3` (little-endian).
-    pub const WDATA0: usize = 0x10;
+    pub const WDATA0: usize = spmi_reg::ARB_CH_TX_DATA0 - spmi_reg::ARB_CH_CMD;
     /// Write payload bytes `4..7` (little-endian).
-    pub const WDATA1: usize = 0x14;
+    pub const WDATA1: usize = spmi_reg::ARB_CH_TX_DATA1 - spmi_reg::ARB_CH_CMD;
     /// Read reply bytes `0..3` (little-endian).
-    pub const RDATA0: usize = 0x18;
+    pub const RDATA0: usize = spmi_reg::ARB_CH_RDATA0 - spmi_reg::ARB_CH_CMD;
     /// Read reply bytes `4..7` (little-endian).
-    pub const RDATA1: usize = 0x1C;
+    pub const RDATA1: usize = spmi_reg::ARB_CH_RDATA1 - spmi_reg::ARB_CH_CMD;
 
     /// `STATUS.DONE` (bit 0).
     pub const STS_DONE: u32 = 1 << 0;
@@ -127,57 +132,57 @@ pub const EE_MSS: u8 = 2;
 /// Execution Environment (EE) index for RPM Cortex-M3 (`EE 4`).
 pub const EE_RPM: u8 = 4;
 
-/// GCC (`CLK_CTL`) physical base (`PA 0x0180_0000`).
-pub const GCC_BASE: usize = 0x0180_0000;
+/// GCC (`CLK_CTL`) physical base (`PA 0x0180_0000`, from `bg95-pac`).
+pub const GCC_BASE: usize = gcc_reg::BASE;
 /// `GCC_SPMI_SER_CBCR` (`0x0182_E01C`).
-pub const GCC_SPMI_SER_CBCR: usize = GCC_BASE + 0x2_E01C;
+pub const GCC_SPMI_SER_CBCR: usize = GCC_BASE + gcc_reg::GCC_SPMI_SER_CBCR;
 /// `GCC_SPMI_AHB_CBCR` (`0x0182_E03C`).
-pub const GCC_SPMI_AHB_CBCR: usize = GCC_BASE + 0x2_E03C;
+pub const GCC_SPMI_AHB_CBCR: usize = GCC_BASE + gcc_reg::GCC_SPMI_AHB_CBCR;
 /// `GCC_APCS_CLOCK_BRANCH_ENA_VOTE` (`0x0184_5004`).
-pub const GCC_APCS_BRANCH_VOTE: usize = GCC_BASE + 0x4_5004;
+pub const GCC_APCS_BRANCH_VOTE: usize = GCC_BASE + gcc_reg::GCC_APCS_CLOCK_BRANCH_ENA_VOTE;
 /// Bit 3 in `*_CLOCK_BRANCH_ENA_VOTE`: `gcc_spmi_pcnoc_ahb_clk`.
 pub const GCC_VOTE_SPMI_PCNOC_AHB: u32 = 1 << 3;
 
 /// `GCC_MSS_Q6_BIMC_AXI_CMD_RCGR` (`0x0183_2004`).
-pub const GCC_MSS_Q6_BIMC_AXI_CMD_RCGR: usize = GCC_BASE + 0x3_2004;
+pub const GCC_MSS_Q6_BIMC_AXI_CMD_RCGR: usize = GCC_BASE + gcc_reg::GCC_MSS_Q6_BIMC_AXI_CMD_RCGR;
 /// `GCC_MSS_RESTART` (`0x0183_E000`; bit 0: `1` = assert reset, `0` = release; `tz.elf 0x81ef831c`).
-pub const GCC_MSS_RESTART: usize = GCC_BASE + 0x3_E000;
+pub const GCC_MSS_RESTART: usize = GCC_BASE + gcc_reg::GCC_MSS_RESTART;
 /// `GCC_MSS_CFG_AHB_CBCR` (`0x0184_9000`; `tz.elf 0x81ef8338`).
-pub const GCC_MSS_CFG_AHB_CBCR: usize = GCC_BASE + 0x4_9000;
+pub const GCC_MSS_CFG_AHB_CBCR: usize = GCC_BASE + gcc_reg::GCC_MSS_CFG_AHB_CBCR;
 /// `GCC_MSS_Q6_BIMC_AXI_CBCR` (`0x0184_9004`; `tz.elf 0x81ef8364`).
-pub const GCC_MSS_Q6_BIMC_AXI_CBCR: usize = GCC_BASE + 0x4_9004;
+pub const GCC_MSS_Q6_BIMC_AXI_CBCR: usize = GCC_BASE + gcc_reg::GCC_MSS_Q6_BIMC_AXI_CBCR;
 
-/// `QDSP6SS_PUB` physical base (`PA 0x0408_0000`; `tz.elf`, `qdsp6sw.elf`).
-pub const QDSP6SS_PUB_BASE: usize = 0x0408_0000;
+/// `QDSP6SS_PUB` physical base (`PA 0x0408_0000`; `tz.elf`, `qdsp6sw.elf`, from `bg95-pac`).
+pub const QDSP6SS_PUB_BASE: usize = q6_reg::PA_BASE;
 /// `QDSP6SS_RST_EVB` (`+0x0010`: `(entry_pa >> 4) & 0x0FFF_FFF0`; `tz.elf 0x81ed6428`).
-pub const QDSP6SS_RST_EVB: usize = QDSP6SS_PUB_BASE + 0x0010;
+pub const QDSP6SS_RST_EVB: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_RST_EVB;
 /// `QDSP6SS_CORE_CBCR` (`+0x0020`; `tz.elf 0x81ef83ec`).
-pub const QDSP6SS_CORE_CBCR: usize = QDSP6SS_PUB_BASE + 0x0020;
+pub const QDSP6SS_CORE_CBCR: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_CORE_CBCR;
 /// `QDSP6SS_CORE_CMD_RCGR` (`+0x0028`; `qdsp6sw.elf 0x80001538`).
-pub const QDSP6SS_CORE_CMD_RCGR: usize = QDSP6SS_PUB_BASE + 0x0028;
+pub const QDSP6SS_CORE_CMD_RCGR: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_CORE_CMD_RCGR;
 /// `QDSP6SS_CORE_CFG_RCGR` (`+0x002C`; `qdsp6sw.elf 0x800014ec`).
-pub const QDSP6SS_CORE_CFG_RCGR: usize = QDSP6SS_PUB_BASE + 0x002C;
+pub const QDSP6SS_CORE_CFG_RCGR: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_CORE_CFG_RCGR;
 /// `QDSP6SS_XO_CBCR` (`+0x0038`; `tz.elf 0x81ef83c2`).
-pub const QDSP6SS_XO_CBCR: usize = QDSP6SS_PUB_BASE + 0x0038;
+pub const QDSP6SS_XO_CBCR: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_XO_CBCR;
 /// `QDSP6SS_SLEEP_CBCR` (`+0x003C`; `tz.elf 0x81ef839e`).
-pub const QDSP6SS_SLEEP_CBCR: usize = QDSP6SS_PUB_BASE + 0x003C;
+pub const QDSP6SS_SLEEP_CBCR: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_SLEEP_CBCR;
 /// `QDSP6SS_PLL_MODE` (`+0x0200`; `qdsp6sw.elf 0x80001470`).
-pub const QDSP6SS_PLL_MODE: usize = QDSP6SS_PUB_BASE + 0x0200;
+pub const QDSP6SS_PLL_MODE: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_PLL_MODE;
 /// `QDSP6SS_BOOT_CORE_START` (`+0x0400`; QDSP6v67 Boot FSM; `tz.elf 0x81ef8418`).
-pub const QDSP6SS_BOOT_CORE_START: usize = QDSP6SS_PUB_BASE + 0x0400;
+pub const QDSP6SS_BOOT_CORE_START: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_BOOT_CORE_START;
 /// `QDSP6SS_BOOT_CMD` (`+0x0404`; QDSP6v67 Boot FSM trigger; `tz.elf 0x81ef8426`).
-pub const QDSP6SS_BOOT_CMD: usize = QDSP6SS_PUB_BASE + 0x0404;
+pub const QDSP6SS_BOOT_CMD: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_BOOT_CMD;
 /// `QDSP6SS_BOOT_STATUS` (`+0x0408`; bit 0 == 1 when FSM complete; `tz.elf 0x81ef8428`).
-pub const QDSP6SS_BOOT_STATUS: usize = QDSP6SS_PUB_BASE + 0x0408;
+pub const QDSP6SS_BOOT_STATUS: usize = QDSP6SS_PUB_BASE + q6_reg::QDSP6SS_BOOT_STATUS;
 
 /// `TCSR_MSSQ6_HALTREQ` (`0x0194_F000`; `tz.elf 0x81ef84bc`).
-pub const TCSR_MSSQ6_HALTREQ: usize = 0x0194_F000;
+pub const TCSR_MSSQ6_HALTREQ: usize = tcsr_reg::BASE + tcsr_reg::TCSR_MSSQ6_HALTREQ;
 /// `TCSR_MSSQ6_HALTACK` (`0x0194_F004`; `tz.elf 0x81ef84c0`).
-pub const TCSR_MSSQ6_HALTACK: usize = 0x0194_F004;
+pub const TCSR_MSSQ6_HALTACK: usize = tcsr_reg::BASE + tcsr_reg::TCSR_MSSQ6_HALTACK;
 /// `TCSR_MSS_NC_HALTREQ` (`0x0195_1000`; `tz.elf 0x81ef84e2`).
-pub const TCSR_MSS_NC_HALTREQ: usize = 0x0195_1000;
+pub const TCSR_MSS_NC_HALTREQ: usize = tcsr_reg::BASE + tcsr_reg::TCSR_MSS_NC_HALTREQ;
 /// `TCSR_MSS_NC_HALTACK` (`0x0195_1004`; `tz.elf 0x81ef84e6`).
-pub const TCSR_MSS_NC_HALTACK: usize = 0x0195_1004;
+pub const TCSR_MSS_NC_HALTACK: usize = tcsr_reg::BASE + tcsr_reg::TCSR_MSS_NC_HALTACK;
 
 // ============================================================================
 // Complete 57-Channel BG95-M3 Live SPMI Channel Mapping Table [P]

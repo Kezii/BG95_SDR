@@ -16,12 +16,10 @@
   <peripherals>
     <peripheral>
       <name>MSS_QTMR_AC</name>
-      <description>      QTimer frame controller ("timer AC") for the DSP island: distributes the timer clock to
-      MSS_QTMR_F0..F2 and holds the per-frame broadcast control.  The address is proven (it is
-      the base the QuRT timer code keeps in maybe_qtimer_base_addr, and frame 0 at +0x1000 is
-      read directly), but no register inside the AC page is addressed by either image, so the
-      layout is NOT recovered and nothing is published.  Same situation as the A7's QTMR_AC
-      (svd/specs/a7/qtmr_ac.yaml).</description>
+      <description>      QTimer access-control frame ("timer AC") for the DSP island (VA 0xEC120000 / PA
+      0x04120000): distributes the 19.2 MHz XO timebase to MSS_QTMR_F0..F2 and controls per-
+      frame CNTACR access permissions. Architectural ARM Generic Timer memory-mapped CNTCTLBase
+      layout, identical to APCS QTMR_AC (svd/specs/a7/qtmr_ac.yaml).</description>
       <groupName>timer</groupName>
       <baseAddress>0xEC120000</baseAddress>
       <size>0x1000</size>
@@ -30,6 +28,73 @@
         <size>0x1000</size>
         <usage>registers</usage>
       </addressBlock>
+      <registers>
+        <register>
+          <name>CNTFRQ</name>
+          <description>Counter frequency in Hz (19,200,000).</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>CNTSR</name>
+          <description>Non-secure frame ownership bitmap (bit n = frame n NS-accessible).</description>
+          <addressOffset>0x4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>CNTTID</name>
+          <description>Implemented timer frame features bitmap.</description>
+          <addressOffset>0x8</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>CNTACR%s</name>
+          <dim>3</dim>
+          <dimIncrement>0x4</dimIncrement>
+          <dimIndex>0-2</dimIndex>
+          <description>Per-frame access control register for MSS_QTMR_F0..F2.</description>
+          <addressOffset>0x40</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>CNTVOFF_LO%s</name>
+          <dim>3</dim>
+          <dimIncrement>0x8</dimIncrement>
+          <dimIndex>0-2</dimIndex>
+          <description>Virtual counter offset low 32 bits for frame n.</description>
+          <addressOffset>0x80</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>CNTVOFF_HI%s</name>
+          <dim>3</dim>
+          <dimIncrement>0x8</dimIncrement>
+          <dimIndex>0-2</dimIndex>
+          <description>Virtual counter offset high 32 bits for frame n.</description>
+          <addressOffset>0x84</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>CFG</name>
+          <description>QTimer AC global configuration.</description>
+          <addressOffset>0xFC0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>AC_VERSION</name>
+          <description>QTimer AC hardware revision.</description>
+          <addressOffset>0xFD0</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+      </registers>
     </peripheral>
   </peripherals>
 </device>

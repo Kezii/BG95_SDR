@@ -280,6 +280,23 @@
           <access>read-only</access>
         </register>
         <register>
+          <name>CCS_RFFE_M%s_RATE_CFG</name>
+          <dim>3</dim>
+          <dimIncrement>0x1C</dimIncrement>
+          <dimIndex>0-2</dimIndex>
+          <description>MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy).</description>
+          <addressOffset>0x12C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>CCS_RFFE_AUX_RATE_CFG</name>
+          <description>MIPI RFFE Bus 0 auxiliary clock-rate mux configuration.</description>
+          <addressOffset>0x168</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
           <name>CCS_GRFC_CFG</name>
           <description>GRFC front-end pin configuration.</description>
           <addressOffset>0x16C</addressOffset>

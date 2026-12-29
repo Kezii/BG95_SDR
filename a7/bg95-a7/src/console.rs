@@ -44,10 +44,6 @@ pub const REF_CLK_HZ: u32 = 19_200_000;
 #[cfg(feature = "sim")]
 pub const BAUD: u32 = 115_200;
 
-/// UART_DM `TF` FIFO offset (16 x u32 slots, `svd/specs/a7/uart_dm.yaml`).
-#[cfg(feature = "sim")]
-const TF: usize = 0x100;
-
 /// UART0_DM (sim console; the QEMU board's chardev is attached to this one).
 #[cfg(feature = "sim")]
 pub const BASE: usize = bg95_pac::a7::Uart0Dm::ADDR;
@@ -210,7 +206,11 @@ pub fn raw_putc(b: u8) {
         }
         // SAFETY: `base` is the UART_DM data page recorded by `init`, Device
         // memory; TF accepts one character per 32-bit write.
-        unsafe { core::ptr::write_volatile((base + TF) as *mut u32, b as u32) };
+        unsafe {
+            (*(base as *const bg95_pac::a7::uart0_dm::RegisterBlock))
+                .tf(0)
+                .write(|w| w.bits(b as u32));
+        }
     }
 }
 

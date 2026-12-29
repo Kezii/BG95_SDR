@@ -51,6 +51,7 @@ command -v rustfmt >/dev/null 2>&1 || {
 
 python3 svd/build_svd.py
 python3 svd/compose_blocks.py
+python3 svd/gen_offsets.py
 
 OUT=pac/bg95-pac/src
 mkdir -p "$OUT"

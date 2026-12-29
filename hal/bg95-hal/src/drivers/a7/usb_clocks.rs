@@ -8,6 +8,7 @@ use core::ptr;
 
 use aarch32_cpu::asm::dsb;
 use bg95_pac::a7::{Gcc, QtmrF0, Tlmm, Usb2Phy, UsbDwc3};
+use bg95_pac::offsets::a7::usb2_phy as phy_reg;
 
 use super::{gcc, glink_rpm};
 
@@ -21,28 +22,28 @@ const GUSB2PHYCFG0_CLR_ENBLSLPM_MASK: u32 = 0xFDFE_BEFF;
 const GUSB2PHYCFG0_CLR_SUSPEND_MASK: u32 = 0xFDFE_BFBF;
 
 /// Proven 20-entry ordered byte init table (`sbl1_main.elf @0x08c1d9c0` and
-/// `apps.elf @0x815c28b8`, `svd/specs/a7/usb2_phy.yaml`).
+/// `apps.elf @0x815c28b8`, offsets from `bg95_pac::offsets::a7::usb2_phy`).
 const USB2_PHY_INIT_SEQ: [(usize, u8); 20] = [
-    (0x0C4, 0x05),
-    (0x074, 0x12),
-    (0x0E8, 0x0D),
-    (0x078, 0x88),
-    (0x07C, 0xDB),
-    (0x08C, 0x23),
-    (0x090, 0x60),
-    (0x098, 0x63),
-    (0x09C, 0x03),
-    (0x0A0, 0x1D),
-    (0x0A4, 0x03),
-    (0x080, 0x61),
-    (0x074, 0x12),
-    (0x0B0, 0x00),
-    (0x078, 0x89),
-    (0x0AC, 0x00),
-    (0x090, 0xE0),
-    (0x060, 0x02),
-    (0x074, 0x10),
-    (0x090, 0x60),
+    (phy_reg::PHY_REG_0C4, 0x05),
+    (phy_reg::PHY_REG_074, 0x12),
+    (phy_reg::PHY_REG_0E8, 0x0D),
+    (phy_reg::PHY_REG_078, 0x88),
+    (phy_reg::PHY_REG_07C, 0xDB),
+    (phy_reg::PHY_REG_08C, 0x23),
+    (phy_reg::PHY_REG_090, 0x60),
+    (phy_reg::PHY_REG_098, 0x63),
+    (phy_reg::PHY_REG_09C, 0x03),
+    (phy_reg::PHY_REG_0A0, 0x1D),
+    (phy_reg::PHY_REG_0A4, 0x03),
+    (phy_reg::PHY_REG_080, 0x61),
+    (phy_reg::PHY_REG_074, 0x12),
+    (phy_reg::PHY_REG_0B0, 0x00),
+    (phy_reg::PHY_REG_078, 0x89),
+    (phy_reg::PHY_REG_0AC, 0x00),
+    (phy_reg::PHY_REG_090, 0xE0),
+    (phy_reg::PHY_REG_060, 0x02),
+    (phy_reg::PHY_REG_074, 0x10),
+    (phy_reg::PHY_REG_090, 0x60),
 ];
 
 const POLL_LIMIT: u32 = 100_000;
@@ -202,7 +203,7 @@ pub fn init_usb_hs_clocks_and_phy() -> (u32, u32) {
     dsb();
 
     // 8. Apply the proven 20-entry QUSB2PHY byte-write init sequence.
-    let phy_base = Usb2Phy::PTR as usize;
+    let phy_base = Usb2Phy::ADDR;
     for &(off, val) in &USB2_PHY_INIT_SEQ {
         unsafe {
             ptr::write_volatile((phy_base + off) as *mut u8, val);

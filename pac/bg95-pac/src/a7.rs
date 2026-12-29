@@ -18770,79 +18770,88 @@ pub mod gcc {
         _reserved19: [u8; 0x3024],
         gcc_sec_ctrl_cmd_rcgr: GccSecCtrlCmdRcgr,
         gcc_sec_ctrl_cfg_rcgr: GccSecCtrlCfgRcgr,
-        _reserved21: [u8; 0x4fc8],
-        gcc_dehr_cbcr: GccDehrCbcr,
-        _reserved22: [u8; 0x1ff8],
-        gcc_gpll0_mode: GccGpll0Mode,
+        _reserved21: [u8; 0x0fc4],
+        gcc_mss_gpll_ena_vote: GccMssGpllEnaVote,
+        gcc_mss_clock_branch_ena_vote: GccMssClockBranchEnaVote,
         _reserved23: [u8; 0x3ffc],
+        gcc_dehr_cbcr: GccDehrCbcr,
+        _reserved24: [u8; 0x1ff8],
+        gcc_gpll0_mode: GccGpll0Mode,
+        _reserved25: [u8; 0x3ffc],
         gcc_gpll2_mode: GccGpll2Mode,
         gcc_gpll2_l_val: GccGpll2LVal,
-        _reserved25: [u8; 0x08],
+        _reserved27: [u8; 0x08],
         gcc_gpll2_user_ctl: GccGpll2UserCtl,
-        _reserved26: [u8; 0x2018],
+        _reserved28: [u8; 0x2018],
         gcc_pcnoc_cbcr_02702c: GccPcnocCbcr02702c,
-        _reserved27: [u8; 0x04],
+        _reserved29: [u8; 0x04],
         gcc_pcnoc_usb_hs_cbcr: GccPcnocUsbHsCbcr,
-        _reserved28: [u8; 0x1fcc],
+        _reserved30: [u8; 0x1fcc],
         gcc_qdss_dap_ahb_cbcr: GccQdssDapAhbCbcr,
-        _reserved29: [u8; 0x1c],
+        _reserved31: [u8; 0x1c],
         gcc_qdss_at_cbcr: GccQdssAtCbcr,
         gcc_qdss_etr_usb_cbcr: GccQdssEtrUsbCbcr,
-        _reserved31: [u8; 0x18],
+        _reserved33: [u8; 0x18],
         gcc_qdss_stm_cbcr: GccQdssStmCbcr,
-        _reserved32: [u8; 0x18],
+        _reserved34: [u8; 0x18],
         gcc_qdss_traceclkin_cbcr: GccQdssTraceclkinCbcr,
-        _reserved33: [u8; 0x1fa0],
+        _reserved35: [u8; 0x1fa0],
         gcc_msg_ram_ahb_cbcr: GccMsgRamAhbCbcr,
-        _reserved34: [u8; 0x3ffc],
+        _reserved36: [u8; 0x3014],
+        gcc_spmi_ser_cbcr: GccSpmiSerCbcr,
+        _reserved37: [u8; 0x1c],
+        gcc_spmi_ahb_cbcr: GccSpmiAhbCbcr,
+        _reserved38: [u8; 0x0fc4],
         gcc_spdm_cfg_ahb_cbcr: GccSpdmCfgAhbCbcr,
-        _reserved35: [u8; 0x2004],
+        _reserved39: [u8; 0x2004],
         gcc_bimc_cfg_ahb_cbcr: GccBimcCfgAhbCbcr,
-        _reserved36: [u8; 0x08],
+        _reserved40: [u8; 0x08],
         gcc_bimc_misc: GccBimcMisc,
-        _reserved37: [u8; 0x4fe4],
+        _reserved41: [u8; 0x0fe8],
+        gcc_mss_q6_bimc_axi_cmd_rcgr: GccMssQ6BimcAxiCmdRcgr,
+        _reserved42: [u8; 0x3ff8],
         gcc_rpm_gpll_ena_vote: GccRpmGpllEnaVote,
         gcc_rpm_clock_branch_ena_vote: GccRpmClockBranchEnaVote,
-        _reserved39: [u8; 0x7ff8],
+        _reserved44: [u8; 0x7ff8],
         gcc_mss_restart: GccMssRestart,
-        _reserved40: [u8; 0x1000],
+        _reserved45: [u8; 0x1000],
         gcc_qpic_cmd_rcgr: GccQpicCmdRcgr,
         gcc_qpic_cfg_rcgr: GccQpicCfgRcgr,
-        _reserved42: [u8; 0x0c],
+        _reserved47: [u8; 0x0c],
         gcc_qpic_cbcr: GccQpicCbcr,
         gcc_qpic_ahb_cbcr: GccQpicAhbCbcr,
         gcc_qpic_system_cbcr: GccQpicSystemCbcr,
         gcc_qpic_io_macro_cbcr: GccQpicIoMacroCbcr,
         gcc_qpic_io_macro_cmd_rcgr: GccQpicIoMacroCmdRcgr,
         gcc_qpic_io_macro_cfg_rcgr: GccQpicIoMacroCfgRcgr,
-        _reserved48: [u8; 0x0fd0],
+        _reserved53: [u8; 0x0fd0],
         gcc_usb_boot_clock_ctl: GccUsbBootClockCtl,
-        _reserved49: [u8; 0x0ffc],
+        _reserved54: [u8; 0x0ffc],
         gcc_usb_hs_bcr: GccUsbHsBcr,
         gcc_usb_hs_system_cbcr: GccUsbHsSystemCbcr,
-        _reserved51: [u8; 0x04],
+        _reserved56: [u8; 0x04],
         gcc_usb_hs_inactivity_timers_cbcr: GccUsbHsInactivityTimersCbcr,
         gcc_usb_hs_system_cmd_rcgr: GccUsbHsSystemCmdRcgr,
         gcc_usb_hs_system_cfg_rcgr: GccUsbHsSystemCfgRcgr,
-        _reserved54: [u8; 0x14],
+        _reserved59: [u8; 0x14],
         gcc_usb2a_phy_sleep_cbcr: GccUsb2aPhySleepCbcr,
         gcc_usb_hs_phy_cfg_ahb_cbcr: GccUsbHsPhyCfgAhbCbcr,
-        _reserved56: [u8; 0x08],
+        _reserved61: [u8; 0x08],
         gcc_qusb2_phy_bcr: GccQusb2PhyBcr,
-        _reserved57: [u8; 0x3fc0],
+        _reserved62: [u8; 0x3fc0],
         gcc_apcs_gpll_ena_vote: GccApcsGpllEnaVote,
         gcc_apcs_clock_branch_ena_vote: GccApcsClockBranchEnaVote,
-        _reserved59: [u8; 0x1010],
+        _reserved64: [u8; 0x1010],
         gcc_apss_ahb_misc: GccApssAhbMisc,
-        _reserved60: [u8; 0x2fe4],
+        _reserved65: [u8; 0x2fe4],
         gcc_mss_cfg_ahb_cbcr: GccMssCfgAhbCbcr,
         gcc_mss_q6_bimc_axi_cbcr: GccMssQ6BimcAxiCbcr,
         gcc_mss_cbcr_049008: GccMssCbcr049008,
         gcc_mss_cbcr_04900c: GccMssCbcr04900c,
-        _reserved64: [u8; 0x7ffc],
+        _reserved69: [u8; 0x7ffc],
         gcc_cbcr_05100c: GccCbcr05100c,
         gcc_cbcr_051010: GccCbcr051010,
-        _reserved66: [u8; 0x0ff4],
+        _reserved71: [u8; 0x0ff4],
         gcc_mclk0_m: GccMclk0M,
     }
     impl RegisterBlock {
@@ -18955,6 +18964,16 @@ pub mod gcc {
         pub const fn gcc_sec_ctrl_cfg_rcgr(&self) -> &GccSecCtrlCfgRcgr {
             &self.gcc_sec_ctrl_cfg_rcgr
         }
+        #[doc = "0x1b000 - MSS GPLL enable vote register."]
+        #[inline(always)]
+        pub const fn gcc_mss_gpll_ena_vote(&self) -> &GccMssGpllEnaVote {
+            &self.gcc_mss_gpll_ena_vote
+        }
+        #[doc = "0x1b004 - MSS clock branch enable vote register."]
+        #[inline(always)]
+        pub const fn gcc_mss_clock_branch_ena_vote(&self) -> &GccMssClockBranchEnaVote {
+            &self.gcc_mss_clock_branch_ena_vote
+        }
         #[doc = "0x1f004 - DEHR (data-end hardware randomiser / debug) branch clock, enabled at SBL1 clock init."]
         #[inline(always)]
         pub const fn gcc_dehr_cbcr(&self) -> &GccDehrCbcr {
@@ -19020,6 +19039,16 @@ pub mod gcc {
         pub const fn gcc_msg_ram_ahb_cbcr(&self) -> &GccMsgRamAhbCbcr {
             &self.gcc_msg_ram_ahb_cbcr
         }
+        #[doc = "0x2e01c - SPMI serial clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_spmi_ser_cbcr(&self) -> &GccSpmiSerCbcr {
+            &self.gcc_spmi_ser_cbcr
+        }
+        #[doc = "0x2e03c - SPMI AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn gcc_spmi_ahb_cbcr(&self) -> &GccSpmiAhbCbcr {
+            &self.gcc_spmi_ahb_cbcr
+        }
         #[doc = "0x2f004 - SPDM configuration AHB branch clock, enabled at SBL1 clock init."]
         #[inline(always)]
         pub const fn gcc_spdm_cfg_ahb_cbcr(&self) -> &GccSpdmCfgAhbCbcr {
@@ -19034,6 +19063,11 @@ pub mod gcc {
         #[inline(always)]
         pub const fn gcc_bimc_misc(&self) -> &GccBimcMisc {
             &self.gcc_bimc_misc
+        }
+        #[doc = "0x32004 - MSS Q6 BIMC AXI root clock generator command register (bit 0 UPDATE)."]
+        #[inline(always)]
+        pub const fn gcc_mss_q6_bimc_axi_cmd_rcgr(&self) -> &GccMssQ6BimcAxiCmdRcgr {
+            &self.gcc_mss_q6_bimc_axi_cmd_rcgr
         }
         #[doc = "0x36000 - RPM PLL enable vote bank: the boot chain asks the RPM for a PLL by setting a bit here, not by programming the PLL. Bit0 (GPLL0) is also written by SBL1 (0x08C5AD98) from the GPLL0_MODE vote-FSM bit."]
         #[inline(always)]
@@ -23391,6 +23425,217 @@ pub mod gcc {
         #[doc = "`reset()` method sets GCC_APCS_GPLL_ENA_VOTE to value 0"]
         impl crate::a7::Resettable for GccApcsGpllEnaVoteSpec {}
     }
+    #[doc = "GCC_MSS_GPLL_ENA_VOTE (rw) register accessor: MSS GPLL enable vote register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_mss_gpll_ena_vote::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_mss_gpll_ena_vote::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_mss_gpll_ena_vote`] module"]
+    #[doc(alias = "GCC_MSS_GPLL_ENA_VOTE")]
+    pub type GccMssGpllEnaVote = crate::a7::Reg<gcc_mss_gpll_ena_vote::GccMssGpllEnaVoteSpec>;
+    #[doc = "MSS GPLL enable vote register."]
+    pub mod gcc_mss_gpll_ena_vote {
+        #[doc = "Register `GCC_MSS_GPLL_ENA_VOTE` reader"]
+        pub type R = crate::a7::R<GccMssGpllEnaVoteSpec>;
+        #[doc = "Register `GCC_MSS_GPLL_ENA_VOTE` writer"]
+        pub type W = crate::a7::W<GccMssGpllEnaVoteSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS GPLL enable vote register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_mss_gpll_ena_vote::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_mss_gpll_ena_vote::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccMssGpllEnaVoteSpec;
+        impl crate::a7::RegisterSpec for GccMssGpllEnaVoteSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_mss_gpll_ena_vote::R`](R) reader structure"]
+        impl crate::a7::Readable for GccMssGpllEnaVoteSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_mss_gpll_ena_vote::W`](W) writer structure"]
+        impl crate::a7::Writable for GccMssGpllEnaVoteSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_MSS_GPLL_ENA_VOTE to value 0"]
+        impl crate::a7::Resettable for GccMssGpllEnaVoteSpec {}
+    }
+    #[doc = "GCC_MSS_CLOCK_BRANCH_ENA_VOTE (rw) register accessor: MSS clock branch enable vote register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_mss_clock_branch_ena_vote::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_mss_clock_branch_ena_vote::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_mss_clock_branch_ena_vote`] module"]
+    #[doc(alias = "GCC_MSS_CLOCK_BRANCH_ENA_VOTE")]
+    pub type GccMssClockBranchEnaVote =
+        crate::a7::Reg<gcc_mss_clock_branch_ena_vote::GccMssClockBranchEnaVoteSpec>;
+    #[doc = "MSS clock branch enable vote register."]
+    pub mod gcc_mss_clock_branch_ena_vote {
+        #[doc = "Register `GCC_MSS_CLOCK_BRANCH_ENA_VOTE` reader"]
+        pub type R = crate::a7::R<GccMssClockBranchEnaVoteSpec>;
+        #[doc = "Register `GCC_MSS_CLOCK_BRANCH_ENA_VOTE` writer"]
+        pub type W = crate::a7::W<GccMssClockBranchEnaVoteSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS clock branch enable vote register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_mss_clock_branch_ena_vote::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_mss_clock_branch_ena_vote::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccMssClockBranchEnaVoteSpec;
+        impl crate::a7::RegisterSpec for GccMssClockBranchEnaVoteSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_mss_clock_branch_ena_vote::R`](R) reader structure"]
+        impl crate::a7::Readable for GccMssClockBranchEnaVoteSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_mss_clock_branch_ena_vote::W`](W) writer structure"]
+        impl crate::a7::Writable for GccMssClockBranchEnaVoteSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_MSS_CLOCK_BRANCH_ENA_VOTE to value 0"]
+        impl crate::a7::Resettable for GccMssClockBranchEnaVoteSpec {}
+    }
+    #[doc = "GCC_SPMI_SER_CBCR (rw) register accessor: SPMI serial clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_spmi_ser_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_spmi_ser_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_spmi_ser_cbcr`] module"]
+    #[doc(alias = "GCC_SPMI_SER_CBCR")]
+    pub type GccSpmiSerCbcr = crate::a7::Reg<gcc_spmi_ser_cbcr::GccSpmiSerCbcrSpec>;
+    #[doc = "SPMI serial clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_spmi_ser_cbcr {
+        #[doc = "Register `GCC_SPMI_SER_CBCR` reader"]
+        pub type R = crate::a7::R<GccSpmiSerCbcrSpec>;
+        #[doc = "Register `GCC_SPMI_SER_CBCR` writer"]
+        pub type W = crate::a7::W<GccSpmiSerCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_spmi_ser_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_spmi_ser_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_spmi_ser_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_spmi_ser_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccSpmiSerCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccSpmiSerCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "SPMI serial clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_spmi_ser_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_spmi_ser_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccSpmiSerCbcrSpec;
+        impl crate::a7::RegisterSpec for GccSpmiSerCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_spmi_ser_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccSpmiSerCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_spmi_ser_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccSpmiSerCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_SPMI_SER_CBCR to value 0"]
+        impl crate::a7::Resettable for GccSpmiSerCbcrSpec {}
+    }
+    #[doc = "GCC_SPMI_AHB_CBCR (rw) register accessor: SPMI AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_spmi_ahb_cbcr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_spmi_ahb_cbcr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_spmi_ahb_cbcr`] module"]
+    #[doc(alias = "GCC_SPMI_AHB_CBCR")]
+    pub type GccSpmiAhbCbcr = crate::a7::Reg<gcc_spmi_ahb_cbcr::GccSpmiAhbCbcrSpec>;
+    #[doc = "SPMI AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod gcc_spmi_ahb_cbcr {
+        #[doc = "Register `GCC_SPMI_AHB_CBCR` reader"]
+        pub type R = crate::a7::R<GccSpmiAhbCbcrSpec>;
+        #[doc = "Register `GCC_SPMI_AHB_CBCR` writer"]
+        pub type W = crate::a7::W<GccSpmiAhbCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable gcc_spmi_ahb_clk branch."]
+        pub type ClkEnableR = crate::a7::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable gcc_spmi_ahb_clk branch."]
+        pub type ClkEnableW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while the clock branch is off."]
+        pub type ClkOffR = crate::a7::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while the clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable gcc_spmi_ahb_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable gcc_spmi_ahb_clk branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, GccSpmiAhbCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while the clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, GccSpmiAhbCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "SPMI AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_spmi_ahb_cbcr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_spmi_ahb_cbcr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccSpmiAhbCbcrSpec;
+        impl crate::a7::RegisterSpec for GccSpmiAhbCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_spmi_ahb_cbcr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccSpmiAhbCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_spmi_ahb_cbcr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccSpmiAhbCbcrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_SPMI_AHB_CBCR to value 0"]
+        impl crate::a7::Resettable for GccSpmiAhbCbcrSpec {}
+    }
+    #[doc = "GCC_MSS_Q6_BIMC_AXI_CMD_RCGR (rw) register accessor: MSS Q6 BIMC AXI root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_mss_q6_bimc_axi_cmd_rcgr::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_mss_q6_bimc_axi_cmd_rcgr::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gcc_mss_q6_bimc_axi_cmd_rcgr`] module"]
+    #[doc(alias = "GCC_MSS_Q6_BIMC_AXI_CMD_RCGR")]
+    pub type GccMssQ6BimcAxiCmdRcgr =
+        crate::a7::Reg<gcc_mss_q6_bimc_axi_cmd_rcgr::GccMssQ6BimcAxiCmdRcgrSpec>;
+    #[doc = "MSS Q6 BIMC AXI root clock generator command register (bit 0 UPDATE)."]
+    pub mod gcc_mss_q6_bimc_axi_cmd_rcgr {
+        #[doc = "Register `GCC_MSS_Q6_BIMC_AXI_CMD_RCGR` reader"]
+        pub type R = crate::a7::R<GccMssQ6BimcAxiCmdRcgrSpec>;
+        #[doc = "Register `GCC_MSS_Q6_BIMC_AXI_CMD_RCGR` writer"]
+        pub type W = crate::a7::W<GccMssQ6BimcAxiCmdRcgrSpec>;
+        #[doc = "Field `UPDATE` reader - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateR = crate::a7::BitReader;
+        #[doc = "Field `UPDATE` writer - Trigger RCG configuration update; self-clearing."]
+        pub type UpdateW<'a, REG> = crate::a7::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&self) -> UpdateR {
+                UpdateR::new((self.bits & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Trigger RCG configuration update; self-clearing."]
+            #[inline(always)]
+            pub fn update(&mut self) -> UpdateW<'_, GccMssQ6BimcAxiCmdRcgrSpec> {
+                UpdateW::new(self, 0)
+            }
+        }
+        #[doc = "MSS Q6 BIMC AXI root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`gcc_mss_q6_bimc_axi_cmd_rcgr::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`gcc_mss_q6_bimc_axi_cmd_rcgr::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct GccMssQ6BimcAxiCmdRcgrSpec;
+        impl crate::a7::RegisterSpec for GccMssQ6BimcAxiCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`gcc_mss_q6_bimc_axi_cmd_rcgr::R`](R) reader structure"]
+        impl crate::a7::Readable for GccMssQ6BimcAxiCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`gcc_mss_q6_bimc_axi_cmd_rcgr::W`](W) writer structure"]
+        impl crate::a7::Writable for GccMssQ6BimcAxiCmdRcgrSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets GCC_MSS_Q6_BIMC_AXI_CMD_RCGR to value 0"]
+        impl crate::a7::Resettable for GccMssQ6BimcAxiCmdRcgrSpec {}
+    }
 }
 #[doc = "CORE_TOP_CSR — the top-level control/status block: hardware mutexes, the TCSR_REGS window (XPU/VMIDMT interrupt enables, boot-mode latches, reset debug, SoC version, MSS halt handshakes) and the TCSR APU window. The DAL region is 0x01900000 + 0x100000 and splits into three sub-regions (maps.json): TCSR_TCSR_MUTEX +0x5000 (size 0x20000, i.e. 32 mutex pages at 0x1000 stride), TCSR_REGS_APU1132_16 +0x36000 (size 0xA00) and TCSR_TCSR_REGS +0x37000 (size 0x21000). All three are modelled here as one peripheral because the register offsets do not overlap and SVD has no way to express \"container plus leaves\"; the APU window carries no register access in any image, so it appears only as a described extent, not as a register. Who touches it: the SBL1 boot path (boot-mode detection, SoC version) and the TZ monitor (mutexes, XPU/VMIDMT interrupt enables, the reset-debug entry, MSS halt/reset handshakes). The A7 apps image does not access this block at all. Names come from the msm8909 reference map (msm8909_2015-09-01_amss_device/common/tools/cmm/common/msm8909/hwio.cmm, A: addresses) where the same absolute address exists there; the msm8909 TCSR_REGS base is also CORE_TOP_CSR + 0x37000, so the window and the offsets line up exactly for every register the firmware touches."]
 pub type Tcsr = crate::a7::Periph<tcsr::RegisterBlock, 0x0190_0000>;
@@ -26911,39 +27156,67 @@ pub mod spmi_cfg_top {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0xa028],
+        _reserved0: [u8; 0xa000],
+        spmi_geni_cfg: SpmiGeniCfg,
+        _reserved1: [u8; 0x14],
+        spmi_geni_cfg_18: SpmiGeniCfg18,
+        _reserved2: [u8; 0x0c],
         spmi_geni_stat: SpmiGeniStat,
         spmi_geni_errstat: SpmiGeniErrstat,
-        _reserved2: [u8; 0x0fd0],
+        _reserved4: [u8; 0x18],
+        spmi_geni_48: SpmiGeni48,
+        _reserved5: [u8; 0x06b4],
+        spmi_pic_owner: SpmiPicOwner,
+        _reserved6: [u8; 0x03fc],
+        spmi_pvc_cfg: SpmiPvcCfg,
+        _reserved7: [u8; 0x0400],
+        spmi_geni_af04: SpmiGeniAf04,
+        _reserved8: [u8; 0xf8],
         spmi_cfg_errstat: SpmiCfgErrstat,
-        _reserved3: [u8; 0x47fc],
+        _reserved9: [u8; 0x47fc],
         pmic_arb_chan_tbl: [PmicArbChanTbl; 64],
-        _reserved4: [u8; 0x003f_0700],
+        _reserved10: [u8; 0x003f_0700],
         arb_ch_cmd: (),
-        _reserved5: [u8; 0x08],
-        arb_ch_status: (),
-        _reserved6: [u8; 0x08],
-        arb_ch_tx_data0: (),
-        _reserved7: [u8; 0x04],
-        arb_ch_tx_data1: (),
-        _reserved8: [u8; 0x007f_ffec],
-        arb_ch_obs_cmd: (),
-        _reserved9: [u8; 0x08],
-        arb_ch_obs_status: (),
-        _reserved10: [u8; 0x10],
-        arb_ch_obs_data0: (),
         _reserved11: [u8; 0x04],
-        arb_ch_obs_data1: (),
-        _reserved12: [u8; 0x00bf_ffe4],
-        spmi_pic_ch_acc_enable: (),
-        _reserved13: [u8; 0x04],
-        spmi_pic_ch_status: (),
+        arb_ch_config: (),
+        _reserved12: [u8; 0x04],
+        arb_ch_status: (),
+        _reserved13: [u8; 0x08],
+        arb_ch_tx_data0: (),
         _reserved14: [u8; 0x04],
+        arb_ch_tx_data1: (),
+        _reserved15: [u8; 0x04],
+        arb_ch_rdata0: (),
+        _reserved16: [u8; 0x04],
+        arb_ch_rdata1: (),
+        _reserved17: [u8; 0x007f_ffe4],
+        arb_ch_obs_cmd: (),
+        _reserved18: [u8; 0x08],
+        arb_ch_obs_status: (),
+        _reserved19: [u8; 0x10],
+        arb_ch_obs_data0: (),
+        _reserved20: [u8; 0x04],
+        arb_ch_obs_data1: (),
+        _reserved21: [u8; 0x00bf_ffe4],
+        spmi_pic_ch_acc_enable: (),
+        _reserved22: [u8; 0x04],
+        spmi_pic_ch_status: (),
+        _reserved23: [u8; 0x04],
         spmi_pic_ch_ack: (),
-        _reserved15: [u8; 0x000f_fff8],
+        _reserved24: [u8; 0x000f_fff8],
         spmi_pic_pend: (),
     }
     impl RegisterBlock {
+        #[doc = "0xa000 - SPMI GENI master core configuration register."]
+        #[inline(always)]
+        pub const fn spmi_geni_cfg(&self) -> &SpmiGeniCfg {
+            &self.spmi_geni_cfg
+        }
+        #[doc = "0xa018 - SPMI GENI bus timing/control register at +0xA018."]
+        #[inline(always)]
+        pub const fn spmi_geni_cfg_18(&self) -> &SpmiGeniCfg18 {
+            &self.spmi_geni_cfg_18
+        }
         #[doc = "0xa028 - SPMI serial-engine status inside SPMI_GENI_CFG (0xA000+0x700). Only bit 0 is used by this build: it discriminates \"transaction refused/denied\" from \"timeout\" in the channel error decode. Register name is address-derived; no field beyond bit 0 is known."]
         #[inline(always)]
         pub const fn spmi_geni_stat(&self) -> &SpmiGeniStat {
@@ -26953,6 +27226,26 @@ pub mod spmi_cfg_top {
         #[inline(always)]
         pub const fn spmi_geni_errstat(&self) -> &SpmiGeniErrstat {
             &self.spmi_geni_errstat
+        }
+        #[doc = "0xa048 - SPMI GENI bus register at +0xA048."]
+        #[inline(always)]
+        pub const fn spmi_geni_48(&self) -> &SpmiGeni48 {
+            &self.spmi_geni_48
+        }
+        #[doc = "0xa700 - SPMI PIC per-channel EE owner mapping table base."]
+        #[inline(always)]
+        pub const fn spmi_pic_owner(&self) -> &SpmiPicOwner {
+            &self.spmi_pic_owner
+        }
+        #[doc = "0xab00 - SPMI PMIC Voltage Control (PVC) port configuration base."]
+        #[inline(always)]
+        pub const fn spmi_pvc_cfg(&self) -> &SpmiPvcCfg {
+            &self.spmi_pvc_cfg
+        }
+        #[doc = "0xaf04 - SPMI GENI auxiliary register at +0xAF04."]
+        #[inline(always)]
+        pub const fn spmi_geni_af04(&self) -> &SpmiGeniAf04 {
+            &self.spmi_geni_af04
         }
         #[doc = "0xb000 - SPMI controller error/status word read on a failed transaction. Contents not decoded; offset lands in the SPMI_CFG sub-region, so the name is sub-region derived."]
         #[inline(always)]
@@ -28274,6 +28567,1311 @@ pub mod spmi_cfg_top {
         #[inline(always)]
         pub const fn arb_ch255_cmd(&self) -> &ArbChCmd {
             self.arb_ch_cmd(255)
+        }
+        #[doc = "0x400004..0x400404 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch_config(&self, n: usize) -> &ArbChConfig {
+            #[allow(clippy::no_effect)]
+            [(); 256][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194308)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x400004..0x400404 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub fn arb_ch_config_iter(&self) -> impl Iterator<Item = &ArbChConfig> {
+            (0..256).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194308)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x400004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch0_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(0)
+        }
+        #[doc = "0x408004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch1_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(1)
+        }
+        #[doc = "0x410004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch2_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(2)
+        }
+        #[doc = "0x418004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch3_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(3)
+        }
+        #[doc = "0x420004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch4_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(4)
+        }
+        #[doc = "0x428004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch5_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(5)
+        }
+        #[doc = "0x430004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch6_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(6)
+        }
+        #[doc = "0x438004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch7_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(7)
+        }
+        #[doc = "0x440004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch8_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(8)
+        }
+        #[doc = "0x448004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch9_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(9)
+        }
+        #[doc = "0x450004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch10_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(10)
+        }
+        #[doc = "0x458004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch11_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(11)
+        }
+        #[doc = "0x460004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch12_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(12)
+        }
+        #[doc = "0x468004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch13_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(13)
+        }
+        #[doc = "0x470004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch14_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(14)
+        }
+        #[doc = "0x478004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch15_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(15)
+        }
+        #[doc = "0x480004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch16_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(16)
+        }
+        #[doc = "0x488004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch17_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(17)
+        }
+        #[doc = "0x490004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch18_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(18)
+        }
+        #[doc = "0x498004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch19_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(19)
+        }
+        #[doc = "0x4a0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch20_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(20)
+        }
+        #[doc = "0x4a8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch21_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(21)
+        }
+        #[doc = "0x4b0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch22_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(22)
+        }
+        #[doc = "0x4b8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch23_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(23)
+        }
+        #[doc = "0x4c0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch24_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(24)
+        }
+        #[doc = "0x4c8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch25_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(25)
+        }
+        #[doc = "0x4d0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch26_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(26)
+        }
+        #[doc = "0x4d8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch27_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(27)
+        }
+        #[doc = "0x4e0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch28_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(28)
+        }
+        #[doc = "0x4e8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch29_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(29)
+        }
+        #[doc = "0x4f0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch30_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(30)
+        }
+        #[doc = "0x4f8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch31_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(31)
+        }
+        #[doc = "0x500004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch32_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(32)
+        }
+        #[doc = "0x508004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch33_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(33)
+        }
+        #[doc = "0x510004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch34_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(34)
+        }
+        #[doc = "0x518004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch35_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(35)
+        }
+        #[doc = "0x520004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch36_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(36)
+        }
+        #[doc = "0x528004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch37_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(37)
+        }
+        #[doc = "0x530004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch38_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(38)
+        }
+        #[doc = "0x538004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch39_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(39)
+        }
+        #[doc = "0x540004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch40_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(40)
+        }
+        #[doc = "0x548004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch41_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(41)
+        }
+        #[doc = "0x550004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch42_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(42)
+        }
+        #[doc = "0x558004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch43_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(43)
+        }
+        #[doc = "0x560004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch44_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(44)
+        }
+        #[doc = "0x568004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch45_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(45)
+        }
+        #[doc = "0x570004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch46_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(46)
+        }
+        #[doc = "0x578004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch47_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(47)
+        }
+        #[doc = "0x580004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch48_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(48)
+        }
+        #[doc = "0x588004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch49_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(49)
+        }
+        #[doc = "0x590004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch50_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(50)
+        }
+        #[doc = "0x598004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch51_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(51)
+        }
+        #[doc = "0x5a0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch52_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(52)
+        }
+        #[doc = "0x5a8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch53_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(53)
+        }
+        #[doc = "0x5b0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch54_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(54)
+        }
+        #[doc = "0x5b8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch55_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(55)
+        }
+        #[doc = "0x5c0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch56_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(56)
+        }
+        #[doc = "0x5c8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch57_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(57)
+        }
+        #[doc = "0x5d0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch58_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(58)
+        }
+        #[doc = "0x5d8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch59_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(59)
+        }
+        #[doc = "0x5e0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch60_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(60)
+        }
+        #[doc = "0x5e8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch61_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(61)
+        }
+        #[doc = "0x5f0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch62_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(62)
+        }
+        #[doc = "0x5f8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch63_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(63)
+        }
+        #[doc = "0x600004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch64_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(64)
+        }
+        #[doc = "0x608004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch65_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(65)
+        }
+        #[doc = "0x610004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch66_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(66)
+        }
+        #[doc = "0x618004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch67_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(67)
+        }
+        #[doc = "0x620004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch68_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(68)
+        }
+        #[doc = "0x628004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch69_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(69)
+        }
+        #[doc = "0x630004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch70_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(70)
+        }
+        #[doc = "0x638004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch71_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(71)
+        }
+        #[doc = "0x640004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch72_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(72)
+        }
+        #[doc = "0x648004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch73_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(73)
+        }
+        #[doc = "0x650004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch74_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(74)
+        }
+        #[doc = "0x658004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch75_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(75)
+        }
+        #[doc = "0x660004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch76_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(76)
+        }
+        #[doc = "0x668004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch77_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(77)
+        }
+        #[doc = "0x670004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch78_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(78)
+        }
+        #[doc = "0x678004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch79_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(79)
+        }
+        #[doc = "0x680004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch80_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(80)
+        }
+        #[doc = "0x688004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch81_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(81)
+        }
+        #[doc = "0x690004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch82_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(82)
+        }
+        #[doc = "0x698004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch83_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(83)
+        }
+        #[doc = "0x6a0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch84_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(84)
+        }
+        #[doc = "0x6a8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch85_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(85)
+        }
+        #[doc = "0x6b0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch86_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(86)
+        }
+        #[doc = "0x6b8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch87_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(87)
+        }
+        #[doc = "0x6c0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch88_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(88)
+        }
+        #[doc = "0x6c8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch89_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(89)
+        }
+        #[doc = "0x6d0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch90_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(90)
+        }
+        #[doc = "0x6d8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch91_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(91)
+        }
+        #[doc = "0x6e0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch92_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(92)
+        }
+        #[doc = "0x6e8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch93_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(93)
+        }
+        #[doc = "0x6f0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch94_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(94)
+        }
+        #[doc = "0x6f8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch95_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(95)
+        }
+        #[doc = "0x700004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch96_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(96)
+        }
+        #[doc = "0x708004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch97_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(97)
+        }
+        #[doc = "0x710004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch98_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(98)
+        }
+        #[doc = "0x718004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch99_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(99)
+        }
+        #[doc = "0x720004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch100_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(100)
+        }
+        #[doc = "0x728004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch101_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(101)
+        }
+        #[doc = "0x730004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch102_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(102)
+        }
+        #[doc = "0x738004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch103_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(103)
+        }
+        #[doc = "0x740004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch104_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(104)
+        }
+        #[doc = "0x748004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch105_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(105)
+        }
+        #[doc = "0x750004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch106_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(106)
+        }
+        #[doc = "0x758004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch107_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(107)
+        }
+        #[doc = "0x760004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch108_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(108)
+        }
+        #[doc = "0x768004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch109_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(109)
+        }
+        #[doc = "0x770004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch110_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(110)
+        }
+        #[doc = "0x778004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch111_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(111)
+        }
+        #[doc = "0x780004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch112_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(112)
+        }
+        #[doc = "0x788004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch113_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(113)
+        }
+        #[doc = "0x790004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch114_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(114)
+        }
+        #[doc = "0x798004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch115_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(115)
+        }
+        #[doc = "0x7a0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch116_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(116)
+        }
+        #[doc = "0x7a8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch117_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(117)
+        }
+        #[doc = "0x7b0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch118_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(118)
+        }
+        #[doc = "0x7b8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch119_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(119)
+        }
+        #[doc = "0x7c0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch120_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(120)
+        }
+        #[doc = "0x7c8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch121_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(121)
+        }
+        #[doc = "0x7d0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch122_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(122)
+        }
+        #[doc = "0x7d8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch123_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(123)
+        }
+        #[doc = "0x7e0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch124_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(124)
+        }
+        #[doc = "0x7e8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch125_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(125)
+        }
+        #[doc = "0x7f0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch126_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(126)
+        }
+        #[doc = "0x7f8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch127_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(127)
+        }
+        #[doc = "0x800004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch128_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(128)
+        }
+        #[doc = "0x808004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch129_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(129)
+        }
+        #[doc = "0x810004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch130_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(130)
+        }
+        #[doc = "0x818004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch131_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(131)
+        }
+        #[doc = "0x820004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch132_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(132)
+        }
+        #[doc = "0x828004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch133_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(133)
+        }
+        #[doc = "0x830004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch134_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(134)
+        }
+        #[doc = "0x838004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch135_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(135)
+        }
+        #[doc = "0x840004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch136_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(136)
+        }
+        #[doc = "0x848004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch137_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(137)
+        }
+        #[doc = "0x850004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch138_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(138)
+        }
+        #[doc = "0x858004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch139_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(139)
+        }
+        #[doc = "0x860004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch140_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(140)
+        }
+        #[doc = "0x868004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch141_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(141)
+        }
+        #[doc = "0x870004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch142_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(142)
+        }
+        #[doc = "0x878004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch143_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(143)
+        }
+        #[doc = "0x880004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch144_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(144)
+        }
+        #[doc = "0x888004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch145_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(145)
+        }
+        #[doc = "0x890004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch146_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(146)
+        }
+        #[doc = "0x898004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch147_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(147)
+        }
+        #[doc = "0x8a0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch148_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(148)
+        }
+        #[doc = "0x8a8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch149_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(149)
+        }
+        #[doc = "0x8b0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch150_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(150)
+        }
+        #[doc = "0x8b8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch151_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(151)
+        }
+        #[doc = "0x8c0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch152_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(152)
+        }
+        #[doc = "0x8c8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch153_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(153)
+        }
+        #[doc = "0x8d0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch154_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(154)
+        }
+        #[doc = "0x8d8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch155_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(155)
+        }
+        #[doc = "0x8e0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch156_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(156)
+        }
+        #[doc = "0x8e8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch157_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(157)
+        }
+        #[doc = "0x8f0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch158_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(158)
+        }
+        #[doc = "0x8f8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch159_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(159)
+        }
+        #[doc = "0x900004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch160_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(160)
+        }
+        #[doc = "0x908004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch161_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(161)
+        }
+        #[doc = "0x910004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch162_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(162)
+        }
+        #[doc = "0x918004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch163_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(163)
+        }
+        #[doc = "0x920004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch164_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(164)
+        }
+        #[doc = "0x928004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch165_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(165)
+        }
+        #[doc = "0x930004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch166_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(166)
+        }
+        #[doc = "0x938004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch167_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(167)
+        }
+        #[doc = "0x940004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch168_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(168)
+        }
+        #[doc = "0x948004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch169_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(169)
+        }
+        #[doc = "0x950004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch170_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(170)
+        }
+        #[doc = "0x958004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch171_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(171)
+        }
+        #[doc = "0x960004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch172_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(172)
+        }
+        #[doc = "0x968004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch173_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(173)
+        }
+        #[doc = "0x970004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch174_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(174)
+        }
+        #[doc = "0x978004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch175_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(175)
+        }
+        #[doc = "0x980004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch176_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(176)
+        }
+        #[doc = "0x988004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch177_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(177)
+        }
+        #[doc = "0x990004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch178_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(178)
+        }
+        #[doc = "0x998004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch179_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(179)
+        }
+        #[doc = "0x9a0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch180_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(180)
+        }
+        #[doc = "0x9a8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch181_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(181)
+        }
+        #[doc = "0x9b0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch182_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(182)
+        }
+        #[doc = "0x9b8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch183_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(183)
+        }
+        #[doc = "0x9c0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch184_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(184)
+        }
+        #[doc = "0x9c8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch185_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(185)
+        }
+        #[doc = "0x9d0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch186_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(186)
+        }
+        #[doc = "0x9d8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch187_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(187)
+        }
+        #[doc = "0x9e0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch188_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(188)
+        }
+        #[doc = "0x9e8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch189_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(189)
+        }
+        #[doc = "0x9f0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch190_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(190)
+        }
+        #[doc = "0x9f8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch191_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(191)
+        }
+        #[doc = "0xa00004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch192_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(192)
+        }
+        #[doc = "0xa08004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch193_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(193)
+        }
+        #[doc = "0xa10004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch194_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(194)
+        }
+        #[doc = "0xa18004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch195_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(195)
+        }
+        #[doc = "0xa20004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch196_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(196)
+        }
+        #[doc = "0xa28004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch197_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(197)
+        }
+        #[doc = "0xa30004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch198_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(198)
+        }
+        #[doc = "0xa38004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch199_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(199)
+        }
+        #[doc = "0xa40004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch200_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(200)
+        }
+        #[doc = "0xa48004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch201_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(201)
+        }
+        #[doc = "0xa50004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch202_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(202)
+        }
+        #[doc = "0xa58004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch203_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(203)
+        }
+        #[doc = "0xa60004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch204_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(204)
+        }
+        #[doc = "0xa68004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch205_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(205)
+        }
+        #[doc = "0xa70004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch206_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(206)
+        }
+        #[doc = "0xa78004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch207_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(207)
+        }
+        #[doc = "0xa80004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch208_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(208)
+        }
+        #[doc = "0xa88004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch209_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(209)
+        }
+        #[doc = "0xa90004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch210_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(210)
+        }
+        #[doc = "0xa98004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch211_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(211)
+        }
+        #[doc = "0xaa0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch212_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(212)
+        }
+        #[doc = "0xaa8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch213_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(213)
+        }
+        #[doc = "0xab0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch214_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(214)
+        }
+        #[doc = "0xab8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch215_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(215)
+        }
+        #[doc = "0xac0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch216_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(216)
+        }
+        #[doc = "0xac8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch217_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(217)
+        }
+        #[doc = "0xad0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch218_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(218)
+        }
+        #[doc = "0xad8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch219_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(219)
+        }
+        #[doc = "0xae0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch220_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(220)
+        }
+        #[doc = "0xae8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch221_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(221)
+        }
+        #[doc = "0xaf0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch222_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(222)
+        }
+        #[doc = "0xaf8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch223_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(223)
+        }
+        #[doc = "0xb00004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch224_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(224)
+        }
+        #[doc = "0xb08004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch225_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(225)
+        }
+        #[doc = "0xb10004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch226_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(226)
+        }
+        #[doc = "0xb18004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch227_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(227)
+        }
+        #[doc = "0xb20004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch228_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(228)
+        }
+        #[doc = "0xb28004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch229_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(229)
+        }
+        #[doc = "0xb30004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch230_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(230)
+        }
+        #[doc = "0xb38004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch231_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(231)
+        }
+        #[doc = "0xb40004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch232_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(232)
+        }
+        #[doc = "0xb48004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch233_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(233)
+        }
+        #[doc = "0xb50004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch234_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(234)
+        }
+        #[doc = "0xb58004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch235_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(235)
+        }
+        #[doc = "0xb60004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch236_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(236)
+        }
+        #[doc = "0xb68004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch237_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(237)
+        }
+        #[doc = "0xb70004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch238_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(238)
+        }
+        #[doc = "0xb78004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch239_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(239)
+        }
+        #[doc = "0xb80004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch240_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(240)
+        }
+        #[doc = "0xb88004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch241_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(241)
+        }
+        #[doc = "0xb90004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch242_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(242)
+        }
+        #[doc = "0xb98004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch243_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(243)
+        }
+        #[doc = "0xba0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch244_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(244)
+        }
+        #[doc = "0xba8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch245_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(245)
+        }
+        #[doc = "0xbb0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch246_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(246)
+        }
+        #[doc = "0xbb8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch247_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(247)
+        }
+        #[doc = "0xbc0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch248_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(248)
+        }
+        #[doc = "0xbc8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch249_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(249)
+        }
+        #[doc = "0xbd0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch250_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(250)
+        }
+        #[doc = "0xbd8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch251_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(251)
+        }
+        #[doc = "0xbe0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch252_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(252)
+        }
+        #[doc = "0xbe8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch253_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(253)
+        }
+        #[doc = "0xbf0004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch254_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(254)
+        }
+        #[doc = "0xbf8004 - Per-channel SPMI arbiter configuration register."]
+        #[inline(always)]
+        pub const fn arb_ch255_config(&self) -> &ArbChConfig {
+            self.arb_ch_config(255)
         }
         #[doc = "0x400008..0x400408 - Channel handshake/status. Bit 0 set = command finished; the build decodes bit 3 first (error), then bit 1 / bit 2 as additional failure codes. Bits above 3 unused here."]
         #[inline(always)]
@@ -32189,6 +33787,2616 @@ pub mod spmi_cfg_top {
         #[inline(always)]
         pub const fn arb_ch255_tx_data1(&self) -> &ArbChTxData1 {
             self.arb_ch_tx_data1(255)
+        }
+        #[doc = "0x400018..0x400418 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch_rdata0(&self, n: usize) -> &ArbChRdata0 {
+            #[allow(clippy::no_effect)]
+            [(); 256][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194328)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x400018..0x400418 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub fn arb_ch_rdata0_iter(&self) -> impl Iterator<Item = &ArbChRdata0> {
+            (0..256).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194328)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x400018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch0_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(0)
+        }
+        #[doc = "0x408018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch1_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(1)
+        }
+        #[doc = "0x410018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch2_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(2)
+        }
+        #[doc = "0x418018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch3_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(3)
+        }
+        #[doc = "0x420018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch4_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(4)
+        }
+        #[doc = "0x428018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch5_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(5)
+        }
+        #[doc = "0x430018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch6_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(6)
+        }
+        #[doc = "0x438018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch7_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(7)
+        }
+        #[doc = "0x440018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch8_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(8)
+        }
+        #[doc = "0x448018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch9_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(9)
+        }
+        #[doc = "0x450018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch10_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(10)
+        }
+        #[doc = "0x458018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch11_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(11)
+        }
+        #[doc = "0x460018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch12_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(12)
+        }
+        #[doc = "0x468018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch13_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(13)
+        }
+        #[doc = "0x470018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch14_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(14)
+        }
+        #[doc = "0x478018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch15_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(15)
+        }
+        #[doc = "0x480018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch16_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(16)
+        }
+        #[doc = "0x488018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch17_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(17)
+        }
+        #[doc = "0x490018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch18_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(18)
+        }
+        #[doc = "0x498018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch19_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(19)
+        }
+        #[doc = "0x4a0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch20_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(20)
+        }
+        #[doc = "0x4a8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch21_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(21)
+        }
+        #[doc = "0x4b0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch22_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(22)
+        }
+        #[doc = "0x4b8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch23_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(23)
+        }
+        #[doc = "0x4c0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch24_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(24)
+        }
+        #[doc = "0x4c8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch25_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(25)
+        }
+        #[doc = "0x4d0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch26_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(26)
+        }
+        #[doc = "0x4d8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch27_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(27)
+        }
+        #[doc = "0x4e0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch28_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(28)
+        }
+        #[doc = "0x4e8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch29_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(29)
+        }
+        #[doc = "0x4f0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch30_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(30)
+        }
+        #[doc = "0x4f8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch31_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(31)
+        }
+        #[doc = "0x500018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch32_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(32)
+        }
+        #[doc = "0x508018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch33_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(33)
+        }
+        #[doc = "0x510018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch34_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(34)
+        }
+        #[doc = "0x518018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch35_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(35)
+        }
+        #[doc = "0x520018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch36_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(36)
+        }
+        #[doc = "0x528018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch37_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(37)
+        }
+        #[doc = "0x530018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch38_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(38)
+        }
+        #[doc = "0x538018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch39_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(39)
+        }
+        #[doc = "0x540018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch40_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(40)
+        }
+        #[doc = "0x548018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch41_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(41)
+        }
+        #[doc = "0x550018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch42_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(42)
+        }
+        #[doc = "0x558018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch43_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(43)
+        }
+        #[doc = "0x560018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch44_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(44)
+        }
+        #[doc = "0x568018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch45_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(45)
+        }
+        #[doc = "0x570018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch46_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(46)
+        }
+        #[doc = "0x578018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch47_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(47)
+        }
+        #[doc = "0x580018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch48_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(48)
+        }
+        #[doc = "0x588018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch49_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(49)
+        }
+        #[doc = "0x590018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch50_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(50)
+        }
+        #[doc = "0x598018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch51_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(51)
+        }
+        #[doc = "0x5a0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch52_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(52)
+        }
+        #[doc = "0x5a8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch53_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(53)
+        }
+        #[doc = "0x5b0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch54_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(54)
+        }
+        #[doc = "0x5b8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch55_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(55)
+        }
+        #[doc = "0x5c0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch56_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(56)
+        }
+        #[doc = "0x5c8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch57_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(57)
+        }
+        #[doc = "0x5d0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch58_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(58)
+        }
+        #[doc = "0x5d8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch59_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(59)
+        }
+        #[doc = "0x5e0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch60_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(60)
+        }
+        #[doc = "0x5e8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch61_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(61)
+        }
+        #[doc = "0x5f0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch62_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(62)
+        }
+        #[doc = "0x5f8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch63_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(63)
+        }
+        #[doc = "0x600018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch64_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(64)
+        }
+        #[doc = "0x608018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch65_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(65)
+        }
+        #[doc = "0x610018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch66_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(66)
+        }
+        #[doc = "0x618018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch67_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(67)
+        }
+        #[doc = "0x620018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch68_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(68)
+        }
+        #[doc = "0x628018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch69_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(69)
+        }
+        #[doc = "0x630018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch70_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(70)
+        }
+        #[doc = "0x638018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch71_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(71)
+        }
+        #[doc = "0x640018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch72_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(72)
+        }
+        #[doc = "0x648018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch73_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(73)
+        }
+        #[doc = "0x650018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch74_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(74)
+        }
+        #[doc = "0x658018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch75_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(75)
+        }
+        #[doc = "0x660018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch76_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(76)
+        }
+        #[doc = "0x668018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch77_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(77)
+        }
+        #[doc = "0x670018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch78_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(78)
+        }
+        #[doc = "0x678018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch79_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(79)
+        }
+        #[doc = "0x680018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch80_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(80)
+        }
+        #[doc = "0x688018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch81_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(81)
+        }
+        #[doc = "0x690018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch82_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(82)
+        }
+        #[doc = "0x698018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch83_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(83)
+        }
+        #[doc = "0x6a0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch84_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(84)
+        }
+        #[doc = "0x6a8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch85_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(85)
+        }
+        #[doc = "0x6b0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch86_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(86)
+        }
+        #[doc = "0x6b8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch87_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(87)
+        }
+        #[doc = "0x6c0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch88_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(88)
+        }
+        #[doc = "0x6c8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch89_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(89)
+        }
+        #[doc = "0x6d0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch90_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(90)
+        }
+        #[doc = "0x6d8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch91_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(91)
+        }
+        #[doc = "0x6e0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch92_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(92)
+        }
+        #[doc = "0x6e8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch93_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(93)
+        }
+        #[doc = "0x6f0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch94_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(94)
+        }
+        #[doc = "0x6f8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch95_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(95)
+        }
+        #[doc = "0x700018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch96_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(96)
+        }
+        #[doc = "0x708018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch97_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(97)
+        }
+        #[doc = "0x710018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch98_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(98)
+        }
+        #[doc = "0x718018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch99_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(99)
+        }
+        #[doc = "0x720018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch100_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(100)
+        }
+        #[doc = "0x728018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch101_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(101)
+        }
+        #[doc = "0x730018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch102_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(102)
+        }
+        #[doc = "0x738018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch103_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(103)
+        }
+        #[doc = "0x740018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch104_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(104)
+        }
+        #[doc = "0x748018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch105_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(105)
+        }
+        #[doc = "0x750018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch106_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(106)
+        }
+        #[doc = "0x758018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch107_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(107)
+        }
+        #[doc = "0x760018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch108_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(108)
+        }
+        #[doc = "0x768018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch109_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(109)
+        }
+        #[doc = "0x770018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch110_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(110)
+        }
+        #[doc = "0x778018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch111_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(111)
+        }
+        #[doc = "0x780018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch112_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(112)
+        }
+        #[doc = "0x788018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch113_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(113)
+        }
+        #[doc = "0x790018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch114_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(114)
+        }
+        #[doc = "0x798018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch115_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(115)
+        }
+        #[doc = "0x7a0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch116_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(116)
+        }
+        #[doc = "0x7a8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch117_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(117)
+        }
+        #[doc = "0x7b0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch118_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(118)
+        }
+        #[doc = "0x7b8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch119_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(119)
+        }
+        #[doc = "0x7c0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch120_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(120)
+        }
+        #[doc = "0x7c8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch121_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(121)
+        }
+        #[doc = "0x7d0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch122_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(122)
+        }
+        #[doc = "0x7d8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch123_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(123)
+        }
+        #[doc = "0x7e0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch124_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(124)
+        }
+        #[doc = "0x7e8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch125_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(125)
+        }
+        #[doc = "0x7f0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch126_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(126)
+        }
+        #[doc = "0x7f8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch127_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(127)
+        }
+        #[doc = "0x800018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch128_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(128)
+        }
+        #[doc = "0x808018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch129_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(129)
+        }
+        #[doc = "0x810018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch130_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(130)
+        }
+        #[doc = "0x818018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch131_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(131)
+        }
+        #[doc = "0x820018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch132_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(132)
+        }
+        #[doc = "0x828018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch133_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(133)
+        }
+        #[doc = "0x830018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch134_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(134)
+        }
+        #[doc = "0x838018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch135_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(135)
+        }
+        #[doc = "0x840018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch136_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(136)
+        }
+        #[doc = "0x848018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch137_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(137)
+        }
+        #[doc = "0x850018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch138_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(138)
+        }
+        #[doc = "0x858018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch139_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(139)
+        }
+        #[doc = "0x860018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch140_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(140)
+        }
+        #[doc = "0x868018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch141_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(141)
+        }
+        #[doc = "0x870018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch142_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(142)
+        }
+        #[doc = "0x878018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch143_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(143)
+        }
+        #[doc = "0x880018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch144_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(144)
+        }
+        #[doc = "0x888018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch145_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(145)
+        }
+        #[doc = "0x890018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch146_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(146)
+        }
+        #[doc = "0x898018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch147_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(147)
+        }
+        #[doc = "0x8a0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch148_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(148)
+        }
+        #[doc = "0x8a8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch149_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(149)
+        }
+        #[doc = "0x8b0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch150_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(150)
+        }
+        #[doc = "0x8b8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch151_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(151)
+        }
+        #[doc = "0x8c0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch152_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(152)
+        }
+        #[doc = "0x8c8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch153_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(153)
+        }
+        #[doc = "0x8d0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch154_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(154)
+        }
+        #[doc = "0x8d8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch155_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(155)
+        }
+        #[doc = "0x8e0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch156_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(156)
+        }
+        #[doc = "0x8e8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch157_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(157)
+        }
+        #[doc = "0x8f0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch158_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(158)
+        }
+        #[doc = "0x8f8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch159_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(159)
+        }
+        #[doc = "0x900018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch160_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(160)
+        }
+        #[doc = "0x908018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch161_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(161)
+        }
+        #[doc = "0x910018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch162_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(162)
+        }
+        #[doc = "0x918018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch163_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(163)
+        }
+        #[doc = "0x920018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch164_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(164)
+        }
+        #[doc = "0x928018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch165_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(165)
+        }
+        #[doc = "0x930018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch166_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(166)
+        }
+        #[doc = "0x938018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch167_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(167)
+        }
+        #[doc = "0x940018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch168_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(168)
+        }
+        #[doc = "0x948018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch169_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(169)
+        }
+        #[doc = "0x950018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch170_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(170)
+        }
+        #[doc = "0x958018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch171_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(171)
+        }
+        #[doc = "0x960018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch172_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(172)
+        }
+        #[doc = "0x968018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch173_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(173)
+        }
+        #[doc = "0x970018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch174_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(174)
+        }
+        #[doc = "0x978018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch175_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(175)
+        }
+        #[doc = "0x980018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch176_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(176)
+        }
+        #[doc = "0x988018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch177_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(177)
+        }
+        #[doc = "0x990018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch178_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(178)
+        }
+        #[doc = "0x998018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch179_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(179)
+        }
+        #[doc = "0x9a0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch180_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(180)
+        }
+        #[doc = "0x9a8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch181_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(181)
+        }
+        #[doc = "0x9b0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch182_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(182)
+        }
+        #[doc = "0x9b8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch183_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(183)
+        }
+        #[doc = "0x9c0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch184_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(184)
+        }
+        #[doc = "0x9c8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch185_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(185)
+        }
+        #[doc = "0x9d0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch186_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(186)
+        }
+        #[doc = "0x9d8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch187_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(187)
+        }
+        #[doc = "0x9e0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch188_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(188)
+        }
+        #[doc = "0x9e8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch189_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(189)
+        }
+        #[doc = "0x9f0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch190_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(190)
+        }
+        #[doc = "0x9f8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch191_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(191)
+        }
+        #[doc = "0xa00018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch192_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(192)
+        }
+        #[doc = "0xa08018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch193_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(193)
+        }
+        #[doc = "0xa10018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch194_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(194)
+        }
+        #[doc = "0xa18018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch195_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(195)
+        }
+        #[doc = "0xa20018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch196_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(196)
+        }
+        #[doc = "0xa28018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch197_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(197)
+        }
+        #[doc = "0xa30018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch198_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(198)
+        }
+        #[doc = "0xa38018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch199_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(199)
+        }
+        #[doc = "0xa40018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch200_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(200)
+        }
+        #[doc = "0xa48018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch201_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(201)
+        }
+        #[doc = "0xa50018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch202_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(202)
+        }
+        #[doc = "0xa58018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch203_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(203)
+        }
+        #[doc = "0xa60018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch204_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(204)
+        }
+        #[doc = "0xa68018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch205_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(205)
+        }
+        #[doc = "0xa70018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch206_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(206)
+        }
+        #[doc = "0xa78018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch207_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(207)
+        }
+        #[doc = "0xa80018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch208_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(208)
+        }
+        #[doc = "0xa88018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch209_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(209)
+        }
+        #[doc = "0xa90018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch210_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(210)
+        }
+        #[doc = "0xa98018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch211_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(211)
+        }
+        #[doc = "0xaa0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch212_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(212)
+        }
+        #[doc = "0xaa8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch213_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(213)
+        }
+        #[doc = "0xab0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch214_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(214)
+        }
+        #[doc = "0xab8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch215_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(215)
+        }
+        #[doc = "0xac0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch216_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(216)
+        }
+        #[doc = "0xac8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch217_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(217)
+        }
+        #[doc = "0xad0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch218_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(218)
+        }
+        #[doc = "0xad8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch219_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(219)
+        }
+        #[doc = "0xae0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch220_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(220)
+        }
+        #[doc = "0xae8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch221_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(221)
+        }
+        #[doc = "0xaf0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch222_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(222)
+        }
+        #[doc = "0xaf8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch223_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(223)
+        }
+        #[doc = "0xb00018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch224_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(224)
+        }
+        #[doc = "0xb08018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch225_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(225)
+        }
+        #[doc = "0xb10018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch226_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(226)
+        }
+        #[doc = "0xb18018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch227_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(227)
+        }
+        #[doc = "0xb20018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch228_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(228)
+        }
+        #[doc = "0xb28018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch229_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(229)
+        }
+        #[doc = "0xb30018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch230_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(230)
+        }
+        #[doc = "0xb38018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch231_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(231)
+        }
+        #[doc = "0xb40018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch232_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(232)
+        }
+        #[doc = "0xb48018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch233_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(233)
+        }
+        #[doc = "0xb50018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch234_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(234)
+        }
+        #[doc = "0xb58018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch235_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(235)
+        }
+        #[doc = "0xb60018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch236_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(236)
+        }
+        #[doc = "0xb68018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch237_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(237)
+        }
+        #[doc = "0xb70018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch238_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(238)
+        }
+        #[doc = "0xb78018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch239_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(239)
+        }
+        #[doc = "0xb80018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch240_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(240)
+        }
+        #[doc = "0xb88018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch241_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(241)
+        }
+        #[doc = "0xb90018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch242_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(242)
+        }
+        #[doc = "0xb98018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch243_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(243)
+        }
+        #[doc = "0xba0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch244_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(244)
+        }
+        #[doc = "0xba8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch245_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(245)
+        }
+        #[doc = "0xbb0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch246_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(246)
+        }
+        #[doc = "0xbb8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch247_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(247)
+        }
+        #[doc = "0xbc0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch248_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(248)
+        }
+        #[doc = "0xbc8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch249_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(249)
+        }
+        #[doc = "0xbd0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch250_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(250)
+        }
+        #[doc = "0xbd8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch251_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(251)
+        }
+        #[doc = "0xbe0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch252_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(252)
+        }
+        #[doc = "0xbe8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch253_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(253)
+        }
+        #[doc = "0xbf0018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch254_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(254)
+        }
+        #[doc = "0xbf8018 - Per-channel SPMI arbiter core read-data word 0."]
+        #[inline(always)]
+        pub const fn arb_ch255_rdata0(&self) -> &ArbChRdata0 {
+            self.arb_ch_rdata0(255)
+        }
+        #[doc = "0x40001c..0x40041c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch_rdata1(&self, n: usize) -> &ArbChRdata1 {
+            #[allow(clippy::no_effect)]
+            [(); 256][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194332)
+                    .add(32768 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x40001c..0x40041c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub fn arb_ch_rdata1_iter(&self) -> impl Iterator<Item = &ArbChRdata1> {
+            (0..256).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4194332)
+                    .add(32768 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x40001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch0_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(0)
+        }
+        #[doc = "0x40801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch1_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(1)
+        }
+        #[doc = "0x41001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch2_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(2)
+        }
+        #[doc = "0x41801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch3_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(3)
+        }
+        #[doc = "0x42001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch4_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(4)
+        }
+        #[doc = "0x42801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch5_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(5)
+        }
+        #[doc = "0x43001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch6_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(6)
+        }
+        #[doc = "0x43801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch7_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(7)
+        }
+        #[doc = "0x44001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch8_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(8)
+        }
+        #[doc = "0x44801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch9_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(9)
+        }
+        #[doc = "0x45001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch10_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(10)
+        }
+        #[doc = "0x45801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch11_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(11)
+        }
+        #[doc = "0x46001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch12_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(12)
+        }
+        #[doc = "0x46801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch13_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(13)
+        }
+        #[doc = "0x47001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch14_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(14)
+        }
+        #[doc = "0x47801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch15_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(15)
+        }
+        #[doc = "0x48001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch16_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(16)
+        }
+        #[doc = "0x48801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch17_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(17)
+        }
+        #[doc = "0x49001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch18_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(18)
+        }
+        #[doc = "0x49801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch19_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(19)
+        }
+        #[doc = "0x4a001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch20_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(20)
+        }
+        #[doc = "0x4a801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch21_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(21)
+        }
+        #[doc = "0x4b001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch22_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(22)
+        }
+        #[doc = "0x4b801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch23_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(23)
+        }
+        #[doc = "0x4c001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch24_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(24)
+        }
+        #[doc = "0x4c801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch25_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(25)
+        }
+        #[doc = "0x4d001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch26_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(26)
+        }
+        #[doc = "0x4d801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch27_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(27)
+        }
+        #[doc = "0x4e001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch28_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(28)
+        }
+        #[doc = "0x4e801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch29_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(29)
+        }
+        #[doc = "0x4f001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch30_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(30)
+        }
+        #[doc = "0x4f801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch31_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(31)
+        }
+        #[doc = "0x50001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch32_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(32)
+        }
+        #[doc = "0x50801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch33_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(33)
+        }
+        #[doc = "0x51001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch34_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(34)
+        }
+        #[doc = "0x51801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch35_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(35)
+        }
+        #[doc = "0x52001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch36_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(36)
+        }
+        #[doc = "0x52801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch37_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(37)
+        }
+        #[doc = "0x53001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch38_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(38)
+        }
+        #[doc = "0x53801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch39_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(39)
+        }
+        #[doc = "0x54001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch40_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(40)
+        }
+        #[doc = "0x54801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch41_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(41)
+        }
+        #[doc = "0x55001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch42_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(42)
+        }
+        #[doc = "0x55801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch43_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(43)
+        }
+        #[doc = "0x56001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch44_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(44)
+        }
+        #[doc = "0x56801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch45_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(45)
+        }
+        #[doc = "0x57001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch46_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(46)
+        }
+        #[doc = "0x57801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch47_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(47)
+        }
+        #[doc = "0x58001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch48_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(48)
+        }
+        #[doc = "0x58801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch49_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(49)
+        }
+        #[doc = "0x59001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch50_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(50)
+        }
+        #[doc = "0x59801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch51_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(51)
+        }
+        #[doc = "0x5a001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch52_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(52)
+        }
+        #[doc = "0x5a801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch53_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(53)
+        }
+        #[doc = "0x5b001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch54_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(54)
+        }
+        #[doc = "0x5b801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch55_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(55)
+        }
+        #[doc = "0x5c001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch56_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(56)
+        }
+        #[doc = "0x5c801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch57_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(57)
+        }
+        #[doc = "0x5d001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch58_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(58)
+        }
+        #[doc = "0x5d801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch59_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(59)
+        }
+        #[doc = "0x5e001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch60_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(60)
+        }
+        #[doc = "0x5e801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch61_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(61)
+        }
+        #[doc = "0x5f001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch62_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(62)
+        }
+        #[doc = "0x5f801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch63_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(63)
+        }
+        #[doc = "0x60001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch64_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(64)
+        }
+        #[doc = "0x60801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch65_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(65)
+        }
+        #[doc = "0x61001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch66_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(66)
+        }
+        #[doc = "0x61801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch67_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(67)
+        }
+        #[doc = "0x62001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch68_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(68)
+        }
+        #[doc = "0x62801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch69_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(69)
+        }
+        #[doc = "0x63001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch70_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(70)
+        }
+        #[doc = "0x63801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch71_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(71)
+        }
+        #[doc = "0x64001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch72_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(72)
+        }
+        #[doc = "0x64801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch73_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(73)
+        }
+        #[doc = "0x65001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch74_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(74)
+        }
+        #[doc = "0x65801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch75_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(75)
+        }
+        #[doc = "0x66001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch76_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(76)
+        }
+        #[doc = "0x66801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch77_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(77)
+        }
+        #[doc = "0x67001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch78_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(78)
+        }
+        #[doc = "0x67801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch79_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(79)
+        }
+        #[doc = "0x68001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch80_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(80)
+        }
+        #[doc = "0x68801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch81_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(81)
+        }
+        #[doc = "0x69001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch82_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(82)
+        }
+        #[doc = "0x69801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch83_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(83)
+        }
+        #[doc = "0x6a001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch84_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(84)
+        }
+        #[doc = "0x6a801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch85_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(85)
+        }
+        #[doc = "0x6b001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch86_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(86)
+        }
+        #[doc = "0x6b801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch87_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(87)
+        }
+        #[doc = "0x6c001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch88_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(88)
+        }
+        #[doc = "0x6c801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch89_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(89)
+        }
+        #[doc = "0x6d001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch90_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(90)
+        }
+        #[doc = "0x6d801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch91_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(91)
+        }
+        #[doc = "0x6e001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch92_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(92)
+        }
+        #[doc = "0x6e801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch93_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(93)
+        }
+        #[doc = "0x6f001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch94_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(94)
+        }
+        #[doc = "0x6f801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch95_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(95)
+        }
+        #[doc = "0x70001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch96_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(96)
+        }
+        #[doc = "0x70801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch97_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(97)
+        }
+        #[doc = "0x71001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch98_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(98)
+        }
+        #[doc = "0x71801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch99_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(99)
+        }
+        #[doc = "0x72001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch100_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(100)
+        }
+        #[doc = "0x72801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch101_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(101)
+        }
+        #[doc = "0x73001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch102_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(102)
+        }
+        #[doc = "0x73801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch103_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(103)
+        }
+        #[doc = "0x74001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch104_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(104)
+        }
+        #[doc = "0x74801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch105_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(105)
+        }
+        #[doc = "0x75001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch106_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(106)
+        }
+        #[doc = "0x75801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch107_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(107)
+        }
+        #[doc = "0x76001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch108_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(108)
+        }
+        #[doc = "0x76801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch109_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(109)
+        }
+        #[doc = "0x77001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch110_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(110)
+        }
+        #[doc = "0x77801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch111_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(111)
+        }
+        #[doc = "0x78001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch112_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(112)
+        }
+        #[doc = "0x78801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch113_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(113)
+        }
+        #[doc = "0x79001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch114_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(114)
+        }
+        #[doc = "0x79801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch115_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(115)
+        }
+        #[doc = "0x7a001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch116_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(116)
+        }
+        #[doc = "0x7a801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch117_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(117)
+        }
+        #[doc = "0x7b001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch118_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(118)
+        }
+        #[doc = "0x7b801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch119_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(119)
+        }
+        #[doc = "0x7c001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch120_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(120)
+        }
+        #[doc = "0x7c801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch121_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(121)
+        }
+        #[doc = "0x7d001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch122_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(122)
+        }
+        #[doc = "0x7d801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch123_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(123)
+        }
+        #[doc = "0x7e001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch124_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(124)
+        }
+        #[doc = "0x7e801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch125_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(125)
+        }
+        #[doc = "0x7f001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch126_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(126)
+        }
+        #[doc = "0x7f801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch127_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(127)
+        }
+        #[doc = "0x80001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch128_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(128)
+        }
+        #[doc = "0x80801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch129_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(129)
+        }
+        #[doc = "0x81001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch130_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(130)
+        }
+        #[doc = "0x81801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch131_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(131)
+        }
+        #[doc = "0x82001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch132_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(132)
+        }
+        #[doc = "0x82801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch133_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(133)
+        }
+        #[doc = "0x83001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch134_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(134)
+        }
+        #[doc = "0x83801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch135_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(135)
+        }
+        #[doc = "0x84001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch136_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(136)
+        }
+        #[doc = "0x84801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch137_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(137)
+        }
+        #[doc = "0x85001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch138_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(138)
+        }
+        #[doc = "0x85801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch139_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(139)
+        }
+        #[doc = "0x86001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch140_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(140)
+        }
+        #[doc = "0x86801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch141_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(141)
+        }
+        #[doc = "0x87001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch142_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(142)
+        }
+        #[doc = "0x87801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch143_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(143)
+        }
+        #[doc = "0x88001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch144_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(144)
+        }
+        #[doc = "0x88801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch145_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(145)
+        }
+        #[doc = "0x89001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch146_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(146)
+        }
+        #[doc = "0x89801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch147_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(147)
+        }
+        #[doc = "0x8a001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch148_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(148)
+        }
+        #[doc = "0x8a801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch149_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(149)
+        }
+        #[doc = "0x8b001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch150_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(150)
+        }
+        #[doc = "0x8b801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch151_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(151)
+        }
+        #[doc = "0x8c001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch152_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(152)
+        }
+        #[doc = "0x8c801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch153_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(153)
+        }
+        #[doc = "0x8d001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch154_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(154)
+        }
+        #[doc = "0x8d801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch155_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(155)
+        }
+        #[doc = "0x8e001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch156_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(156)
+        }
+        #[doc = "0x8e801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch157_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(157)
+        }
+        #[doc = "0x8f001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch158_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(158)
+        }
+        #[doc = "0x8f801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch159_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(159)
+        }
+        #[doc = "0x90001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch160_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(160)
+        }
+        #[doc = "0x90801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch161_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(161)
+        }
+        #[doc = "0x91001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch162_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(162)
+        }
+        #[doc = "0x91801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch163_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(163)
+        }
+        #[doc = "0x92001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch164_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(164)
+        }
+        #[doc = "0x92801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch165_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(165)
+        }
+        #[doc = "0x93001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch166_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(166)
+        }
+        #[doc = "0x93801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch167_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(167)
+        }
+        #[doc = "0x94001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch168_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(168)
+        }
+        #[doc = "0x94801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch169_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(169)
+        }
+        #[doc = "0x95001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch170_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(170)
+        }
+        #[doc = "0x95801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch171_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(171)
+        }
+        #[doc = "0x96001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch172_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(172)
+        }
+        #[doc = "0x96801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch173_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(173)
+        }
+        #[doc = "0x97001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch174_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(174)
+        }
+        #[doc = "0x97801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch175_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(175)
+        }
+        #[doc = "0x98001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch176_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(176)
+        }
+        #[doc = "0x98801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch177_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(177)
+        }
+        #[doc = "0x99001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch178_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(178)
+        }
+        #[doc = "0x99801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch179_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(179)
+        }
+        #[doc = "0x9a001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch180_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(180)
+        }
+        #[doc = "0x9a801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch181_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(181)
+        }
+        #[doc = "0x9b001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch182_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(182)
+        }
+        #[doc = "0x9b801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch183_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(183)
+        }
+        #[doc = "0x9c001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch184_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(184)
+        }
+        #[doc = "0x9c801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch185_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(185)
+        }
+        #[doc = "0x9d001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch186_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(186)
+        }
+        #[doc = "0x9d801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch187_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(187)
+        }
+        #[doc = "0x9e001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch188_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(188)
+        }
+        #[doc = "0x9e801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch189_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(189)
+        }
+        #[doc = "0x9f001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch190_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(190)
+        }
+        #[doc = "0x9f801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch191_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(191)
+        }
+        #[doc = "0xa0001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch192_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(192)
+        }
+        #[doc = "0xa0801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch193_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(193)
+        }
+        #[doc = "0xa1001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch194_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(194)
+        }
+        #[doc = "0xa1801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch195_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(195)
+        }
+        #[doc = "0xa2001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch196_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(196)
+        }
+        #[doc = "0xa2801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch197_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(197)
+        }
+        #[doc = "0xa3001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch198_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(198)
+        }
+        #[doc = "0xa3801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch199_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(199)
+        }
+        #[doc = "0xa4001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch200_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(200)
+        }
+        #[doc = "0xa4801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch201_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(201)
+        }
+        #[doc = "0xa5001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch202_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(202)
+        }
+        #[doc = "0xa5801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch203_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(203)
+        }
+        #[doc = "0xa6001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch204_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(204)
+        }
+        #[doc = "0xa6801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch205_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(205)
+        }
+        #[doc = "0xa7001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch206_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(206)
+        }
+        #[doc = "0xa7801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch207_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(207)
+        }
+        #[doc = "0xa8001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch208_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(208)
+        }
+        #[doc = "0xa8801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch209_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(209)
+        }
+        #[doc = "0xa9001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch210_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(210)
+        }
+        #[doc = "0xa9801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch211_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(211)
+        }
+        #[doc = "0xaa001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch212_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(212)
+        }
+        #[doc = "0xaa801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch213_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(213)
+        }
+        #[doc = "0xab001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch214_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(214)
+        }
+        #[doc = "0xab801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch215_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(215)
+        }
+        #[doc = "0xac001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch216_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(216)
+        }
+        #[doc = "0xac801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch217_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(217)
+        }
+        #[doc = "0xad001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch218_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(218)
+        }
+        #[doc = "0xad801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch219_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(219)
+        }
+        #[doc = "0xae001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch220_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(220)
+        }
+        #[doc = "0xae801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch221_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(221)
+        }
+        #[doc = "0xaf001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch222_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(222)
+        }
+        #[doc = "0xaf801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch223_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(223)
+        }
+        #[doc = "0xb0001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch224_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(224)
+        }
+        #[doc = "0xb0801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch225_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(225)
+        }
+        #[doc = "0xb1001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch226_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(226)
+        }
+        #[doc = "0xb1801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch227_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(227)
+        }
+        #[doc = "0xb2001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch228_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(228)
+        }
+        #[doc = "0xb2801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch229_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(229)
+        }
+        #[doc = "0xb3001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch230_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(230)
+        }
+        #[doc = "0xb3801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch231_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(231)
+        }
+        #[doc = "0xb4001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch232_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(232)
+        }
+        #[doc = "0xb4801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch233_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(233)
+        }
+        #[doc = "0xb5001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch234_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(234)
+        }
+        #[doc = "0xb5801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch235_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(235)
+        }
+        #[doc = "0xb6001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch236_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(236)
+        }
+        #[doc = "0xb6801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch237_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(237)
+        }
+        #[doc = "0xb7001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch238_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(238)
+        }
+        #[doc = "0xb7801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch239_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(239)
+        }
+        #[doc = "0xb8001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch240_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(240)
+        }
+        #[doc = "0xb8801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch241_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(241)
+        }
+        #[doc = "0xb9001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch242_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(242)
+        }
+        #[doc = "0xb9801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch243_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(243)
+        }
+        #[doc = "0xba001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch244_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(244)
+        }
+        #[doc = "0xba801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch245_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(245)
+        }
+        #[doc = "0xbb001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch246_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(246)
+        }
+        #[doc = "0xbb801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch247_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(247)
+        }
+        #[doc = "0xbc001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch248_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(248)
+        }
+        #[doc = "0xbc801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch249_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(249)
+        }
+        #[doc = "0xbd001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch250_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(250)
+        }
+        #[doc = "0xbd801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch251_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(251)
+        }
+        #[doc = "0xbe001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch252_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(252)
+        }
+        #[doc = "0xbe801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch253_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(253)
+        }
+        #[doc = "0xbf001c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch254_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(254)
+        }
+        #[doc = "0xbf801c - Per-channel SPMI arbiter core read-data word 1."]
+        #[inline(always)]
+        pub const fn arb_ch255_rdata1(&self) -> &ArbChRdata1 {
+            self.arb_ch_rdata1(255)
         }
         #[doc = "0xc00000..0xc00400 - Read-request command of the observed (reply) page. Same bit layout as ARB_CH_CMD; the arbiter puts the bytes read back from the slave in ARB_CH_OBS_DATA0/1. The 0xc00000 window is the DAL 'PMIC_ARB_CORE_REGISTERS_OBS' sub-region."]
         #[inline(always)]
@@ -43517,6 +47725,253 @@ pub mod spmi_cfg_top {
         impl crate::a7::Readable for SpmiPicPendSpec {}
         #[doc = "`reset()` method sets SPMI_PIC_PEND%s to value 0"]
         impl crate::a7::Resettable for SpmiPicPendSpec {}
+    }
+    #[doc = "SPMI_GENI_CFG (rw) register accessor: SPMI GENI master core configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_geni_cfg`] module"]
+    #[doc(alias = "SPMI_GENI_CFG")]
+    pub type SpmiGeniCfg = crate::a7::Reg<spmi_geni_cfg::SpmiGeniCfgSpec>;
+    #[doc = "SPMI GENI master core configuration register."]
+    pub mod spmi_geni_cfg {
+        #[doc = "Register `SPMI_GENI_CFG` reader"]
+        pub type R = crate::a7::R<SpmiGeniCfgSpec>;
+        #[doc = "Register `SPMI_GENI_CFG` writer"]
+        pub type W = crate::a7::W<SpmiGeniCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPMI GENI master core configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpmiGeniCfgSpec;
+        impl crate::a7::RegisterSpec for SpmiGeniCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spmi_geni_cfg::R`](R) reader structure"]
+        impl crate::a7::Readable for SpmiGeniCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`spmi_geni_cfg::W`](W) writer structure"]
+        impl crate::a7::Writable for SpmiGeniCfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPMI_GENI_CFG to value 0"]
+        impl crate::a7::Resettable for SpmiGeniCfgSpec {}
+    }
+    #[doc = "SPMI_GENI_CFG_18 (rw) register accessor: SPMI GENI bus timing/control register at +0xA018.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_cfg_18::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_cfg_18::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_geni_cfg_18`] module"]
+    #[doc(alias = "SPMI_GENI_CFG_18")]
+    pub type SpmiGeniCfg18 = crate::a7::Reg<spmi_geni_cfg_18::SpmiGeniCfg18Spec>;
+    #[doc = "SPMI GENI bus timing/control register at +0xA018."]
+    pub mod spmi_geni_cfg_18 {
+        #[doc = "Register `SPMI_GENI_CFG_18` reader"]
+        pub type R = crate::a7::R<SpmiGeniCfg18Spec>;
+        #[doc = "Register `SPMI_GENI_CFG_18` writer"]
+        pub type W = crate::a7::W<SpmiGeniCfg18Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPMI GENI bus timing/control register at +0xA018.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_cfg_18::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_cfg_18::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpmiGeniCfg18Spec;
+        impl crate::a7::RegisterSpec for SpmiGeniCfg18Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spmi_geni_cfg_18::R`](R) reader structure"]
+        impl crate::a7::Readable for SpmiGeniCfg18Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spmi_geni_cfg_18::W`](W) writer structure"]
+        impl crate::a7::Writable for SpmiGeniCfg18Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPMI_GENI_CFG_18 to value 0"]
+        impl crate::a7::Resettable for SpmiGeniCfg18Spec {}
+    }
+    #[doc = "SPMI_GENI_48 (rw) register accessor: SPMI GENI bus register at +0xA048.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_48::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_48::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_geni_48`] module"]
+    #[doc(alias = "SPMI_GENI_48")]
+    pub type SpmiGeni48 = crate::a7::Reg<spmi_geni_48::SpmiGeni48Spec>;
+    #[doc = "SPMI GENI bus register at +0xA048."]
+    pub mod spmi_geni_48 {
+        #[doc = "Register `SPMI_GENI_48` reader"]
+        pub type R = crate::a7::R<SpmiGeni48Spec>;
+        #[doc = "Register `SPMI_GENI_48` writer"]
+        pub type W = crate::a7::W<SpmiGeni48Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPMI GENI bus register at +0xA048.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_48::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_48::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpmiGeni48Spec;
+        impl crate::a7::RegisterSpec for SpmiGeni48Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spmi_geni_48::R`](R) reader structure"]
+        impl crate::a7::Readable for SpmiGeni48Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spmi_geni_48::W`](W) writer structure"]
+        impl crate::a7::Writable for SpmiGeni48Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPMI_GENI_48 to value 0"]
+        impl crate::a7::Resettable for SpmiGeni48Spec {}
+    }
+    #[doc = "SPMI_PIC_OWNER (rw) register accessor: SPMI PIC per-channel EE owner mapping table base.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_pic_owner::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_pic_owner::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_pic_owner`] module"]
+    #[doc(alias = "SPMI_PIC_OWNER")]
+    pub type SpmiPicOwner = crate::a7::Reg<spmi_pic_owner::SpmiPicOwnerSpec>;
+    #[doc = "SPMI PIC per-channel EE owner mapping table base."]
+    pub mod spmi_pic_owner {
+        #[doc = "Register `SPMI_PIC_OWNER` reader"]
+        pub type R = crate::a7::R<SpmiPicOwnerSpec>;
+        #[doc = "Register `SPMI_PIC_OWNER` writer"]
+        pub type W = crate::a7::W<SpmiPicOwnerSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPMI PIC per-channel EE owner mapping table base.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_pic_owner::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_pic_owner::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpmiPicOwnerSpec;
+        impl crate::a7::RegisterSpec for SpmiPicOwnerSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spmi_pic_owner::R`](R) reader structure"]
+        impl crate::a7::Readable for SpmiPicOwnerSpec {}
+        #[doc = "`write(|w| ..)` method takes [`spmi_pic_owner::W`](W) writer structure"]
+        impl crate::a7::Writable for SpmiPicOwnerSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPMI_PIC_OWNER to value 0"]
+        impl crate::a7::Resettable for SpmiPicOwnerSpec {}
+    }
+    #[doc = "SPMI_PVC_CFG (rw) register accessor: SPMI PMIC Voltage Control (PVC) port configuration base.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_pvc_cfg::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_pvc_cfg::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_pvc_cfg`] module"]
+    #[doc(alias = "SPMI_PVC_CFG")]
+    pub type SpmiPvcCfg = crate::a7::Reg<spmi_pvc_cfg::SpmiPvcCfgSpec>;
+    #[doc = "SPMI PMIC Voltage Control (PVC) port configuration base."]
+    pub mod spmi_pvc_cfg {
+        #[doc = "Register `SPMI_PVC_CFG` reader"]
+        pub type R = crate::a7::R<SpmiPvcCfgSpec>;
+        #[doc = "Register `SPMI_PVC_CFG` writer"]
+        pub type W = crate::a7::W<SpmiPvcCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPMI PMIC Voltage Control (PVC) port configuration base.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_pvc_cfg::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_pvc_cfg::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpmiPvcCfgSpec;
+        impl crate::a7::RegisterSpec for SpmiPvcCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spmi_pvc_cfg::R`](R) reader structure"]
+        impl crate::a7::Readable for SpmiPvcCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`spmi_pvc_cfg::W`](W) writer structure"]
+        impl crate::a7::Writable for SpmiPvcCfgSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPMI_PVC_CFG to value 0"]
+        impl crate::a7::Resettable for SpmiPvcCfgSpec {}
+    }
+    #[doc = "SPMI_GENI_AF04 (rw) register accessor: SPMI GENI auxiliary register at +0xAF04.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_af04::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_af04::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@spmi_geni_af04`] module"]
+    #[doc(alias = "SPMI_GENI_AF04")]
+    pub type SpmiGeniAf04 = crate::a7::Reg<spmi_geni_af04::SpmiGeniAf04Spec>;
+    #[doc = "SPMI GENI auxiliary register at +0xAF04."]
+    pub mod spmi_geni_af04 {
+        #[doc = "Register `SPMI_GENI_AF04` reader"]
+        pub type R = crate::a7::R<SpmiGeniAf04Spec>;
+        #[doc = "Register `SPMI_GENI_AF04` writer"]
+        pub type W = crate::a7::W<SpmiGeniAf04Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "SPMI GENI auxiliary register at +0xAF04.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`spmi_geni_af04::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`spmi_geni_af04::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SpmiGeniAf04Spec;
+        impl crate::a7::RegisterSpec for SpmiGeniAf04Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`spmi_geni_af04::R`](R) reader structure"]
+        impl crate::a7::Readable for SpmiGeniAf04Spec {}
+        #[doc = "`write(|w| ..)` method takes [`spmi_geni_af04::W`](W) writer structure"]
+        impl crate::a7::Writable for SpmiGeniAf04Spec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets SPMI_GENI_AF04 to value 0"]
+        impl crate::a7::Resettable for SpmiGeniAf04Spec {}
+    }
+    #[doc = "ARB_CH_CONFIG (rw) register accessor: Per-channel SPMI arbiter configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`arb_ch_config::R`]. You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`arb_ch_config::W`]. You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_config`] module"]
+    #[doc(alias = "ARB_CH_CONFIG")]
+    pub type ArbChConfig = crate::a7::Reg<arb_ch_config::ArbChConfigSpec>;
+    #[doc = "Per-channel SPMI arbiter configuration register."]
+    pub mod arb_ch_config {
+        #[doc = "Register `ARB_CH%s_CONFIG` reader"]
+        pub type R = crate::a7::R<ArbChConfigSpec>;
+        #[doc = "Register `ARB_CH%s_CONFIG` writer"]
+        pub type W = crate::a7::W<ArbChConfigSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Per-channel SPMI arbiter configuration register.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`arb_ch_config::R`](R). You can [`reset`](crate::a7::Reg::reset), [`write`](crate::a7::Reg::write), [`write_with_zero`](crate::a7::Reg::write_with_zero) this register using [`arb_ch_config::W`](W). You can also [`modify`](crate::a7::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChConfigSpec;
+        impl crate::a7::RegisterSpec for ArbChConfigSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_config::R`](R) reader structure"]
+        impl crate::a7::Readable for ArbChConfigSpec {}
+        #[doc = "`write(|w| ..)` method takes [`arb_ch_config::W`](W) writer structure"]
+        impl crate::a7::Writable for ArbChConfigSpec {
+            type Safety = crate::a7::Unsafe;
+        }
+        #[doc = "`reset()` method sets ARB_CH%s_CONFIG to value 0"]
+        impl crate::a7::Resettable for ArbChConfigSpec {}
+    }
+    #[doc = "ARB_CH_RDATA0 (r) register accessor: Per-channel SPMI arbiter core read-data word 0.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`arb_ch_rdata0::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_rdata0`] module"]
+    #[doc(alias = "ARB_CH_RDATA0")]
+    pub type ArbChRdata0 = crate::a7::Reg<arb_ch_rdata0::ArbChRdata0Spec>;
+    #[doc = "Per-channel SPMI arbiter core read-data word 0."]
+    pub mod arb_ch_rdata0 {
+        #[doc = "Register `ARB_CH%s_RDATA0` reader"]
+        pub type R = crate::a7::R<ArbChRdata0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "Per-channel SPMI arbiter core read-data word 0.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`arb_ch_rdata0::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChRdata0Spec;
+        impl crate::a7::RegisterSpec for ArbChRdata0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_rdata0::R`](R) reader structure"]
+        impl crate::a7::Readable for ArbChRdata0Spec {}
+        #[doc = "`reset()` method sets ARB_CH%s_RDATA0 to value 0"]
+        impl crate::a7::Resettable for ArbChRdata0Spec {}
+    }
+    #[doc = "ARB_CH_RDATA1 (r) register accessor: Per-channel SPMI arbiter core read-data word 1.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`arb_ch_rdata1::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@arb_ch_rdata1`] module"]
+    #[doc(alias = "ARB_CH_RDATA1")]
+    pub type ArbChRdata1 = crate::a7::Reg<arb_ch_rdata1::ArbChRdata1Spec>;
+    #[doc = "Per-channel SPMI arbiter core read-data word 1."]
+    pub mod arb_ch_rdata1 {
+        #[doc = "Register `ARB_CH%s_RDATA1` reader"]
+        pub type R = crate::a7::R<ArbChRdata1Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "Per-channel SPMI arbiter core read-data word 1.\n\nYou can [`read`](crate::a7::Reg::read) this register and get [`arb_ch_rdata1::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ArbChRdata1Spec;
+        impl crate::a7::RegisterSpec for ArbChRdata1Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`arb_ch_rdata1::R`](R) reader structure"]
+        impl crate::a7::Readable for ArbChRdata1Spec {}
+        #[doc = "`reset()` method sets ARB_CH%s_RDATA1 to value 0"]
+        impl crate::a7::Resettable for ArbChRdata1Spec {}
     }
 }
 #[doc = "Qualcomm BAM (Bus Access Manager) of BLSP1: a DMA engine with 10 pipes, 8 execution environments and a 2-bit \"descriptor FIFO / data FIFO / event destination\" register set per pipe. The BLSP UARTs and QUPs are its clients (UART RX/TX data movers, QUP MX_OUTPUT/MX_INPUT data-mover path, QUP SPI/I2C block mode), so this is the block a bare- metal driver needs for high-throughput serial: program a pipe (direction, FIFO sizes, descriptor FIFO base, event destination), arm it by writing BAM_P_EVNT_REG, then only touch the peripheral FIFOs on the event/completion. Layout: core registers at +0x0000 and +0x1000, execution-environment windows at +0x3000 + 0x1000*ee, pipe windows at +0x13000 + 0x1000*pipe. The 0xA000-byte gap between the EE windows and the pipe windows is unimplemented. The pipe/EE window layout and most of the offsets below are taken from the AP firmware's own BAM driver (bam_core.c / bam_pipe.c, which use exactly these offsets), so they are observed rather than inferred; a few field names are the IP-family names."]

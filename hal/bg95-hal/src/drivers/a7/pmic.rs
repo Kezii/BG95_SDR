@@ -8,18 +8,24 @@
 use core::ptr;
 
 use bg95_pac::a7::SpmiCfgTop;
+use bg95_pac::offsets::a7::spmi_cfg_top as reg;
 
 /// PMIC_ARB base (A7 identity view, from `bg95-pac`).
 pub const BASE: usize = SpmiCfgTop::ADDR;
 
 /// Offset of the command/status/TX window (per-channel pages).
-pub const CORE_REGISTERS: usize = 0x0040_0000;
+pub const CORE_REGISTERS: usize = reg::ARB_CH_CMD;
 /// Offset of the observed (read-reply) window.
-pub const CORE_REGISTERS_OBS: usize = 0x00C0_0000;
+pub const CORE_REGISTERS_OBS: usize = reg::ARB_CH_OBS_CMD;
 /// Per-channel stride inside both windows (`ch << 15`).
-pub const CHANNEL_STRIDE: usize = 0x0000_8000;
+pub const CHANNEL_STRIDE: usize = reg::ARB_CH_CMD_STRIDE;
 /// Per-owner (execution-environment) stride inside a channel page (`owner << 12`).
-pub const OWNER_STRIDE: usize = 0x0000_1000;
+pub const OWNER_STRIDE: usize = reg::SPMI_PIC_PEND_STRIDE;
+
+const CH_STATUS_OFF: usize = reg::ARB_CH_STATUS - reg::ARB_CH_CMD;
+const CH_TX_DATA0_OFF: usize = reg::ARB_CH_TX_DATA0 - reg::ARB_CH_CMD;
+const CH_OBS_STATUS_OFF: usize = reg::ARB_CH_OBS_STATUS - reg::ARB_CH_OBS_CMD;
+const CH_OBS_DATA0_OFF: usize = reg::ARB_CH_OBS_DATA0 - reg::ARB_CH_OBS_CMD;
 
 pub const CMD_DIR_READ: u32 = 1 << 27;
 pub const CMD_PORT_FLAG: u32 = 1 << 26;
@@ -127,12 +133,12 @@ impl Spmi {
             for (j, b) in chunk.iter().enumerate() {
                 word |= (*b as u32) << (8 * j);
             }
-            unsafe { write32(page + CORE_REGISTERS + 0x10 + i * 4, word) };
+            unsafe { write32(page + CORE_REGISTERS + CH_TX_DATA0_OFF + i * 4, word) };
         }
         unsafe { write32(page + CORE_REGISTERS_OBS, self.cmd(true, addr, len)) };
-        self.poll(page + CORE_REGISTERS_OBS + 0x08)?;
+        self.poll(page + CORE_REGISTERS_OBS + CH_OBS_STATUS_OFF)?;
         for (i, chunk) in buf.chunks_mut(4).enumerate() {
-            let word = unsafe { read32(page + CORE_REGISTERS_OBS + 0x18 + i * 4) };
+            let word = unsafe { read32(page + CORE_REGISTERS_OBS + CH_OBS_DATA0_OFF + i * 4) };
             for (j, b) in chunk.iter_mut().enumerate() {
                 *b = (word >> (8 * j)) as u8;
             }
@@ -152,10 +158,10 @@ impl Spmi {
             for (j, b) in chunk.iter().enumerate() {
                 word |= (*b as u32) << (8 * j);
             }
-            unsafe { write32(page + CORE_REGISTERS + 0x10 + i * 4, word) };
+            unsafe { write32(page + CORE_REGISTERS + CH_TX_DATA0_OFF + i * 4, word) };
         }
         unsafe { write32(page + CORE_REGISTERS, self.cmd(false, addr, len)) };
-        self.poll(page + CORE_REGISTERS + 0x08)
+        self.poll(page + CORE_REGISTERS + CH_STATUS_OFF)
     }
 }
 

@@ -153,3 +153,87 @@ registers:
     confidence: high
     evidence: "mdm9205_modem_phy.h MDM9205_PHY_REG_FFT_CMD = 0x0300"
     description: "128/256-pt Radix-2 FFT/IFFT command trigger."
+  - name: VSTMR_SUB_TS
+    offset: 0x0020
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::VSTMR_SUB_TS = 0x0020"
+    description: "VSTMR sub-Ts counter word."
+  - name: MP_BANK_SEL
+    offset: 0x0104
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_BANK_SEL = 0x0104"
+    description: "MEMPOOL sample bank selector."
+  - name: MP_RX1_WR_PTR
+    offset: 0x0118
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_RX1_WR_PTR = 0x0118"
+    description: "MEMPOOL RX1 CS16 ring write pointer."
+  - name: MP_RX1_RD_PTR
+    offset: 0x011C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_RX1_RD_PTR = 0x011C"
+    description: "MEMPOOL RX1 CS16 ring read pointer."
+  - name: MP_RX1_LEVEL
+    offset: 0x0120
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_RX1_LEVEL = 0x0120"
+    description: "MEMPOOL RX1 unread sample count."
+  - name: MP_TX_LEVEL
+    offset: 0x012C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_TX_LEVEL = 0x012C"
+    description: "MEMPOOL TX queued sample count."
+  - name: MP_RSSI_DBFS_X10
+    offset: 0x0130
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_RSSI_DBFS_X10 = 0x0130"
+    description: "MEMPOOL RX RSSI in 0.1 dBFS units."
+  - name: MP_RSSI_DBM_X10
+    offset: 0x0134
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_RSSI_DBM_X10 = 0x0134"
+    description: "MEMPOOL RX RSSI in 0.1 dBm units."
+  - name: MP_RX_OVERFLOW
+    offset: 0x0138
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_RX_OVERFLOW = 0x0138"
+    description: "MEMPOOL RX overflow counter."
+  - name: MP_TX_UNDERFLOW
+    offset: 0x013C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_TX_UNDERFLOW = 0x013C"
+    description: "MEMPOOL TX underflow counter."
+  - name: MP_ALIGN_SFN
+    offset: 0x0150
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_ALIGN_SFN = 0x0150"
+    description: "MEMPOOL VSTMR alignment SFN target."
+  - name: MP_ALIGN_SF
+    offset: 0x0154
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs mempool::MP_ALIGN_SF = 0x0154"
+    description: "MEMPOOL VSTMR alignment subframe target."

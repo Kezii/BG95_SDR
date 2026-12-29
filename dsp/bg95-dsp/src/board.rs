@@ -68,25 +68,43 @@ pub const MSS_TOP_VA: usize = 0xEC00_0000;
 pub const MSS_TOP_PA: usize = 0x0400_0000;
 
 /// L2VIC — Hexagon interrupt aggregator (1024 sources / 8 outputs).
-pub const L2VIC: usize = at(bg95_pac::dsp::Qdsp6ssL2vic::ADDR, 0x0411_0000);
+pub const L2VIC: usize = at(
+    bg95_pac::dsp::Qdsp6ssL2vic::ADDR,
+    bg95_pac::dsp::Qdsp6ssL2vic::PA_ADDR,
+);
 
 /// QTMR frame 0 — free-running 56-bit 19.2 MHz counter at `+0x000`/`+0x004`.
-pub const QTMR_F0: usize = at(bg95_pac::dsp::MssQtmrF0::ADDR, 0x0412_1000);
+pub const QTMR_F0: usize = at(
+    bg95_pac::dsp::MssQtmrF0::ADDR,
+    bg95_pac::dsp::MssQtmrF0::PA_ADDR,
+);
 
 /// `MSS_PERPH` (`MCPM` power/ack `+0x000..+0x09C`, `MSS_MODEM_CLK` `+0x1020..+0x1254`).
 #[allow(dead_code)]
-pub const MSS_PERPH: usize = at(0xEC18_0000, 0x0418_0000);
+pub const MSS_PERPH: usize = at(
+    bg95_pac::dsp::MssPerph::ADDR,
+    bg95_pac::dsp::MssPerph::PA_ADDR,
+);
 
 /// CXM `UART_DM` (coexistence/companion port), 19.2 MHz reference clock.
-pub const UART_CXM: usize = at(bg95_pac::dsp::MssUart1Dm::ADDR, 0x041A_0000);
+pub const UART_CXM: usize = at(
+    bg95_pac::dsp::MssUart1Dm::ADDR,
+    bg95_pac::dsp::MssUart1Dm::PA_ADDR,
+);
 
 /// `MANTICORE_ADC` RX ADC interface (`PA 0x041A_1000`).
 #[allow(dead_code)]
-pub const MANTICORE_ADC: usize = at(0xEC1A_1000, 0x041A_1000);
+pub const MANTICORE_ADC: usize = at(
+    bg95_pac::dsp::MssAdc::ADDR,
+    bg95_pac::dsp::MssAdc::PA_ADDR,
+);
 
 /// `MSS_TXDAC_COMP` (`DACC`, `PA 0x041B_2000`) — TX DAC compensation/calibration block.
 #[allow(dead_code)]
-pub const DACC: usize = at(0xEC1B_2000, 0x041B_2000);
+pub const DACC: usize = at(
+    bg95_pac::dsp::MssVstmrDacc::ADDR,
+    bg95_pac::dsp::MssVstmrDacc::PA_ADDR,
+);
 
 /// SMEM window base (`0x6E000` bytes at PA `0x81E5_2000`, usable alias `0x4C000`).
 pub const SMEM_DSP: usize = at(0xEC50_0000, 0x81E5_2000);

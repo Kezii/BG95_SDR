@@ -35,7 +35,7 @@
 | BOOT_ROM | 0x100000 | 0x100000 | high | 0 | 0 | BOOT_ROM.svd |
 | CRYPTO0 | 0x700000 | 0x40000 | high | 57 | 3 | CRYPTO0.svd |
 | DEHR_WRAPPER | 0x4B0000 | 0x8000 | medium | 7 | 0 | DEHR_WRAPPER.svd |
-| GCC | 0x1800000 | 0x80000 | high | 67 | 171 | GCC.svd |
+| GCC | 0x1800000 | 0x80000 | high | 72 | 176 | GCC.svd |
 | MPM2 | 0x4A0000 | 0x10000 | high | 8 | 11 | MPM2.svd |
 | MPU_BOOT_IMEM | 0x88000 | 0x400 | medium | 1 | 0 | MPU_BOOT_IMEM.svd |
 | MPU_MSS_NAV_CE | 0x8A000 | 0x700 | medium | 1 | 0 | MPU_MSS_NAV_CE.svd |
@@ -93,7 +93,7 @@
 | SECURITY_CONTROL_CORE | 0xA0000 | 0x7000 | medium | 58 | 71 | SECURITY_CONTROL_CORE.svd |
 | SECURITY_CONTROL_SECURE_CHANNEL | 0xA8000 | 0x3000 | medium | 0 | 0 | SECURITY_CONTROL_SECURE_CHANNEL.svd |
 | SEC_CTRL_APU | 0xAE000 | 0xB80 | medium | 15 | 0 | SEC_CTRL_APU.svd |
-| SPMI_CFG_TOP | 0x2000000 | 0x1C00000 | high | 16 | 13 | SPMI_CFG_TOP.svd |
+| SPMI_CFG_TOP | 0x2000000 | 0x1C00000 | high | 25 | 13 | SPMI_CFG_TOP.svd |
 | TCSR | 0x1900000 | 0x100000 | high | 15 | 11 | TCSR.svd |
 | TLMM | 0x1000000 | 0x400000 | high | 82 | 16 | TLMM.svd |
 | UART0_DM | 0x78AF000 | 0x200 | high | 45 | 13 | UART0_DM.svd |

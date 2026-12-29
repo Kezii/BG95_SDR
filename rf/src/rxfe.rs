@@ -38,26 +38,27 @@
 //! bridge master accepts a physical address with translation off is **[U]**
 //! (see [`AddrView`] and the `iq_path.md` §3.3).
 
+use bg95_pac::offsets::dsp::{rxfe_brdg as brdg_reg, rxfe_nb_nb0 as nb0_reg, rxfe_nb_nb1 as nb1_reg, rxfe_wb_wb0 as wb_reg};
+
 use crate::error::{RfError, RfResult};
 
-/// QuRT virtual base of the RXFE narrowband chain window (`path_BL` §3.2).
-pub const RXFE_NB_BASE_VA: usize = 0xEC37_0000;
-/// Physical base of the same window (`svd/specs/mss/rxfe_nb.yaml`;
-/// `reports/reimpl/01_soc.md` §2.1: `RXFE_NB 0x04370000`).
-pub const RXFE_NB_BASE_PA: usize = 0x0437_0000;
+/// QuRT virtual base of the RXFE narrowband chain window (`path_BL` §3.2, from `bg95-pac`).
+pub const RXFE_NB_BASE_VA: usize = nb0_reg::BASE;
+/// Physical base of the same window (`svd/specs/mss/rxfe_nb.yaml`).
+pub const RXFE_NB_BASE_PA: usize = nb0_reg::PA_BASE;
 /// Chain slots are 4 KiB apart; only NB0/NB1 are implemented.
-pub const RXFE_NB_CHAIN_STRIDE: usize = 0x1000;
+pub const RXFE_NB_CHAIN_STRIDE: usize = nb1_reg::PA_BASE - nb0_reg::PA_BASE;
 /// Implemented chains (`0xEC372000+` is not in the HWIO map).
 pub const RXFE_NB_CHAINS: usize = 2;
-/// QuRT virtual base of the RXFE bridge (`path_CD` §4).
-pub const RXFE_BRDG_BASE_VA: usize = 0xEC37_F000;
+/// QuRT virtual base of the RXFE bridge (`path_CD` §4, from `bg95-pac`).
+pub const RXFE_BRDG_BASE_VA: usize = brdg_reg::BASE;
 /// Physical base of the RXFE bridge.
-pub const RXFE_BRDG_BASE_PA: usize = 0x0437_F000;
+pub const RXFE_BRDG_BASE_PA: usize = brdg_reg::PA_BASE;
 /// QuRT virtual base of the wideband block that carries the sample-path
-/// start/stop command (`path_CM` §2.3, `0xEC36403C`).
-pub const RXFE_WB_BASE_VA: usize = 0xEC36_4000;
+/// start/stop command (`path_CM` §2.3, `0xEC36403C`, from `bg95-pac`).
+pub const RXFE_WB_BASE_VA: usize = wb_reg::BASE;
 /// Physical base of the wideband block.
-pub const RXFE_WB_BASE_PA: usize = 0x0436_4000;
+pub const RXFE_WB_BASE_PA: usize = wb_reg::PA_BASE;
 
 /// `CH_CAPTURE_0B4 |= 0x10` arms the IQ chains (`path_CF` b4_arm: `0x04` →
 /// `0x14`; builder `0x80071AAC` writes it before the submit).
@@ -65,50 +66,56 @@ pub const CAPTURE_ARM: u32 = 0x10;
 /// `0x11` is the alternate ("normal RF path") variant (`rxfe_nb.yaml`).
 pub const CAPTURE_ARM_ALT: u32 = 0x11;
 
-/// Per-chain register offsets, from the image's own literals.
+/// Per-chain register offsets, from `bg95-pac` (`svd/specs/mss/rxfe_nb.yaml`).
 pub mod ch {
+    use bg95_pac::offsets::dsp::rxfe_nb_nb0 as reg;
+
     /// Channel configuration / status. RMW bits 11 and 12; bit 27 tested.
-    pub const CH_CFG_014: usize = 0x014;
+    pub const CH_CFG_014: usize = reg::CH_CFG_014;
     /// 8-word (or 4-word) transfer selector.
-    pub const CH_MODE_018: usize = 0x018;
+    pub const CH_MODE_018: usize = reg::CH_MODE_018;
     /// Buffer/length word used only in the 4-word branch.
-    pub const CH_BUF_CFG_020: usize = 0x020;
+    pub const CH_BUF_CFG_020: usize = reg::CH_BUF_CFG_020;
     /// `[28:0]` = descriptor address; 0 on teardown.
-    pub const CH_POWER_028: usize = 0x028;
+    pub const CH_POWER_028: usize = reg::CH_POWER_028;
     /// Read-only status.
-    pub const CH_STATUS_030: usize = 0x030;
+    pub const CH_STATUS_030: usize = reg::CH_STATUS_030;
     /// RMW control bits 5/7/10.
-    pub const CH_CTRL_034: usize = 0x034;
+    pub const CH_CTRL_034: usize = reg::CH_CTRL_034;
     /// IQ capture arm: `0x10` (or `0x11`).
-    pub const CH_CAPTURE_0B4: usize = 0x0B4;
+    pub const CH_CAPTURE_0B4: usize = reg::CH_CAPTURE_0B4;
     /// Read-only per-chain status; `[15:0]` is what L1 forwards.
-    pub const CH_STATUS_0D4: usize = 0x0D4;
+    pub const CH_STATUS_0D4: usize = reg::CH_STATUS_0D4;
 }
 
-/// Bridge register offsets (`path_CD` §4, `svd/specs/mss/rxfe_brdg.yaml`).
+/// Bridge register offsets (`path_CD` §4, `bg95-pac` `svd/specs/mss/rxfe_brdg.yaml`).
 pub mod brdg {
+    use bg95_pac::offsets::dsp::rxfe_brdg as reg;
+
     /// `count` for path 0; add `8*path`.
-    pub const COUNT: usize = 0x000;
+    pub const COUNT: usize = reg::BRDG_PATH_COUNT;
     /// `dma` for path 0; add `8*path`.
-    pub const DMA: usize = 0x004;
+    pub const DMA: usize = reg::BRDG_PATH_DMA;
     /// Enable/hold bitmap, one bit per path (level; live `0x03`).
-    pub const HOLD_ENABLE_040: usize = 0x040;
+    pub const HOLD_ENABLE_040: usize = reg::BRDG_CTRL_040;
     /// Busy bitmap, one bit per path (live `0x00` when idle).
-    pub const BUSY_048: usize = 0x048;
+    pub const BUSY_048: usize = reg::BRDG_STATUS_048;
     /// Telemetry-only words (`path_CD` §4).
-    pub const STATUS_044: usize = 0x044;
+    pub const STATUS_044: usize = reg::BRDG_STATUS_044;
     /// Telemetry-only words.
-    pub const STATUS_04C: usize = 0x04C;
+    pub const STATUS_04C: usize = reg::BRDG_HALT_04C;
 }
 
-/// Wideband sample-path command registers (`path_CM` §2.3).
+/// Wideband sample-path command registers (`path_CM` §2.3, `bg95-pac` `rxfe_wb.yaml`).
 pub mod wb {
+    use bg95_pac::offsets::dsp::rxfe_wb_wb0 as reg;
+
     /// Enable/valid written `1` around the start/stop command.
-    pub const ENABLE_040: usize = 0x040;
+    pub const ENABLE_040: usize = reg::WB_CFG_040;
     /// Argument written `0xA01` on start.
-    pub const ARG_044: usize = 0x044;
+    pub const ARG_044: usize = reg::WB_CFG_044;
     /// Command: `0x45` = start, `0x44` = stop.
-    pub const CMD_03C: usize = 0x03C;
+    pub const CMD_03C: usize = reg::WB_CMD_03C;
     /// Start command.
     pub const START: u32 = 0x45;
     /// Stop command.

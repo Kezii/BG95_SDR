@@ -16,12 +16,10 @@
   <peripherals>
     <peripheral>
       <name>MCDMA</name>
-      <description>      MTC DMA engine control page — six interrupt sources are attached to it (see below) The
-      modem's DMA engine for the MTC/DSP sample paths.  Its interrupt set is known from the QuRT
-      interrupt table (ch0..ch3 done, vbuf done, error), but no register inside the 0x400
-      control page is addressed directly by either DSP image: the DMA rings in the firmware go
-      through the L2VIC wake registers and the MTC_DBG config word instead (dma_ring.c).
-      Published with base+size and the interrupt list; no register offsets are invented.</description>
+      <description>      The modem's DMA engine for the MTC/DSP sample paths. Six interrupt sources are attached to
+      it (ch0..ch3 done, vbuf done, error), and live BG95-M3 silicon bring-up enables MCDMA via
+      +0x09C and +0x000 (d8 @ 0xD8003910). The companion MCDMA_TS_TRIF trace window lives in
+      mtc_windows.yaml.</description>
       <groupName>dsp</groupName>
       <baseAddress>0xEC320400</baseAddress>
       <size>0x400</size>
@@ -60,6 +58,22 @@
         <description>'error_irq' next to the mcdma entries in the same table (confidence: medium)</description>
         <value>125</value>
       </interrupt>
+      <registers>
+        <register>
+          <name>MCDMA_ENABLE</name>
+          <description>MCDMA global enable register.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>MCDMA_CFG_09C</name>
+          <description>MCDMA configuration / enable register at +0x09C.</description>
+          <addressOffset>0x9C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+      </registers>
     </peripheral>
   </peripherals>
 </device>

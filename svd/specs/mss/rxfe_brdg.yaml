@@ -16,10 +16,28 @@ evidence:
   - "apps.elf DAL BaseMap entry 38 sub-region list carries the same RXFE_BRDG +0x37f000"
   - "interrupts: 'rxfe_wrt_trig0/1_irq' = 139/140 and 'rxfe_wb/nbpwr' = 13/146/147 in the modem table @0x801810a0 — ownership not resolvable to a single sub-block"
 registers:
+  - name: BRDG_PATH%s_COUNT
+    offset: 0x000
+    size: 32
+    dim: 2
+    dimIncrement: 0x8
+    access: rw
+    confidence: high
+    evidence: "d4_clade.elf 0xD400D208; BG95_SDR rxfe_tx_silicon.rs rxfe_brdg::count_off(path) = path*8"
+    description: "RXFE capture bridge path 0..1 complex sample pair count / ring mode word."
+  - name: BRDG_PATH%s_DMA
+    offset: 0x004
+    size: 32
+    dim: 2
+    dimIncrement: 0x8
+    access: rw
+    confidence: high
+    evidence: "d4_clade.elf 0xD400D208; BG95_SDR rxfe_tx_silicon.rs rxfe_brdg::dma_off(path) = path*8 + 4"
+    description: "RXFE capture bridge path 0..1 DMA destination address."
   - name: BRDG_CTRL_040
     offset: 0x040
     size: 32
-    access: w
+    access: rw
     confidence: high
     evidence: >
       Written 0 from three independent paths: rflm_ccs_msg.c:797
@@ -28,9 +46,14 @@ registers:
       (maybe_lte_ml1_process_meas_scratch).  Instructions 0x8008AE4C/0x800A032C/
       0x80094F20 all `assign R2, ##0xec37f040`.
     description: >
-      Bridge control/hold word.  Every observed write is the constant 0, always on
-      an error or abort path of the RF/ML1 state machine, so this looks like a
-      fault-latch release; semantics not established.
+      Bridge control/hold word (`HOLD_ENABLE_040`).
+  - name: BRDG_STATUS_044
+    offset: 0x044
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_brdg::STATUS_044"
+    description: "RXFE bridge auxiliary status/control word at +0x044."
   - name: BRDG_STATUS_048
     offset: 0x048
     size: 32
@@ -53,3 +76,10 @@ registers:
         bitOffset: 16
         bitWidth: 2
         description: "Extracted with mask 0x30000 in the same message"
+  - name: BRDG_HALT_04C
+    offset: 0x04C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_brdg::HALT_04C"
+    description: "RXFE bridge halt control register at +0x04C."

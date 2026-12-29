@@ -88,6 +88,13 @@
           <access>write-only</access>
         </register>
         <register>
+          <name>NAV_RST_CLAMP_128</name>
+          <description>NAV_TOP reset/clamp control cleared before SHARED_MEM GDSC power-up.</description>
+          <addressOffset>0x128</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
           <name>GDSCR</name>
           <description>GNSS MCPM GDSCR power-domain control (bit 0 SW_COLLAPSE, bit 31 PWR_ON).</description>
           <addressOffset>0x190</addressOffset>

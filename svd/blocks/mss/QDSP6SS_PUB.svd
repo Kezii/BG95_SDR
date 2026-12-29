@@ -16,14 +16,10 @@
   <peripherals>
     <peripheral>
       <name>QDSP6SS_PUB</name>
-      <description>      QDSP6v67 subsystem "public" register block: boot address / reset vector, Q6SS control,
-      core clock and power control, halt/run handshake.  Any bare-metal DSP image must program
-      the reset vector and release the core here. Register layout NOT recovered, and
-      deliberately left empty: neither DSP image contains a single 0xEC08xxxx access (checked:
-      no literal matching 0xEC08.... in tagged_output/ghidra_export_re_bg95_qdsp/*.c nor in
-      ..._qdsp_qdsp6sw_2/*.c).  The code that programs this block is the DSP loader in SBL1,
-      which reaches it as A7 physical 0x04080000, so the recovery route is a disassembly of
-      sbl1_main.elf rather than of the modem PD (reports/17 §9.6).</description>
+      <description>      QDSP6v67 subsystem "public" register block (DSP VA 0xEC080000, A7 PA 0x04080000, size
+      0x4040): boot reset vector (RST_EVB), Q6 core/XO/sleep clock branches and RCG, Q6SS PLL
+      (MODE/L/ALPHA/USER_CTL/CONFIG), and hardware boot FSM (BOOT_CORE_START, BOOT_CMD,
+      BOOT_STATUS).</description>
       <groupName>dsp</groupName>
       <baseAddress>0xEC080000</baseAddress>
       <size>0x4040</size>
@@ -32,6 +28,247 @@
         <size>0x4040</size>
         <usage>registers</usage>
       </addressBlock>
+      <registers>
+        <register>
+          <name>QDSP6SS_RST_EVB</name>
+          <description>QDSP6v67 boot reset vector address ((entry_pa &gt;&gt; 4) &amp; 0x0FFFFFF0, 256-byte aligned).</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_CORE_CBCR</name>
+          <description>Q6 core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x20</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable Q6 core clock branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while Q6 core clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_CORE_CMD_RCGR</name>
+          <description>Q6 core root clock generator command register (bit 0 UPDATE, self-clearing).</description>
+          <addressOffset>0x28</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_CORE_CFG_RCGR</name>
+          <description>Q6 core root clock generator configuration register.</description>
+          <addressOffset>0x2C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_XO_CBCR</name>
+          <description>Q6 XO clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x38</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable Q6 XO clock branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while Q6 XO clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_SLEEP_CBCR</name>
+          <description>Q6 sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x3C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable Q6 sleep clock branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while Q6 sleep clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_MODE</name>
+          <description>Q6SS PLL mode control and lock status.</description>
+          <addressOffset>0x200</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>OUTCTRL</name>
+              <description>Enable PLL output.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>RESET_N</name>
+              <description>Active-low PLL reset release.</description>
+              <bitOffset>1</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>BYPASSNL</name>
+              <description>Active-low bypass disable.</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>ACTIVE_FLAG</name>
+              <description>PLL active flag (read-only).</description>
+              <bitOffset>30</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>LOCK_DET</name>
+              <description>PLL lock detect (read-only).</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_L_VAL</name>
+          <description>Q6SS PLL integer multiplier L value.</description>
+          <addressOffset>0x204</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_ALPHA</name>
+          <description>Q6SS PLL fractional alpha value.</description>
+          <addressOffset>0x208</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_USER_CTL</name>
+          <description>Q6SS PLL user control (output enables and post-dividers).</description>
+          <addressOffset>0x20C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_CONFIG</name>
+          <description>Q6SS PLL configuration / user-control word.</description>
+          <addressOffset>0x210</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_USER_CTL_U</name>
+          <description>Q6SS PLL upper user control word.</description>
+          <addressOffset>0x214</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_CONFIG_CTL</name>
+          <description>Q6SS PLL analog configuration control word.</description>
+          <addressOffset>0x218</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_TEST_CTL</name>
+          <description>Q6SS PLL test control word.</description>
+          <addressOffset>0x21C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_PLL_TEST_CTL_U</name>
+          <description>Q6SS PLL upper test control word.</description>
+          <addressOffset>0x220</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>QDSP6SS_BOOT_CORE_START</name>
+          <description>Q6SS boot FSM core start register (bit 0 START).</description>
+          <addressOffset>0x400</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>START</name>
+              <description>Release Q6 core from boot halt.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_BOOT_CMD</name>
+          <description>Q6SS boot FSM command trigger (bit 0 CMD).</description>
+          <addressOffset>0x404</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CMD</name>
+              <description>Trigger Q6SS boot FSM.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_BOOT_STATUS</name>
+          <description>Q6SS boot FSM completion status (bit 0 DONE).</description>
+          <addressOffset>0x408</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+          <fields>
+            <field>
+              <name>DONE</name>
+              <description>1 when Q6SS boot FSM completed.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>QDSP6SS_SHARED_MEM_CBCR</name>
+          <description>Q6SS_PUB to MSS Shared Sample Memory bridge clock branch CBCR.</description>
+          <addressOffset>0x420</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+      </registers>
     </peripheral>
   </peripherals>
 </device>

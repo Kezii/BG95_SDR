@@ -1,0 +1,21 @@
+peripheral: DEMBACK_BRDG
+core: mss
+base: 0xEC340100
+size: 0x00000100
+group: rf
+description: >
+  Demodulator back-end bridge (DSP VA 0xEC340100, PA 0x04340100, size 0x100).
+  Offset +0x090 (PA 0x04340190) is proven in live BG95-M3 silicon bring-up
+  (d8 @ 0xD8003910 & 0xD80015EC; BG95_SDR sdr_engine.rs).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table entry 49: DEMBACK_BRDG +0x340100 (0x100)"
+  - "BG95_SDR sdr_engine.rs (d8 @ 0xD8003910 & 0xD80015EC): PA 0x0434_0190 = 1"
+registers:
+  - name: BRDG_EN_090
+    offset: 0x090
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs demback+0x0190 = 1 (PA 0x0434_0190)"
+    description: "Demodulator back-end bridge enable register."

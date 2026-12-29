@@ -27,23 +27,25 @@ pub const RFFE_USID_QM52042: u8 = 0x0E;
 /// Backward-compatible alias for [`RFFE_USID_QM52042`].
 pub const RFFE_USID_FEM_SW: u8 = RFFE_USID_QM52042;
 
-/// Direct hardware MIPI RFFE master MMIO physical addresses (`CT10_CCS` / `sdr105_silicon.rs`).
-pub const CCS_CTRL_PA: usize = 0x0431_FC00;
+use bg95_pac::offsets::dsp::{mtc_ccs as ccs_pdmem_reg, mtc_control as ccs_reg};
+
+/// Direct hardware MIPI RFFE master MMIO physical addresses (`bg95-pac` `mtc_control`).
+pub const CCS_CTRL_PA: usize = ccs_reg::PA_BASE;
 /// `CCS_RESET_CTRL`: write `0` to hold CCS M3 in reset for direct CPU-driven MIPI RFFE.
-pub const CCS_RESET_CTRL_PA: usize = 0x0431_FC04;
+pub const CCS_RESET_CTRL_PA: usize = CCS_CTRL_PA + ccs_reg::CCS_RESET_CTRL;
 /// `CCS_RFFE_BUS_BUSY`: RO busy bitmap; bit `6 + bus` (`bits [8:6]`) is set while shifting.
-pub const CCS_RFFE_BUS_BUSY_PA: usize = 0x0431_FD08;
+pub const CCS_RFFE_BUS_BUSY_PA: usize = CCS_CTRL_PA + ccs_reg::CCS_RFFE_BUSY;
 /// Busy mask covering all 3 hardware MIPI RFFE bus masters (`bits [8:6]`).
 pub const CCS_RFFE_BUS_BUSY_ALL_MASK: u32 = 0x0000_01C0;
 /// Physical base of `RFFE_MASTER[0]` (`+0x00` CMD, `+0x04` DATA).
-pub const CCS_RFFE_MASTER_BASE_PA: usize = 0x0431_FD14;
+pub const CCS_RFFE_MASTER_BASE_PA: usize = CCS_CTRL_PA + ccs_reg::CCS_RFFE_M_CFG;
 /// Byte stride between `RFFE_MASTER[0..2]` (`0x1C` = 28 bytes).
-pub const CCS_RFFE_MASTER_STRIDE: usize = 0x1C;
+pub const CCS_RFFE_MASTER_STRIDE: usize = ccs_reg::CCS_RFFE_M_CFG_STRIDE;
 
 /// Direct hardware RFFE master offsets relative to `CCS_BASE` (`0x0430_0000` PA / `0xEC30_0000` VA).
-pub const CCS_RESET_CTRL_OFF: usize = 0x1_FC04;
-pub const CCS_RFFE_BUS_BUSY_OFF: usize = 0x1_FD08;
-pub const CCS_RFFE_MASTER_BASE_OFF: usize = 0x1_FD14;
+pub const CCS_RESET_CTRL_OFF: usize = CCS_RESET_CTRL_PA - ccs_pdmem_reg::PA_BASE;
+pub const CCS_RFFE_BUS_BUSY_OFF: usize = CCS_RFFE_BUS_BUSY_PA - ccs_pdmem_reg::PA_BASE;
+pub const CCS_RFFE_MASTER_BASE_OFF: usize = CCS_RFFE_MASTER_BASE_PA - ccs_pdmem_reg::PA_BASE;
 
 /// Physical address of `RFFE_MASTER[bus].CMD` (`0x0431_FD14 + bus * 0x1C`).
 pub const fn rffe_master_cmd_pa(bus: u8) -> usize {

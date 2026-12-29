@@ -16,10 +16,24 @@ evidence:
   - "apps.elf DAL BaseMap entry 38 'MSS_TOP' sub-region list: RXFE_TOP_CFG +0x360000, RXFE_BRDG +0x37f000"
   - "qdsp6sw names pool @0x80337000: 'RXFE', 'RXFE_TOP_CFG', 'RXFE_WB_WB0', 'RXFE_NB_NB0/1', 'RXFE_BRDG' — block names only, no per-register names exist in either image"
 registers:
+  - name: TOP_EN_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs / rxfe_tx_silicon.rs RXFE_TOP_CFG +0x000"
+    description: "RXFE top-level global enable register."
+  - name: ADC_MUX_004
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs / rxfe_tx_silicon.rs RXFE_TOP_CFG +0x004"
+    description: "RXFE top-level ADC input multiplexer control."
   - name: TOP_STATE_CTRL_018
     offset: 0x018
     size: 32
-    access: w
+    access: rw
     confidence: high
     evidence: >
       dsp/ipc_ring.c:480 (maybe_clear_state_registers_by_bitmask) `Ramec360018 = 0`
@@ -27,15 +41,13 @@ registers:
       `memw (R18),#0x0` with R18 = 0xEC360018 (0x80056F28).  Same sequence again in
       the L1 PD: qdsp6sw_2 rcinit_qurt.c:190 context.
     description: >
-      State/reset word of the RXFE top-level block.  The stock code writes 0 to it
-      immediately before clearing the per-bit registers below; role otherwise
-      unknown.
+      State/reset word of the RXFE top-level block (ADC->WB0 routing / state).
   - name: TOP_CLEAR_02C%s
     offset: 0x02C
     size: 32
-    dim: 32
+    dim: 8
     dimIncrement: 0x4
-    access: w
+    access: rw
     confidence: high
     evidence: >
       dsp/ipc_ring.c:486 `*(u32 *)(&UNK_ec36002c + bit_pos * 4) = 0` with
@@ -43,7 +55,56 @@ registers:
       maybe_clear_state_registers_by_bitmask; instruction 0x80056F4C
       `memw (R2<<#0x2+##0xec36002c),R17`.  Independent witness in the L1 PD:
       qdsp6sw_2 rcinit_qurt.c:190 `*(u32 *)(&DAT_ec36002c + bit_pos * 4) = 0`.
+      Bounded at 8 words (+0x02C..+0x048) before proven TOP_STATUS_04C (+0x04C).
     description: >
-      Clear-on-index register array: one 32-bit slot per bit of the caller's
-      pending mask (bit N -> offset 0x02C + 4*N, N = 0..31).  Every access writes
-      the constant 0, so the read side and the meaning of the value are unknown.
+      Clear-on-index register array: one 32-bit slot per NB chain / bit
+      (offset 0x02C + 4*N, N = 0..7).
+  - name: TOP_STATUS_04C
+    offset: 0x04C
+    size: 32
+    access: r
+    confidence: high
+    evidence: "d4_clade.elf 0xD400D764; BG95_SDR rxfe_tx_silicon.rs rxfe_top::TOP_STATUS_04C"
+    description: "RXFE top-level status register (mask 0x187)."
+  - name: TOP_ADC_SEL_050
+    offset: 0x050
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_top::TOP_ADC_SEL_050 (live AT+CFUN=1)"
+    description: "RXFE top-level shifted ADC routing selection word."
+  - name: TOP_STATUS_084
+    offset: 0x084
+    size: 32
+    access: r
+    confidence: high
+    evidence: "d4_clade.elf 0xD400D770; BG95_SDR rxfe_tx_silicon.rs rxfe_top::TOP_STATUS_084"
+    description: "RXFE top-level 32-bit status word."
+  - name: TOP_CFG_090
+    offset: 0x090
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_top::TOP_CFG_090 (live AT+CFUN=1)"
+    description: "RXFE top-level config word 0 (mask 0x61)."
+  - name: TOP_CFG_094
+    offset: 0x094
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_top::TOP_CFG_094 (live AT+CFUN=1)"
+    description: "RXFE top-level config word 1 (mask 0x3C7)."
+  - name: TOP_CFG_098
+    offset: 0x098
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs / sdr_engine.rs rxfe_top::TOP_CFG_098 (live AT+CFUN=1)"
+    description: "RXFE top-level config word 2."
+  - name: TOP_CLK_MODE_09C
+    offset: 0x09C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "d4_clade.elf 0xD4344C78..C88; BG95_SDR rxfe_tx_silicon.rs rxfe_top::TOP_CLK_MODE_09C (0x60C LTE, 0x406 GSM)"
+    description: "RXFE top-level clock/rate mode register (bits [10:0], RMW mask 0x60E)."

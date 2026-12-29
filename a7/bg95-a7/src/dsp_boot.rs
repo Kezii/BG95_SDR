@@ -114,10 +114,10 @@ impl MmioBus for EdlMmioBus {
             return;
         }
         let ticks = (us.saturating_mul(192) + 9) / 10;
-        let qtmr = bg95_embassy_time::qtmr::APCS_QTMR_F0_PA as *const u32;
-        let start = unsafe { ptr::read_volatile(qtmr) };
+        let qtmr = unsafe { &*bg95_pac::a7::QtmrF0::PTR };
+        let start = qtmr.cntpct_lo().read().bits();
         let mut guard = 0u32;
-        while unsafe { ptr::read_volatile(qtmr) }.wrapping_sub(start) < ticks && guard < 4_000_000 {
+        while qtmr.cntpct_lo().read().bits().wrapping_sub(start) < ticks && guard < 4_000_000 {
             guard += 1;
             core::hint::spin_loop();
         }

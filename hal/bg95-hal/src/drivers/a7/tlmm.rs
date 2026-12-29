@@ -4,18 +4,19 @@
 //! page per pin, 157 pins).
 
 use bg95_pac::a7::{tlmm, Tlmm};
+use bg95_pac::offsets::a7::tlmm as reg;
 
 /// TLMM base, A7 identity view (from `bg95-pac`).
 pub const BASE: usize = Tlmm::ADDR;
 /// Per-pin page stride.
-pub const PIN_STRIDE: usize = 0x1000;
+pub const PIN_STRIDE: usize = reg::GPIO_CFG_STRIDE;
 /// Number of pins the block describes (157).
 pub const PINS: u32 = 157;
 
 /// Global control block offset (+0x100000).
-pub const GLOBAL_BASE: usize = 0x0010_0000;
+pub const GLOBAL_BASE: usize = reg::TLMM_CLK_GATE_EN;
 /// Banked fast-access GPIO view offset (+0x200000, 4 banks x 32 pins).
-pub const FAST_GPIO_BASE: usize = 0x0020_0000;
+pub const FAST_GPIO_BASE: usize = reg::TLMM_GPIO_OUT;
 
 pub const CFG_PULL_MASK: u32 = 0x3;
 pub const CFG_FUNC_SHIFT: u32 = 2;

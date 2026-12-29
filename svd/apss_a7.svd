@@ -7898,6 +7898,77 @@
             </field>
           </fields>
         </register>
+        <register>
+          <name>GCC_MSS_GPLL_ENA_VOTE</name>
+          <description>MSS GPLL enable vote register.</description>
+          <addressOffset>0x1B000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_MSS_CLOCK_BRANCH_ENA_VOTE</name>
+          <description>MSS clock branch enable vote register.</description>
+          <addressOffset>0x1B004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_SPMI_SER_CBCR</name>
+          <description>SPMI serial clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x2E01C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_spmi_ser_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_SPMI_AHB_CBCR</name>
+          <description>SPMI AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x2E03C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_spmi_ahb_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_MSS_Q6_BIMC_AXI_CMD_RCGR</name>
+          <description>MSS Q6 BIMC AXI root clock generator command register (bit 0 UPDATE).</description>
+          <addressOffset>0x32004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
       </registers>
     </peripheral>
     <peripheral>
@@ -9254,6 +9325,78 @@
           <description>Aggregated pending bitmap: one word per SPMI peripheral index, 32 channels per word (bit = channel &amp; 31, word index = channel &gt;&gt; 5, at +4 per word), inside the SPMI_PIC window; %s here is the owner/EE index (0..7), matching the owner sub-page stride of the arbiter channel pages. Only the first word (peripheral 0) is modelled; add the +4 stride in the driver.
 </description>
           <addressOffset>0x1900000</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>SPMI_GENI_CFG</name>
+          <description>SPMI GENI master core configuration register.</description>
+          <addressOffset>0xA000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_GENI_CFG_18</name>
+          <description>SPMI GENI bus timing/control register at +0xA018.</description>
+          <addressOffset>0xA018</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_GENI_48</name>
+          <description>SPMI GENI bus register at +0xA048.</description>
+          <addressOffset>0xA048</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_PIC_OWNER</name>
+          <description>SPMI PIC per-channel EE owner mapping table base.</description>
+          <addressOffset>0xA700</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_PVC_CFG</name>
+          <description>SPMI PMIC Voltage Control (PVC) port configuration base.</description>
+          <addressOffset>0xAB00</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>SPMI_GENI_AF04</name>
+          <description>SPMI GENI auxiliary register at +0xAF04.</description>
+          <addressOffset>0xAF04</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ARB_CH%s_CONFIG</name>
+          <dim>256</dim>
+          <dimIncrement>0x8000</dimIncrement>
+          <dimIndex>0-255</dimIndex>
+          <description>Per-channel SPMI arbiter configuration register.</description>
+          <addressOffset>0x400004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ARB_CH%s_RDATA0</name>
+          <dim>256</dim>
+          <dimIncrement>0x8000</dimIncrement>
+          <dimIndex>0-255</dimIndex>
+          <description>Per-channel SPMI arbiter core read-data word 0.</description>
+          <addressOffset>0x400018</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>ARB_CH%s_RDATA1</name>
+          <dim>256</dim>
+          <dimIncrement>0x8000</dimIncrement>
+          <dimIndex>0-255</dimIndex>
+          <description>Per-channel SPMI arbiter core read-data word 1.</description>
+          <addressOffset>0x40001C</addressOffset>
           <size>32</size>
           <access>read-only</access>
         </register>

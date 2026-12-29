@@ -17,6 +17,13 @@ evidence:
   - "tagged_output/..._qdsp/nbfw_main.c:382: hw_status = *(u32*)0xec320008; assert unless (hw_status & 1) != 0"
   - "tagged_output/..._qdsp/dsp/ipc_ring.c:574,581: reg_mask = *(u32*)0xec320014; *(u32*)0xec320014 = reg_mask | port_bitmask"
 registers:
+  - name: MTC_ENABLE_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs mtc+0x0000 = 1 (MTC_ENABLE)"
+    description: "MTC top-level clock/block enable register."
   - name: CLK_STAT_008
     offset: 0x008
     size: 32

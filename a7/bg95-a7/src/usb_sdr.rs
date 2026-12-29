@@ -385,10 +385,10 @@ fn smem_rffe_rw(st: &mut SdrState, bus_usid: u16, addr: u16, req: RffeRwReq) {
 
         if st.dsp_peer_active {
             // Bounded 50 ms wait on 19.2 MHz APCS QTMR F0 for synchronous DSP RFFE reply.
-            let qtmr = 0x0B02_1000usize as *const u32;
-            let start = ptr::read_volatile(qtmr);
+            let qtmr = &*bg95_pac::a7::QtmrF0::PTR;
+            let start = qtmr.cntpct_lo().read().bits();
             const TIMEOUT_TICKS: u32 = 50 * 19_200; // 50 ms
-            while ptr::read_volatile(qtmr).wrapping_sub(start) < TIMEOUT_TICKS {
+            while qtmr.cntpct_lo().read().bits().wrapping_sub(start) < TIMEOUT_TICKS {
                 if ptr::read_volatile(ptr::addr_of!((*p).rffe_ack_seq)) == next_seq {
                     let resp = ptr::read_volatile(ptr::addr_of!((*p).rffe_resp_val_status));
                     st.last_rffe_val = (resp & 0xFF) as u8;

@@ -1,0 +1,41 @@
+peripheral: MTC_BRDG
+core: mss
+base: 0xEC321000
+size: 0x00001000
+group: dsp
+description: >
+  MTC AXI/sample bridge control block at DSP VA 0xEC321000 (PA 0x04321000, size
+  0x1000). Proven in live BG95-M3 silicon bring-up (d8 @ 0xD8003910 & 0xD80015EC;
+  BG95_SDR sdr_engine.rs) to enable the MTC <-> RXFE/MCDMA data bridge.
+confidence: high
+evidence:
+  - "BG95_SDR sdr_engine.rs (d8 @ 0xD8003910 & 0xD80015EC): PA 0x0432_1000, 0x0432_1008, 0x0432_100C, 0x0432_1010"
+registers:
+  - name: BRDG_CTRL_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs mtc+0x1000 (keep bit 1, set bit 0)"
+    description: "MTC bridge top control / enable register."
+  - name: BRDG_CFG_008
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs mtc+0x1008 (written 0 then 7)"
+    description: "MTC bridge port/channel configuration register."
+  - name: BRDG_EN_00C
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs mtc+0x100C (written 1)"
+    description: "MTC bridge enable register 00C."
+  - name: BRDG_EN_010
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs mtc+0x1010 (written 1)"
+    description: "MTC bridge enable register 010."

@@ -27,7 +27,14 @@
 
 #![cfg(not(feature = "sim"))]
 
-use bg95_rf::rxfe_tx_silicon::{DACC_BASE_PA, MSS_PERPH_BASE_PA, TX_TOP_BASE_PA, UNIV_STMR_BASE_PA};
+use bg95_pac::offsets::a7::security_control_core as qfprom_reg;
+use bg95_pac::offsets::dsp::{
+    mss_adc as adc_reg, mss_perph as perph_reg, mss_vstmr_dacc as dacc_reg, tx as tx_reg,
+    tx_brdg as brdg_reg, txc_a0 as txc_reg, txr_a0 as txr_reg, univ_stmr as stmr_reg,
+};
+use bg95_rf::rxfe_tx_silicon::{
+    DACC_BASE_PA, MANTICORE_ADC_BASE_PA, MSS_PERPH_BASE_PA, TX_TOP_BASE_PA, UNIV_STMR_BASE_PA,
+};
 use bg95_rf::sdr105_silicon::{
     sdr105_wr32, RffeBus, RffeMasterMmio, CCS_GRFC_BUF_PA, USID_IOTFE, USID_QM52042, USID_SDR105,
 };
@@ -45,13 +52,13 @@ pub const TX_RING_SAMPLES: usize = TX_HALF_SAMPLES * 2;
 /// Proven `MSS_SHARED_MEM` physical base accessible to `TX_BRDG` AXI Reader 0 (`[P]`).
 const TX_SRAM_RING_PA: usize = 0x0460_6200;
 
-/// QFPROM ECC-corrected TXDAC trim register (`PA 0x000A_4254`, DSP VA `0xE09A_4254` `[P]`).
-const QFPROM_TXDAC_TRIM_PA: usize = 0x000A_4254;
-/// QFPROM IREF variant selector (`PA 0x000A_01DC`, DSP VA `0xE09A_01DC` `[P]`).
-const QFPROM_IREF_SEL_PA: usize = 0x000A_01DC;
+/// QFPROM ECC-corrected TXDAC trim register (`PA 0x000A_4254`, from `bg95-pac`).
+const QFPROM_TXDAC_TRIM_PA: usize = qfprom_reg::BASE + qfprom_reg::QFPROM_CORR_TXDAC_TRIM;
+/// QFPROM IREF variant selector (`PA 0x000A_01DC`, from `bg95-pac`).
+const QFPROM_IREF_SEL_PA: usize = qfprom_reg::BASE + qfprom_reg::QFPROM_RAW_IREF_SEL;
 
-/// `MANTICORE` base PA (`0x041A_1000`).
-const MANTICORE_BASE_PA: usize = 0x041A_1000;
+/// `MANTICORE` base PA (`0x041A_1000`, from `bg95-pac`).
+const MANTICORE_BASE_PA: usize = MANTICORE_ADC_BASE_PA;
 
 /// Quarter-wave Q15 sine table for built-in DSP TX test-tone synthesis.
 const TX_SIN_Q15_QUARTER: [i16; 65] = [
@@ -229,84 +236,89 @@ impl<M: RfMmio> SdrEngine<M> {
         let manticore = self.view.mss_addr(MANTICORE_BASE_PA);
 
         // Enable `clk_bus_combodac_comp` (`PA 0x0418_10CC` `[P]` from Clock BSP)
-        let cbcr = self.mmio.read32(perph + 0x10CC);
-        self.mmio.write32(perph + 0x10CC, cbcr | 1);
+        let cbcr = self.mmio.read32(perph + perph_reg::CLK_BUS_COMBODAC_COMP_CBCR);
+        self.mmio.write32(perph + perph_reg::CLK_BUS_COMBODAC_COMP_CBCR, cbcr | 1);
         self.mmio.dmb();
         for _ in 0..1024 {
-            if (self.mmio.read32(perph + 0x10CC) & 0x8000_0000) == 0 {
+            if (self.mmio.read32(perph + perph_reg::CLK_BUS_COMBODAC_COMP_CBCR) & 0x8000_0000) == 0
+            {
                 break;
             }
         }
 
         // Step A: Cold wake & cal clock mode (`0xD43C4B48..0xD43C4BE0` `[P]`)
-        self.mmio.write32(perph + 0x11F8, 1);
-        self.mmio.write32(perph + 0x0098, 3);
+        self.mmio.write32(perph + perph_reg::MODEM_TXDAC_CLK_EN, 1);
+        self.mmio.write32(perph + perph_reg::MCPM_TX_CFG, 3);
         self.mmio.dmb();
-        let c0 = (self.mmio.read32(perph + 0x11F4) & 0x0005_A03D) | 0x0000_4000;
-        self.mmio.write32(perph + 0x11F4, c0);
+        let c0 = (self.mmio.read32(perph + perph_reg::MODEM_TX_CLK_CFG) & 0x0005_A03D) | 0x0000_4000;
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, c0);
         self.mmio.dmb();
         self.mmio.delay_us(15);
-        let c1 = (self.mmio.read32(perph + 0x11F4) & 0x0005_A03D) | 0x0010_4000;
-        self.mmio.write32(perph + 0x11F4, c1);
+        let c1 = (self.mmio.read32(perph + perph_reg::MODEM_TX_CLK_CFG) & 0x0005_A03D) | 0x0010_4000;
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, c1);
         self.mmio.dmb();
 
         // MANTICORE PLL/analog rail init (`0xD43C4B88`; never touches RX ADC `+0x34`)
-        self.mmio.write32(manticore + 0x00, 0x5373_00B7);
-        self.mmio.write32(manticore + 0x08, 0x2005_1600);
+        self.mmio.write32(manticore + adc_reg::ADC_CTRL_00, 0x5373_00B7);
+        self.mmio.write32(manticore + adc_reg::ADC_CFG_08, 0x2005_1600);
         self.mmio.dmb();
 
         // Cold-calibration DACC control words (`0xD43C4BA0..BE0` `[P]`)
-        self.mmio.write32(dacc + 0x004, 0x0000_0001);
-        self.mmio.write32(dacc + 0x00C, 0x4085_0000);
-        self.mmio.write32(dacc + 0x010, 0xC001_8F0A);
-        self.mmio.write32(dacc + 0x014, 0xF000_8278);
-        self.mmio.write32(dacc + 0x018, 0x0010_2886);
-        let d0 = (self.mmio.read32(dacc + 0x000) & 0x0000_C00C) | 0x0000_0821;
-        self.mmio.write32(dacc + 0x000, d0);
+        self.mmio.write32(dacc + dacc_reg::DACC_STATUS_004, 0x0000_0001);
+        self.mmio.write32(dacc + dacc_reg::DACC_CFG_00C, 0x4085_0000);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_010, 0xC001_8F0A);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_014, 0xF000_8278);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_018, 0x0010_2886);
+        let d0 = (self.mmio.read32(dacc + dacc_reg::DACC_CTRL_000) & 0x0000_C00C) | 0x0000_0821;
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, d0);
         self.mmio.dmb();
 
-        let c2 = (self.mmio.read32(perph + 0x11F4) & 0x0005_A03D) | 0x0010_4000;
-        self.mmio.write32(perph + 0x11F4, c2);
+        let c2 = (self.mmio.read32(perph + perph_reg::MODEM_TX_CLK_CFG) & 0x0005_A03D) | 0x0010_4000;
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, c2);
         self.mmio.dmb();
 
         // Nominal cold-cal trim (`0xD43C4BE0`); QFPROM trim is applied in mission mode (`0xD4321758`)
-        self.mmio.write32(dacc + 0x008, 0x0000_0080);
+        self.mmio.write32(dacc + dacc_reg::DACC_CFG_008, 0x0000_0080);
 
         // Cold-cal reset pulse (`|= 0x8000` -> 15 us -> `&= !0x8000`)
-        let r0 = (self.mmio.read32(dacc + 0x000) & 0x0000_400C) | 0x0000_8821;
-        self.mmio.write32(dacc + 0x000, r0);
+        let r0 = (self.mmio.read32(dacc + dacc_reg::DACC_CTRL_000) & 0x0000_400C) | 0x0000_8821;
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, r0);
         self.mmio.dmb();
         self.mmio.delay_us(15);
-        let r1 = (self.mmio.read32(dacc + 0x000) & 0x0000_400C) | 0x0000_0821;
-        self.mmio.write32(dacc + 0x000, r1);
+        let r1 = (self.mmio.read32(dacc + dacc_reg::DACC_CTRL_000) & 0x0000_400C) | 0x0000_0821;
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, r1);
         self.mmio.dmb();
 
         // Step B: 2-phase hardware calibration FSM (`0xD4321110..1238`)
-        self.mmio.write32(dacc + 0x030, 0x10);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_DATA_030, 0x10);
         self.mmio.dmb();
         for _ in 0..3 {
             self.mmio.delay_us(1000);
-            let st = self.mmio.read32(dacc + 0x01C);
-            let r34 = (self.mmio.read32(dacc + 0x034) & 0x003F_FFFD) | 0x2;
-            self.mmio.write32(dacc + 0x034, r34);
+            let st = self.mmio.read32(dacc + dacc_reg::DACC_REGARRAY_CTL_01C);
+            let r34 =
+                (self.mmio.read32(dacc + dacc_reg::DACC_REGARRAY_STAT_034) & 0x003F_FFFD) | 0x2;
+            self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, r34);
             self.mmio.dmb();
             if (st & 0x1) != 0 {
                 break;
             }
         }
 
-        self.mmio.write32(dacc + 0x030, 0x04);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_DATA_030, 0x04);
         self.mmio.dmb();
         for _ in 0..3 {
             self.mmio.delay_us(50);
-            if (self.mmio.read32(dacc + 0x01C) & 0x0002_0000) != 0 {
+            if (self.mmio.read32(dacc + dacc_reg::DACC_REGARRAY_CTL_01C) & 0x0002_0000) != 0 {
                 break;
             }
         }
 
         // Read 37 24-bit words from `DAC_REGARRAY_0[1..37]` (`0x041B_2404..`)
-        for i in 0..37usize {
-            self.tx_si.dacc_cal[i] = self.mmio.read32(dacc + 0x404 + i * 4) & 0x00FF_FFFF;
+        for i in 0..dacc_reg::DAC_REGARRAY_0_COUNT {
+            self.tx_si.dacc_cal[i] = self
+                .mmio
+                .read32(dacc + dacc_reg::DAC_REGARRAY_0 + i * dacc_reg::DAC_REGARRAY_0_STRIDE)
+                & 0x00FF_FFFF;
         }
 
         // Exact 6-bit element average patch for `cal[10]` (I) & `cal[28]` (Q) (`0xD4345F38`)
@@ -335,10 +347,10 @@ impl<M: RfMmio> SdrEngine<M> {
         }
 
         // Cal cleanup (`0xD4321238`)
-        let cc = self.mmio.read32(perph + 0x11F4) & 0x0005_A03D;
-        self.mmio.write32(perph + 0x11F4, cc);
-        self.mmio.write32(dacc + 0x030, 0x200);
-        self.mmio.write32(dacc + 0x030, 0x400);
+        let cc = self.mmio.read32(perph + perph_reg::MODEM_TX_CLK_CFG) & 0x0005_A03D;
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, cc);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_DATA_030, 0x200);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_DATA_030, 0x400);
         self.mmio.dmb();
 
         self.tx_si.dacc_calibrated = true;
@@ -386,49 +398,49 @@ impl<M: RfMmio> SdrEngine<M> {
 
         // CRITICAL `[P]` (`0xD43216D4..0xD4321890`): Re-enable DACC cal clock & mission-load mode
         // BEFORE writing the 88 cal codes (`+0x034`) and kicking `+0x030 = 0x10 / 0x40 / 0x80`!
-        self.mmio.write32(perph + 0x11F8, 1);
-        self.mmio.write32(perph + 0x0098, 3);
+        self.mmio.write32(perph + perph_reg::MODEM_TXDAC_CLK_EN, 1);
+        self.mmio.write32(perph + perph_reg::MCPM_TX_CFG, 3);
         self.mmio.dmb();
-        let mc0 = (self.mmio.read32(perph + 0x11F4) & 0x0005_A03D) | 0x0000_4000;
-        self.mmio.write32(perph + 0x11F4, mc0);
+        let mc0 = (self.mmio.read32(perph + perph_reg::MODEM_TX_CLK_CFG) & 0x0005_A03D) | 0x0000_4000;
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, mc0);
         self.mmio.dmb();
         self.mmio.delay_us(15);
-        let mc1 = (self.mmio.read32(perph + 0x11F4) & 0x0005_A03D) | 0x0010_4000;
-        self.mmio.write32(perph + 0x11F4, mc1);
+        let mc1 = (self.mmio.read32(perph + perph_reg::MODEM_TX_CLK_CFG) & 0x0005_A03D) | 0x0010_4000;
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, mc1);
         self.mmio.dmb();
 
-        self.mmio.write32(manticore + 0x00, 0x5373_00B7);
-        self.mmio.write32(manticore + 0x08, 0x2005_1600);
+        self.mmio.write32(manticore + adc_reg::ADC_CTRL_00, 0x5373_00B7);
+        self.mmio.write32(manticore + adc_reg::ADC_CFG_08, 0x2005_1600);
         self.mmio.dmb();
 
-        self.mmio.write32(dacc + 0x004, 0x0000_0001);
-        self.mmio.write32(dacc + 0x00C, 0x4085_0000);
-        self.mmio.write32(dacc + 0x010, 0xC001_8F0A);
-        self.mmio.write32(dacc + 0x014, 0xF000_8279);
-        self.mmio.write32(dacc + 0x018, 0x0010_2886);
-        let d0 = (self.mmio.read32(dacc + 0x000) & 0x0000_C00C) | 0x0000_0840;
-        self.mmio.write32(dacc + 0x000, d0);
+        self.mmio.write32(dacc + dacc_reg::DACC_STATUS_004, 0x0000_0001);
+        self.mmio.write32(dacc + dacc_reg::DACC_CFG_00C, 0x4085_0000);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_010, 0xC001_8F0A);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_014, 0xF000_8279);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_018, 0x0010_2886);
+        let d0 = (self.mmio.read32(dacc + dacc_reg::DACC_CTRL_000) & 0x0000_C00C) | 0x0000_0840;
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, d0);
         let ef = self.mmio.read32(QFPROM_TXDAC_TRIM_PA);
         let trim = if (ef & (1 << 18)) != 0 {
             ef & 0xFF
         } else {
             0x80
         };
-        self.mmio.write32(dacc + 0x008, trim);
+        self.mmio.write32(dacc + dacc_reg::DACC_CFG_008, trim);
         self.mmio.dmb();
 
         // Mission-load reset pulse (`0x8840 -> 15 us -> 0x0840` with cal clock ON!)
-        let mr0 = (self.mmio.read32(dacc + 0x000) & 0x0000_400C) | 0x0000_8840;
-        self.mmio.write32(dacc + 0x000, mr0);
+        let mr0 = (self.mmio.read32(dacc + dacc_reg::DACC_CTRL_000) & 0x0000_400C) | 0x0000_8840;
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, mr0);
         self.mmio.dmb();
         self.mmio.delay_us(15);
-        let mr1 = (self.mmio.read32(dacc + 0x000) & 0x0000_400C) | 0x0000_0840;
-        self.mmio.write32(dacc + 0x000, mr1);
+        let mr1 = (self.mmio.read32(dacc + dacc_reg::DACC_CTRL_000) & 0x0000_400C) | 0x0000_0840;
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, mr1);
         self.mmio.dmb();
 
         // Load 88 codes into DACC+0x034 (`0xD432194C..19F0`) while cal clock is live!
-        self.mmio.write32(dacc + 0x034, 0x0020_0002);
-        self.mmio.write32(dacc + 0x034, 0x0020_0003);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, 0x0020_0002);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, 0x0020_0003);
         let mut idx = 0usize;
         for bank_base in [0x0020_0003u32, 0x0028_0003u32] {
             let skip_addr = bank_base + 0x9000;
@@ -437,48 +449,49 @@ impl<M: RfMmio> SdrEngine<M> {
                 if slot != skip_addr && idx < 88 {
                     let c = (codes[idx] as u32) & 0x3F;
                     idx += 1;
-                    self.mmio.write32(dacc + 0x034, slot);
+                    self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, slot);
                     let w = (slot & !0x1F8) | (c << 3);
-                    self.mmio.write32(dacc + 0x034, w);
-                    self.mmio.write32(dacc + 0x034, w & 0x7FFF_FFFD);
-                    self.mmio.write32(dacc + 0x034, w);
+                    self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, w);
+                    self.mmio
+                        .write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, w & 0x7FFF_FFFD);
+                    self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, w);
                 }
                 slot = slot.wrapping_add(0x1000);
             }
         }
-        self.mmio.write32(dacc + 0x034, 0x0020_0000);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_STAT_034, 0x0020_0000);
 
-        let d0m = (self.mmio.read32(dacc + 0x000) & 0x0000_C00C) | 0x0000_0840;
-        self.mmio.write32(dacc + 0x000, d0m);
-        self.mmio.write32(dacc + 0x030, 0x10);
+        let d0m = (self.mmio.read32(dacc + dacc_reg::DACC_CTRL_000) & 0x0000_C00C) | 0x0000_0840;
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, d0m);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_DATA_030, 0x10);
         self.mmio.dmb();
         // Poll `DACC+0x01C & 1 == 1` (mission load passed, `0xD4321A48` `[P]`)
         for _ in 0..5 {
             self.mmio.delay_us(400);
-            if (self.mmio.read32(dacc + 0x01C) & 1) != 0 {
+            if (self.mmio.read32(dacc + dacc_reg::DACC_REGARRAY_CTL_01C) & 1) != 0 {
                 break;
             }
         }
 
         // Mission-mode DACC registers (`0xD4321AB0` explicitly strips `0x180` TXDAC mute/PDN bits `[P]`!)
-        self.mmio.write32(dacc + 0x00C, 0x0085_0000);
-        self.mmio.write32(dacc + 0x010, 0xC001_8F0B);
-        self.mmio.write32(dacc + 0x014, 0xF000_8000);
-        self.mmio.write32(dacc + 0x018, 0x0010_2882);
+        self.mmio.write32(dacc + dacc_reg::DACC_CFG_00C, 0x0085_0000);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_010, 0xC001_8F0B);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_014, 0xF000_8000);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_018, 0x0010_2882);
         self.mmio.dmb();
 
         // Mission-mode kick while cal clock is STILL active (`0xD4321B00` `[P]`)
-        self.mmio.write32(dacc + 0x030, 0x40);
-        self.mmio.write32(dacc + 0x030, 0x80);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_DATA_030, 0x40);
+        self.mmio.write32(dacc + dacc_reg::DACC_REGARRAY_DATA_030, 0x80);
         self.mmio.dmb();
         self.mmio.delay_us(60);
 
         // ONLY NOW switch clocks to 115.2 MHz LTE/NB-IoT mission mode & clear `+0x004` (`0xD4321B40..B9C` `[P]`)
-        let cbcr = self.mmio.read32(perph + 0x10CC);
-        self.mmio.write32(perph + 0x10CC, cbcr | 1);
-        self.mmio.write32(perph + 0x11F4, 0x0004_400D);
-        self.mmio.write32(perph + 0x11F8, 0x0000_0001);
-        self.mmio.write32(dacc + 0x004, 0x0000_0000);
+        let cbcr = self.mmio.read32(perph + perph_reg::CLK_BUS_COMBODAC_COMP_CBCR);
+        self.mmio.write32(perph + perph_reg::CLK_BUS_COMBODAC_COMP_CBCR, cbcr | 1);
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, 0x0004_400D);
+        self.mmio.write32(perph + perph_reg::MODEM_TXDAC_CLK_EN, 0x0000_0001);
+        self.mmio.write32(dacc + dacc_reg::DACC_STATUS_004, 0x0000_0000);
         self.mmio.dmb();
     }
 
@@ -493,29 +506,32 @@ impl<M: RfMmio> SdrEngine<M> {
         // Program nominal IREF (entry 4 mid-high linear: +10=0x280, +14=0x2000_8180, +18=0)
         // WITH bits `[8:7]` (`0x180` = `TXDAC_I_EN | TXDAC_Q_EN` `[P]` `0xD4356B7C`) STRICTLY SET!
         let _ = self.mmio.read32(QFPROM_IREF_SEL_PA);
-        let r10 = (self.mmio.read32(dacc + 0x010) & !0x380) | 0x280;
-        let r14 = (self.mmio.read32(dacc + 0x014) & !0xF000_0000) | 0x2000_0180;
-        let r18 = self.mmio.read32(dacc + 0x018) & !1;
-        self.mmio.write32(dacc + 0x010, r10);
-        self.mmio.write32(dacc + 0x014, r14);
-        self.mmio.write32(dacc + 0x018, r18);
+        let r10 = (self.mmio.read32(dacc + dacc_reg::DACC_CAL_010) & !0x380) | 0x280;
+        let r14 = (self.mmio.read32(dacc + dacc_reg::DACC_CAL_014) & !0xF000_0000) | 0x2000_0180;
+        let r18 = self.mmio.read32(dacc + dacc_reg::DACC_CAL_018) & !1;
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_010, r10);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_014, r14);
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_018, r18);
         self.mmio.dmb();
 
         // Exact stock order (`[P]`): read `UNIV_STMR+0x300` (`0x0432_8B00` == `utimerlo`),
         // fire `rflm_dtr_tx_dac_activate` (`+0x138/+0x130` -> latches `+0x150`) FIRST,
         // then `rflm_dtr_tx_dac_iref` (`+0x110/+0x108`, `perph+0x11FC=0x86`, `+0x120/+0x118`) SECOND!
-        let now1 = self.mmio.read32(stmr + 0x300) & 0x003F_FFFF;
-        self.mmio.write32(stmr + 0x138, now1.wrapping_add(100) & 0x003F_FFFF);
-        self.mmio.write32(stmr + 0x130, 1);
+        let now1 = self.mmio.read32(stmr + stmr_reg::STMR_TIME_300) & 0x003F_FFFF;
+        self.mmio
+            .write32(stmr + stmr_reg::STMR_TXDAC_ACT_138, now1.wrapping_add(100) & 0x003F_FFFF);
+        self.mmio.write32(stmr + stmr_reg::STMR_TXDAC_ACT_130, 1);
         self.mmio.dmb();
         self.mmio.delay_us(20);
 
-        let now2 = self.mmio.read32(stmr + 0x300) & 0x003F_FFFF;
-        self.mmio.write32(stmr + 0x110, now2.wrapping_add(100) & 0x003F_FFFF);
-        self.mmio.write32(stmr + 0x108, 1);
-        self.mmio.write32(perph + 0x11FC, 0x86);
-        self.mmio.write32(stmr + 0x120, now2.wrapping_add(200) & 0x003F_FFFF);
-        self.mmio.write32(stmr + 0x118, 1);
+        let now2 = self.mmio.read32(stmr + stmr_reg::STMR_TIME_300) & 0x003F_FFFF;
+        self.mmio
+            .write32(stmr + stmr_reg::STMR_TX_ACT_110, now2.wrapping_add(100) & 0x003F_FFFF);
+        self.mmio.write32(stmr + stmr_reg::STMR_TX_ACT_108, 1);
+        self.mmio.write32(perph + perph_reg::MODEM_TXDAC_CLK_11FC, 0x86);
+        self.mmio
+            .write32(stmr + stmr_reg::STMR_TX_ACT_120, now2.wrapping_add(200) & 0x003F_FFFF);
+        self.mmio.write32(stmr + stmr_reg::STMR_TX_ACT_118, 1);
         self.mmio.dmb();
         self.mmio.delay_us(20);
     }
@@ -527,15 +543,16 @@ impl<M: RfMmio> SdrEngine<M> {
         let stmr = self.view.mss_addr(UNIV_STMR_BASE_PA);
 
         // Clear `TXDAC_I_EN | TXDAC_Q_EN` (`0x180`) and fire `DEACTIVATE` (`+0x148/+0x140`)!
-        let r14 = self.mmio.read32(dacc + 0x014) & !0x180;
-        self.mmio.write32(dacc + 0x014, r14);
-        let now22 = self.mmio.read32(stmr + 0x300) & 0x003F_FFFF;
-        self.mmio.write32(stmr + 0x148, now22.wrapping_add(100) & 0x003F_FFFF);
-        self.mmio.write32(stmr + 0x140, 1);
+        let r14 = self.mmio.read32(dacc + dacc_reg::DACC_CAL_014) & !0x180;
+        self.mmio.write32(dacc + dacc_reg::DACC_CAL_014, r14);
+        let now22 = self.mmio.read32(stmr + stmr_reg::STMR_TIME_300) & 0x003F_FFFF;
+        self.mmio
+            .write32(stmr + stmr_reg::STMR_TX_ACT_148, now22.wrapping_add(100) & 0x003F_FFFF);
+        self.mmio.write32(stmr + stmr_reg::STMR_TX_ACT_140, 1);
         self.mmio.dmb();
         self.mmio.delay_us(20);
-        self.mmio.write32(dacc + 0x000, 0);
-        self.mmio.write32(perph + 0x11F8, 0);
+        self.mmio.write32(dacc + dacc_reg::DACC_CTRL_000, 0);
+        self.mmio.write32(perph + perph_reg::MODEM_TXDAC_CLK_EN, 0);
         self.mmio.dmb();
     }
 
@@ -553,79 +570,107 @@ impl<M: RfMmio> SdrEngine<M> {
         let perph = self.view.mss_addr(MSS_PERPH_BASE_PA);
         let stmr = self.view.mss_addr(UNIV_STMR_BASE_PA);
         let tx = self.view.mss_addr(TX_TOP_BASE_PA);
-        let txc = tx + 0x4000;
-        let txr = tx + 0x5000;
+        let txc = self.view.mss_addr(txc_reg::PA_BASE);
+        let txr = self.view.mss_addr(txr_reg::PA_BASE);
 
         // UNIV_STMR channel 0 valid (`+0x080 = 1`)
-        self.mmio.write32(stmr + 0x080, 1);
-        for &off in &[0x088usize, 0x090, 0x108, 0x110, 0x118, 0x120, 0x130, 0x138, 0x140, 0x148] {
+        self.mmio.write32(stmr + stmr_reg::STMR_CH_CTRL_080, 1);
+        for &off in &[
+            stmr_reg::STMR_CH_VALID_088,
+            stmr_reg::STMR_CH_CODE_090,
+            stmr_reg::STMR_TX_ACT_108,
+            stmr_reg::STMR_TX_ACT_110,
+            stmr_reg::STMR_TX_ACT_118,
+            stmr_reg::STMR_TX_ACT_120,
+            stmr_reg::STMR_TXDAC_ACT_130,
+            stmr_reg::STMR_TXDAC_ACT_138,
+            stmr_reg::STMR_TX_ACT_140,
+            stmr_reg::STMR_TX_ACT_148,
+        ] {
             self.mmio.write32(stmr + off, 0);
         }
 
         // Mission TX clocks (`115.2 MHz` TXDAC)
-        self.mmio.write32(perph + 0x11F4, 0x0004_400D);
-        self.mmio.write32(perph + 0x11F8, 0x0000_0001);
+        self.mmio.write32(perph + perph_reg::MODEM_TX_CLK_CFG, 0x0004_400D);
+        self.mmio.write32(perph + perph_reg::MODEM_TXDAC_CLK_EN, 0x0000_0001);
         self.mmio.dmb();
 
         // TX_TOP base (`0x0438_0000`) — exact TXLM T3 values + `0xD400B194` TXC/TXR clean reset pulse
-        self.mmio.write32(tx + 0x000, 1);
-        self.mmio.write32(tx + 0x030, 0);
-        self.mmio.write32(tx + 0x0E4, 3);
+        self.mmio.write32(tx + tx_reg::TX_TOP_EN_000, 1);
+        self.mmio.write32(tx + tx_reg::TX_MEM_ACCESS_030, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_0E4, 3);
         self.mmio.dmb();
         self.mmio.delay_us(5);
-        self.mmio.write32(tx + 0x0E4, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_0E4, 0);
         self.mmio.dmb();
-        self.mmio.write32(tx + 0x004, 0);
-        self.mmio.write32(tx + 0x00C, 0);
-        self.mmio.write32(tx + 0x010, 0);
-        self.mmio.write32(tx + 0x030, 3);
-        self.mmio.write32(tx + 0x038, 0);
-        self.mmio.write32(tx + 0x03C, 0);
-        self.mmio.write32(tx + 0x0BC, 0);
-        self.mmio.write32(tx + 0x0C8, 0);
-        self.mmio.write32(tx + 0x0CC, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_004, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_00C, 0);
+        self.mmio.write32(tx + tx_reg::TX_ACTIVE_CH_ATTR_010, 0);
+        self.mmio.write32(tx + tx_reg::TX_MEM_ACCESS_030, 3);
+        self.mmio.write32(tx + tx_reg::TX_CFG_038, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_03C, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_0BC, 0);
+        self.mmio.write32(tx + tx_reg::TX_CTRL_0C8, 0);
+        self.mmio.write32(tx + tx_reg::TX_CTRL_0CC, 0);
 
         // TXC_A0 (`0x0438_4000`) — exact TXLM T3 values
-        self.mmio.write32(txc + 0x004, txc_004);
-        self.mmio.write32(txc + 0x010, 0x0000_026E);
-        self.mmio.write32(txc + 0x014, 0x0000_026E);
+        self.mmio.write32(txc + txc_reg::TXC_SLOT_004, txc_004);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_010, 0x0000_026E);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_014, 0x0000_026E);
         for &off in &[
-            0x024usize, 0x028, 0x038, 0x03C, 0x040, 0x080, 0x084, 0x088, 0x08C, 0x090,
-            0x0A0, 0x0A4, 0x0A8, 0x0AC, 0x0B0, 0x0B4, 0x0D0, 0x0D4, 0x0F8, 0x0FC,
-            0x100, 0x168, 0x16C, 0x170, 0x174, 0x178, 0x17C, 0x180, 0x190, 0x198,
-            0x1A0, 0x1A8, 0x1B0, 0x1C0, 0x1CC, 0x230, 0x234,
+            txc_reg::TXC_CFG_024, txc_reg::TXC_CFG_028, txc_reg::TXC_CFG_038, txc_reg::TXC_CFG_03C,
+            txc_reg::TXC_CFG_040, txc_reg::TXC_CFG_080, txc_reg::TXC_CFG_084, txc_reg::TXC_CFG_088,
+            txc_reg::TXC_CFG_08C, txc_reg::TXC_CFG_090, txc_reg::TXC_CFG_0A0, txc_reg::TXC_CFG_0A4,
+            txc_reg::TXC_CFG_0A8, txc_reg::TXC_CFG_0AC, txc_reg::TXC_CFG_0B0, txc_reg::TXC_CFG_0B4,
+            txc_reg::TXC_CFG_0D0, txc_reg::TXC_CFG_0D4, txc_reg::TXC_CFG_0F8, txc_reg::TXC_CFG_0FC,
+            txc_reg::TXC_CFG_100, txc_reg::TXC_CFG_168, txc_reg::TXC_CFG_16C, txc_reg::TXC_CFG_170,
+            txc_reg::TXC_CFG_174, txc_reg::TXC_CFG_178, txc_reg::TXC_CFG_17C, txc_reg::TXC_CFG_180,
+            txc_reg::TXC_CFG_190, txc_reg::TXC_CFG_198, txc_reg::TXC_CFG_1A0, txc_reg::TXC_CFG_1A8,
+            txc_reg::TXC_CFG_1B0, txc_reg::TXC_TRIG_1C0, txc_reg::TXC_DESC_1CC,
+            txc_reg::TXC_CFG_230, txc_reg::TXC_CFG_234,
         ] {
             self.mmio.write32(txc + off, 0);
         }
-        self.mmio.write32(txc + 0x0B8, 0x0000_026E); // digital I gain (nominal TXLM T3)
-        self.mmio.write32(txc + 0x0BC, 0x0000_026E); // digital Q gain (nominal TXLM T3)
-        self.mmio.write32(txc + 0x0D8, 0x0009_4F01);
-        self.mmio.write32(txc + 0x0DC, 0x0009_4F01);
-        self.mmio.write32(txc + 0x0F0, 0x0001_0884);
-        self.mmio.write32(txc + 0x0F4, 0x0001_0884);
-        self.mmio.write32(txc + 0x110, 0x0009_4F01);
-        self.mmio.write32(txc + 0x114, 0x0009_4F01);
-        self.mmio.write32(txc + 0x160, 0x0000_0800);
-        self.mmio.write32(txc + 0x164, 0x0000_0800);
-        self.mmio.write32(txc + 0x1B8, (TX_HALF_SAMPLES as u32 - 1) & 0x000F_FFFF);
-        self.mmio.write32(txc + 0x1C4, 0x0000_0001);
-        self.mmio.write32(txc + 0x1C8, 0x0000_0009);
-        self.mmio.write32(txc + 0x1E0, 0x0000_0003);
-        self.mmio.write32(txc + 0x1E4, 0x0000_0001);
-        self.mmio.write32(txc + 0x1E8, 0x0000_0001);
-        self.mmio.write32(txc + 0x1EC, 0x0000_0001);
-        self.mmio.write32(txc + 0x1F0, 0x0000_00B0);
-        self.mmio.write32(txc + 0x220, 0x0000_3000);
-        self.mmio.write32(txc + 0x224, 0x0000_3000);
-        self.mmio.write32(txc + 0x000, 0x0000_0006);
-        self.mmio.write32(txc + 0x008, 0x0000_0000);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_0B8, 0x0000_026E); // digital I gain (nominal TXLM T3)
+        self.mmio.write32(txc + txc_reg::TXC_CFG_0BC, 0x0000_026E); // digital Q gain (nominal TXLM T3)
+        self.mmio.write32(txc + txc_reg::TXC_CFG_0D8, 0x0009_4F01);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_0DC, 0x0009_4F01);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_0F0, 0x0001_0884);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_0F4, 0x0001_0884);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_110, 0x0009_4F01);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_114, 0x0009_4F01);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_160, 0x0000_0800);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_164, 0x0000_0800);
+        self.mmio
+            .write32(txc + txc_reg::TXC_CFG_1B8, (TX_HALF_SAMPLES as u32 - 1) & 0x000F_FFFF);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_1C4, 0x0000_0001);
+        self.mmio.write32(txc + txc_reg::TXC_DESC_1C8, 0x0000_0009);
+        self.mmio.write32(txc + txc_reg::TXC_RING_1E0, 0x0000_0003);
+        self.mmio.write32(txc + txc_reg::TXC_RING_1E4, 0x0000_0001);
+        self.mmio.write32(txc + txc_reg::TXC_RING_1E8, 0x0000_0001);
+        self.mmio.write32(txc + txc_reg::TXC_RING_1EC, 0x0000_0001);
+        self.mmio.write32(txc + txc_reg::TXC_ENTITY_1F0, 0x0000_00B0);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_220, 0x0000_3000);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_224, 0x0000_3000);
+        self.mmio.write32(txc + txc_reg::TXC_CTRL_000, 0x0000_0006);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_008, 0x0000_0000);
 
         // TXR_A0 (`0x0438_5000`) — exact TXLM T3 values + 61.44 -> 57.6 MHz FTW
-        self.mmio.write32(txr + 0x000, txr_000);
-        self.mmio.write32(txr + 0x008, 0x0000_0003);
-        self.mmio.write32(txr + 0x00C, 0x1111_1111);
-        self.mmio.write32(txr + 0x010, 0x0000_0001); // commit FTW (`0xD400B158`)
-        for &off in &[0x014usize, 0x018, 0x01C, 0x020, 0x024, 0x038, 0x03C, 0x040, 0x050] {
+        self.mmio.write32(txr + txr_reg::TXR_CTRL_000, txr_000);
+        self.mmio.write32(txr + txr_reg::TXR_CFG_008, 0x0000_0003);
+        self.mmio.write32(txr + txr_reg::TXR_STATUS_00C, 0x1111_1111);
+        self.mmio.write32(txr + txr_reg::TXR_CFG_010, 0x0000_0001); // commit FTW (`0xD400B158`)
+        for &off in &[
+            txr_reg::TXR_CFG_014,
+            txr_reg::TXR_CFG_018,
+            txr_reg::TXR_CFG_01C,
+            txr_reg::TXR_CFG_020,
+            txr_reg::TXR_CFG_024,
+            txr_reg::TXR_CFG_038,
+            txr_reg::TXR_CFG_03C,
+            txr_reg::TXR_MODE_040,
+            txr_reg::TXR_CFG_050,
+        ] {
             self.mmio.write32(txr + off, 0);
         }
         self.mmio.dmb();
@@ -1095,13 +1140,18 @@ impl<M: RfMmio> SdrEngine<M> {
     /// (`PA 0x0460_6200`, `0x800C5EA4` `[P]`) ONCE on TX start.
     fn submit_tx_brdg_half(&mut self, slot: usize) {
         let tx = self.view.mss_addr(TX_TOP_BASE_PA);
-        let brdg = tx + 0x3000;
+        let brdg = self.view.mss_addr(brdg_reg::PA_BASE);
 
-        self.mmio.write32(brdg + 0x000, (TX_RING_SAMPLES as u32) & 0x0003_FFFF);
-        self.mmio.write32(brdg + 0x004, TX_SRAM_RING_PA as u32);
-        self.mmio.write32(brdg + 0x034, ((slot * TX_HALF_SAMPLES) as u32) & 0x0003_FFFF);
-        self.mmio.write32(brdg + 0x010, 0x0000_0001);
-        self.mmio.write32(tx + 0x0C8, 0x0000_0009);
+        self.mmio
+            .write32(brdg + brdg_reg::TXD_BUFFER_ID_000, (TX_RING_SAMPLES as u32) & 0x0003_FFFF);
+        self.mmio
+            .write32(brdg + brdg_reg::TXD_BUS_ADDR_004, TX_SRAM_RING_PA as u32);
+        self.mmio.write32(
+            brdg + brdg_reg::TXD_LENGTH_034,
+            ((slot * TX_HALF_SAMPLES) as u32) & 0x0003_FFFF,
+        );
+        self.mmio.write32(brdg + brdg_reg::TXD_STATUS_010, 0x0000_0001);
+        self.mmio.write32(tx + tx_reg::TX_CTRL_0C8, 0x0000_0009);
         self.mmio.dmb();
     }
 
@@ -1138,56 +1188,63 @@ impl<M: RfMmio> SdrEngine<M> {
         // 4. Exact `[P]` `nb1fw_tx` start order (`0x800C5F64 -> 0xD400B194 -> 0x80055B40 -> 0xD400B140 -> 0x800C5EA4`):
         //    (4a) Configure TXC_A0 AXI Reader 0 mux & active gate (`TXC_A0+0x1B0=1, +0x1A0=0`)
         let tx = self.view.mss_addr(TX_TOP_BASE_PA);
-        let txc = tx + 0x4000;
-        let txr = tx + 0x5000;
+        let txc = self.view.mss_addr(txc_reg::PA_BASE);
+        let txr = self.view.mss_addr(txr_reg::PA_BASE);
         let stmr = self.view.mss_addr(UNIV_STMR_BASE_PA);
 
-        self.mmio.write32(txc + 0x1B8, (TX_HALF_SAMPLES as u32 - 1) & 0x000F_FFFF);
-        let f0 = (self.mmio.read32(txc + 0x1F0) & 0xF0) | 0x06;
-        self.mmio.write32(txc + 0x1F0, f0);
-        self.mmio.write32(txc + 0x1F4, 0x0000_0001);
-        self.mmio.write32(txc + 0x1B0, 0x0000_0001);
-        self.mmio.write32(txc + 0x1A0, 0x0000_0000);
+        self.mmio
+            .write32(txc + txc_reg::TXC_CFG_1B8, (TX_HALF_SAMPLES as u32 - 1) & 0x000F_FFFF);
+        let f0 = (self.mmio.read32(txc + txc_reg::TXC_ENTITY_1F0) & 0xF0) | 0x06;
+        self.mmio.write32(txc + txc_reg::TXC_ENTITY_1F0, f0);
+        self.mmio.write32(txc + txc_reg::TXC_ENABLE_1F4, 0x0000_0001);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_1B0, 0x0000_0001);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_1A0, 0x0000_0000);
         self.mmio.dmb();
 
         //    (4b) TXC/TXR SW reset pulse (`0xD400B194`) — MUST precede UNIV_STMR, TXR_A0+0x10 & TX_BRDG!
-        let r30 = self.mmio.read32(tx + 0x030) & 0x18;
-        self.mmio.write32(tx + 0x030, r30);
-        let _ = self.mmio.read32(tx + 0x0E4);
-        self.mmio.write32(tx + 0x0E4, 3);
-        let _ = self.mmio.read32(tx + 0x0E4); // mandatory AHB sync read
-        self.mmio.write32(tx + 0x0E4, 0);
-        self.mmio.write32(tx + 0x030, r30 | 3);
+        let r30 = self.mmio.read32(tx + tx_reg::TX_MEM_ACCESS_030) & 0x18;
+        self.mmio.write32(tx + tx_reg::TX_MEM_ACCESS_030, r30);
+        let _ = self.mmio.read32(tx + tx_reg::TX_CFG_0E4);
+        self.mmio.write32(tx + tx_reg::TX_CFG_0E4, 3);
+        let _ = self.mmio.read32(tx + tx_reg::TX_CFG_0E4); // mandatory AHB sync read
+        self.mmio.write32(tx + tx_reg::TX_CFG_0E4, 0);
+        self.mmio.write32(tx + tx_reg::TX_MEM_ACCESS_030, r30 | 3);
         self.mmio.dmb();
 
         //    (4c) Re-assert TXC_A0 mux/gate if `+0x0E4` reset cleared any of them
-        if (self.mmio.read32(txc + 0x1F4) & 1) == 0 || (self.mmio.read32(txc + 0x1B0) & 1) == 0 {
-            self.mmio.write32(txc + 0x1B8, (TX_HALF_SAMPLES as u32 - 1) & 0x000F_FFFF);
-            let f0b = (self.mmio.read32(txc + 0x1F0) & 0xF0) | 0x06;
-            self.mmio.write32(txc + 0x1F0, f0b);
-            self.mmio.write32(txc + 0x1F4, 0x0000_0001);
-            self.mmio.write32(txc + 0x1B0, 0x0000_0001);
-            self.mmio.write32(txc + 0x1A0, 0x0000_0000);
+        if (self.mmio.read32(txc + txc_reg::TXC_ENABLE_1F4) & 1) == 0
+            || (self.mmio.read32(txc + txc_reg::TXC_CFG_1B0) & 1) == 0
+        {
+            self.mmio
+                .write32(txc + txc_reg::TXC_CFG_1B8, (TX_HALF_SAMPLES as u32 - 1) & 0x000F_FFFF);
+            let f0b = (self.mmio.read32(txc + txc_reg::TXC_ENTITY_1F0) & 0xF0) | 0x06;
+            self.mmio.write32(txc + txc_reg::TXC_ENTITY_1F0, f0b);
+            self.mmio.write32(txc + txc_reg::TXC_ENABLE_1F4, 0x0000_0001);
+            self.mmio.write32(txc + txc_reg::TXC_CFG_1B0, 0x0000_0001);
+            self.mmio.write32(txc + txc_reg::TXC_CFG_1A0, 0x0000_0000);
             self.mmio.dmb();
         }
 
         //    (5a) Schedule `0x80055B40` UNIV_STMR TX-START strobe ~104 us ahead (`+2000` @ 19.2 MHz)
-        let now22 = self.mmio.read32(stmr + 0x300) & 0x003F_FFFF;
-        self.mmio.write32(stmr + 0x090, now22.wrapping_add(2000) & 0x003F_FFFF);
-        self.mmio.write32(stmr + 0x088, 1);
-        self.mmio.write32(tx + 0x010, 0);
+        let now22 = self.mmio.read32(stmr + stmr_reg::STMR_TIME_300) & 0x003F_FFFF;
+        self.mmio.write32(
+            stmr + stmr_reg::STMR_CH_CODE_090,
+            now22.wrapping_add(2000) & 0x003F_FFFF,
+        );
+        self.mmio.write32(stmr + stmr_reg::STMR_CH_VALID_088, 1);
+        self.mmio.write32(tx + tx_reg::TX_ACTIVE_CH_ATTR_010, 0);
         self.mmio.dmb();
 
         //    (5b) Commit `TXR_A0` resampler FTW AFTER `+0x0E4` reset (`0xD400B140` @ `0x800C6940`)
-        self.mmio.write32(txr + 0x00C, 0x1111_1111);
-        self.mmio.write32(txr + 0x010, 0x0000_0001);
+        self.mmio.write32(txr + txr_reg::TXR_STATUS_00C, 0x1111_1111);
+        self.mmio.write32(txr + txr_reg::TXR_CFG_010, 0x0000_0001);
         self.mmio.dmb();
 
         //    (5c) Arm `TX_BRDG` circular ring ONCE (`0x800C5EA4`) BEFORE `target22` fires!
         self.submit_tx_brdg_half(0);
         self.mmio.delay_us(150);
 
-        self.tx_si.tx_last_stmr = self.mmio.read32(stmr + 0x0D0) & 0x003F_FFFF;
+        self.tx_si.tx_last_stmr = self.mmio.read32(stmr + stmr_reg::STMR_CH_CNT_0D0) & 0x003F_FFFF;
         self.tx_si.tx_stmr_accum = 0;
         self.tx_si.tx_kicks_done = 0;
         self.tx_si.tx_half_idx = 0;
@@ -1221,7 +1278,7 @@ impl<M: RfMmio> SdrEngine<M> {
             return false;
         }
         let stmr = self.view.mss_addr(UNIV_STMR_BASE_PA);
-        let d0 = self.mmio.read32(stmr + 0x0D0) & 0x003F_FFFF;
+        let d0 = self.mmio.read32(stmr + stmr_reg::STMR_CH_CNT_0D0) & 0x003F_FFFF;
         if d0 == self.tx_si.tx_last_stmr {
             return false;
         }
@@ -1299,22 +1356,22 @@ impl<M: RfMmio> SdrEngine<M> {
 
         // 3. TX_TOP / TX_BRDG / TXC_A0 clean stop (`0x800C61EC`) + UNIV_STMR TX clear
         let stmr = self.view.mss_addr(UNIV_STMR_BASE_PA);
-        self.mmio.write32(stmr + 0x088, 0);
-        self.mmio.write32(stmr + 0x090, 0);
+        self.mmio.write32(stmr + stmr_reg::STMR_CH_VALID_088, 0);
+        self.mmio.write32(stmr + stmr_reg::STMR_CH_CODE_090, 0);
         let tx = self.view.mss_addr(TX_TOP_BASE_PA);
-        let brdg = tx + 0x3000;
-        let txc = tx + 0x4000;
-        self.mmio.write32(tx + 0x0C8, 0);
-        let _ = self.mmio.read32(brdg + 0x010);
-        self.mmio.write32(brdg + 0x010, 0);
-        self.mmio.write32(brdg + 0x02C, 7);
-        self.mmio.write32(brdg + 0x02C, 0);
-        self.mmio.write32(txc + 0x1B0, 0);
-        self.mmio.write32(txc + 0x1F4, 0);
-        self.mmio.write32(tx + 0x0E4, 3);
+        let brdg = self.view.mss_addr(brdg_reg::PA_BASE);
+        let txc = self.view.mss_addr(txc_reg::PA_BASE);
+        self.mmio.write32(tx + tx_reg::TX_CTRL_0C8, 0);
+        let _ = self.mmio.read32(brdg + brdg_reg::TXD_STATUS_010);
+        self.mmio.write32(brdg + brdg_reg::TXD_STATUS_010, 0);
+        self.mmio.write32(brdg + brdg_reg::BRDG_ACK_02C, 7);
+        self.mmio.write32(brdg + brdg_reg::BRDG_ACK_02C, 0);
+        self.mmio.write32(txc + txc_reg::TXC_CFG_1B0, 0);
+        self.mmio.write32(txc + txc_reg::TXC_ENABLE_1F4, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_0E4, 3);
         self.mmio.dmb();
-        self.mmio.write32(tx + 0x0E4, 0);
-        self.mmio.write32(tx + 0x000, 0);
+        self.mmio.write32(tx + tx_reg::TX_CFG_0E4, 0);
+        self.mmio.write32(tx + tx_reg::TX_TOP_EN_000, 0);
         self.mmio.dmb();
 
         // 4. DACC deactivate

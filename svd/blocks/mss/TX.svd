@@ -73,11 +73,74 @@
         </register>
         <register>
           <name>TX_CTRL_0C8</name>
-          <description>Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459). Reads as a run/idle selector; semantics not established.
+          <description>Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459).
 </description>
           <addressOffset>0xC8</addressOffset>
           <size>32</size>
-          <access>write-only</access>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_TOP_EN_000</name>
+          <description>TX top-level global enable register.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_CFG_004</name>
+          <description>TX top-level configuration word 004.</description>
+          <addressOffset>0x4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_CFG_00C</name>
+          <description>TX top-level configuration word 00C.</description>
+          <addressOffset>0xC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_MEM_ACCESS_030</name>
+          <description>TX memory access / bridge enable register.</description>
+          <addressOffset>0x30</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_CFG_038</name>
+          <description>TX top-level configuration word 038.</description>
+          <addressOffset>0x38</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_CFG_03C</name>
+          <description>TX top-level configuration word 03C.</description>
+          <addressOffset>0x3C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_CFG_0BC</name>
+          <description>TX top-level configuration word 0BC.</description>
+          <addressOffset>0xBC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_CTRL_0CC</name>
+          <description>TX top-level control word 0CC.</description>
+          <addressOffset>0xCC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TX_CFG_0E4</name>
+          <description>TX top-level configuration word 0E4.</description>
+          <addressOffset>0xE4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
         </register>
       </registers>
     </peripheral>

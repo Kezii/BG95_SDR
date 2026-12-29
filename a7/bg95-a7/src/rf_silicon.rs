@@ -16,10 +16,11 @@
 use core::ptr;
 
 use aarch32_cpu::asm::dsb;
-use bg95_embassy_time::qtmr::APCS_QTMR_F0_PA;
+use bg95_pac::a7::QtmrF0;
+use bg95_pac::dsp::MtcControl;
 use bg95_rf::sdr105_silicon::{
     compute_sdr105_pll, sdr105_wr32, select_band_for_rx_hz, RffeBus, RffeMasterMmio, RffeOp,
-    CCS_RESET_CTRL_PA, IOTFE_INIT_SEQ, IOTFE_WAKE_SEQ, SAFE_RX_ONLY_TX_OFF_SEQ, SDR105_INIT_SEQ,
+    IOTFE_INIT_SEQ, IOTFE_WAKE_SEQ, SAFE_RX_ONLY_TX_OFF_SEQ, SDR105_INIT_SEQ,
     SDR105_LNA_GAIN_TABLE, SDR105_REG_PLL_LOCK_TRIG, SDR105_REG_PLL_LPF_BASE,
     SDR105_REG_PLL_SYNTH_BASE, SDR105_WAKE_SEQ,
 };
@@ -32,12 +33,11 @@ fn delay_us_qtmr(us: u32) {
         return;
     }
     let ticks = (us.saturating_mul(192) + 9) / 10; // 19.2 MHz XO -> 19.2 ticks/us
-    // SAFETY: `APCS_QTMR_F0_PA` (0x0B02_1000) is identity-mapped Device memory in `mmu.rs`.
-    let start = unsafe { ptr::read_volatile(APCS_QTMR_F0_PA as *const u32) };
+    // SAFETY: `APCS_QTMR_F0` (0x0B02_1000) is identity-mapped Device memory in `mmu.rs`.
+    let qtmr = unsafe { &*QtmrF0::PTR };
+    let start = qtmr.cntpct_lo().read().bits();
     let mut guard = 0u32;
-    while unsafe { ptr::read_volatile(APCS_QTMR_F0_PA as *const u32) }.wrapping_sub(start) < ticks
-        && guard < 2_000_000
-    {
+    while qtmr.cntpct_lo().read().bits().wrapping_sub(start) < ticks && guard < 2_000_000 {
         guard += 1;
         core::hint::spin_loop();
     }
@@ -46,9 +46,11 @@ fn delay_us_qtmr(us: u32) {
 /// Hold CCS Cortex-M3 in reset (`PA 0x0431_FC04 = 0`) for direct CPU MIPI RFFE ownership.
 #[inline]
 pub fn hold_ccs_m3() {
-    // SAFETY: `CCS_RESET_CTRL_PA` (`0x0431_FC04`) is identity-mapped Device memory in EDL mode.
+    // SAFETY: `MtcControl` (`0x0431_FC00`) is identity-mapped Device memory in EDL mode.
     unsafe {
-        ptr::write_volatile(CCS_RESET_CTRL_PA as *mut u32, 0);
+        (*MtcControl::PA_PTR)
+            .ccs_reset_ctrl()
+            .write(|w| w.bits(0));
     }
     dsb();
 }
@@ -65,9 +67,10 @@ fn bus_from_u8(bus: u8) -> Option<RffeBus> {
 
 #[inline]
 fn wait_bus_idle(mmio: RffeMasterMmio) -> bool {
+    // SAFETY: `MtcControl` (`0x0431_FC00`) is identity-mapped Device memory in EDL mode.
+    let ccs = unsafe { &*MtcControl::PA_PTR };
     for _ in 0..BUS_IDLE_SPINS {
-        // SAFETY: `mmio.busy_pa` (`0x0431_FD08`) is identity-mapped Device memory in EDL mode.
-        let busy = unsafe { ptr::read_volatile(mmio.busy_pa as *const u32) };
+        let busy = ccs.ccs_rffe_busy().read().bits();
         if (busy & mmio.busy_mask) == 0 {
             return true;
         }

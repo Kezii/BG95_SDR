@@ -15,9 +15,93 @@ registers:
   - name: TXR_STATUS_00C
     offset: 0x00C
     size: 32
-    access: r
+    access: rw
     confidence: high
     description: >
-      Read once while building a cell record and stored into the record
-      (rflm_tick.c:112).  Single access, so only the address and the width are
-      proven; the field layout is not.
+      TXR_A0 status/control word at +0x00C (read in rflm_tick.c:112 and written
+      in tx_silicon.rs).
+  - name: TXR_CTRL_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txr+0x000 (0x0E = 61.44 -> 57.6 MHz resampler)"
+    description: "TXR_A0 resampler/datapath control register."
+  - name: TXR_CFG_008
+    offset: 0x008
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txr+0x008"
+    description: "TXR_A0 configuration register 008."
+  - name: TXR_CFG_010
+    offset: 0x010
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs txr+0x010"
+    description: "TXR_A0 configuration register 010."
+  - name: TXR_MODE_040
+    offset: 0x040
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "rxfe_tx_silicon.rs tx_top::TXR_MODE_040"
+    description: "TXR_A0 mode register 040."
+
+  - name: TXR_CFG_014
+    offset: 0x014
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x014"
+    description: "TXR_A0 TXLM Table 3 configuration word 014."
+  - name: TXR_CFG_018
+    offset: 0x018
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x018"
+    description: "TXR_A0 TXLM Table 3 configuration word 018."
+  - name: TXR_CFG_01C
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x01C"
+    description: "TXR_A0 TXLM Table 3 configuration word 01C."
+  - name: TXR_CFG_020
+    offset: 0x020
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x020"
+    description: "TXR_A0 TXLM Table 3 configuration word 020."
+  - name: TXR_CFG_024
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x024"
+    description: "TXR_A0 TXLM Table 3 configuration word 024."
+  - name: TXR_CFG_038
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x038"
+    description: "TXR_A0 TXLM Table 3 configuration word 038."
+  - name: TXR_CFG_03C
+    offset: 0x03C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x03C"
+    description: "TXR_A0 TXLM Table 3 configuration word 03C."
+  - name: TXR_CFG_050
+    offset: 0x050
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs TXLM T3 txr+0x050"
+    description: "TXR_A0 TXLM Table 3 configuration word 050."

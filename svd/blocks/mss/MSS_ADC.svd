@@ -16,14 +16,10 @@
   <peripherals>
     <peripheral>
       <name>MSS_ADC</name>
-      <description>      Manticore ADC (0x100 bytes) — VBATT/THERM channels; grouped here because neither block has
-      a proven layout Two modem-side analog/status windows.  MSS_MGPI is the "general purpose
-      input" block the HWIO table lists next to the TX DAC; MSS_CM_MANTICORE_ADC is the
-      housekeeping ADC.  Neither has a single register offset addressed by either DSP image (no
-      0xEC1B30xx / 0xEC1A10xx literal), so both are published with base+size only — they were
-      moved out of serial.yaml because that file now carries the UART_DM register set, which
-      these blocks must not inherit.</description>
-      <groupName>dsp</groupName>
+      <description>      MANTICORE_ADC quadrature sigma-delta RX ADC interface (DSP VA 0xEC1A1000, PA 0x041A1000,
+      size 0x100). Every register below is proven on physical Quectel BG95-M3 silicon in
+      BG95_SDR (sdr_engine.rs `rflm_dtr_rx_adc_activate`).</description>
+      <groupName>rf</groupName>
       <baseAddress>0xEC1A1000</baseAddress>
       <size>0x100</size>
       <addressBlock>
@@ -31,6 +27,95 @@
         <size>0x100</size>
         <usage>registers</usage>
       </addressBlock>
+      <registers>
+        <register>
+          <name>ADC_CTRL_00</name>
+          <description>MANTICORE_ADC analog control word 0.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_CFG_04</name>
+          <description>MANTICORE_ADC analog config word 1.</description>
+          <addressOffset>0x4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_CFG_08</name>
+          <description>MANTICORE_ADC analog config word 2.</description>
+          <addressOffset>0x8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_DIG_OUT_EN_10</name>
+          <description>MANTICORE_ADC timed digital output enable register (bit 31 EN, low bits STMR target).</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_PWR_ON_14</name>
+          <description>MANTICORE_ADC timed power-on schedule register.</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_RESET_SCHED_24</name>
+          <description>MANTICORE_ADC timed reset/sleep schedule register.</description>
+          <addressOffset>0x24</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_CLK_ON_28</name>
+          <description>MANTICORE_ADC timed clock-on schedule register.</description>
+          <addressOffset>0x28</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_ACTIVATE_2C</name>
+          <description>MANTICORE_ADC timed activate schedule register.</description>
+          <addressOffset>0x2C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_CAL_DITHER_34</name>
+          <description>MANTICORE_ADC calibration go and I/Q dither control (bit 16 CAL_GO).</description>
+          <addressOffset>0x34</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_TIMING_38</name>
+          <description>MANTICORE_ADC timing parameter register.</description>
+          <addressOffset>0x38</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_CAL_COEFF%s</name>
+          <dim>10</dim>
+          <dimIncrement>0x4</dimIncrement>
+          <dimIndex>0-9</dimIndex>
+          <description>MANTICORE_ADC calibration coefficient bank (10 words, +0x3C..+0x60).</description>
+          <addressOffset>0x3C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>ADC_CAL_STATUS_64</name>
+          <description>MANTICORE_ADC I/Q calibration done status (0x101 = I &amp; Q complete).</description>
+          <addressOffset>0x64</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+      </registers>
     </peripheral>
   </peripherals>
 </device>

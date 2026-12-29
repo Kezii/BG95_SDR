@@ -98,6 +98,412 @@
             </field>
           </fields>
         </register>
+        <register>
+          <name>TXC_CTRL_000</name>
+          <description>TX chain A0 top control register.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_008</name>
+          <description>TXC_A0 configuration register 008.</description>
+          <addressOffset>0x8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_010</name>
+          <description>TXC_A0 configuration register 010.</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_014</name>
+          <description>TXC_A0 configuration register 014.</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0B8</name>
+          <description>TXC_A0 sample-rate / interpolation config 0B8.</description>
+          <addressOffset>0xB8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0BC</name>
+          <description>TXC_A0 sample-rate / interpolation config 0BC.</description>
+          <addressOffset>0xBC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0D8</name>
+          <description>TXC_A0 filter/gain config 0D8.</description>
+          <addressOffset>0xD8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0DC</name>
+          <description>TXC_A0 filter/gain config 0DC.</description>
+          <addressOffset>0xDC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0F0</name>
+          <description>TXC_A0 rotator/datapath config 0F0.</description>
+          <addressOffset>0xF0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0F4</name>
+          <description>TXC_A0 rotator/datapath config 0F4.</description>
+          <addressOffset>0xF4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_110</name>
+          <description>TXC_A0 datapath config 110.</description>
+          <addressOffset>0x110</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_114</name>
+          <description>TXC_A0 datapath config 114.</description>
+          <addressOffset>0x114</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_160</name>
+          <description>TXC_A0 datapath config 160.</description>
+          <addressOffset>0x160</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_164</name>
+          <description>TXC_A0 datapath config 164.</description>
+          <addressOffset>0x164</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_1B0</name>
+          <description>TXC_A0 burst config 1B0.</description>
+          <addressOffset>0x1B0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_STAT_1B4</name>
+          <description>TXC_A0 burst status 1B4.</description>
+          <addressOffset>0x1B4</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>TXC_CFG_1B8</name>
+          <description>TXC_A0 burst config 1B8.</description>
+          <addressOffset>0x1B8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_1C4</name>
+          <description>TXC_A0 trigger/burst config 1C4.</description>
+          <addressOffset>0x1C4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_DESC_1C8</name>
+          <description>TXC_A0 descriptor word 0.</description>
+          <addressOffset>0x1C8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_DESC_1CC</name>
+          <description>TXC_A0 descriptor word 1.</description>
+          <addressOffset>0x1CC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_DONE_1D0</name>
+          <description>TXC_A0 burst done status.</description>
+          <addressOffset>0x1D0</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>TXC_RING_1E0</name>
+          <description>TXC_A0 circular ring config word 1E0.</description>
+          <addressOffset>0x1E0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_RING_1E4</name>
+          <description>TXC_A0 circular ring config word 1E4.</description>
+          <addressOffset>0x1E4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_RING_1E8</name>
+          <description>TXC_A0 circular ring config word 1E8.</description>
+          <addressOffset>0x1E8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_RING_1EC</name>
+          <description>TXC_A0 circular ring config word 1EC.</description>
+          <addressOffset>0x1EC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_220</name>
+          <description>TXC_A0 post-chain config 220.</description>
+          <addressOffset>0x220</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_224</name>
+          <description>TXC_A0 post-chain config 224.</description>
+          <addressOffset>0x224</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_024</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 024.</description>
+          <addressOffset>0x24</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_028</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 028.</description>
+          <addressOffset>0x28</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_038</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 038.</description>
+          <addressOffset>0x38</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_03C</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 03C.</description>
+          <addressOffset>0x3C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_040</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 040.</description>
+          <addressOffset>0x40</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_080</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 080.</description>
+          <addressOffset>0x80</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_084</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 084.</description>
+          <addressOffset>0x84</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_08C</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 08C.</description>
+          <addressOffset>0x8C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_090</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 090.</description>
+          <addressOffset>0x90</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0A4</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0A4.</description>
+          <addressOffset>0xA4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0A8</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0A8.</description>
+          <addressOffset>0xA8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0AC</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0AC.</description>
+          <addressOffset>0xAC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0B0</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0B0.</description>
+          <addressOffset>0xB0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0B4</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0B4.</description>
+          <addressOffset>0xB4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0D0</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0D0.</description>
+          <addressOffset>0xD0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0D4</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0D4.</description>
+          <addressOffset>0xD4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0F8</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0F8.</description>
+          <addressOffset>0xF8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_0FC</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 0FC.</description>
+          <addressOffset>0xFC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_100</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 100.</description>
+          <addressOffset>0x100</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_168</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 168.</description>
+          <addressOffset>0x168</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_16C</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 16C.</description>
+          <addressOffset>0x16C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_170</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 170.</description>
+          <addressOffset>0x170</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_174</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 174.</description>
+          <addressOffset>0x174</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_178</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 178.</description>
+          <addressOffset>0x178</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_17C</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 17C.</description>
+          <addressOffset>0x17C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_180</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 180.</description>
+          <addressOffset>0x180</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_190</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 190.</description>
+          <addressOffset>0x190</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_198</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 198.</description>
+          <addressOffset>0x198</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_1A8</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 1A8.</description>
+          <addressOffset>0x1A8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_230</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 230.</description>
+          <addressOffset>0x230</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>TXC_CFG_234</name>
+          <description>TXC_A0 TXLM Table 3 configuration word 234.</description>
+          <addressOffset>0x234</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

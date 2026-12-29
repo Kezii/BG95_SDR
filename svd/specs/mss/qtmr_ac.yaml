@@ -4,15 +4,74 @@ base: 0xEC120000
 size: 0x00001000
 group: timer
 description: >
-  QTimer frame controller ("timer AC") for the DSP island: distributes the timer
-  clock to MSS_QTMR_F0..F2 and holds the per-frame broadcast control.  The
-  address is proven (it is the base the QuRT timer code keeps in
-  maybe_qtimer_base_addr, and frame 0 at +0x1000 is read directly), but no
-  register inside the AC page is addressed by either image, so the layout is NOT
-  recovered and nothing is published.  Same situation as the A7's QTMR_AC
-  (svd/specs/a7/qtmr_ac.yaml).
+  QTimer access-control frame ("timer AC") for the DSP island (VA 0xEC120000 /
+  PA 0x04120000): distributes the 19.2 MHz XO timebase to MSS_QTMR_F0..F2 and
+  controls per-frame CNTACR access permissions. Architectural ARM Generic Timer
+  memory-mapped CNTCTLBase layout, identical to APCS QTMR_AC (svd/specs/a7/qtmr_ac.yaml).
 confidence: high
 evidence:
-  - "qdsp6sw.elf HWIO table @0x803383e8 entry 7: MSS_QDSP6SS_QTMR_AC offset 0x120000 size 0x1000 → VA 0xEC120000"
-  - "qdsp6sw.elf globals.c:1085 'maybe_timer_base_addr = (void *)0xec120000'; qdsp6sw_2/globals.c:391 'maybe_qtimer_base_addr = 0xec120000' — the AC block is the timer base, the frames start at +0x1000"
-  - "negative result: no 0xEC12000x MMIO read/write in either tagged_output DSP export; only the base pointer literal exists"
+  - "qdsp6sw.elf HWIO table @0x803383e8 entry 7: MSS_QDSP6SS_QTMR_AC +0x120000 size 0x1000 -> VA 0xEC120000"
+  - "ARMv7-A architectural CNTCTLBase layout matching a7/qtmr_ac.yaml (3 frames: F0..F2)"
+registers:
+  - name: CNTFRQ
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "ARM CNTCTLBase +0x000 (19.2 MHz XO)"
+    description: "Counter frequency in Hz (19,200,000)."
+  - name: CNTSR
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "ARM CNTCTLBase +0x004"
+    description: "Non-secure frame ownership bitmap (bit n = frame n NS-accessible)."
+  - name: CNTTID
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "ARM CNTCTLBase +0x008"
+    description: "Implemented timer frame features bitmap."
+  - name: CNTACR%s
+    offset: 0x040
+    dim: 3
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "ARM CNTCTLBase +0x040 + n*4 (0x3F unlocks full access to frame n)"
+    description: "Per-frame access control register for MSS_QTMR_F0..F2."
+  - name: CNTVOFF_LO%s
+    offset: 0x080
+    dim: 3
+    dimIncrement: 0x8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "ARM CNTCTLBase +0x080 + n*8"
+    description: "Virtual counter offset low 32 bits for frame n."
+  - name: CNTVOFF_HI%s
+    offset: 0x084
+    dim: 3
+    dimIncrement: 0x8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "ARM CNTCTLBase +0x084 + n*8"
+    description: "Virtual counter offset high 32 bits for frame n."
+  - name: CFG
+    offset: 0xFC0
+    size: 32
+    access: rw
+    confidence: medium
+    evidence: "Qualcomm QTMR_AC +0xFC0 matching a7/qtmr_ac.yaml"
+    description: "QTimer AC global configuration."
+  - name: AC_VERSION
+    offset: 0xFD0
+    size: 32
+    access: r
+    confidence: medium
+    evidence: "Qualcomm QTMR_AC +0xFD0 matching a7/qtmr_ac.yaml"
+    description: "QTimer AC hardware revision."

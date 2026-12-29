@@ -5,17 +5,17 @@
 
 use core::ptr;
 
-/// A7 physical base of `MSS_QDSP6V67SS_PUB`.
-pub const PUB_BASE_A7: usize = 0x0408_0000;
-/// A7 physical base of `MSS_QDSP6V67SS_CSR`.
-pub const CSR_BASE_A7: usize = 0x0410_0000;
-/// DSP virtual base of `MSS_QDSP6V67SS_PUB`.
-pub const PUB_BASE_DSP_VA: usize = 0xEC08_0000;
+/// A7 physical base of `MSS_QDSP6V67SS_PUB` (from `bg95-pac`).
+pub const PUB_BASE_A7: usize = bg95_pac::dsp::Qdsp6ssPub::PA_ADDR;
+/// A7 physical base of `MSS_QDSP6V67SS_CSR` (from `bg95-pac`).
+pub const CSR_BASE_A7: usize = bg95_pac::dsp::Qdsp6v67ssCsr::PA_ADDR;
+/// DSP virtual base of `MSS_QDSP6V67SS_PUB` (from `bg95-pac`).
+pub const PUB_BASE_DSP_VA: usize = bg95_pac::dsp::Qdsp6ssPub::ADDR;
 /// DSP virtual base of `MSS_QDSP6V67SS_CSR` (from `bg95-pac`).
 pub const CSR_BASE_DSP_VA: usize = bg95_pac::dsp::Qdsp6v67ssCsr::ADDR;
 
-/// Static firmware-referenced CSR offset (`qurt_irq.c:29`).
-pub const CSR_C008: usize = 0xC008;
+/// Static firmware-referenced CSR offset (`qurt_irq.c:29`, from `bg95-pac`).
+pub const CSR_C008: usize = bg95_pac::offsets::dsp::qdsp6v67ss_csr::CSR_C008;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Q6Release {

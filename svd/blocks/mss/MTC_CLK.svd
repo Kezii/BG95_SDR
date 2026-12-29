@@ -32,6 +32,13 @@
       </addressBlock>
       <registers>
         <register>
+          <name>MTC_ENABLE_000</name>
+          <description>MTC top-level clock/block enable register.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
           <name>CLK_STAT_008</name>
           <description>Status word; bit 0 = 'ready' (the firmware faults when it is clear). Other bits unknown.</description>
           <addressOffset>0x8</addressOffset>

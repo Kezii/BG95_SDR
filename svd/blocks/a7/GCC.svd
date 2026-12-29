@@ -1646,6 +1646,77 @@
             </field>
           </fields>
         </register>
+        <register>
+          <name>GCC_MSS_GPLL_ENA_VOTE</name>
+          <description>MSS GPLL enable vote register.</description>
+          <addressOffset>0x1B000</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_MSS_CLOCK_BRANCH_ENA_VOTE</name>
+          <description>MSS clock branch enable vote register.</description>
+          <addressOffset>0x1B004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>GCC_SPMI_SER_CBCR</name>
+          <description>SPMI serial clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x2E01C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_spmi_ser_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_SPMI_AHB_CBCR</name>
+          <description>SPMI AHB clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).</description>
+          <addressOffset>0x2E03C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>CLK_ENABLE</name>
+              <description>Enable gcc_spmi_ahb_clk branch.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>CLK_OFF</name>
+              <description>1 while the clock branch is off.</description>
+              <bitOffset>31</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>GCC_MSS_Q6_BIMC_AXI_CMD_RCGR</name>
+          <description>MSS Q6 BIMC AXI root clock generator command register (bit 0 UPDATE).</description>
+          <addressOffset>0x32004</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <field>
+              <name>UPDATE</name>
+              <description>Trigger RCG configuration update; self-clearing.</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

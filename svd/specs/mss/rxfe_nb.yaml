@@ -194,3 +194,150 @@ registers:
       lte_ml1_tti.c:1397,1398 (lte_ml1_tti_tick_handler) and lte_ml1_meas.c:1043,1045;
       instructions 0x800A0288 `memw R2,(##0xec3700d4)` and 0x800A0294
       `memw R3,(##0xec3710d4)` in qdsp6sw.elf.
+  - name: NB_CTRL_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CTRL_000"
+    description: "RXFE NB chain top control register."
+  - name: NB_SRC_SEL_004
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_SRC_SEL_004"
+    description: "RXFE NB input source selector."
+  - name: NB_STATUS_008
+    offset: 0x008
+    size: 32
+    access: r
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_STATUS_008"
+    description: "RXFE NB status register 008."
+  - name: NB_CFG_00C
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CFG_00C"
+    description: "RXFE NB configuration register 00C."
+  - name: NB_CH_EXTRA_01C
+    offset: 0x01C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CH_EXTRA_01C"
+    description: "RXFE NB channel extra config 01C."
+  - name: NB_CH_CFG_024
+    offset: 0x024
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CH_CFG_024"
+    description: "RXFE NB channel config 024."
+  - name: NB_ROT_DCOC_06C
+    offset: 0x06C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_ROT_DCOC_06C"
+    description: "RXFE NB rotator / DCOC word 06C."
+  - name: NB_ROT_DCOC_070
+    offset: 0x070
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_ROT_DCOC_070"
+    description: "RXFE NB rotator / DCOC word 070."
+  - name: NB_ROT_DCOC_074
+    offset: 0x074
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_ROT_DCOC_074"
+    description: "RXFE NB rotator / DCOC word 074."
+  - name: NB_ROT_DCOC_078
+    offset: 0x078
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_ROT_DCOC_078"
+    description: "RXFE NB rotator / DCOC word 078."
+  - name: NB_ROT_DCOC_07C
+    offset: 0x07C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_ROT_DCOC_07C"
+    description: "RXFE NB rotator / DCOC word 07C."
+  - name: NB_HAZARD_080
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_HAZARD_080 (never write during active capture)"
+    description: "RXFE NB internal state word 080."
+  - name: NB_ROT_CFG_084
+    offset: 0x084
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_ROT_CFG_084"
+    description: "RXFE NB rotator configuration 084."
+  - name: NB_SAMP_CFG_0AC
+    offset: 0x0AC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_SAMP_CFG_0AC"
+    description: "RXFE NB sample packing configuration 0AC."
+  - name: NB_CAP_CFG_0B0
+    offset: 0x0B0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CAP_CFG_0B0"
+    description: "RXFE NB capture window length/enable config."
+  - name: NB_CAP_WIN_0B8
+    offset: 0x0B8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CAP_WIN_0B8"
+    description: "RXFE NB capture window parameter 0."
+  - name: NB_CAP_WIN_0BC
+    offset: 0x0BC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CAP_WIN_0BC"
+    description: "RXFE NB capture window parameter 1."
+  - name: NB_CAP_WIN_0C0
+    offset: 0x0C0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CAP_WIN_0C0"
+    description: "RXFE NB capture window parameter 2."
+  - name: NB_CAP_WIN_0C4
+    offset: 0x0C4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CAP_WIN_0C4"
+    description: "RXFE NB capture window parameter 3."
+  - name: NB_CAP_WIN_0C8
+    offset: 0x0C8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CAP_WIN_0C8"
+    description: "RXFE NB capture window parameter 4."
+  - name: NB_CAP_EXTRA_0DC
+    offset: 0x0DC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_nb::NB_CAP_EXTRA_0DC"
+    description: "RXFE NB capture extra parameter 0DC."

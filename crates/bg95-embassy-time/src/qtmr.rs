@@ -26,8 +26,8 @@ pub const APCS_QTMR_F0_PA: usize = bg95_pac::a7::QtmrF0::ADDR;
 /// GIC interrupt ID for APCS QTimer Frame 0 (SPI 6 = INTID 38).
 pub const APCS_QTMR_F0_GIC_IRQ: u16 = 38;
 
-/// MSS QTimer Frame 0 physical base (DSP bare-metal, MMU off).
-pub const MSS_QTMR_F0_PA: usize = 0x0412_1000;
+/// MSS QTimer Frame 0 physical base (DSP bare-metal, MMU off, from `bg95-pac`).
+pub const MSS_QTMR_F0_PA: usize = bg95_pac::dsp::MssQtmrF0::PA_ADDR;
 /// MSS QTimer Frame 0 virtual base (DSP under QuRT, from `bg95-pac`).
 pub const MSS_QTMR_F0_VA: usize = bg95_pac::dsp::MssQtmrF0::ADDR;
 
@@ -120,20 +120,27 @@ impl QtmrDriver {
             return;
         }
         if self.ac_base != 0 {
-            self.write_ac(QTMR_AC_CNTACR0, QTMR_CNTACR_UNLOCK_ALL);
+            self.ac_regs()
+                .cntacr(0)
+                .write(|w| unsafe { w.bits(QTMR_CNTACR_UNLOCK_ALL) });
         }
-        self.write_frame(QTMR_CNTP_CTL, QTMR_CTL_IMASK);
+        self.frame_regs()
+            .cntp_ctl()
+            .write(|w| unsafe { w.bits(QTMR_CTL_IMASK) });
         self.write_cval(u64::MAX);
-        self.write_frame(QTMR_CNTP_CTL, QTMR_CTL_ENABLE);
+        self.frame_regs()
+            .cntp_ctl()
+            .write(|w| unsafe { w.bits(QTMR_CTL_ENABLE) });
     }
 
     /// Seqlock-protected 64-bit read of the free-running 19.2 MHz counter.
     pub fn counter(&self) -> u64 {
+        let r = self.frame_regs();
         let mut tries = 0u32;
         loop {
-            let hi1 = self.read_frame(QTMR_CNTPCT_HI);
-            let lo = self.read_frame(QTMR_CNTPCT_LO);
-            let hi2 = self.read_frame(QTMR_CNTPCT_HI);
+            let hi1 = r.cntpct_hi().read().bits();
+            let lo = r.cntpct_lo().read().bits();
+            let hi2 = r.cntpct_hi().read().bits();
             if hi1 == hi2 {
                 return ((hi1 as u64) << 32) | (lo as u64);
             }
@@ -146,7 +153,7 @@ impl QtmrDriver {
 
     /// Returns `true` when `CNTP_CTL.ISTATUS` is asserted.
     pub fn condition_met(&self) -> bool {
-        self.read_frame(QTMR_CNTP_CTL) & QTMR_CTL_ISTATUS != 0
+        self.frame_regs().cntp_ctl().read().bits() & QTMR_CTL_ISTATUS != 0
     }
 
     /// Earliest scheduled deadline in embassy ticks, or `u64::MAX` if empty.
@@ -180,37 +187,36 @@ impl QtmrDriver {
     fn set_alarm(&self, at: u64) {
         if at == u64::MAX {
             self.write_cval(u64::MAX);
-            self.write_frame(QTMR_CNTP_CTL, QTMR_CTL_IMASK);
+            self.frame_regs()
+                .cntp_ctl()
+                .write(|w| unsafe { w.bits(QTMR_CTL_IMASK) });
         } else {
             let target = tick::ticks_to_counter(at);
             self.write_cval(target);
-            self.write_frame(QTMR_CNTP_CTL, QTMR_CTL_ENABLE);
+            self.frame_regs()
+                .cntp_ctl()
+                .write(|w| unsafe { w.bits(QTMR_CTL_ENABLE) });
         }
     }
 
     #[inline]
     fn write_cval(&self, counter: u64) {
-        // Mask while updating 64-bit CVAL so a half-written value cannot spuriously fire.
-        self.write_frame(QTMR_CNTP_CVAL_LO, counter as u32);
-        self.write_frame(QTMR_CNTP_CVAL_HI, (counter >> 32) as u32);
+        let r = self.frame_regs();
+        r.cntp_cval_lo().write(|w| unsafe { w.bits(counter as u32) });
+        r.cntp_cval_hi()
+            .write(|w| unsafe { w.bits((counter >> 32) as u32) });
     }
 
     #[inline(always)]
-    fn read_frame(&self, off: usize) -> u32 {
-        // SAFETY: caller supplies a valid QTimer frame MMIO base (or aligned test buffer).
-        unsafe { core::ptr::read_volatile((self.frame_base + off) as *const u32) }
+    fn frame_regs(&self) -> &bg95_pac::a7::qtmr_f0::RegisterBlock {
+        // SAFETY: `frame_base` points to a 4 KiB QTimer frame (A7, DSP VA/PA, or host mock).
+        unsafe { &*(self.frame_base as *const bg95_pac::a7::qtmr_f0::RegisterBlock) }
     }
 
     #[inline(always)]
-    fn write_frame(&self, off: usize, val: u32) {
-        // SAFETY: caller supplies a valid QTimer frame MMIO base (or aligned test buffer).
-        unsafe { core::ptr::write_volatile((self.frame_base + off) as *mut u32, val) }
-    }
-
-    #[inline(always)]
-    fn write_ac(&self, off: usize, val: u32) {
-        // SAFETY: caller supplies a valid QTimer AC MMIO base (or aligned test buffer).
-        unsafe { core::ptr::write_volatile((self.ac_base + off) as *mut u32, val) }
+    fn ac_regs(&self) -> &bg95_pac::a7::qtmr_ac::RegisterBlock {
+        // SAFETY: `ac_base` points to a 4 KiB QTimer AC page (A7, DSP, or host mock).
+        unsafe { &*(self.ac_base as *const bg95_pac::a7::qtmr_ac::RegisterBlock) }
     }
 }
 
@@ -247,12 +253,12 @@ mod tests {
     fn qtmr_irq_mode_programs_cntacr_cval_and_ctl() {
         #[repr(align(64))]
         struct FakePages {
-            ac: [u32; 32],
-            frame: [u32; 32],
+            ac: [u32; 1024],
+            frame: [u32; 1024],
         }
         let mut pages = FakePages {
-            ac: [0; 32],
-            frame: [0; 32],
+            ac: [0; 1024],
+            frame: [0; 1024],
         };
         let drv = QtmrDriver::new_irq(
             pages.frame.as_mut_ptr() as usize,
@@ -286,8 +292,8 @@ mod tests {
     #[test]
     fn qtmr_polled_mode_reads_64bit_counter_without_writing_frame() {
         #[repr(align(64))]
-        struct FakeFrame([u32; 32]);
-        let mut frame = FakeFrame([0; 32]);
+        struct FakeFrame([u32; 1024]);
+        let mut frame = FakeFrame([0; 1024]);
         frame.0[QTMR_CNTPCT_LO / 4] = 19_200_000;
         frame.0[QTMR_CNTPCT_HI / 4] = 0;
         let drv = QtmrDriver::new_polled(frame.0.as_ptr() as usize);

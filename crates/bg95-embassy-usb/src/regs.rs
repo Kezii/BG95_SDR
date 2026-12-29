@@ -2,10 +2,12 @@
 //!
 //! Verified against `svd/specs/a7/usb_dwc3.yaml` and `sim/a7/machine/mdm9205_dwc3.h`.
 
+use bg95_pac::offsets::a7::usb_dwc3 as reg;
+
 /// USB20S / Synopsys DWC3 physical MMIO base on MDM9205 (2 MiB window, from `bg95-pac`).
 pub const DWC3_BASE: usize = bg95_pac::a7::UsbDwc3::ADDR;
 /// QSCRATCH physical MMIO base (`DWC3_BASE + 0xF8800`).
-pub const QSCRATCH_BASE: usize = DWC3_BASE + 0xF8800;
+pub const QSCRATCH_BASE: usize = DWC3_BASE + (reg::QSCRATCH_008 - 0x08);
 
 /// GIC interrupt ID for `usb20s_ee1_irq` (SPI 43 = GIC INTID 75).
 pub const USB20S_EE1_IRQ: u16 = 75;
@@ -19,20 +21,20 @@ pub const GSNPSID_MDM9205: u32 = 0x5533_320A;
 pub const GHWPARAMS3_MDM9205: u32 = 0x0821_0084;
 pub const NUM_PHYS_EPS: usize = 16;
 
-// ---- Global registers (relative to DWC3_BASE) ----
-pub const GSBUSCFG0: usize = 0xC100;
-pub const GSBUSCFG1: usize = 0xC104;
-pub const GTXTHRCFG: usize = 0xC108;
-pub const GRXTHRCFG: usize = 0xC10C;
-pub const GCTL: usize = 0xC110;
-pub const GSTS: usize = 0xC118;
-pub const GSNPSID: usize = 0xC120;
-pub const GGPIO: usize = 0xC124;
-pub const GUID: usize = 0xC128;
-pub const GUCTL: usize = 0xC12C;
-pub const GHWPARAMS3: usize = 0xC14C;
-pub const GUSB2PHYCFG0: usize = 0xC200;
-pub const GUSB3PIPECTL0: usize = 0xC2C0;
+// ---- Global registers (relative to DWC3_BASE, from `bg95_pac::offsets::a7::usb_dwc3`) ----
+pub const GSBUSCFG0: usize = reg::GSBUSCFG0;
+pub const GSBUSCFG1: usize = reg::GSBUSCFG1;
+pub const GTXTHRCFG: usize = reg::GTXTHRCFG;
+pub const GRXTHRCFG: usize = reg::GRXTHRCFG;
+pub const GCTL: usize = reg::GCTL;
+pub const GSTS: usize = reg::GSTS;
+pub const GSNPSID: usize = reg::GSNPSID;
+pub const GGPIO: usize = reg::GGPIO;
+pub const GUID: usize = reg::GUID;
+pub const GUCTL: usize = reg::GUCTL;
+pub const GHWPARAMS3: usize = reg::GHWPARAMS3;
+pub const GUSB2PHYCFG0: usize = reg::GUSB2PHYCFG0;
+pub const GUSB3PIPECTL0: usize = reg::GUSB3PIPECTL0;
 pub const GUSB3PIPECTL_SUSPENDENABLE: u32 = 1 << 17;
 pub const GUSB3PIPECTL_U2SSINP3OK_OR_SUSP: u32 = 1 << 18;
 
@@ -53,35 +55,35 @@ pub const GCTL_PRTCAP_HOST: u32 = 1 << 12;
 pub const GCTL_PRTCAP_DEVICE: u32 = 2 << 12;
 
 // ---- Event Buffer registers (0xC400 + n * 0x10, n = 0..3) ----
-pub const GEVNT_BASE: usize = 0xC400;
+pub const GEVNT_BASE: usize = reg::GEVNTADRLO;
 #[inline]
 pub const fn gevntadrlo(n: usize) -> usize {
-    GEVNT_BASE + n * 0x10
+    reg::GEVNTADRLO + n * reg::GEVNTADRLO_STRIDE
 }
 #[inline]
 pub const fn gevntadrhi(n: usize) -> usize {
-    GEVNT_BASE + n * 0x10 + 0x04
+    reg::GEVNTADRHI + n * reg::GEVNTADRHI_STRIDE
 }
 #[inline]
 pub const fn gevntsiz(n: usize) -> usize {
-    GEVNT_BASE + n * 0x10 + 0x08
+    reg::GEVNTSIZ + n * reg::GEVNTSIZ_STRIDE
 }
 #[inline]
 pub const fn gevntcount(n: usize) -> usize {
-    GEVNT_BASE + n * 0x10 + 0x0C
+    reg::GEVNTCOUNT + n * reg::GEVNTCOUNT_STRIDE
 }
 pub const GEVNTSIZ_SIZE_MASK: u32 = 0x0000_FFFF;
 pub const GEVNTSIZ_INTMASK: u32 = 1 << 31;
 pub const GEVNTCOUNT_MASK: u32 = 0x0000_FFFF;
 
 // ---- Device registers (0xC700..0xC720) ----
-pub const DCFG: usize = 0xC700;
-pub const DCTL: usize = 0xC704;
-pub const DEVTEN: usize = 0xC708;
-pub const DSTS: usize = 0xC70C;
-pub const DGCMDPAR: usize = 0xC710;
-pub const DGCMD: usize = 0xC714;
-pub const DALEPENA: usize = 0xC720;
+pub const DCFG: usize = reg::DCFG;
+pub const DCTL: usize = reg::DCTL;
+pub const DEVTEN: usize = reg::DEVTEN;
+pub const DSTS: usize = reg::DSTS;
+pub const DGCMDPAR: usize = reg::DGCMDPAR;
+pub const DGCMD: usize = reg::DGCMD;
+pub const DALEPENA: usize = reg::DALEPENA;
 
 // DCFG bits
 pub const DCFG_SPEED_MASK: u32 = 0x7;
@@ -127,22 +129,22 @@ pub const DSTS_USBLNKST_MASK: u32 = 0xF << DSTS_USBLNKST_SHIFT;
 pub const DSTS_DEVCTRLHLT: u32 = 1 << 22;
 
 // ---- Physical Endpoint Command registers (0xC800 + ep * 0x10) ----
-pub const DEPCMD_BASE: usize = 0xC800;
+pub const DEPCMD_BASE: usize = reg::DEPCMDPAR2;
 #[inline]
 pub const fn depcmdpar2(ep: u8) -> usize {
-    DEPCMD_BASE + (ep as usize) * 0x10
+    reg::DEPCMDPAR2 + (ep as usize) * reg::DEPCMDPAR2_STRIDE
 }
 #[inline]
 pub const fn depcmdpar1(ep: u8) -> usize {
-    DEPCMD_BASE + (ep as usize) * 0x10 + 0x04
+    reg::DEPCMDPAR1 + (ep as usize) * reg::DEPCMDPAR1_STRIDE
 }
 #[inline]
 pub const fn depcmdpar0(ep: u8) -> usize {
-    DEPCMD_BASE + (ep as usize) * 0x10 + 0x08
+    reg::DEPCMDPAR0 + (ep as usize) * reg::DEPCMDPAR0_STRIDE
 }
 #[inline]
 pub const fn depcmd(ep: u8) -> usize {
-    DEPCMD_BASE + (ep as usize) * 0x10 + 0x0C
+    reg::DEPCMD + (ep as usize) * reg::DEPCMD_STRIDE
 }
 
 // DEPCMD bits & command types
@@ -185,12 +187,12 @@ pub const EP_TYPE_BULK: u8 = 2;
 pub const EP_TYPE_INTR: u8 = 3;
 
 // ---- QSCRATCH glue registers (relative to DWC3_BASE) ----
-pub const QSCRATCH_GENERAL_CFG: usize = 0xF8808;
-pub const QSCRATCH_RAM1_REG: usize = 0xF880C;
-pub const QSCRATCH_HS_PHY_CTRL: usize = 0xF8810;
-pub const QSCRATCH_SS_PHY_CTRL: usize = 0xF8830;
-pub const QSCRATCH_PWR_EVNT_IRQ_STAT: usize = 0xF8858;
-pub const QSCRATCH_PWR_EVNT_IRQ_MASK: usize = 0xF885C;
+pub const QSCRATCH_GENERAL_CFG: usize = reg::QSCRATCH_008;
+pub const QSCRATCH_RAM1_REG: usize = reg::QSCRATCH_00C;
+pub const QSCRATCH_HS_PHY_CTRL: usize = reg::QSCRATCH_010;
+pub const QSCRATCH_SS_PHY_CTRL: usize = reg::QSCRATCH_SS_PHY_CTRL;
+pub const QSCRATCH_PWR_EVNT_IRQ_STAT: usize = reg::QSCRATCH_058;
+pub const QSCRATCH_PWR_EVNT_IRQ_MASK: usize = reg::QSCRATCH_05C;
 
 /// `QSCRATCH_HS_PHY_CTRL` (`0x01AF_8810`) bits 20 & 28 (apps.elf `0x815203d4`).
 pub const QSCRATCH_HS_PHY_UTMI_VBUS_VALID: u32 = 1 << 20;

@@ -6,15 +6,16 @@
 use core::ptr;
 
 use bg95_pac::a7::{gcc, Gcc};
+use bg95_pac::offsets::a7::gcc as reg;
 
 /// GCC register-file base, A7 identity view (from `bg95-pac`).
 pub const BASE: usize = Gcc::ADDR;
 
 // --- branch-enable vote banks ---------------------------------------------
 
-pub const APCS_CLOCK_BRANCH_ENA_VOTE: usize = 0x45004;
-pub const RPM_CLOCK_BRANCH_ENA_VOTE: usize = 0x36004;
-pub const SPARE_CLOCK_BRANCH_ENA_VOTE: usize = 0x00004;
+pub const APCS_CLOCK_BRANCH_ENA_VOTE: usize = reg::GCC_APCS_CLOCK_BRANCH_ENA_VOTE;
+pub const RPM_CLOCK_BRANCH_ENA_VOTE: usize = reg::GCC_RPM_CLOCK_BRANCH_ENA_VOTE;
+pub const SPARE_CLOCK_BRANCH_ENA_VOTE: usize = reg::GCC_SPARE_CLOCK_BRANCH_ENA_VOTE;
 
 // Branch bits — identical numbering in every `*_CLOCK_BRANCH_ENA_VOTE` bank.
 /// BLSP1 AHB branch (UART/QUP instances hang off it). `[P]` SBL1 0x08C5AD30.
@@ -32,15 +33,15 @@ pub const PRNG_AHB_CLK_ENA: u32 = 1 << 8;
 
 // --- branch clock control/status ------------------------------------------
 
-pub const BLSP1_AHB_CBCR: usize = 0x01008;
+pub const BLSP1_AHB_CBCR: usize = reg::GCC_BLSP1_AHB_CBCR;
 pub const CBCR_CLK_OFF: u32 = 1 << 31;
 pub const CBCR_CLK_ENABLE: u32 = 1 << 0;
 pub const CBCR_ENABLE_CLEAR_MASK: u32 = 0xF000_8000;
 
 // --- resets ---------------------------------------------------------------
 
-pub const USB_HS_BCR: usize = 0x41000;
-pub const QUSB2_PHY_BCR: usize = 0x4103C;
+pub const USB_HS_BCR: usize = reg::GCC_USB_HS_BCR;
+pub const QUSB2_PHY_BCR: usize = reg::GCC_QUSB2_PHY_BCR;
 pub const BCR_BLK_ARES: u32 = 1 << 0;
 
 #[inline]

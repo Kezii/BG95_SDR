@@ -22,27 +22,27 @@
 #![deny(missing_docs)]
 
 /// Constant offset from physical address to QuRT DSP virtual address across
-/// `MSS_TOP` (`qdsp6sw.elf` BaseMap row 24 `0x80338BE0`, `[P]`).
-pub const MSS_TOP_PA_TO_VA: usize = 0xE800_0000;
+/// `MSS_TOP` (`qdsp6sw.elf` BaseMap row 24 `0x80338BE0`, `[P]`, from `bg95-pac`).
+pub const MSS_TOP_PA_TO_VA: usize = bg95_pac::MSS_VA_TO_PA_DELTA;
 
-/// Physical base of `GCC` (`CLK_CTL`, `[P]`).
-pub const GCC_BASE_PA: usize = 0x0180_0000;
-/// Physical base of `QTMR_F0_0` (19.2 MHz 56-bit timer, `[P]`).
-pub const QTMR_F0_BASE_PA: usize = 0x0412_1000;
-/// Physical base of `MSS_PERPH` (`MCPM` + `MSS_MODEM_CLK`, `[P]`).
-pub const MSS_PERPH_BASE_PA: usize = 0x0418_0000;
-/// Physical base of `MANTICORE_ADC` (RX ADC interface, `[P]`).
-pub const MANTICORE_ADC_BASE_PA: usize = 0x041A_1000;
-/// Physical base of `MSS_TXDAC_COMP` (`DACC`, `[P]`).
-pub const DACC_BASE_PA: usize = 0x041B_2000;
-/// Physical base of `UNIV_STMR` (`VSTMR` 19.2 MHz HW timer, BaseMap row 76, `[P]`).
-pub const UNIV_STMR_BASE_PA: usize = 0x0432_8800;
-/// Physical base of `MEMPOOL_PHY` sample-RAM aperture (`[I]`).
-pub const MEMPOOL_PHY_BASE_PA: usize = 0x0433_0000;
-/// Physical base of `RXFE` top container (128 KiB, `[P]`).
-pub const RXFE_BASE_PA: usize = 0x0436_0000;
-/// Physical base of `TX_TOP` container (64 KiB, `[P]`).
-pub const TX_TOP_BASE_PA: usize = 0x0438_0000;
+/// Physical base of `GCC` (`CLK_CTL`, `[P]`, from `bg95-pac`).
+pub const GCC_BASE_PA: usize = bg95_pac::offsets::a7::gcc::BASE;
+/// Physical base of `QTMR_F0_0` (19.2 MHz 56-bit timer, `[P]`, from `bg95-pac`).
+pub const QTMR_F0_BASE_PA: usize = bg95_pac::offsets::dsp::mss_qtmr_f0::PA_BASE;
+/// Physical base of `MSS_PERPH` (`MCPM` + `MSS_MODEM_CLK`, `[P]`, from `bg95-pac`).
+pub const MSS_PERPH_BASE_PA: usize = bg95_pac::offsets::dsp::mss_perph::PA_BASE;
+/// Physical base of `MANTICORE_ADC` (RX ADC interface, `[P]`, from `bg95-pac`).
+pub const MANTICORE_ADC_BASE_PA: usize = bg95_pac::offsets::dsp::mss_adc::PA_BASE;
+/// Physical base of `MSS_TXDAC_COMP` (`DACC`, `[P]`, from `bg95-pac`).
+pub const DACC_BASE_PA: usize = bg95_pac::offsets::dsp::mss_vstmr_dacc::PA_BASE;
+/// Physical base of `UNIV_STMR` (`VSTMR` 19.2 MHz HW timer, BaseMap row 76, `[P]`, from `bg95-pac`).
+pub const UNIV_STMR_BASE_PA: usize = bg95_pac::offsets::dsp::univ_stmr::PA_BASE;
+/// Physical base of `MEMPOOL_PHY` sample-RAM aperture (`[I]`, from `bg95-pac`).
+pub const MEMPOOL_PHY_BASE_PA: usize = bg95_pac::offsets::dsp::mempool_phy::PA_BASE;
+/// Physical base of `RXFE` top container (128 KiB, `[P]`, from `bg95-pac`).
+pub const RXFE_BASE_PA: usize = bg95_pac::offsets::dsp::rxfe_top_cfg::PA_BASE;
+/// Physical base of `TX_TOP` container (64 KiB, `[P]`, from `bg95-pac`).
+pub const TX_TOP_BASE_PA: usize = bg95_pac::offsets::dsp::tx::PA_BASE;
 
 /// Errors returned by silicon baseband datapath operations.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -184,49 +184,52 @@ pub mod irq {
 /// `MANTICORE_ADC`, `[P]` from `d4_clade.elf` `0xD4344DC4`, `0xD43456E4`,
 /// `0xD400D670`).
 pub mod rxfe_clk {
+    use bg95_pac::offsets::a7::gcc as gcc_reg;
+    use bg95_pac::offsets::dsp::{mss_adc as adc_reg, mss_perph as perph_reg};
+
     use super::{MmioBus, SiliconAddrView, SiliconError, SiliconResult, GCC_BASE_PA, MANTICORE_ADC_BASE_PA, MSS_PERPH_BASE_PA};
 
     /// `GCC_MSS_GPLL_ENA_VOTE` offset from `GCC_BASE_PA`.
-    pub const GCC_MSS_GPLL_ENA_VOTE: usize = 0x1_B000;
+    pub const GCC_MSS_GPLL_ENA_VOTE: usize = gcc_reg::GCC_MSS_GPLL_ENA_VOTE;
     /// `GCC_MSS_CLOCK_BRANCH_ENA_VOTE` offset from `GCC_BASE_PA`.
-    pub const GCC_MSS_CLOCK_BRANCH_ENA_VOTE: usize = 0x1_B004;
+    pub const GCC_MSS_CLOCK_BRANCH_ENA_VOTE: usize = gcc_reg::GCC_MSS_CLOCK_BRANCH_ENA_VOTE;
     /// `GCC_MSS_CFG_AHB_CBCR` offset from `GCC_BASE_PA`.
-    pub const GCC_MSS_CFG_AHB_CBCR: usize = 0x4_9000;
+    pub const GCC_MSS_CFG_AHB_CBCR: usize = gcc_reg::GCC_MSS_CFG_AHB_CBCR;
     /// `GCC_MSS_Q6_BIMC_AXI_CBCR` offset from `GCC_BASE_PA`.
-    pub const GCC_MSS_Q6_BIMC_AXI_CBCR: usize = 0x4_9004;
+    pub const GCC_MSS_Q6_BIMC_AXI_CBCR: usize = gcc_reg::GCC_MSS_Q6_BIMC_AXI_CBCR;
 
     /// `MCPM_CTRL` offset from `MSS_PERPH_BASE_PA`.
-    pub const MCPM_CTRL: usize = 0x0000;
+    pub const MCPM_CTRL: usize = perph_reg::MCPM_ENABLE;
     /// `MCPM_ACK` offset from `MSS_PERPH_BASE_PA` (write `1`, poll `bit 16`).
-    pub const MCPM_ACK: usize = 0x009C;
+    pub const MCPM_ACK: usize = perph_reg::MSS_POWER;
     /// `MCPM_ACK` completion bit (`1 << 16`).
     pub const MCPM_ACK_DONE: u32 = 1 << 16;
 
     /// `MSS_MODEM_CLK` RXFE branch CBCR 0 (`0x041811C4`, `bit 0` EN, `bit 31` OFF).
-    pub const MODEM_RXFE_CBCR0: usize = 0x11C4;
+    pub const MODEM_RXFE_CBCR0: usize = perph_reg::CLK_ADC_BCR;
     /// `MSS_MODEM_CLK` RXFE branch CBCR 1 (`0x041811C8`, written by `0xD4344DE4`).
-    pub const MODEM_RXFE_CBCR1: usize = 0x11C8;
+    pub const MODEM_RXFE_CBCR1: usize = perph_reg::CLK_ADC_CBCR;
     /// `MSS_MODEM_CLK` TX clock config (`0x041811F4`, RMW in `0xD4345744`).
-    pub const MODEM_TX_CLK_CFG: usize = 0x11F4;
+    pub const MODEM_TX_CLK_CFG: usize = perph_reg::MODEM_TX_CLK_CFG;
     /// `MSS_MODEM_CLK` TXDAC clock enable (`0x041811F8`, written `1` in `0xD4345C38`).
-    pub const MODEM_TXDAC_CLK_EN: usize = 0x11F8;
+    pub const MODEM_TXDAC_CLK_EN: usize = perph_reg::MODEM_TXDAC_CLK_EN;
     /// `MSS_MODEM_CLK` RXFE root clock command (`0x04181250`, `bit 0` UPDATE).
-    pub const MODEM_RXFE_CMD_RCGR: usize = 0x1250;
+    pub const MODEM_RXFE_CMD_RCGR: usize = perph_reg::CLK_ADC_CMD_RCGR;
     /// `MSS_MODEM_CLK` RXFE root clock config (`0x04181254`, `mask 0x71F`).
-    pub const MODEM_RXFE_CFG_RCGR: usize = 0x1254;
+    pub const MODEM_RXFE_CFG_RCGR: usize = perph_reg::CLK_ADC_CFG_RCGR;
 
     /// `MANTICORE_ADC` control/config offsets (`0x041A1000`, `0xD4344DF0`).
-    pub const ADC_CTRL_00: usize = 0x00;
+    pub const ADC_CTRL_00: usize = adc_reg::ADC_CTRL_00;
     /// `MANTICORE_ADC` config 1 (`+0x04`).
-    pub const ADC_CFG_04: usize = 0x04;
+    pub const ADC_CFG_04: usize = adc_reg::ADC_CFG_04;
     /// `MANTICORE_ADC` config 2 (`+0x08`).
-    pub const ADC_CFG_08: usize = 0x08;
+    pub const ADC_CFG_08: usize = adc_reg::ADC_CFG_08;
     /// `MANTICORE_ADC` status (`+0x14`, read in `0xD400D714`).
-    pub const ADC_STATUS_14: usize = 0x14;
+    pub const ADC_STATUS_14: usize = adc_reg::ADC_PWR_ON_14;
     /// `MANTICORE_ADC` timing 0 (`+0x34`).
-    pub const ADC_TIMING_34: usize = 0x34;
+    pub const ADC_TIMING_34: usize = adc_reg::ADC_CAL_DITHER_34;
     /// `MANTICORE_ADC` timing 1 (`+0x38`).
-    pub const ADC_TIMING_38: usize = 0x38;
+    pub const ADC_TIMING_38: usize = adc_reg::ADC_TIMING_38;
 
     /// Build a `CFG_RCGR` word (`SRC_SEL[10:8]`, `SRC_DIV[4:0]`, mask `0x71F`).
     pub const fn build_cfg_rcgr(src_sel: u8, src_div: u8) -> u32 {
@@ -291,30 +294,32 @@ pub mod rxfe_clk {
 
 /// `RXFE_TOP_CFG` (`PA 0x04360000`, DSP VA `0xEC360000`, 4 KiB) registers (`[P]`).
 pub mod rxfe_top {
+    use bg95_pac::offsets::dsp::rxfe_top_cfg as reg;
+
     /// Offset of `RXFE_TOP_CFG` inside `RXFE`.
-    pub const SUBBLOCK_OFF: usize = 0x0_0000;
+    pub const SUBBLOCK_OFF: usize = 0;
     /// Global RXFE enable (`bit 0 = 1`; live `W:0x1`).
-    pub const TOP_EN_000: usize = 0x000;
+    pub const TOP_EN_000: usize = reg::TOP_EN_000;
     /// ADC-to-WB0 input enable/mux (`+0x004 + 4*adc_idx`; live `W:0x1`).
-    pub const ADC_MUX_004: usize = 0x004;
+    pub const ADC_MUX_004: usize = reg::ADC_MUX_004;
     /// Per-WB top state/reset (`+0x018 + 4*wb_idx`; live `W:0x0`).
-    pub const TOP_WB_STATE_018: usize = 0x018;
-    /// 32-word per-NB / per-bit clear array (`+0x02C + 4*n`; live `W:0x0`).
-    pub const TOP_NB_CLEAR_02C: usize = 0x02C;
+    pub const TOP_WB_STATE_018: usize = reg::TOP_STATE_CTRL_018;
+    /// Per-NB / per-bit clear array (`+0x02C + 4*n`; live `W:0x0`).
+    pub const TOP_NB_CLEAR_02C: usize = reg::TOP_CLEAR_02C;
     /// Top status register (`mask 0x187`, `0xD400D764`).
-    pub const TOP_STATUS_04C: usize = 0x04C;
+    pub const TOP_STATUS_04C: usize = reg::TOP_STATUS_04C;
     /// Shifted ADC routing word (`live W:0x0`).
-    pub const TOP_ADC_SEL_050: usize = 0x050;
+    pub const TOP_ADC_SEL_050: usize = reg::TOP_ADC_SEL_050;
     /// Top 32-bit status word (`0xD400D770`).
-    pub const TOP_STATUS_084: usize = 0x084;
+    pub const TOP_STATUS_084: usize = reg::TOP_STATUS_084;
     /// Top config 0 (`mask 0x61`, live `W:0x0`).
-    pub const TOP_CFG_090: usize = 0x090;
+    pub const TOP_CFG_090: usize = reg::TOP_CFG_090;
     /// Top config 1 (`mask 0x3C7`, live `W:0x0`).
-    pub const TOP_CFG_094: usize = 0x094;
+    pub const TOP_CFG_094: usize = reg::TOP_CFG_094;
     /// Top config 2 (live `W:0x0`).
-    pub const TOP_CFG_098: usize = 0x098;
+    pub const TOP_CFG_098: usize = reg::TOP_CFG_098;
     /// Top clock/rate mode (`[10:0]`, RMW mask `0x60E`, live `0x60C` for LTE / `0x406` GSM).
-    pub const TOP_CLK_MODE_09C: usize = 0x09C;
+    pub const TOP_CLK_MODE_09C: usize = reg::TOP_CLK_MODE_09C;
 
     /// RMW update mask for `TOP_CLK_MODE_09C` (`0xD4344C84`).
     pub const TOP_CLK_MODE_UPDATE_MASK: u32 = 0x0000_060E;
@@ -333,96 +338,98 @@ pub mod rxfe_top {
 
 /// `RXFE_WB_WB0` (`PA 0x04364000`, DSP VA `0xEC364000`, 4 KiB) registers (`[P]`).
 pub mod rxfe_wb {
+    use bg95_pac::offsets::dsp::{rxfe_top_cfg as top_reg, rxfe_wb_wb0 as reg};
+
     /// Offset of `RXFE_WB_WB0` inside `RXFE`.
-    pub const SUBBLOCK_OFF: usize = 0x0_4000;
+    pub const SUBBLOCK_OFF: usize = reg::PA_BASE - top_reg::PA_BASE;
     /// WB0 control, soft-reset, enable & mailbox doorbell (`1 -> 3 -> 1 -> 0x8D`).
-    pub const WB_CTRL_000: usize = 0x000;
+    pub const WB_CTRL_000: usize = reg::WB_MBOX_CTRL_000;
     /// WB0 mode (`0` init, `2` RF request).
-    pub const WB_MODE_004: usize = 0x004;
+    pub const WB_MODE_004: usize = reg::WB_MBOX_004;
     /// WB0 status (`bit 2` = PORT_BUSY, `[2:0]` status).
-    pub const WB_STATUS_008: usize = 0x008;
+    pub const WB_STATUS_008: usize = reg::WB_STATUS_008;
     /// WB0 context base offset.
-    pub const WB_CTX_BASE_00C: usize = 0x00C;
+    pub const WB_CTX_BASE_00C: usize = reg::WB_STATUS_00C;
     /// WB0 status word (`mask 0x07007FFF`).
-    pub const WB_STAT_010: usize = 0x010;
+    pub const WB_STAT_010: usize = reg::WB_STAT_010;
     /// WBDC / ADC front-end config (`bit 0` EN, `bit 1` mode, `[4:2]` preserved).
-    pub const WB_DCOC_CFG_018: usize = 0x018;
+    pub const WB_DCOC_CFG_018: usize = reg::WB_CFG_018;
     /// WBDC gain/step.
-    pub const WB_DCOC_GAIN_01C: usize = 0x01C;
+    pub const WB_DCOC_GAIN_01C: usize = reg::WB_CFG_01C;
     /// WBDC I accumulator / mask (`0x7FF` RF path).
-    pub const WB_DCOC_EST_I_020: usize = 0x020;
+    pub const WB_DCOC_EST_I_020: usize = reg::WB_CFG_020;
     /// WBDC Q accumulator / mask (`0xFFF` RF path).
-    pub const WB_DCOC_EST_Q_024: usize = 0x024;
+    pub const WB_DCOC_EST_Q_024: usize = reg::WB_CFG_024;
     /// WB0 power / threshold (`0` init; QEMU measured mean power `[I]`).
-    pub const WB_POWER_028: usize = 0x028;
+    pub const WB_POWER_028: usize = reg::WB_POWER_028;
     /// WB0 status read 4x per submit.
-    pub const WB_STATUS_02C: usize = 0x02C;
+    pub const WB_STATUS_02C: usize = reg::WB_STATUS_02C;
     /// WB0 measurement base value.
-    pub const WB_MEAS_034: usize = 0x034;
+    pub const WB_MEAS_034: usize = reg::WB_MEAS_034;
     /// WB0 decimation & WBDC config (live `0x1345` LTE, `0x0891` GSM).
-    pub const WB_DECIM_CFG_038: usize = 0x038;
+    pub const WB_DECIM_CFG_038: usize = reg::WB_DECIM_CFG_038;
     /// WB0 command (`0x80` init, `0x45` START, `0x44` STOP).
-    pub const WB_CMD_03C: usize = 0x03C;
+    pub const WB_CMD_03C: usize = reg::WB_CMD_03C;
     /// Sample-path command enable (`1` around `0x45`/`0x44`).
-    pub const WB_CMD_EN_040: usize = 0x040;
+    pub const WB_CMD_EN_040: usize = reg::WB_CFG_040;
     /// Sample-path command argument (`0xA01` on START, `0` on STOP).
-    pub const WB_CMD_ARG_044: usize = 0x044;
+    pub const WB_CMD_ARG_044: usize = reg::WB_CFG_044;
     /// WBDC / IQMC initial words (`+0x048..+0x054`).
-    pub const WB_DCOC_VAL_048: usize = 0x048;
+    pub const WB_DCOC_VAL_048: usize = reg::WB_DCOC_VAL_048;
     /// WBDC word 1 (`+0x04C`).
-    pub const WB_DCOC_VAL_04C: usize = 0x04C;
+    pub const WB_DCOC_VAL_04C: usize = reg::WB_DCOC_VAL_04C;
     /// WBDC word 2 (`+0x050`).
-    pub const WB_DCOC_VAL_050: usize = 0x050;
+    pub const WB_DCOC_VAL_050: usize = reg::WB_DCOC_VAL_050;
     /// WBDC word 3 (`+0x054`).
-    pub const WB_DCOC_VAL_054: usize = 0x054;
+    pub const WB_DCOC_VAL_054: usize = reg::WB_DCOC_VAL_054;
     /// Measurement address snapshot low (`+0x058`).
-    pub const WB_MEAS_ADDR_LO_058: usize = 0x058;
+    pub const WB_MEAS_ADDR_LO_058: usize = reg::WB_MEAS_ADDR_LO_058;
     /// Measurement address snapshot high (`+0x05C`).
-    pub const WB_MEAS_ADDR_HI_05C: usize = 0x05C;
+    pub const WB_MEAS_ADDR_HI_05C: usize = reg::WB_MEAS_ADDR_HI_05C;
     /// Filter/gain word 0 (`+0x068`).
-    pub const WB_FILT_068: usize = 0x068;
+    pub const WB_FILT_068: usize = reg::WB_FILT_068;
     /// Filter/gain word 1 (`+0x06C`).
-    pub const WB_FILT_06C: usize = 0x06C;
+    pub const WB_FILT_06C: usize = reg::WB_FILT_06C;
     /// Measurement component A (`+0x070`).
-    pub const WB_MEAS_A_070: usize = 0x070;
+    pub const WB_MEAS_A_070: usize = reg::WB_MEAS_A_070;
     /// Measurement component B (`+0x074`).
-    pub const WB_MEAS_B_074: usize = 0x074;
+    pub const WB_MEAS_B_074: usize = reg::WB_MEAS_B_074;
     /// IQMC / filter param 0 (`+0x080`).
-    pub const WB_IQMC_080: usize = 0x080;
+    pub const WB_IQMC_080: usize = reg::WB_IQMC_080;
     /// IQMC / filter param 1 (`+0x084`).
-    pub const WB_IQMC_084: usize = 0x084;
+    pub const WB_IQMC_084: usize = reg::WB_IQMC_084;
     /// Parameter index / resampler rate control (`[20:14]` 7-bit index; live `0x00134000`).
-    pub const WB_PARAM_CTRL_088: usize = 0x088;
+    pub const WB_PARAM_CTRL_088: usize = reg::WB_PARAM_CTRL_088;
     /// Parameter value / resampler phase step (live `0xA95A95A9`).
-    pub const WB_PARAM_VALUE_08C: usize = 0x08C;
+    pub const WB_PARAM_VALUE_08C: usize = reg::WB_PARAM_VALUE_08C;
     /// Parameter commit / read-gate command (`1`=extra, `2`=commit, `0x10`=pre-poll gate).
-    pub const WB_PARAM_CMD_090: usize = 0x090;
+    pub const WB_PARAM_CMD_090: usize = reg::WB_PARAM_CMD_090;
     /// Optional extra parameter word (`+0x098`).
-    pub const WB_PARAM_EXTRA_098: usize = 0x098;
+    pub const WB_PARAM_EXTRA_098: usize = reg::WB_PARAM_EXTRA_098;
     /// Descriptor flags (`[6:0]`, `+0x09C`).
-    pub const WB_DESC_FLAGS_09C: usize = 0x09C;
+    pub const WB_DESC_FLAGS_09C: usize = reg::WB_DESC_FLAGS_09C;
     /// Descriptor word 1 (`+0x0A0`).
-    pub const WB_DESC_WORD1_0A0: usize = 0x0A0;
+    pub const WB_DESC_WORD1_0A0: usize = reg::WB_DESC_WORD1_0A0;
     /// Mailbox payload word (precedes `WB_CTRL_000 |= 0x20`, `+0x0A4`).
-    pub const WB_MBOX_DATA_0A4: usize = 0x0A4;
+    pub const WB_MBOX_DATA_0A4: usize = reg::WB_MBOX_DATA_0A4;
     /// DCOC bandwidth / status mask (live `0x0002FFFF`, `+0x0A8`).
-    pub const WB_DCOC_BW_0A8: usize = 0x0A8;
+    pub const WB_DCOC_BW_0A8: usize = reg::WB_STATUS_0A8;
     /// WB rotator / DCOC config (live `0x35`, `+0x0B4`).
-    pub const WB_ROT_CFG_0B4: usize = 0x0B4;
+    pub const WB_ROT_CFG_0B4: usize = reg::WB_ROT_CFG_0B4;
     /// WB power/notch window length (live `0x0C00`, `+0x0B8`).
-    pub const WB_WBPWR_LEN_0B8: usize = 0x0B8;
+    pub const WB_WBPWR_LEN_0B8: usize = reg::WB_WBPWR_LEN_0B8;
     /// WB power/notch dual 13-bit config (live `0x03000000`, `+0x0BC`).
-    pub const WB_WBPWR_CFG_0BC: usize = 0x0BC;
+    pub const WB_WBPWR_CFG_0BC: usize = reg::WB_WBPWR_CFG_0BC;
     /// WB power/notch commit command (live `0x2`, `+0x0C4`).
-    pub const WB_WBPWR_CMD_0C4: usize = 0x0C4;
+    pub const WB_WBPWR_CMD_0C4: usize = reg::WB_WBPWR_CMD_0C4;
     /// WB power/notch extra word (`+0x0C8`).
-    pub const WB_WBPWR_EXTRA_0C8: usize = 0x0C8;
+    pub const WB_WBPWR_EXTRA_0C8: usize = reg::WB_WBPWR_EXTRA_0C8;
     /// Power-index table word 0 (`+0x0CC`).
-    pub const WB_PWR_TBL_0CC: usize = 0x0CC;
+    pub const WB_PWR_TBL_0CC: usize = reg::WB_CFG_0CC;
     /// Power-index table word 1 (`+0x0D0`).
-    pub const WB_PWR_TBL_0D0: usize = 0x0D0;
+    pub const WB_PWR_TBL_0D0: usize = reg::WB_CFG_0D0;
     /// Power-index table word 2 (`+0x0E4`).
-    pub const WB_PWR_TBL_0E4: usize = 0x0E4;
+    pub const WB_PWR_TBL_0E4: usize = reg::WB_CFG_0E4;
 
     /// `WB_CTRL_000` clock enable bit (`bit 0`).
     pub const CTRL_CLK_EN: u32 = 1 << 0;
@@ -479,82 +486,84 @@ pub mod rxfe_wb {
 
 /// `RXFE_NB_NB0` (`PA 0x04370000`) & `RXFE_NB_NB1` (`PA 0x04371000`) registers (`[P]`).
 pub mod rxfe_nb {
+    use bg95_pac::offsets::dsp::{rxfe_nb_nb0 as reg, rxfe_nb_nb1 as nb1_reg, rxfe_top_cfg as top_reg};
+
     use super::{MmioBus, SiliconAddrView, SiliconError, SiliconResult, RXFE_BASE_PA};
 
     /// Offset of `RXFE_NB_NB0` inside `RXFE`.
-    pub const SUBBLOCK_OFF: usize = 0x1_0000;
+    pub const SUBBLOCK_OFF: usize = reg::PA_BASE - top_reg::PA_BASE;
     /// Stride between NB0 and NB1 (`4 KiB`).
-    pub const CHAIN_STRIDE: usize = 0x1000;
+    pub const CHAIN_STRIDE: usize = nb1_reg::PA_BASE - reg::PA_BASE;
     /// Number of implemented NB chains (`NB0`, `NB1`).
     pub const NUM_CHAINS: u8 = 2;
 
     /// NB clock/reset/enable (`1 -> 3 -> 1 -> 5`).
-    pub const NB_CTRL_000: usize = 0x000;
+    pub const NB_CTRL_000: usize = reg::NB_CTRL_000;
     /// NB input source mux (`2` = WB0).
-    pub const NB_SRC_SEL_004: usize = 0x004;
+    pub const NB_SRC_SEL_004: usize = reg::NB_SRC_SEL_004;
     /// NB chain status low 3 bits (`& 7`).
-    pub const NB_STATUS_008: usize = 0x008;
+    pub const NB_STATUS_008: usize = reg::NB_STATUS_008;
     /// NB auxiliary config.
-    pub const NB_CFG_00C: usize = 0x00C;
+    pub const NB_CFG_00C: usize = reg::NB_CFG_00C;
     /// Channel config (`[9:0]`, bit 10 update, bit 11/12 RMW, bit 27 status; live `0x1C00`).
-    pub const NB_CH_CFG_014: usize = 0x014;
+    pub const NB_CH_CFG_014: usize = reg::CH_CFG_014;
     /// Transfer mode (`4` = short, `8` = standard RF capture).
-    pub const NB_CH_MODE_018: usize = 0x018;
+    pub const NB_CH_MODE_018: usize = reg::CH_MODE_018;
     /// Auxiliary sample-path word (`+0x01C`).
-    pub const NB_CH_EXTRA_01C: usize = 0x01C;
+    pub const NB_CH_EXTRA_01C: usize = reg::NB_CH_EXTRA_01C;
     /// Short-form buffer cfg (`+0x020`).
-    pub const NB_CH_BUF_CFG_020: usize = 0x020;
+    pub const NB_CH_BUF_CFG_020: usize = reg::CH_BUF_CFG_020;
     /// Sample-path cfg (`+0x024`).
-    pub const NB_CH_CFG_024: usize = 0x024;
+    pub const NB_CH_CFG_024: usize = reg::NB_CH_CFG_024;
     /// 29-bit `[28:0]` capture DMA descriptor address / scaled power (`+0x028`).
-    pub const NB_CH_POWER_028: usize = 0x028;
+    pub const NB_CH_POWER_028: usize = reg::CH_POWER_028;
     /// Model mean I/Q power (`+0x02C`, `[I]`).
-    pub const NB_CH_RSSI_PWR_02C: usize = 0x02C;
+    pub const NB_CH_RSSI_PWR_02C: usize = reg::CH_RSSI_PWR_02C;
     /// Read-only channel status (`+0x030`).
-    pub const NB_CH_STATUS_030: usize = 0x030;
+    pub const NB_CH_STATUS_030: usize = reg::CH_STATUS_030;
     /// RMW filter/decim & power-update control (`live 0x0001983B`, `+0x034`).
-    pub const NB_CH_CTRL_034: usize = 0x034;
+    pub const NB_CH_CTRL_034: usize = reg::CH_CTRL_034;
     /// Model RSSI dBFS*10 & peak (`+0x038`, `[I]`).
-    pub const NB_CH_RSSI_DBFS_038: usize = 0x038;
+    pub const NB_CH_RSSI_DBFS_038: usize = reg::CH_RSSI_DBFS_038;
     /// Base of 11-word NB channel FIR coefficient bank (`+0x03C..+0x064`).
-    pub const NB_FIR_COEFF_BASE_03C: usize = 0x03C;
+    pub const NB_FIR_COEFF_BASE_03C: usize = reg::CH_DC_EST_03C;
     /// Number of 32-bit words in the NB channel FIR bank (`loop0(#0xB)` at `0xD4344EE4`).
     pub const NB_FIR_COEFF_COUNT: usize = 11;
     /// Rotator / DCOC word 0 (`+0x06C`).
-    pub const NB_ROT_DCOC_06C: usize = 0x06C;
+    pub const NB_ROT_DCOC_06C: usize = reg::NB_ROT_DCOC_06C;
     /// Rotator / DCOC word 1 (`+0x070`).
-    pub const NB_ROT_DCOC_070: usize = 0x070;
+    pub const NB_ROT_DCOC_070: usize = reg::NB_ROT_DCOC_070;
     /// Rotator / DCOC enable & mode (`+0x074`).
-    pub const NB_ROT_DCOC_074: usize = 0x074;
+    pub const NB_ROT_DCOC_074: usize = reg::NB_ROT_DCOC_074;
     /// Rotator / DCOC word 3 (`+0x078`).
-    pub const NB_ROT_DCOC_078: usize = 0x078;
+    pub const NB_ROT_DCOC_078: usize = reg::NB_ROT_DCOC_078;
     /// Rotator / DCOC word 4 (`+0x07C`).
-    pub const NB_ROT_DCOC_07C: usize = 0x07C;
+    pub const NB_ROT_DCOC_07C: usize = reg::NB_ROT_DCOC_07C;
     /// **SILICON HAZARD OFFSET (`+0x080`)**: live probing resets the modem
     /// (`path_BL` §5); only written `0` during cold RXLM init (`0xD4344FA0`).
-    pub const NB_HAZARD_080: usize = 0x080;
+    pub const NB_HAZARD_080: usize = reg::NB_HAZARD_080;
     /// Rotator config (`+0x084`).
-    pub const NB_ROT_CFG_084: usize = 0x084;
+    pub const NB_ROT_CFG_084: usize = reg::NB_ROT_CFG_084;
     /// NB sample/decim scaling (live `0x9`, `+0x0AC`).
-    pub const NB_SAMP_CFG_0AC: usize = 0x0AC;
+    pub const NB_SAMP_CFG_0AC: usize = reg::NB_SAMP_CFG_0AC;
     /// Capture pre-config (`+0x0B0`).
-    pub const NB_CAP_CFG_0B0: usize = 0x0B0;
+    pub const NB_CAP_CFG_0B0: usize = reg::NB_CAP_CFG_0B0;
     /// Capture arm (`0x10` IQ 768 pairs, `0x11` RF 1536 pairs; live reset `0x04`).
-    pub const NB_CH_CAPTURE_0B4: usize = 0x0B4;
+    pub const NB_CH_CAPTURE_0B4: usize = reg::CH_CAPTURE_0B4;
     /// Capture window registers (`+0x0B8..+0x0C8`).
-    pub const NB_CAP_WIN_0B8: usize = 0x0B8;
+    pub const NB_CAP_WIN_0B8: usize = reg::NB_CAP_WIN_0B8;
     /// Capture window word 1 (`+0x0BC`).
-    pub const NB_CAP_WIN_0BC: usize = 0x0BC;
+    pub const NB_CAP_WIN_0BC: usize = reg::NB_CAP_WIN_0BC;
     /// Capture window word 2 (`+0x0C0`).
-    pub const NB_CAP_WIN_0C0: usize = 0x0C0;
+    pub const NB_CAP_WIN_0C0: usize = reg::NB_CAP_WIN_0C0;
     /// Capture window word 3 (`+0x0C4`).
-    pub const NB_CAP_WIN_0C4: usize = 0x0C4;
+    pub const NB_CAP_WIN_0C4: usize = reg::NB_CAP_WIN_0C4;
     /// Capture window word 4 (`+0x0C8`).
-    pub const NB_CAP_WIN_0C8: usize = 0x0C8;
+    pub const NB_CAP_WIN_0C8: usize = reg::NB_CAP_WIN_0C8;
     /// Per-TTI completion counter (`[15:0]`, `+0x0D4`).
-    pub const NB_CH_STATUS_0D4: usize = 0x0D4;
+    pub const NB_CH_STATUS_0D4: usize = reg::CH_STATUS_0D4;
     /// Capture extra config (`+0x0DC`).
-    pub const NB_CAP_EXTRA_0DC: usize = 0x0DC;
+    pub const NB_CAP_EXTRA_0DC: usize = reg::NB_CAP_EXTRA_0DC;
 
     /// 29-bit descriptor mask for `NB_CH_POWER_028` (`[P]`).
     pub const CH_POWER_DESC_MASK: u32 = 0x1FFF_FFFF;
@@ -604,26 +613,28 @@ pub mod rxfe_nb {
 
 /// `RXFE_BRDG` (`PA 0x0437F000`, DSP VA `0xEC37F000`, 256 B) capture DMA bridge (`[P]`).
 pub mod rxfe_brdg {
+    use bg95_pac::offsets::dsp::{rxfe_brdg as reg, rxfe_top_cfg as top_reg};
+
     use super::{MmioBus, SiliconAddrView, SiliconError, SiliconResult, RXFE_BASE_PA};
 
     /// Offset of `RXFE_BRDG` inside `RXFE`.
-    pub const SUBBLOCK_OFF: usize = 0x1_F000;
+    pub const SUBBLOCK_OFF: usize = reg::PA_BASE - top_reg::PA_BASE;
     /// Complex sample pair count for path `p` (`+0x000 + 8*p`).
     pub const fn count_off(path: u8) -> usize {
-        (path as usize) * 8
+        reg::BRDG_PATH_COUNT + (path as usize) * reg::BRDG_PATH_COUNT_STRIDE
     }
     /// DMA destination address for path `p` (`+0x004 + 8*p`).
     pub const fn dma_off(path: u8) -> usize {
-        (path as usize) * 8 + 4
+        reg::BRDG_PATH_DMA + (path as usize) * reg::BRDG_PATH_DMA_STRIDE
     }
     /// Enable/hold bitmap (`bit 0`=path 0, `bit 1`=path 1; reset `0x03`, auto-clears).
-    pub const HOLD_ENABLE_040: usize = 0x040;
+    pub const HOLD_ENABLE_040: usize = reg::BRDG_CTRL_040;
     /// Telemetry status (`mask 0xF`).
-    pub const STATUS_044: usize = 0x044;
+    pub const STATUS_044: usize = reg::BRDG_STATUS_044;
     /// Busy bitmap (`bits [1:0]`, `bits [17:16]`).
-    pub const BUSY_048: usize = 0x048;
+    pub const BUSY_048: usize = reg::BRDG_STATUS_048;
     /// Bridge halt/ack handshake (`0 -> 1 -> 0` in live `AT+CFUN=1`).
-    pub const HALT_04C: usize = 0x04C;
+    pub const HALT_04C: usize = reg::BRDG_HALT_04C;
 
     /// Maximum single-descriptor complex pairs (`0x1000` = 4096 pairs = 16 KiB).
     pub const MAX_FTM_PAIRS: u16 = 0x1000;
@@ -852,59 +863,61 @@ impl RxfeSiliconProfile {
 /// `MEMPOOL_PHY` (`PA 0x04330000..0x0433BFFF`, `[I]`) sample reader & exact
 /// sample-word format unpacker to SoapySDR `CS16` (`(i16 I, i16 Q)`).
 pub mod mempool {
+    use bg95_pac::offsets::dsp::mempool_phy as reg;
+
     use super::{MmioBus, SiliconAddrView, SiliconError, SiliconResult, MEMPOOL_PHY_BASE_PA};
 
     /// `PHY_ID_VER` (`0x92050100`).
-    pub const PHY_ID_VER: usize = 0x0000;
+    pub const PHY_ID_VER: usize = reg::PHY_ID_VER;
     /// `VSTMR_XO_LO` snapshot.
-    pub const VSTMR_XO_LO: usize = 0x0014;
+    pub const VSTMR_XO_LO: usize = reg::VSTMR_XO_LO;
     /// `VSTMR_XO_HI` snapshot.
-    pub const VSTMR_XO_HI: usize = 0x0018;
+    pub const VSTMR_XO_HI: usize = reg::VSTMR_XO_HI;
     /// `VSTMR_SFN_SF` snapshot.
-    pub const VSTMR_SFN_SF: usize = 0x001C;
+    pub const VSTMR_SFN_SF: usize = reg::VSTMR_SFN_SF;
     /// `VSTMR_SUB_TS` snapshot.
-    pub const VSTMR_SUB_TS: usize = 0x0020;
+    pub const VSTMR_SUB_TS: usize = reg::VSTMR_SUB_TS;
 
     /// `MP_CTRL` (`bit 0` RST_RX, `bit 1` RST_TX, `bit 2` LOOPBACK).
-    pub const MP_CTRL: usize = 0x0100;
+    pub const MP_CTRL: usize = reg::MP_CTRL;
     /// `MP_BANK_SEL` (`0` = NB0/RX0, `1` = NB1/RX1).
-    pub const MP_BANK_SEL: usize = 0x0104;
+    pub const MP_BANK_SEL: usize = reg::MP_BANK_SEL;
     /// `MP_SAMPLE_RATE` in Hz.
-    pub const MP_SAMPLE_RATE: usize = 0x0108;
+    pub const MP_SAMPLE_RATE: usize = reg::MP_SAMPLE_RATE;
     /// `MP_RX0_WR_PTR`.
-    pub const MP_RX0_WR_PTR: usize = 0x010C;
+    pub const MP_RX0_WR_PTR: usize = reg::MP_RX0_WR_PTR;
     /// `MP_RX0_RD_PTR`.
-    pub const MP_RX0_RD_PTR: usize = 0x0110;
+    pub const MP_RX0_RD_PTR: usize = reg::MP_RX0_RD_PTR;
     /// `MP_RX0_LEVEL` (unread pairs).
-    pub const MP_RX0_LEVEL: usize = 0x0114;
+    pub const MP_RX0_LEVEL: usize = reg::MP_RX0_LEVEL;
     /// `MP_RX1_WR_PTR`.
-    pub const MP_RX1_WR_PTR: usize = 0x0118;
+    pub const MP_RX1_WR_PTR: usize = reg::MP_RX1_WR_PTR;
     /// `MP_RX1_RD_PTR`.
-    pub const MP_RX1_RD_PTR: usize = 0x011C;
+    pub const MP_RX1_RD_PTR: usize = reg::MP_RX1_RD_PTR;
     /// `MP_RX1_LEVEL` (unread pairs).
-    pub const MP_RX1_LEVEL: usize = 0x0120;
+    pub const MP_RX1_LEVEL: usize = reg::MP_RX1_LEVEL;
     /// `MP_TX_WR_PTR`.
-    pub const MP_TX_WR_PTR: usize = 0x0124;
+    pub const MP_TX_WR_PTR: usize = reg::MP_TX_WR_PTR;
     /// `MP_TX_RD_PTR`.
-    pub const MP_TX_RD_PTR: usize = 0x0128;
+    pub const MP_TX_RD_PTR: usize = reg::MP_TX_RD_PTR;
     /// `MP_TX_LEVEL`.
-    pub const MP_TX_LEVEL: usize = 0x012C;
+    pub const MP_TX_LEVEL: usize = reg::MP_TX_LEVEL;
     /// `MP_RSSI_DBFS_X10`.
-    pub const MP_RSSI_DBFS_X10: usize = 0x0130;
+    pub const MP_RSSI_DBFS_X10: usize = reg::MP_RSSI_DBFS_X10;
     /// `MP_RSSI_DBM_X10`.
-    pub const MP_RSSI_DBM_X10: usize = 0x0134;
+    pub const MP_RSSI_DBM_X10: usize = reg::MP_RSSI_DBM_X10;
     /// `MP_RX_OVERFLOW`.
-    pub const MP_RX_OVERFLOW: usize = 0x0138;
+    pub const MP_RX_OVERFLOW: usize = reg::MP_RX_OVERFLOW;
     /// `MP_TX_UNDERFLOW`.
-    pub const MP_TX_UNDERFLOW: usize = 0x013C;
+    pub const MP_TX_UNDERFLOW: usize = reg::MP_TX_UNDERFLOW;
     /// `MP_RX_DATA_PORT` (pop packed `Q[31:16] | I[15:0]`).
-    pub const MP_RX_DATA_PORT: usize = 0x0140;
+    pub const MP_RX_DATA_PORT: usize = reg::MP_RX_DATA_PORT;
     /// `MP_TX_DATA_PORT` (push packed `Q[31:16] | I[15:0]`).
-    pub const MP_TX_DATA_PORT: usize = 0x0144;
+    pub const MP_TX_DATA_PORT: usize = reg::MP_TX_DATA_PORT;
     /// `MP_ALIGN_SFN` (`0..1023`).
-    pub const MP_ALIGN_SFN: usize = 0x0150;
+    pub const MP_ALIGN_SFN: usize = reg::MP_ALIGN_SFN;
     /// `MP_ALIGN_SF` (`0..9`).
-    pub const MP_ALIGN_SF: usize = 0x0154;
+    pub const MP_ALIGN_SF: usize = reg::MP_ALIGN_SF;
 
     /// `MP_CTRL` reset RX rings bit.
     pub const CTRL_RST_RX: u32 = 1 << 0;
@@ -1130,82 +1143,91 @@ pub mod mempool {
 /// playback path (`[P]` from `d4_clade.elf` `0xD4339A6C`, `0xD43456BC`,
 /// `0xD4000930..A08`, `0xD4345C28`).
 pub mod tx_top {
+    use bg95_pac::offsets::dsp::{
+        mss_vstmr_dacc as dacc_reg, tx as tx_reg, tx_brdg as brdg_reg, tx_mem, txc_a0 as txc_reg,
+        txc_mem, txr_a0 as txr_reg,
+    };
+
     use super::{
         mempool::pack_cs16_word, rxfe_clk, MmioBus, SiliconAddrView, SiliconError, SiliconResult,
         DACC_BASE_PA, MSS_PERPH_BASE_PA, TX_TOP_BASE_PA,
     };
 
+    const TX_BRDG_OFF: usize = brdg_reg::PA_BASE - tx_reg::PA_BASE;
+    const TXC_A0_OFF: usize = txc_reg::PA_BASE - tx_reg::PA_BASE;
+    const TXR_A0_OFF: usize = txr_reg::PA_BASE - tx_reg::PA_BASE;
+
     /// `TX` global enable (`bit 0 = 1`, `+0x0000`).
-    pub const TX_TOP_EN_000: usize = 0x0000;
+    pub const TX_TOP_EN_000: usize = tx_reg::TX_TOP_EN_000;
     /// `TX` active channel attribute `[7:0]` (`+0x0010`).
-    pub const TX_ACTIVE_CH_ATTR_010: usize = 0x0010;
+    pub const TX_ACTIVE_CH_ATTR_010: usize = tx_reg::TX_ACTIVE_CH_ATTR_010;
     /// `TX` `TXC_MEM` CPU-access gate (`bits [1:0] = 3` open, mask `0x18`, `+0x0030`).
-    pub const TX_MEM_ACCESS_030: usize = 0x0030;
+    pub const TX_MEM_ACCESS_030: usize = tx_reg::TX_MEM_ACCESS_030;
     /// `TX` publish run/idle (`9` = run, `0` = mute/idle, `+0x00C8`).
-    pub const TX_CTRL_0C8: usize = 0x00C8;
+    pub const TX_CTRL_0C8: usize = tx_reg::TX_CTRL_0C8;
 
     /// `TX_MEM` 4 KiB sample window base (`1024` words, `+0x2000`).
-    pub const TX_MEM_BASE: usize = 0x2000;
+    pub const TX_MEM_BASE: usize = tx_mem::PA_BASE - tx_reg::PA_BASE;
     /// Maximum 32-bit sample words in `TX_MEM`.
     pub const TX_MEM_MAX_WORDS: usize = 1024;
 
     /// `TX_BRDG` descriptor buffer ID (`+0x3000 + 8*slot`, `[17:0]`).
     pub const fn tx_brdg_buf_id(slot: u8) -> usize {
-        0x3000 + (slot as usize) * 8
+        TX_BRDG_OFF + brdg_reg::TXD_BUFFER_ID_000 + (slot as usize) * brdg_reg::TXD_BUFFER_ID_000_STRIDE
     }
     /// `TX_BRDG` descriptor bus address (`+0x3004 + 8*slot`).
     pub const fn tx_brdg_bus_addr(slot: u8) -> usize {
-        0x3004 + (slot as usize) * 8
+        TX_BRDG_OFF + brdg_reg::TXD_BUS_ADDR_004 + (slot as usize) * brdg_reg::TXD_BUS_ADDR_004_STRIDE
     }
     /// `TX_BRDG` descriptor valid/status (`+0x3010 + 4*slot`).
     pub const fn tx_brdg_status_slot(slot: u8) -> usize {
-        0x3010 + (slot as usize) * 4
+        TX_BRDG_OFF + brdg_reg::TXD_STATUS_010 + (slot as usize) * brdg_reg::TXD_STATUS_010_STRIDE
     }
     /// `TX_BRDG` cfg (`+0x3020`, live `AT+CFUN=1`).
-    pub const TX_BRDG_CFG_020: usize = 0x3020;
+    pub const TX_BRDG_CFG_020: usize = TX_BRDG_OFF + brdg_reg::BRDG_CFG_020;
     /// `TX_BRDG` completion status `[2:0]` (`+0x3028`, live `AT+CFUN=1`).
-    pub const TX_BRDG_STATUS_028: usize = 0x3028;
+    pub const TX_BRDG_STATUS_028: usize = TX_BRDG_OFF + brdg_reg::BRDG_STATUS_028;
     /// `TX_BRDG` halt/ack latch (`0 -> 7 -> 0`, `+0x302C`, live `AT+CFUN=1`).
-    pub const TX_BRDG_ACK_02C: usize = 0x302C;
+    pub const TX_BRDG_ACK_02C: usize = TX_BRDG_OFF + brdg_reg::BRDG_ACK_02C;
     /// `TX_BRDG` descriptor length (`+0x3034 + 4*slot`, `[17:0]`).
     pub const fn tx_brdg_len(slot: u8) -> usize {
-        0x3034 + (slot as usize) * 4
+        TX_BRDG_OFF + brdg_reg::TXD_LENGTH_034 + (slot as usize) * brdg_reg::TXD_LENGTH_034_STRIDE
     }
 
     /// `TXC_A0` control (`+0x4000`).
-    pub const TXC_CTRL_000: usize = 0x4000;
+    pub const TXC_CTRL_000: usize = TXC_A0_OFF + txc_reg::TXC_CTRL_000;
     /// `TXC_A0` current slot (`+0x4004`).
-    pub const TXC_SLOT_004: usize = 0x4004;
+    pub const TXC_SLOT_004: usize = TXC_A0_OFF + txc_reg::TXC_SLOT_004;
     /// `TXC_A0` config words (`+0x4088`, `+0x40A0`, `+0x41A0`).
-    pub const TXC_CFG_088: usize = 0x4088;
+    pub const TXC_CFG_088: usize = TXC_A0_OFF + txc_reg::TXC_CFG_088;
     /// `TXC_A0` per-subframe config (`+0x40A0`).
-    pub const TXC_CFG_0A0: usize = 0x40A0;
+    pub const TXC_CFG_0A0: usize = TXC_A0_OFF + txc_reg::TXC_CFG_0A0;
     /// `TXC_A0` aux config (`+0x41A0`).
-    pub const TXC_CFG_1A0: usize = 0x41A0;
+    pub const TXC_CFG_1A0: usize = TXC_A0_OFF + txc_reg::TXC_CFG_1A0;
     /// `TXC_A0` 20-bit `[19:0]` completion status (`+0x41B4`, `0xD40009C0`).
-    pub const TXC_STAT_1B4: usize = 0x41B4;
+    pub const TXC_STAT_1B4: usize = TXC_A0_OFF + txc_reg::TXC_STAT_1B4;
     /// `TXC_A0` burst trigger (`1` = fire, `0` = mute, `+0x41C0`, `0xD4000944`).
-    pub const TXC_TRIG_1C0: usize = 0x41C0;
+    pub const TXC_TRIG_1C0: usize = TXC_A0_OFF + txc_reg::TXC_TRIG_1C0;
     /// `TXC_A0` burst descriptor word 1 (`+0x41C8`, `0xD400093C`).
-    pub const TXC_DESC_1C8: usize = 0x41C8;
+    pub const TXC_DESC_1C8: usize = TXC_A0_OFF + txc_reg::TXC_DESC_1C8;
     /// `TXC_A0` burst descriptor word 2 (`+0x41CC`, `0xD4000944`).
-    pub const TXC_DESC_1CC: usize = 0x41CC;
+    pub const TXC_DESC_1CC: usize = TXC_A0_OFF + txc_reg::TXC_DESC_1CC;
     /// `TXC_A0` burst done poll (`bit 0` polled at `0xD40009A8`, `+0x41D0`).
-    pub const TXC_DONE_1D0: usize = 0x41D0;
+    pub const TXC_DONE_1D0: usize = TXC_A0_OFF + txc_reg::TXC_DONE_1D0;
     /// `TXC_A0` entity ID (`[3:0] = 6` for TXC_A0, `+0x41F0`).
-    pub const TXC_ENTITY_1F0: usize = 0x41F0;
+    pub const TXC_ENTITY_1F0: usize = TXC_A0_OFF + txc_reg::TXC_ENTITY_1F0;
     /// `TXC_A0` entity enable (`bit 0 = 1`, `+0x41F4`).
-    pub const TXC_ENABLE_1F4: usize = 0x41F4;
+    pub const TXC_ENABLE_1F4: usize = TXC_A0_OFF + txc_reg::TXC_ENABLE_1F4;
 
     /// `TXR_A0` base (`+0x5000`).
-    pub const TXR_CTRL_000: usize = 0x5000;
+    pub const TXR_CTRL_000: usize = TXR_A0_OFF + txr_reg::TXR_CTRL_000;
     /// `TXR_A0` status (`+0x500C`).
-    pub const TXR_STATUS_00C: usize = 0x500C;
+    pub const TXR_STATUS_00C: usize = TXR_A0_OFF + txr_reg::TXR_STATUS_00C;
     /// `TXR_A0` mode RMW (`[3:2]`, `+0x5040`).
-    pub const TXR_MODE_040: usize = 0x5040;
+    pub const TXR_MODE_040: usize = TXR_A0_OFF + txr_reg::TXR_MODE_040;
 
     /// `TXC_MEM` 7.5 KiB waveform / PRACH sample RAM (`+0x8000`).
-    pub const TXC_MEM_BASE: usize = 0x8000;
+    pub const TXC_MEM_BASE: usize = txc_mem::PA_BASE - tx_reg::PA_BASE;
     /// `TXC_MEM` per-bank stride (`1 KiB` = `256` words, `asl(bank, #10)` in `0xD4339AA8`).
     pub const TXC_MEM_BANK_STRIDE: usize = 0x400;
     /// Maximum words per `TXC_MEM` bank (`cmp.gtu(r2, #0x100)` in `0xD4339A98`).
@@ -1214,17 +1236,17 @@ pub mod tx_top {
     pub const TXC_MEM_SIZE_BYTES: usize = 0x1E00;
 
     /// `DACC` control (`PA 0x041B2000 + 0x000`, RMW `(old & 0xC00D) | (val & 0x8E0)`).
-    pub const DACC_CTRL_000: usize = 0x000;
+    pub const DACC_CTRL_000: usize = dacc_reg::DACC_CTRL_000;
     /// `DACC` status (`+0x004`, `bit 0`).
-    pub const DACC_STATUS_004: usize = 0x004;
+    pub const DACC_STATUS_004: usize = dacc_reg::DACC_STATUS_004;
     /// `DACC` config (`+0x00C`).
-    pub const DACC_CFG_00C: usize = 0x00C;
+    pub const DACC_CFG_00C: usize = dacc_reg::DACC_CFG_00C;
     /// `DACC` calibration words (`+0x010`, `+0x014`, `+0x018`).
-    pub const DACC_CAL_010: usize = 0x010;
+    pub const DACC_CAL_010: usize = dacc_reg::DACC_CAL_010;
     /// `DACC` calibration word 1 (`+0x014`).
-    pub const DACC_CAL_014: usize = 0x014;
+    pub const DACC_CAL_014: usize = dacc_reg::DACC_CAL_014;
     /// `DACC` calibration word 2 (`+0x018`).
-    pub const DACC_CAL_018: usize = 0x018;
+    pub const DACC_CAL_018: usize = dacc_reg::DACC_CAL_018;
 
     /// `TXC_A0` entity ID value proven in `rflm_ccs_slot.c:7366` (`6`).
     pub const TXC_A0_ENTITY_ID: u32 = 6;
@@ -1478,29 +1500,31 @@ pub mod tx_top {
 /// `UNIV_STMR` (`PA 0x04328800`), `QTMR_F0_0` (`PA 0x04121000`), and `VSTMR`
 /// LTE/NB-IoT/SoapySDR timestamp synchronization (`[P]`/`[I]`).
 pub mod vstmr {
+    use bg95_pac::offsets::dsp::{mss_qtmr_f0 as qtmr_reg, univ_stmr as stmr_reg};
+
     use super::{MmioBus, SiliconAddrView, SiliconError, SiliconResult, QTMR_F0_BASE_PA, UNIV_STMR_BASE_PA};
 
     /// `UNIV_STMR` 27-bit counter `[26:0]` (`+0x008`).
-    pub const STMR_CNT27_008: usize = 0x008;
+    pub const STMR_CNT27_008: usize = stmr_reg::STMR_008;
     /// `UNIV_STMR` per-channel valid array (`+0x088`).
-    pub const STMR_CH_VALID_088: usize = 0x088;
+    pub const STMR_CH_VALID_088: usize = stmr_reg::STMR_CH_VALID_088;
     /// `UNIV_STMR` per-channel 22-bit code (`+0x090`).
-    pub const STMR_CH_CODE_090: usize = 0x090;
+    pub const STMR_CH_CODE_090: usize = stmr_reg::STMR_CH_CODE_090;
     /// `UNIV_STMR` per-cell 22-bit counter (`+0x0D0`).
-    pub const STMR_CH_CNT_0D0: usize = 0x0D0;
+    pub const STMR_CH_CNT_0D0: usize = stmr_reg::STMR_CH_CNT_0D0;
     /// `UNIV_STMR` 32-bit 19.2 MHz timestamp (`+0x180`).
-    pub const STMR_TIME32_180: usize = 0x180;
+    pub const STMR_TIME32_180: usize = stmr_reg::STMR_TIME_180;
     /// `UNIV_STMR` per-cell subframe mode word (`+0x1A0`).
-    pub const STMR_MODE_1A0: usize = 0x1A0;
+    pub const STMR_MODE_1A0: usize = stmr_reg::STMR_1A0;
     /// `UNIV_STMR` 24-bit `[23:0]` packed sample timestamp (`+0x300`).
-    pub const STMR_PACK24_300: usize = 0x300;
+    pub const STMR_PACK24_300: usize = stmr_reg::STMR_TIME_300;
     /// `UNIV_STMR` 32-word per-source status file (`+0x304 + 4*id`).
-    pub const STMR_SRC_304: usize = 0x304;
+    pub const STMR_SRC_304: usize = stmr_reg::STMR_STAT_304;
 
     /// `QTMR_F0_0` `CNTPCT_LO` (`+0x000`).
-    pub const QTMR_CNTPCT_LO: usize = 0x000;
+    pub const QTMR_CNTPCT_LO: usize = qtmr_reg::CNTPCT_LO;
     /// `QTMR_F0_0` `CNTPCT_HI` (`+0x004`, `[23:0]`).
-    pub const QTMR_CNTPCT_HI: usize = 0x004;
+    pub const QTMR_CNTPCT_HI: usize = qtmr_reg::CNTPCT_HI;
 
     /// Nominal XO reference clock frequency (19.2 MHz).
     pub const XO_HZ: u64 = 19_200_000;

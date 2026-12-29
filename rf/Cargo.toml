@@ -9,3 +9,6 @@ publish = false
 [lib]
 name = "bg95_rf"
 path = "src/lib.rs"
+
+[dependencies]
+bg95-pac = { path = "../pac/bg95-pac" }

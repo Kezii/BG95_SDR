@@ -251,6 +251,22 @@ registers:
     confidence: high
     evidence: "mdm9205_ccs.c RFFE master +0x14 readback data"
     description: "MIPI RFFE master 0..2 slave readback data."
+  - name: CCS_RFFE_M%s_RATE_CFG
+    offset: 0x12C
+    dim: 3
+    dimIncrement: 0x1C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs ccs_ctrl+0x12C/0x148 (PA 0x0431_FD2C/FD48) bus clock-rate mux"
+    description: "MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy)."
+  - name: CCS_RFFE_AUX_RATE_CFG
+    offset: 0x168
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs ccs_ctrl+0x168 (PA 0x0431_FD68) Bus 0 aux clock-rate mux"
+    description: "MIPI RFFE Bus 0 auxiliary clock-rate mux configuration."
   - name: CCS_GRFC_CFG
     offset: 0x16C
     size: 32

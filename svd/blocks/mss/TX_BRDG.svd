@@ -72,6 +72,13 @@
           <access>read-write</access>
         </register>
         <register>
+          <name>BRDG_CFG_020</name>
+          <description>TX bridge ring/mode configuration register.</description>
+          <addressOffset>0x20</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
           <name>BRDG_STATUS_028</name>
           <description>Bridge status word.  Read at three independent sites — the HW-status IPC callback (`rf_status_reg_val &amp; 7`, rflm_ccs_msg.c:392), the TX-buffer-ready path (`&amp; 7` into an IPC field, rflm_ccs_slot.c:7314) and the slot-commit path (rflm_ccs_slot.c:7470) — so it is the general TX completion status.
 </description>

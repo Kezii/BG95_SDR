@@ -1,0 +1,27 @@
+peripheral: MSS_RFFE_CLK
+core: mss
+base: 0xEC17D000
+size: 0x00001000
+group: clock
+description: >
+  MSS RFFE Mode 2 fast-clock root clock generator window (DSP VA 0xEC17D000, PA
+  0x0417D000, size 0x1000). Proven in d8 @ 0xD8000838(1) and live BG95-M3
+  silicon RFFE0 Mode 2 fast-clock bring-up (BG95_SDR sdr_engine.rs).
+confidence: high
+evidence:
+  - "d8 @ 0xD8000838(1) & BG95_SDR sdr_engine.rs: PA 0x0417_D0E8 = 0x217, 0x0417_D0E4 |= 1"
+registers:
+  - name: RFFE_CMD_RCGR
+    offset: 0x0E4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "d8 @ 0xD8000838(1) & BG95_SDR sdr_engine.rs mss_rffe_clk+0xE4"
+    description: "MSS RFFE fast-clock root clock generator command register (bit 0 UPDATE)."
+  - name: RFFE_CFG_RCGR
+    offset: 0x0E8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "d8 @ 0xD8000838(1) & BG95_SDR sdr_engine.rs mss_rffe_clk+0xE8 (0x217)"
+    description: "MSS RFFE fast-clock root clock generator configuration register."

@@ -1020,6 +1020,873 @@ pub mod interrupt {
     }
 }
 pub use self::interrupt::Interrupt;
+#[doc = "QDSP6v67 subsystem \"public\" register block (DSP VA 0xEC080000, A7 PA 0x04080000, size 0x4040): boot reset vector (RST_EVB), Q6 core/XO/sleep clock branches and RCG, Q6SS PLL (MODE/L/ALPHA/USER_CTL/CONFIG), and hardware boot FSM (BOOT_CORE_START, BOOT_CMD, BOOT_STATUS)."]
+pub type Qdsp6ssPub = crate::dsp::Periph<qdsp6ss_pub::RegisterBlock, 0xec08_0000>;
+impl core::fmt::Debug for Qdsp6ssPub {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Qdsp6ssPub").finish()
+    }
+}
+#[doc = "QDSP6v67 subsystem \"public\" register block (DSP VA 0xEC080000, A7 PA 0x04080000, size 0x4040): boot reset vector (RST_EVB), Q6 core/XO/sleep clock branches and RCG, Q6SS PLL (MODE/L/ALPHA/USER_CTL/CONFIG), and hardware boot FSM (BOOT_CORE_START, BOOT_CMD, BOOT_STATUS)."]
+pub mod qdsp6ss_pub {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        _reserved0: [u8; 0x10],
+        qdsp6ss_rst_evb: Qdsp6ssRstEvb,
+        _reserved1: [u8; 0x0c],
+        qdsp6ss_core_cbcr: Qdsp6ssCoreCbcr,
+        _reserved2: [u8; 0x04],
+        qdsp6ss_core_cmd_rcgr: Qdsp6ssCoreCmdRcgr,
+        qdsp6ss_core_cfg_rcgr: Qdsp6ssCoreCfgRcgr,
+        _reserved4: [u8; 0x08],
+        qdsp6ss_xo_cbcr: Qdsp6ssXoCbcr,
+        qdsp6ss_sleep_cbcr: Qdsp6ssSleepCbcr,
+        _reserved6: [u8; 0x01c0],
+        qdsp6ss_pll_mode: Qdsp6ssPllMode,
+        qdsp6ss_pll_l_val: Qdsp6ssPllLVal,
+        qdsp6ss_pll_alpha: Qdsp6ssPllAlpha,
+        qdsp6ss_pll_user_ctl: Qdsp6ssPllUserCtl,
+        qdsp6ss_pll_config: Qdsp6ssPllConfig,
+        qdsp6ss_pll_user_ctl_u: Qdsp6ssPllUserCtlU,
+        qdsp6ss_pll_config_ctl: Qdsp6ssPllConfigCtl,
+        qdsp6ss_pll_test_ctl: Qdsp6ssPllTestCtl,
+        qdsp6ss_pll_test_ctl_u: Qdsp6ssPllTestCtlU,
+        _reserved15: [u8; 0x01dc],
+        qdsp6ss_boot_core_start: Qdsp6ssBootCoreStart,
+        qdsp6ss_boot_cmd: Qdsp6ssBootCmd,
+        qdsp6ss_boot_status: Qdsp6ssBootStatus,
+        _reserved18: [u8; 0x14],
+        qdsp6ss_shared_mem_cbcr: Qdsp6ssSharedMemCbcr,
+    }
+    impl RegisterBlock {
+        #[doc = "0x10 - QDSP6v67 boot reset vector address ((entry_pa >> 4) & 0x0FFFFFF0, 256-byte aligned)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_rst_evb(&self) -> &Qdsp6ssRstEvb {
+            &self.qdsp6ss_rst_evb
+        }
+        #[doc = "0x20 - Q6 core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_core_cbcr(&self) -> &Qdsp6ssCoreCbcr {
+            &self.qdsp6ss_core_cbcr
+        }
+        #[doc = "0x28 - Q6 core root clock generator command register (bit 0 UPDATE, self-clearing)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_core_cmd_rcgr(&self) -> &Qdsp6ssCoreCmdRcgr {
+            &self.qdsp6ss_core_cmd_rcgr
+        }
+        #[doc = "0x2c - Q6 core root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn qdsp6ss_core_cfg_rcgr(&self) -> &Qdsp6ssCoreCfgRcgr {
+            &self.qdsp6ss_core_cfg_rcgr
+        }
+        #[doc = "0x38 - Q6 XO clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_xo_cbcr(&self) -> &Qdsp6ssXoCbcr {
+            &self.qdsp6ss_xo_cbcr
+        }
+        #[doc = "0x3c - Q6 sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_sleep_cbcr(&self) -> &Qdsp6ssSleepCbcr {
+            &self.qdsp6ss_sleep_cbcr
+        }
+        #[doc = "0x200 - Q6SS PLL mode control and lock status."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_mode(&self) -> &Qdsp6ssPllMode {
+            &self.qdsp6ss_pll_mode
+        }
+        #[doc = "0x204 - Q6SS PLL integer multiplier L value."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_l_val(&self) -> &Qdsp6ssPllLVal {
+            &self.qdsp6ss_pll_l_val
+        }
+        #[doc = "0x208 - Q6SS PLL fractional alpha value."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_alpha(&self) -> &Qdsp6ssPllAlpha {
+            &self.qdsp6ss_pll_alpha
+        }
+        #[doc = "0x20c - Q6SS PLL user control (output enables and post-dividers)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_user_ctl(&self) -> &Qdsp6ssPllUserCtl {
+            &self.qdsp6ss_pll_user_ctl
+        }
+        #[doc = "0x210 - Q6SS PLL configuration / user-control word."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_config(&self) -> &Qdsp6ssPllConfig {
+            &self.qdsp6ss_pll_config
+        }
+        #[doc = "0x214 - Q6SS PLL upper user control word."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_user_ctl_u(&self) -> &Qdsp6ssPllUserCtlU {
+            &self.qdsp6ss_pll_user_ctl_u
+        }
+        #[doc = "0x218 - Q6SS PLL analog configuration control word."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_config_ctl(&self) -> &Qdsp6ssPllConfigCtl {
+            &self.qdsp6ss_pll_config_ctl
+        }
+        #[doc = "0x21c - Q6SS PLL test control word."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_test_ctl(&self) -> &Qdsp6ssPllTestCtl {
+            &self.qdsp6ss_pll_test_ctl
+        }
+        #[doc = "0x220 - Q6SS PLL upper test control word."]
+        #[inline(always)]
+        pub const fn qdsp6ss_pll_test_ctl_u(&self) -> &Qdsp6ssPllTestCtlU {
+            &self.qdsp6ss_pll_test_ctl_u
+        }
+        #[doc = "0x400 - Q6SS boot FSM core start register (bit 0 START)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_boot_core_start(&self) -> &Qdsp6ssBootCoreStart {
+            &self.qdsp6ss_boot_core_start
+        }
+        #[doc = "0x404 - Q6SS boot FSM command trigger (bit 0 CMD)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_boot_cmd(&self) -> &Qdsp6ssBootCmd {
+            &self.qdsp6ss_boot_cmd
+        }
+        #[doc = "0x408 - Q6SS boot FSM completion status (bit 0 DONE)."]
+        #[inline(always)]
+        pub const fn qdsp6ss_boot_status(&self) -> &Qdsp6ssBootStatus {
+            &self.qdsp6ss_boot_status
+        }
+        #[doc = "0x420 - Q6SS_PUB to MSS Shared Sample Memory bridge clock branch CBCR."]
+        #[inline(always)]
+        pub const fn qdsp6ss_shared_mem_cbcr(&self) -> &Qdsp6ssSharedMemCbcr {
+            &self.qdsp6ss_shared_mem_cbcr
+        }
+    }
+    #[doc = "QDSP6SS_RST_EVB (rw) register accessor: QDSP6v67 boot reset vector address ((entry_pa >> 4) & 0x0FFFFFF0, 256-byte aligned).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_rst_evb::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_rst_evb::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_rst_evb`] module"]
+    #[doc(alias = "QDSP6SS_RST_EVB")]
+    pub type Qdsp6ssRstEvb = crate::dsp::Reg<qdsp6ss_rst_evb::Qdsp6ssRstEvbSpec>;
+    #[doc = "QDSP6v67 boot reset vector address ((entry_pa >> 4) & 0x0FFFFFF0, 256-byte aligned)."]
+    pub mod qdsp6ss_rst_evb {
+        #[doc = "Register `QDSP6SS_RST_EVB` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssRstEvbSpec>;
+        #[doc = "Register `QDSP6SS_RST_EVB` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssRstEvbSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QDSP6v67 boot reset vector address ((entry_pa >> 4) & 0x0FFFFFF0, 256-byte aligned).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_rst_evb::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_rst_evb::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssRstEvbSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssRstEvbSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_rst_evb::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssRstEvbSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_rst_evb::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssRstEvbSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_RST_EVB to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssRstEvbSpec {}
+    }
+    #[doc = "QDSP6SS_CORE_CBCR (rw) register accessor: Q6 core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_core_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_core_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_core_cbcr`] module"]
+    #[doc(alias = "QDSP6SS_CORE_CBCR")]
+    pub type Qdsp6ssCoreCbcr = crate::dsp::Reg<qdsp6ss_core_cbcr::Qdsp6ssCoreCbcrSpec>;
+    #[doc = "Q6 core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod qdsp6ss_core_cbcr {
+        #[doc = "Register `QDSP6SS_CORE_CBCR` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssCoreCbcrSpec>;
+        #[doc = "Register `QDSP6SS_CORE_CBCR` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssCoreCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable Q6 core clock branch."]
+        pub type ClkEnableR = crate::dsp::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable Q6 core clock branch."]
+        pub type ClkEnableW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while Q6 core clock branch is off."]
+        pub type ClkOffR = crate::dsp::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while Q6 core clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable Q6 core clock branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while Q6 core clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable Q6 core clock branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, Qdsp6ssCoreCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while Q6 core clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, Qdsp6ssCoreCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "Q6 core clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_core_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_core_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssCoreCbcrSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssCoreCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_core_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssCoreCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_core_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssCoreCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_CORE_CBCR to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssCoreCbcrSpec {}
+    }
+    #[doc = "QDSP6SS_CORE_CMD_RCGR (rw) register accessor: Q6 core root clock generator command register (bit 0 UPDATE, self-clearing).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_core_cmd_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_core_cmd_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_core_cmd_rcgr`] module"]
+    #[doc(alias = "QDSP6SS_CORE_CMD_RCGR")]
+    pub type Qdsp6ssCoreCmdRcgr = crate::dsp::Reg<qdsp6ss_core_cmd_rcgr::Qdsp6ssCoreCmdRcgrSpec>;
+    #[doc = "Q6 core root clock generator command register (bit 0 UPDATE, self-clearing)."]
+    pub mod qdsp6ss_core_cmd_rcgr {
+        #[doc = "Register `QDSP6SS_CORE_CMD_RCGR` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssCoreCmdRcgrSpec>;
+        #[doc = "Register `QDSP6SS_CORE_CMD_RCGR` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssCoreCmdRcgrSpec>;
+        #[doc = "Field `UPDATE` reader - Trigger RCG configuration update."]
+        pub type UpdateR = crate::dsp::BitReader;
+        #[doc = "Field `UPDATE` writer - Trigger RCG configuration update."]
+        pub type UpdateW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Trigger RCG configuration update."]
+            #[inline(always)]
+            pub fn update(&self) -> UpdateR {
+                UpdateR::new((self.bits & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Trigger RCG configuration update."]
+            #[inline(always)]
+            pub fn update(&mut self) -> UpdateW<'_, Qdsp6ssCoreCmdRcgrSpec> {
+                UpdateW::new(self, 0)
+            }
+        }
+        #[doc = "Q6 core root clock generator command register (bit 0 UPDATE, self-clearing).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_core_cmd_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_core_cmd_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssCoreCmdRcgrSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssCoreCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_core_cmd_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssCoreCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_core_cmd_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssCoreCmdRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_CORE_CMD_RCGR to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssCoreCmdRcgrSpec {}
+    }
+    #[doc = "QDSP6SS_CORE_CFG_RCGR (rw) register accessor: Q6 core root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_core_cfg_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_core_cfg_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_core_cfg_rcgr`] module"]
+    #[doc(alias = "QDSP6SS_CORE_CFG_RCGR")]
+    pub type Qdsp6ssCoreCfgRcgr = crate::dsp::Reg<qdsp6ss_core_cfg_rcgr::Qdsp6ssCoreCfgRcgrSpec>;
+    #[doc = "Q6 core root clock generator configuration register."]
+    pub mod qdsp6ss_core_cfg_rcgr {
+        #[doc = "Register `QDSP6SS_CORE_CFG_RCGR` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssCoreCfgRcgrSpec>;
+        #[doc = "Register `QDSP6SS_CORE_CFG_RCGR` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssCoreCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6 core root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_core_cfg_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_core_cfg_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssCoreCfgRcgrSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssCoreCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_core_cfg_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssCoreCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_core_cfg_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssCoreCfgRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_CORE_CFG_RCGR to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssCoreCfgRcgrSpec {}
+    }
+    #[doc = "QDSP6SS_XO_CBCR (rw) register accessor: Q6 XO clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_xo_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_xo_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_xo_cbcr`] module"]
+    #[doc(alias = "QDSP6SS_XO_CBCR")]
+    pub type Qdsp6ssXoCbcr = crate::dsp::Reg<qdsp6ss_xo_cbcr::Qdsp6ssXoCbcrSpec>;
+    #[doc = "Q6 XO clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod qdsp6ss_xo_cbcr {
+        #[doc = "Register `QDSP6SS_XO_CBCR` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssXoCbcrSpec>;
+        #[doc = "Register `QDSP6SS_XO_CBCR` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssXoCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable Q6 XO clock branch."]
+        pub type ClkEnableR = crate::dsp::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable Q6 XO clock branch."]
+        pub type ClkEnableW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while Q6 XO clock branch is off."]
+        pub type ClkOffR = crate::dsp::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while Q6 XO clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable Q6 XO clock branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while Q6 XO clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable Q6 XO clock branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, Qdsp6ssXoCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while Q6 XO clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, Qdsp6ssXoCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "Q6 XO clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_xo_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_xo_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssXoCbcrSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssXoCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_xo_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssXoCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_xo_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssXoCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_XO_CBCR to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssXoCbcrSpec {}
+    }
+    #[doc = "QDSP6SS_SLEEP_CBCR (rw) register accessor: Q6 sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_sleep_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_sleep_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_sleep_cbcr`] module"]
+    #[doc(alias = "QDSP6SS_SLEEP_CBCR")]
+    pub type Qdsp6ssSleepCbcr = crate::dsp::Reg<qdsp6ss_sleep_cbcr::Qdsp6ssSleepCbcrSpec>;
+    #[doc = "Q6 sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF)."]
+    pub mod qdsp6ss_sleep_cbcr {
+        #[doc = "Register `QDSP6SS_SLEEP_CBCR` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssSleepCbcrSpec>;
+        #[doc = "Register `QDSP6SS_SLEEP_CBCR` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssSleepCbcrSpec>;
+        #[doc = "Field `CLK_ENABLE` reader - Enable Q6 sleep clock branch."]
+        pub type ClkEnableR = crate::dsp::BitReader;
+        #[doc = "Field `CLK_ENABLE` writer - Enable Q6 sleep clock branch."]
+        pub type ClkEnableW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        #[doc = "Field `CLK_OFF` reader - 1 while Q6 sleep clock branch is off."]
+        pub type ClkOffR = crate::dsp::BitReader;
+        #[doc = "Field `CLK_OFF` writer - 1 while Q6 sleep clock branch is off."]
+        pub type ClkOffW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable Q6 sleep clock branch."]
+            #[inline(always)]
+            pub fn clk_enable(&self) -> ClkEnableR {
+                ClkEnableR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 31 - 1 while Q6 sleep clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&self) -> ClkOffR {
+                ClkOffR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable Q6 sleep clock branch."]
+            #[inline(always)]
+            pub fn clk_enable(&mut self) -> ClkEnableW<'_, Qdsp6ssSleepCbcrSpec> {
+                ClkEnableW::new(self, 0)
+            }
+            #[doc = "Bit 31 - 1 while Q6 sleep clock branch is off."]
+            #[inline(always)]
+            pub fn clk_off(&mut self) -> ClkOffW<'_, Qdsp6ssSleepCbcrSpec> {
+                ClkOffW::new(self, 31)
+            }
+        }
+        #[doc = "Q6 sleep clock branch control/status (bit 0 CLK_ENABLE, bit 31 CLK_OFF).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_sleep_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_sleep_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssSleepCbcrSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssSleepCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_sleep_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssSleepCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_sleep_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssSleepCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_SLEEP_CBCR to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssSleepCbcrSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_MODE (rw) register accessor: Q6SS PLL mode control and lock status.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_mode::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_mode::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_mode`] module"]
+    #[doc(alias = "QDSP6SS_PLL_MODE")]
+    pub type Qdsp6ssPllMode = crate::dsp::Reg<qdsp6ss_pll_mode::Qdsp6ssPllModeSpec>;
+    #[doc = "Q6SS PLL mode control and lock status."]
+    pub mod qdsp6ss_pll_mode {
+        #[doc = "Register `QDSP6SS_PLL_MODE` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllModeSpec>;
+        #[doc = "Register `QDSP6SS_PLL_MODE` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllModeSpec>;
+        #[doc = "Field `OUTCTRL` reader - Enable PLL output."]
+        pub type OutctrlR = crate::dsp::BitReader;
+        #[doc = "Field `OUTCTRL` writer - Enable PLL output."]
+        pub type OutctrlW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        #[doc = "Field `RESET_N` reader - Active-low PLL reset release."]
+        pub type ResetNR = crate::dsp::BitReader;
+        #[doc = "Field `RESET_N` writer - Active-low PLL reset release."]
+        pub type ResetNW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        #[doc = "Field `BYPASSNL` reader - Active-low bypass disable."]
+        pub type BypassnlR = crate::dsp::BitReader;
+        #[doc = "Field `BYPASSNL` writer - Active-low bypass disable."]
+        pub type BypassnlW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        #[doc = "Field `ACTIVE_FLAG` reader - PLL active flag (read-only)."]
+        pub type ActiveFlagR = crate::dsp::BitReader;
+        #[doc = "Field `ACTIVE_FLAG` writer - PLL active flag (read-only)."]
+        pub type ActiveFlagW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        #[doc = "Field `LOCK_DET` reader - PLL lock detect (read-only)."]
+        pub type LockDetR = crate::dsp::BitReader;
+        #[doc = "Field `LOCK_DET` writer - PLL lock detect (read-only)."]
+        pub type LockDetW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Enable PLL output."]
+            #[inline(always)]
+            pub fn outctrl(&self) -> OutctrlR {
+                OutctrlR::new((self.bits & 1) != 0)
+            }
+            #[doc = "Bit 1 - Active-low PLL reset release."]
+            #[inline(always)]
+            pub fn reset_n(&self) -> ResetNR {
+                ResetNR::new(((self.bits >> 1) & 1) != 0)
+            }
+            #[doc = "Bit 2 - Active-low bypass disable."]
+            #[inline(always)]
+            pub fn bypassnl(&self) -> BypassnlR {
+                BypassnlR::new(((self.bits >> 2) & 1) != 0)
+            }
+            #[doc = "Bit 30 - PLL active flag (read-only)."]
+            #[inline(always)]
+            pub fn active_flag(&self) -> ActiveFlagR {
+                ActiveFlagR::new(((self.bits >> 30) & 1) != 0)
+            }
+            #[doc = "Bit 31 - PLL lock detect (read-only)."]
+            #[inline(always)]
+            pub fn lock_det(&self) -> LockDetR {
+                LockDetR::new(((self.bits >> 31) & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Enable PLL output."]
+            #[inline(always)]
+            pub fn outctrl(&mut self) -> OutctrlW<'_, Qdsp6ssPllModeSpec> {
+                OutctrlW::new(self, 0)
+            }
+            #[doc = "Bit 1 - Active-low PLL reset release."]
+            #[inline(always)]
+            pub fn reset_n(&mut self) -> ResetNW<'_, Qdsp6ssPllModeSpec> {
+                ResetNW::new(self, 1)
+            }
+            #[doc = "Bit 2 - Active-low bypass disable."]
+            #[inline(always)]
+            pub fn bypassnl(&mut self) -> BypassnlW<'_, Qdsp6ssPllModeSpec> {
+                BypassnlW::new(self, 2)
+            }
+            #[doc = "Bit 30 - PLL active flag (read-only)."]
+            #[inline(always)]
+            pub fn active_flag(&mut self) -> ActiveFlagW<'_, Qdsp6ssPllModeSpec> {
+                ActiveFlagW::new(self, 30)
+            }
+            #[doc = "Bit 31 - PLL lock detect (read-only)."]
+            #[inline(always)]
+            pub fn lock_det(&mut self) -> LockDetW<'_, Qdsp6ssPllModeSpec> {
+                LockDetW::new(self, 31)
+            }
+        }
+        #[doc = "Q6SS PLL mode control and lock status.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_mode::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_mode::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllModeSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllModeSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_mode::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllModeSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_mode::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllModeSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_MODE to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllModeSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_L_VAL (rw) register accessor: Q6SS PLL integer multiplier L value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_l_val::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_l_val::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_l_val`] module"]
+    #[doc(alias = "QDSP6SS_PLL_L_VAL")]
+    pub type Qdsp6ssPllLVal = crate::dsp::Reg<qdsp6ss_pll_l_val::Qdsp6ssPllLValSpec>;
+    #[doc = "Q6SS PLL integer multiplier L value."]
+    pub mod qdsp6ss_pll_l_val {
+        #[doc = "Register `QDSP6SS_PLL_L_VAL` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllLValSpec>;
+        #[doc = "Register `QDSP6SS_PLL_L_VAL` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllLValSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL integer multiplier L value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_l_val::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_l_val::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllLValSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllLValSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_l_val::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllLValSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_l_val::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllLValSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_L_VAL to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllLValSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_ALPHA (rw) register accessor: Q6SS PLL fractional alpha value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_alpha::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_alpha::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_alpha`] module"]
+    #[doc(alias = "QDSP6SS_PLL_ALPHA")]
+    pub type Qdsp6ssPllAlpha = crate::dsp::Reg<qdsp6ss_pll_alpha::Qdsp6ssPllAlphaSpec>;
+    #[doc = "Q6SS PLL fractional alpha value."]
+    pub mod qdsp6ss_pll_alpha {
+        #[doc = "Register `QDSP6SS_PLL_ALPHA` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllAlphaSpec>;
+        #[doc = "Register `QDSP6SS_PLL_ALPHA` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllAlphaSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL fractional alpha value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_alpha::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_alpha::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllAlphaSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllAlphaSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_alpha::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllAlphaSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_alpha::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllAlphaSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_ALPHA to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllAlphaSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_USER_CTL (rw) register accessor: Q6SS PLL user control (output enables and post-dividers).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_user_ctl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_user_ctl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_user_ctl`] module"]
+    #[doc(alias = "QDSP6SS_PLL_USER_CTL")]
+    pub type Qdsp6ssPllUserCtl = crate::dsp::Reg<qdsp6ss_pll_user_ctl::Qdsp6ssPllUserCtlSpec>;
+    #[doc = "Q6SS PLL user control (output enables and post-dividers)."]
+    pub mod qdsp6ss_pll_user_ctl {
+        #[doc = "Register `QDSP6SS_PLL_USER_CTL` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllUserCtlSpec>;
+        #[doc = "Register `QDSP6SS_PLL_USER_CTL` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllUserCtlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL user control (output enables and post-dividers).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_user_ctl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_user_ctl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllUserCtlSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllUserCtlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_user_ctl::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllUserCtlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_user_ctl::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllUserCtlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_USER_CTL to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllUserCtlSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_CONFIG (rw) register accessor: Q6SS PLL configuration / user-control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_config::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_config::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_config`] module"]
+    #[doc(alias = "QDSP6SS_PLL_CONFIG")]
+    pub type Qdsp6ssPllConfig = crate::dsp::Reg<qdsp6ss_pll_config::Qdsp6ssPllConfigSpec>;
+    #[doc = "Q6SS PLL configuration / user-control word."]
+    pub mod qdsp6ss_pll_config {
+        #[doc = "Register `QDSP6SS_PLL_CONFIG` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllConfigSpec>;
+        #[doc = "Register `QDSP6SS_PLL_CONFIG` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllConfigSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL configuration / user-control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_config::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_config::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllConfigSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllConfigSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_config::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllConfigSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_config::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllConfigSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_CONFIG to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllConfigSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_USER_CTL_U (rw) register accessor: Q6SS PLL upper user control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_user_ctl_u::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_user_ctl_u::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_user_ctl_u`] module"]
+    #[doc(alias = "QDSP6SS_PLL_USER_CTL_U")]
+    pub type Qdsp6ssPllUserCtlU = crate::dsp::Reg<qdsp6ss_pll_user_ctl_u::Qdsp6ssPllUserCtlUSpec>;
+    #[doc = "Q6SS PLL upper user control word."]
+    pub mod qdsp6ss_pll_user_ctl_u {
+        #[doc = "Register `QDSP6SS_PLL_USER_CTL_U` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllUserCtlUSpec>;
+        #[doc = "Register `QDSP6SS_PLL_USER_CTL_U` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllUserCtlUSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL upper user control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_user_ctl_u::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_user_ctl_u::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllUserCtlUSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllUserCtlUSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_user_ctl_u::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllUserCtlUSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_user_ctl_u::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllUserCtlUSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_USER_CTL_U to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllUserCtlUSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_CONFIG_CTL (rw) register accessor: Q6SS PLL analog configuration control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_config_ctl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_config_ctl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_config_ctl`] module"]
+    #[doc(alias = "QDSP6SS_PLL_CONFIG_CTL")]
+    pub type Qdsp6ssPllConfigCtl = crate::dsp::Reg<qdsp6ss_pll_config_ctl::Qdsp6ssPllConfigCtlSpec>;
+    #[doc = "Q6SS PLL analog configuration control word."]
+    pub mod qdsp6ss_pll_config_ctl {
+        #[doc = "Register `QDSP6SS_PLL_CONFIG_CTL` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllConfigCtlSpec>;
+        #[doc = "Register `QDSP6SS_PLL_CONFIG_CTL` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllConfigCtlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL analog configuration control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_config_ctl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_config_ctl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllConfigCtlSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllConfigCtlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_config_ctl::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllConfigCtlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_config_ctl::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllConfigCtlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_CONFIG_CTL to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllConfigCtlSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_TEST_CTL (rw) register accessor: Q6SS PLL test control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_test_ctl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_test_ctl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_test_ctl`] module"]
+    #[doc(alias = "QDSP6SS_PLL_TEST_CTL")]
+    pub type Qdsp6ssPllTestCtl = crate::dsp::Reg<qdsp6ss_pll_test_ctl::Qdsp6ssPllTestCtlSpec>;
+    #[doc = "Q6SS PLL test control word."]
+    pub mod qdsp6ss_pll_test_ctl {
+        #[doc = "Register `QDSP6SS_PLL_TEST_CTL` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllTestCtlSpec>;
+        #[doc = "Register `QDSP6SS_PLL_TEST_CTL` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllTestCtlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL test control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_test_ctl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_test_ctl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllTestCtlSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllTestCtlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_test_ctl::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllTestCtlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_test_ctl::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllTestCtlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_TEST_CTL to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllTestCtlSpec {}
+    }
+    #[doc = "QDSP6SS_PLL_TEST_CTL_U (rw) register accessor: Q6SS PLL upper test control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_test_ctl_u::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_test_ctl_u::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_pll_test_ctl_u`] module"]
+    #[doc(alias = "QDSP6SS_PLL_TEST_CTL_U")]
+    pub type Qdsp6ssPllTestCtlU = crate::dsp::Reg<qdsp6ss_pll_test_ctl_u::Qdsp6ssPllTestCtlUSpec>;
+    #[doc = "Q6SS PLL upper test control word."]
+    pub mod qdsp6ss_pll_test_ctl_u {
+        #[doc = "Register `QDSP6SS_PLL_TEST_CTL_U` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssPllTestCtlUSpec>;
+        #[doc = "Register `QDSP6SS_PLL_TEST_CTL_U` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssPllTestCtlUSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS PLL upper test control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_pll_test_ctl_u::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_pll_test_ctl_u::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssPllTestCtlUSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssPllTestCtlUSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_pll_test_ctl_u::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssPllTestCtlUSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_pll_test_ctl_u::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssPllTestCtlUSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_PLL_TEST_CTL_U to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssPllTestCtlUSpec {}
+    }
+    #[doc = "QDSP6SS_BOOT_CORE_START (rw) register accessor: Q6SS boot FSM core start register (bit 0 START).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_boot_core_start::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_boot_core_start::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_boot_core_start`] module"]
+    #[doc(alias = "QDSP6SS_BOOT_CORE_START")]
+    pub type Qdsp6ssBootCoreStart = crate::dsp::Reg<qdsp6ss_boot_core_start::Qdsp6ssBootCoreStartSpec>;
+    #[doc = "Q6SS boot FSM core start register (bit 0 START)."]
+    pub mod qdsp6ss_boot_core_start {
+        #[doc = "Register `QDSP6SS_BOOT_CORE_START` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssBootCoreStartSpec>;
+        #[doc = "Register `QDSP6SS_BOOT_CORE_START` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssBootCoreStartSpec>;
+        #[doc = "Field `START` reader - Release Q6 core from boot halt."]
+        pub type StartR = crate::dsp::BitReader;
+        #[doc = "Field `START` writer - Release Q6 core from boot halt."]
+        pub type StartW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Release Q6 core from boot halt."]
+            #[inline(always)]
+            pub fn start(&self) -> StartR {
+                StartR::new((self.bits & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Release Q6 core from boot halt."]
+            #[inline(always)]
+            pub fn start(&mut self) -> StartW<'_, Qdsp6ssBootCoreStartSpec> {
+                StartW::new(self, 0)
+            }
+        }
+        #[doc = "Q6SS boot FSM core start register (bit 0 START).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_boot_core_start::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_boot_core_start::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssBootCoreStartSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssBootCoreStartSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_boot_core_start::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssBootCoreStartSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_boot_core_start::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssBootCoreStartSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_BOOT_CORE_START to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssBootCoreStartSpec {}
+    }
+    #[doc = "QDSP6SS_BOOT_CMD (rw) register accessor: Q6SS boot FSM command trigger (bit 0 CMD).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_boot_cmd::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_boot_cmd::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_boot_cmd`] module"]
+    #[doc(alias = "QDSP6SS_BOOT_CMD")]
+    pub type Qdsp6ssBootCmd = crate::dsp::Reg<qdsp6ss_boot_cmd::Qdsp6ssBootCmdSpec>;
+    #[doc = "Q6SS boot FSM command trigger (bit 0 CMD)."]
+    pub mod qdsp6ss_boot_cmd {
+        #[doc = "Register `QDSP6SS_BOOT_CMD` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssBootCmdSpec>;
+        #[doc = "Register `QDSP6SS_BOOT_CMD` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssBootCmdSpec>;
+        #[doc = "Field `CMD` reader - Trigger Q6SS boot FSM."]
+        pub type CmdR = crate::dsp::BitReader;
+        #[doc = "Field `CMD` writer - Trigger Q6SS boot FSM."]
+        pub type CmdW<'a, REG> = crate::dsp::BitWriter<'a, REG>;
+        impl R {
+            #[doc = "Bit 0 - Trigger Q6SS boot FSM."]
+            #[inline(always)]
+            pub fn cmd(&self) -> CmdR {
+                CmdR::new((self.bits & 1) != 0)
+            }
+        }
+        impl W {
+            #[doc = "Bit 0 - Trigger Q6SS boot FSM."]
+            #[inline(always)]
+            pub fn cmd(&mut self) -> CmdW<'_, Qdsp6ssBootCmdSpec> {
+                CmdW::new(self, 0)
+            }
+        }
+        #[doc = "Q6SS boot FSM command trigger (bit 0 CMD).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_boot_cmd::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_boot_cmd::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssBootCmdSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssBootCmdSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_boot_cmd::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssBootCmdSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_boot_cmd::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssBootCmdSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_BOOT_CMD to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssBootCmdSpec {}
+    }
+    #[doc = "QDSP6SS_BOOT_STATUS (r) register accessor: Q6SS boot FSM completion status (bit 0 DONE).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_boot_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_boot_status`] module"]
+    #[doc(alias = "QDSP6SS_BOOT_STATUS")]
+    pub type Qdsp6ssBootStatus = crate::dsp::Reg<qdsp6ss_boot_status::Qdsp6ssBootStatusSpec>;
+    #[doc = "Q6SS boot FSM completion status (bit 0 DONE)."]
+    pub mod qdsp6ss_boot_status {
+        #[doc = "Register `QDSP6SS_BOOT_STATUS` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssBootStatusSpec>;
+        #[doc = "Field `DONE` reader - 1 when Q6SS boot FSM completed."]
+        pub type DoneR = crate::dsp::BitReader;
+        impl R {
+            #[doc = "Bit 0 - 1 when Q6SS boot FSM completed."]
+            #[inline(always)]
+            pub fn done(&self) -> DoneR {
+                DoneR::new((self.bits & 1) != 0)
+            }
+        }
+        #[doc = "Q6SS boot FSM completion status (bit 0 DONE).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_boot_status::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssBootStatusSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssBootStatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_boot_status::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssBootStatusSpec {}
+        #[doc = "`reset()` method sets QDSP6SS_BOOT_STATUS to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssBootStatusSpec {}
+    }
+    #[doc = "QDSP6SS_SHARED_MEM_CBCR (rw) register accessor: Q6SS_PUB to MSS Shared Sample Memory bridge clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_shared_mem_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_shared_mem_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@qdsp6ss_shared_mem_cbcr`] module"]
+    #[doc(alias = "QDSP6SS_SHARED_MEM_CBCR")]
+    pub type Qdsp6ssSharedMemCbcr = crate::dsp::Reg<qdsp6ss_shared_mem_cbcr::Qdsp6ssSharedMemCbcrSpec>;
+    #[doc = "Q6SS_PUB to MSS Shared Sample Memory bridge clock branch CBCR."]
+    pub mod qdsp6ss_shared_mem_cbcr {
+        #[doc = "Register `QDSP6SS_SHARED_MEM_CBCR` reader"]
+        pub type R = crate::dsp::R<Qdsp6ssSharedMemCbcrSpec>;
+        #[doc = "Register `QDSP6SS_SHARED_MEM_CBCR` writer"]
+        pub type W = crate::dsp::W<Qdsp6ssSharedMemCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Q6SS_PUB to MSS Shared Sample Memory bridge clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`qdsp6ss_shared_mem_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`qdsp6ss_shared_mem_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Qdsp6ssSharedMemCbcrSpec;
+        impl crate::dsp::RegisterSpec for Qdsp6ssSharedMemCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`qdsp6ss_shared_mem_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for Qdsp6ssSharedMemCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`qdsp6ss_shared_mem_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for Qdsp6ssSharedMemCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets QDSP6SS_SHARED_MEM_CBCR to value 0"]
+        impl crate::dsp::Resettable for Qdsp6ssSharedMemCbcrSpec {}
+    }
+}
 #[doc = "QDSP6v67 subsystem CSR page (the Q6 control/status half of the 0xEC100000 window). It is an alias, not a separate aperture: the same base is also the start of the 2 MB \"QDSP6V67SS_PRIVATE\" L2 cache-as-SRAM window that the DSP uses as its heap (\"block_pool_mem_base = 0xEC100000\"). SVD forbids two overlapping peripherals, so PRIVATE is not emitted and this file models only the 0xD000 CSR extent that the HWIO table states. Only one register offset inside this page has a static reference in the firmware (0xC008); the rest of the Q6SS control set is written by SBL1."]
 pub type Qdsp6v67ssCsr = crate::dsp::Periph<qdsp6v67ss_csr::RegisterBlock, 0xec10_0000>;
 impl core::fmt::Debug for Qdsp6v67ssCsr {
@@ -1215,6 +2082,339 @@ pub mod qdsp6ss_l2vic {
         impl crate::dsp::Readable for L2vicStatus500Spec {}
         #[doc = "`reset()` method sets L2VIC_STATUS_500 to value 0"]
         impl crate::dsp::Resettable for L2vicStatus500Spec {}
+    }
+}
+#[doc = "QTimer access-control frame (\"timer AC\") for the DSP island (VA 0xEC120000 / PA 0x04120000): distributes the 19.2 MHz XO timebase to MSS_QTMR_F0..F2 and controls per- frame CNTACR access permissions. Architectural ARM Generic Timer memory-mapped CNTCTLBase layout, identical to APCS QTMR_AC (svd/specs/a7/qtmr_ac.yaml)."]
+pub type MssQtmrAc = crate::dsp::Periph<mss_qtmr_ac::RegisterBlock, 0xec12_0000>;
+impl core::fmt::Debug for MssQtmrAc {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("MssQtmrAc").finish()
+    }
+}
+#[doc = "QTimer access-control frame (\"timer AC\") for the DSP island (VA 0xEC120000 / PA 0x04120000): distributes the 19.2 MHz XO timebase to MSS_QTMR_F0..F2 and controls per- frame CNTACR access permissions. Architectural ARM Generic Timer memory-mapped CNTCTLBase layout, identical to APCS QTMR_AC (svd/specs/a7/qtmr_ac.yaml)."]
+pub mod mss_qtmr_ac {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        cntfrq: Cntfrq,
+        cntsr: Cntsr,
+        cnttid: Cnttid,
+        _reserved3: [u8; 0x34],
+        cntacr: [Cntacr; 3],
+        _reserved4: [u8; 0x34],
+        cntvoff_lo: (),
+        _reserved5: [u8; 0x04],
+        cntvoff_hi: (),
+        _reserved6: [u8; 0x0f3c],
+        cfg: Cfg,
+        _reserved7: [u8; 0x0c],
+        ac_version: AcVersion,
+    }
+    impl RegisterBlock {
+        #[doc = "0x00 - Counter frequency in Hz (19,200,000)."]
+        #[inline(always)]
+        pub const fn cntfrq(&self) -> &Cntfrq {
+            &self.cntfrq
+        }
+        #[doc = "0x04 - Non-secure frame ownership bitmap (bit n = frame n NS-accessible)."]
+        #[inline(always)]
+        pub const fn cntsr(&self) -> &Cntsr {
+            &self.cntsr
+        }
+        #[doc = "0x08 - Implemented timer frame features bitmap."]
+        #[inline(always)]
+        pub const fn cnttid(&self) -> &Cnttid {
+            &self.cnttid
+        }
+        #[doc = "0x40..0x4c - Per-frame access control register for MSS_QTMR_F0..F2."]
+        #[inline(always)]
+        pub const fn cntacr(&self, n: usize) -> &Cntacr {
+            &self.cntacr[n]
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x40..0x4c - Per-frame access control register for MSS_QTMR_F0..F2."]
+        #[inline(always)]
+        pub fn cntacr_iter(&self) -> impl Iterator<Item = &Cntacr> {
+            self.cntacr.iter()
+        }
+        #[doc = "0x80..0x8c - Virtual counter offset low 32 bits for frame n."]
+        #[inline(always)]
+        pub const fn cntvoff_lo(&self, n: usize) -> &CntvoffLo {
+            #[allow(clippy::no_effect)]
+            [(); 3][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(128)
+                    .add(8 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x80..0x8c - Virtual counter offset low 32 bits for frame n."]
+        #[inline(always)]
+        pub fn cntvoff_lo_iter(&self) -> impl Iterator<Item = &CntvoffLo> {
+            (0..3).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(128)
+                    .add(8 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x84..0x90 - Virtual counter offset high 32 bits for frame n."]
+        #[inline(always)]
+        pub const fn cntvoff_hi(&self, n: usize) -> &CntvoffHi {
+            #[allow(clippy::no_effect)]
+            [(); 3][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(132)
+                    .add(8 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x84..0x90 - Virtual counter offset high 32 bits for frame n."]
+        #[inline(always)]
+        pub fn cntvoff_hi_iter(&self) -> impl Iterator<Item = &CntvoffHi> {
+            (0..3).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(132)
+                    .add(8 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0xfc0 - QTimer AC global configuration."]
+        #[inline(always)]
+        pub const fn cfg(&self) -> &Cfg {
+            &self.cfg
+        }
+        #[doc = "0xfd0 - QTimer AC hardware revision."]
+        #[inline(always)]
+        pub const fn ac_version(&self) -> &AcVersion {
+            &self.ac_version
+        }
+    }
+    #[doc = "CNTFRQ (rw) register accessor: Counter frequency in Hz (19,200,000).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntfrq::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntfrq::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@cntfrq`] module"]
+    #[doc(alias = "CNTFRQ")]
+    pub type Cntfrq = crate::dsp::Reg<cntfrq::CntfrqSpec>;
+    #[doc = "Counter frequency in Hz (19,200,000)."]
+    pub mod cntfrq {
+        #[doc = "Register `CNTFRQ` reader"]
+        pub type R = crate::dsp::R<CntfrqSpec>;
+        #[doc = "Register `CNTFRQ` writer"]
+        pub type W = crate::dsp::W<CntfrqSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Counter frequency in Hz (19,200,000).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntfrq::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntfrq::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CntfrqSpec;
+        impl crate::dsp::RegisterSpec for CntfrqSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`cntfrq::R`](R) reader structure"]
+        impl crate::dsp::Readable for CntfrqSpec {}
+        #[doc = "`write(|w| ..)` method takes [`cntfrq::W`](W) writer structure"]
+        impl crate::dsp::Writable for CntfrqSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CNTFRQ to value 0"]
+        impl crate::dsp::Resettable for CntfrqSpec {}
+    }
+    #[doc = "CNTSR (rw) register accessor: Non-secure frame ownership bitmap (bit n = frame n NS-accessible).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntsr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntsr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@cntsr`] module"]
+    #[doc(alias = "CNTSR")]
+    pub type Cntsr = crate::dsp::Reg<cntsr::CntsrSpec>;
+    #[doc = "Non-secure frame ownership bitmap (bit n = frame n NS-accessible)."]
+    pub mod cntsr {
+        #[doc = "Register `CNTSR` reader"]
+        pub type R = crate::dsp::R<CntsrSpec>;
+        #[doc = "Register `CNTSR` writer"]
+        pub type W = crate::dsp::W<CntsrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Non-secure frame ownership bitmap (bit n = frame n NS-accessible).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntsr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntsr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CntsrSpec;
+        impl crate::dsp::RegisterSpec for CntsrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`cntsr::R`](R) reader structure"]
+        impl crate::dsp::Readable for CntsrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`cntsr::W`](W) writer structure"]
+        impl crate::dsp::Writable for CntsrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CNTSR to value 0"]
+        impl crate::dsp::Resettable for CntsrSpec {}
+    }
+    #[doc = "CNTTID (r) register accessor: Implemented timer frame features bitmap.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cnttid::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@cnttid`] module"]
+    #[doc(alias = "CNTTID")]
+    pub type Cnttid = crate::dsp::Reg<cnttid::CnttidSpec>;
+    #[doc = "Implemented timer frame features bitmap."]
+    pub mod cnttid {
+        #[doc = "Register `CNTTID` reader"]
+        pub type R = crate::dsp::R<CnttidSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "Implemented timer frame features bitmap.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cnttid::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CnttidSpec;
+        impl crate::dsp::RegisterSpec for CnttidSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`cnttid::R`](R) reader structure"]
+        impl crate::dsp::Readable for CnttidSpec {}
+        #[doc = "`reset()` method sets CNTTID to value 0"]
+        impl crate::dsp::Resettable for CnttidSpec {}
+    }
+    #[doc = "CNTACR (rw) register accessor: Per-frame access control register for MSS_QTMR_F0..F2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntacr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntacr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@cntacr`] module"]
+    #[doc(alias = "CNTACR")]
+    pub type Cntacr = crate::dsp::Reg<cntacr::CntacrSpec>;
+    #[doc = "Per-frame access control register for MSS_QTMR_F0..F2."]
+    pub mod cntacr {
+        #[doc = "Register `CNTACR%s` reader"]
+        pub type R = crate::dsp::R<CntacrSpec>;
+        #[doc = "Register `CNTACR%s` writer"]
+        pub type W = crate::dsp::W<CntacrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Per-frame access control register for MSS_QTMR_F0..F2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntacr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntacr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CntacrSpec;
+        impl crate::dsp::RegisterSpec for CntacrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`cntacr::R`](R) reader structure"]
+        impl crate::dsp::Readable for CntacrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`cntacr::W`](W) writer structure"]
+        impl crate::dsp::Writable for CntacrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CNTACR%s to value 0"]
+        impl crate::dsp::Resettable for CntacrSpec {}
+    }
+    #[doc = "CNTVOFF_LO (rw) register accessor: Virtual counter offset low 32 bits for frame n.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntvoff_lo::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntvoff_lo::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@cntvoff_lo`] module"]
+    #[doc(alias = "CNTVOFF_LO")]
+    pub type CntvoffLo = crate::dsp::Reg<cntvoff_lo::CntvoffLoSpec>;
+    #[doc = "Virtual counter offset low 32 bits for frame n."]
+    pub mod cntvoff_lo {
+        #[doc = "Register `CNTVOFF_LO%s` reader"]
+        pub type R = crate::dsp::R<CntvoffLoSpec>;
+        #[doc = "Register `CNTVOFF_LO%s` writer"]
+        pub type W = crate::dsp::W<CntvoffLoSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Virtual counter offset low 32 bits for frame n.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntvoff_lo::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntvoff_lo::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CntvoffLoSpec;
+        impl crate::dsp::RegisterSpec for CntvoffLoSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`cntvoff_lo::R`](R) reader structure"]
+        impl crate::dsp::Readable for CntvoffLoSpec {}
+        #[doc = "`write(|w| ..)` method takes [`cntvoff_lo::W`](W) writer structure"]
+        impl crate::dsp::Writable for CntvoffLoSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CNTVOFF_LO%s to value 0"]
+        impl crate::dsp::Resettable for CntvoffLoSpec {}
+    }
+    #[doc = "CNTVOFF_HI (rw) register accessor: Virtual counter offset high 32 bits for frame n.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntvoff_hi::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntvoff_hi::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@cntvoff_hi`] module"]
+    #[doc(alias = "CNTVOFF_HI")]
+    pub type CntvoffHi = crate::dsp::Reg<cntvoff_hi::CntvoffHiSpec>;
+    #[doc = "Virtual counter offset high 32 bits for frame n."]
+    pub mod cntvoff_hi {
+        #[doc = "Register `CNTVOFF_HI%s` reader"]
+        pub type R = crate::dsp::R<CntvoffHiSpec>;
+        #[doc = "Register `CNTVOFF_HI%s` writer"]
+        pub type W = crate::dsp::W<CntvoffHiSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Virtual counter offset high 32 bits for frame n.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cntvoff_hi::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cntvoff_hi::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CntvoffHiSpec;
+        impl crate::dsp::RegisterSpec for CntvoffHiSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`cntvoff_hi::R`](R) reader structure"]
+        impl crate::dsp::Readable for CntvoffHiSpec {}
+        #[doc = "`write(|w| ..)` method takes [`cntvoff_hi::W`](W) writer structure"]
+        impl crate::dsp::Writable for CntvoffHiSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CNTVOFF_HI%s to value 0"]
+        impl crate::dsp::Resettable for CntvoffHiSpec {}
+    }
+    #[doc = "CFG (rw) register accessor: QTimer AC global configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cfg::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cfg::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@cfg`] module"]
+    #[doc(alias = "CFG")]
+    pub type Cfg = crate::dsp::Reg<cfg::CfgSpec>;
+    #[doc = "QTimer AC global configuration."]
+    pub mod cfg {
+        #[doc = "Register `CFG` reader"]
+        pub type R = crate::dsp::R<CfgSpec>;
+        #[doc = "Register `CFG` writer"]
+        pub type W = crate::dsp::W<CfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "QTimer AC global configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`cfg::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`cfg::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CfgSpec;
+        impl crate::dsp::RegisterSpec for CfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`cfg::R`](R) reader structure"]
+        impl crate::dsp::Readable for CfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`cfg::W`](W) writer structure"]
+        impl crate::dsp::Writable for CfgSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CFG to value 0"]
+        impl crate::dsp::Resettable for CfgSpec {}
+    }
+    #[doc = "AC_VERSION (r) register accessor: QTimer AC hardware revision.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ac_version::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ac_version`] module"]
+    #[doc(alias = "AC_VERSION")]
+    pub type AcVersion = crate::dsp::Reg<ac_version::AcVersionSpec>;
+    #[doc = "QTimer AC hardware revision."]
+    pub mod ac_version {
+        #[doc = "Register `AC_VERSION` reader"]
+        pub type R = crate::dsp::R<AcVersionSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "QTimer AC hardware revision.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ac_version::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AcVersionSpec;
+        impl crate::dsp::RegisterSpec for AcVersionSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`ac_version::R`](R) reader structure"]
+        impl crate::dsp::Readable for AcVersionSpec {}
+        #[doc = "`reset()` method sets AC_VERSION to value 0"]
+        impl crate::dsp::Resettable for AcVersionSpec {}
     }
 }
 #[doc = "QTimer frame 0 (v1) — the frame the stock DSP timer/CCS code reads The DSP's QTimer frames. qdsp6sw.elf holds the AC block base as a global ('maybe_timer_base_addr = 0xec120000', globals.c:1085; the same pointer exists in qdsp6sw_2) and the frame registers follow at +0x1000, which is how the frame-0 addresses appear in code. The first two offsets are proved directly: 0xEC121000 and 0xEC121004 are read as a 32-bit pair with the high half re-read as a seqlock, i.e. 0x000/0x004 are CNTPCT_LO/CNTPCT_HI — exactly the A7 frame layout (svd/specs/a7/qtmr.yaml), so the two views agree; the earlier note that \"A7 says CNT 0x0, CMP 0x4\" was a misreading of CNTPCT_LO/HI as a counter/compare pair. The rest of the frame is the identical QTimer v1 IP: the offsets are those of APCS_F0_QTMR_V1 in the msm8909 HWIO list (0xB0210xx, same relative layout), carried over at medium confidence because the held DSP images only ever touch 0x000/0x004 of the page. The AC block itself is in qtmr_ac.yaml."]
@@ -3186,6 +4386,2083 @@ pub mod mss_qtmr_f2 {
         impl crate::dsp::Readable for VersionSpec {}
         #[doc = "`reset()` method sets VERSION to value 0"]
         impl crate::dsp::Resettable for VersionSpec {}
+    }
+}
+#[doc = "MSS RFFE Mode 2 fast-clock root clock generator window (DSP VA 0xEC17D000, PA 0x0417D000, size 0x1000). Proven in d8 @ 0xD8000838(1) and live BG95-M3 silicon RFFE0 Mode 2 fast- clock bring-up (BG95_SDR sdr_engine.rs)."]
+pub type MssRffeClk = crate::dsp::Periph<mss_rffe_clk::RegisterBlock, 0xec17_d000>;
+impl core::fmt::Debug for MssRffeClk {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("MssRffeClk").finish()
+    }
+}
+#[doc = "MSS RFFE Mode 2 fast-clock root clock generator window (DSP VA 0xEC17D000, PA 0x0417D000, size 0x1000). Proven in d8 @ 0xD8000838(1) and live BG95-M3 silicon RFFE0 Mode 2 fast- clock bring-up (BG95_SDR sdr_engine.rs)."]
+pub mod mss_rffe_clk {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        _reserved0: [u8; 0xe4],
+        rffe_cmd_rcgr: RffeCmdRcgr,
+        rffe_cfg_rcgr: RffeCfgRcgr,
+    }
+    impl RegisterBlock {
+        #[doc = "0xe4 - MSS RFFE fast-clock root clock generator command register (bit 0 UPDATE)."]
+        #[inline(always)]
+        pub const fn rffe_cmd_rcgr(&self) -> &RffeCmdRcgr {
+            &self.rffe_cmd_rcgr
+        }
+        #[doc = "0xe8 - MSS RFFE fast-clock root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn rffe_cfg_rcgr(&self) -> &RffeCfgRcgr {
+            &self.rffe_cfg_rcgr
+        }
+    }
+    #[doc = "RFFE_CMD_RCGR (rw) register accessor: MSS RFFE fast-clock root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`rffe_cmd_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`rffe_cmd_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@rffe_cmd_rcgr`] module"]
+    #[doc(alias = "RFFE_CMD_RCGR")]
+    pub type RffeCmdRcgr = crate::dsp::Reg<rffe_cmd_rcgr::RffeCmdRcgrSpec>;
+    #[doc = "MSS RFFE fast-clock root clock generator command register (bit 0 UPDATE)."]
+    pub mod rffe_cmd_rcgr {
+        #[doc = "Register `RFFE_CMD_RCGR` reader"]
+        pub type R = crate::dsp::R<RffeCmdRcgrSpec>;
+        #[doc = "Register `RFFE_CMD_RCGR` writer"]
+        pub type W = crate::dsp::W<RffeCmdRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS RFFE fast-clock root clock generator command register (bit 0 UPDATE).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`rffe_cmd_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`rffe_cmd_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct RffeCmdRcgrSpec;
+        impl crate::dsp::RegisterSpec for RffeCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`rffe_cmd_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for RffeCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`rffe_cmd_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for RffeCmdRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets RFFE_CMD_RCGR to value 0"]
+        impl crate::dsp::Resettable for RffeCmdRcgrSpec {}
+    }
+    #[doc = "RFFE_CFG_RCGR (rw) register accessor: MSS RFFE fast-clock root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`rffe_cfg_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`rffe_cfg_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@rffe_cfg_rcgr`] module"]
+    #[doc(alias = "RFFE_CFG_RCGR")]
+    pub type RffeCfgRcgr = crate::dsp::Reg<rffe_cfg_rcgr::RffeCfgRcgrSpec>;
+    #[doc = "MSS RFFE fast-clock root clock generator configuration register."]
+    pub mod rffe_cfg_rcgr {
+        #[doc = "Register `RFFE_CFG_RCGR` reader"]
+        pub type R = crate::dsp::R<RffeCfgRcgrSpec>;
+        #[doc = "Register `RFFE_CFG_RCGR` writer"]
+        pub type W = crate::dsp::W<RffeCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS RFFE fast-clock root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`rffe_cfg_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`rffe_cfg_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct RffeCfgRcgrSpec;
+        impl crate::dsp::RegisterSpec for RffeCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`rffe_cfg_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for RffeCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`rffe_cfg_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for RffeCfgRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets RFFE_CFG_RCGR to value 0"]
+        impl crate::dsp::Resettable for RffeCfgRcgrSpec {}
+    }
+}
+#[doc = "Modem Subsystem Peripheral Control (MCPM power/clamps at +0x0000..+0x00FF) and MSS Modem Clock Controller (MPLL1, ConfigBus/AXI/RFC/RFFE/ADC/L1S/TXDAC RCGs, BCRs, CBCRs, and SHARED_MEM GDSC at +0x1000..+0x1FFF). Every register below is proven on physical Quectel BG95-M3 silicon in BG95_SDR (sdr_engine.rs and tx_silicon.rs) and qdsp6sw.elf."]
+pub type MssPerph = crate::dsp::Periph<mss_perph::RegisterBlock, 0xec18_0000>;
+impl core::fmt::Debug for MssPerph {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("MssPerph").finish()
+    }
+}
+#[doc = "Modem Subsystem Peripheral Control (MCPM power/clamps at +0x0000..+0x00FF) and MSS Modem Clock Controller (MPLL1, ConfigBus/AXI/RFC/RFFE/ADC/L1S/TXDAC RCGs, BCRs, CBCRs, and SHARED_MEM GDSC at +0x1000..+0x1FFF). Every register below is proven on physical Quectel BG95-M3 silicon in BG95_SDR (sdr_engine.rs and tx_silicon.rs) and qdsp6sw.elf."]
+pub mod mss_perph {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        mcpm_enable: McpmEnable,
+        mss_clamp_mem: MssClampMem,
+        mss_clamp_io: MssClampIo,
+        _reserved3: [u8; 0x54],
+        mss_mem_slp_cntl: MssMemSlpCntl,
+        _reserved4: [u8; 0x34],
+        mcpm_tx_cfg: McpmTxCfg,
+        mss_power: MssPower,
+        _reserved6: [u8; 0x0f80],
+        mpll1_mode: Mpll1Mode,
+        mpll1_l_val: Mpll1LVal,
+        mpll1_m_val: Mpll1MVal,
+        mpll1_n_val: Mpll1NVal,
+        mpll1_user_ctl: Mpll1UserCtl,
+        mpll1_config_ctl: Mpll1ConfigCtl,
+        mpll1_test_ctl: Mpll1TestCtl,
+        mpll1_status: Mpll1Status,
+        _reserved14: [u8; 0x2c],
+        clk_bus_nc_hm_bridge_bcr: ClkBusNcHmBridgeBcr,
+        _reserved15: [u8; 0x04],
+        clk_bus_nav_bcr: ClkBusNavBcr,
+        _reserved16: [u8; 0x10],
+        clk_bus_cbcr_1088: ClkBusCbcr1088,
+        _reserved17: [u8; 0x0c],
+        clk_bus_cbcr_1098: ClkBusCbcr1098,
+        clk_bus_cbcr_109c: ClkBusCbcr109c,
+        clk_bus_cbcr_10a0: ClkBusCbcr10a0,
+        clk_bus_cbcr_10a4: ClkBusCbcr10a4,
+        clk_bus_nc_hm_bridge_cbcr: ClkBusNcHmBridgeCbcr,
+        _reserved22: [u8; 0x04],
+        clk_bus_nav_cbcr: ClkBusNavCbcr,
+        _reserved23: [u8; 0x0c],
+        clk_bus_cbcr_10c0: ClkBusCbcr10c0,
+        clk_bus_cbcr_10c4: ClkBusCbcr10c4,
+        _reserved25: [u8; 0x04],
+        clk_bus_combodac_comp_cbcr: ClkBusCombodacCompCbcr,
+        _reserved26: [u8; 0x04],
+        clk_bus_cbcr_10d4: ClkBusCbcr10d4,
+        clk_bus_cbcr_10d8: ClkBusCbcr10d8,
+        _reserved28: [u8; 0x08],
+        clk_rfc_cmd_rcgr: ClkRfcCmdRcgr,
+        clk_rfc_cfg_rcgr: ClkRfcCfgRcgr,
+        _reserved30: [u8; 0x04],
+        clk_axi_cmd_rcgr: ClkAxiCmdRcgr,
+        clk_axi_cfg_rcgr: ClkAxiCfgRcgr,
+        clk_rffe_div_ctl: ClkRffeDivCtl,
+        _reserved33: [u8; 0x0c],
+        clk_config_bus_cmd_rcgr: ClkConfigBusCmdRcgr,
+        clk_config_bus_cfg_rcgr: ClkConfigBusCfgRcgr,
+        _reserved35: [u8; 0x8c],
+        clk_modem_119c: ClkModem119c,
+        _reserved36: [u8; 0x24],
+        clk_adc_bcr: ClkAdcBcr,
+        clk_adc_cbcr: ClkAdcCbcr,
+        clk_l1s_mem_cmd_rcgr: ClkL1sMemCmdRcgr,
+        clk_l1s_mem_cfg_rcgr: ClkL1sMemCfgRcgr,
+        clk_silver_bcr: ClkSilverBcr,
+        clk_silver_cbcr: ClkSilverCbcr,
+        _reserved42: [u8; 0x08],
+        shared_mem_gdsc_cfg: SharedMemGdscCfg,
+        shared_mem_gdsc_cr: SharedMemGdscCr,
+        modem_nav_mode_sel: ModemNavModeSel,
+        _reserved45: [u8; 0x04],
+        modem_tx_clk_cfg: ModemTxClkCfg,
+        modem_txdac_clk_en: ModemTxdacClkEn,
+        modem_txdac_clk_11fc: ModemTxdacClk11fc,
+        _reserved48: [u8; 0x08],
+        clk_modem_axi_bcr: ClkModemAxiBcr,
+        clk_modem_axi_cbcr: ClkModemAxiCbcr,
+        _reserved50: [u8; 0x30],
+        clk_xo_bcr: ClkXoBcr,
+        clk_two_xo_cbcr: ClkTwoXoCbcr,
+        clk_one_xo_cbcr: ClkOneXoCbcr,
+        clk_half_xo_cbcr: ClkHalfXoCbcr,
+        clk_adc_cmd_rcgr: ClkAdcCmdRcgr,
+        clk_adc_cfg_rcgr: ClkAdcCfgRcgr,
+    }
+    impl RegisterBlock {
+        #[doc = "0x00 - MSS MCPM modem top enable register."]
+        #[inline(always)]
+        pub const fn mcpm_enable(&self) -> &McpmEnable {
+            &self.mcpm_enable
+        }
+        #[doc = "0x04 - MSS memory clamp release control."]
+        #[inline(always)]
+        pub const fn mss_clamp_mem(&self) -> &MssClampMem {
+            &self.mss_clamp_mem
+        }
+        #[doc = "0x08 - MSS I/O clamp release control."]
+        #[inline(always)]
+        pub const fn mss_clamp_io(&self) -> &MssClampIo {
+            &self.mss_clamp_io
+        }
+        #[doc = "0x60 - MSS memory sleep/retention wake control."]
+        #[inline(always)]
+        pub const fn mss_mem_slp_cntl(&self) -> &MssMemSlpCntl {
+            &self.mss_mem_slp_cntl
+        }
+        #[doc = "0x98 - MCPM TX power/clamp configuration."]
+        #[inline(always)]
+        pub const fn mcpm_tx_cfg(&self) -> &McpmTxCfg {
+            &self.mcpm_tx_cfg
+        }
+        #[doc = "0x9c - MSS power domain request and acknowledge (bit 0 REQ, bit 16 ACK)."]
+        #[inline(always)]
+        pub const fn mss_power(&self) -> &MssPower {
+            &self.mss_power
+        }
+        #[doc = "0x1020 - Modem PLL1 mode register (bit 0 OUTCTRL, bit 1 RESET_N, bit 2 BYPASSNL)."]
+        #[inline(always)]
+        pub const fn mpll1_mode(&self) -> &Mpll1Mode {
+            &self.mpll1_mode
+        }
+        #[doc = "0x1024 - Modem PLL1 integer multiplier L value."]
+        #[inline(always)]
+        pub const fn mpll1_l_val(&self) -> &Mpll1LVal {
+            &self.mpll1_l_val
+        }
+        #[doc = "0x1028 - Modem PLL1 fractional M value."]
+        #[inline(always)]
+        pub const fn mpll1_m_val(&self) -> &Mpll1MVal {
+            &self.mpll1_m_val
+        }
+        #[doc = "0x102c - Modem PLL1 fractional N value."]
+        #[inline(always)]
+        pub const fn mpll1_n_val(&self) -> &Mpll1NVal {
+            &self.mpll1_n_val
+        }
+        #[doc = "0x1030 - Modem PLL1 user control (output enables and dividers)."]
+        #[inline(always)]
+        pub const fn mpll1_user_ctl(&self) -> &Mpll1UserCtl {
+            &self.mpll1_user_ctl
+        }
+        #[doc = "0x1034 - Modem PLL1 analog configuration word."]
+        #[inline(always)]
+        pub const fn mpll1_config_ctl(&self) -> &Mpll1ConfigCtl {
+            &self.mpll1_config_ctl
+        }
+        #[doc = "0x1038 - Modem PLL1 test control word."]
+        #[inline(always)]
+        pub const fn mpll1_test_ctl(&self) -> &Mpll1TestCtl {
+            &self.mpll1_test_ctl
+        }
+        #[doc = "0x103c - Modem PLL1 lock status (bit 16 LOCK_DET)."]
+        #[inline(always)]
+        pub const fn mpll1_status(&self) -> &Mpll1Status {
+            &self.mpll1_status
+        }
+        #[doc = "0x106c - NC HM bridge bus clock block reset."]
+        #[inline(always)]
+        pub const fn clk_bus_nc_hm_bridge_bcr(&self) -> &ClkBusNcHmBridgeBcr {
+            &self.clk_bus_nc_hm_bridge_bcr
+        }
+        #[doc = "0x1074 - NAV bus block reset."]
+        #[inline(always)]
+        pub const fn clk_bus_nav_bcr(&self) -> &ClkBusNavBcr {
+            &self.clk_bus_nav_bcr
+        }
+        #[doc = "0x1088 - MSS bus clock branch CBCR at +0x1088."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_1088(&self) -> &ClkBusCbcr1088 {
+            &self.clk_bus_cbcr_1088
+        }
+        #[doc = "0x1098 - MSS bus clock branch CBCR at +0x1098."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_1098(&self) -> &ClkBusCbcr1098 {
+            &self.clk_bus_cbcr_1098
+        }
+        #[doc = "0x109c - MSS bus clock branch CBCR at +0x109C."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_109c(&self) -> &ClkBusCbcr109c {
+            &self.clk_bus_cbcr_109c
+        }
+        #[doc = "0x10a0 - MSS bus clock branch CBCR at +0x10A0."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_10a0(&self) -> &ClkBusCbcr10a0 {
+            &self.clk_bus_cbcr_10a0
+        }
+        #[doc = "0x10a4 - MSS bus clock branch CBCR at +0x10A4."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_10a4(&self) -> &ClkBusCbcr10a4 {
+            &self.clk_bus_cbcr_10a4
+        }
+        #[doc = "0x10a8 - NC HM bridge bus clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_bus_nc_hm_bridge_cbcr(&self) -> &ClkBusNcHmBridgeCbcr {
+            &self.clk_bus_nc_hm_bridge_cbcr
+        }
+        #[doc = "0x10b0 - NAV bus clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_bus_nav_cbcr(&self) -> &ClkBusNavCbcr {
+            &self.clk_bus_nav_cbcr
+        }
+        #[doc = "0x10c0 - MSS bus clock branch CBCR at +0x10C0."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_10c0(&self) -> &ClkBusCbcr10c0 {
+            &self.clk_bus_cbcr_10c0
+        }
+        #[doc = "0x10c4 - MSS bus clock branch CBCR at +0x10C4."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_10c4(&self) -> &ClkBusCbcr10c4 {
+            &self.clk_bus_cbcr_10c4
+        }
+        #[doc = "0x10cc - ComboDAC compensation (DACC) bus clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_bus_combodac_comp_cbcr(&self) -> &ClkBusCombodacCompCbcr {
+            &self.clk_bus_combodac_comp_cbcr
+        }
+        #[doc = "0x10d4 - MSS bus clock branch CBCR at +0x10D4."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_10d4(&self) -> &ClkBusCbcr10d4 {
+            &self.clk_bus_cbcr_10d4
+        }
+        #[doc = "0x10d8 - MSS bus clock branch CBCR at +0x10D8."]
+        #[inline(always)]
+        pub const fn clk_bus_cbcr_10d8(&self) -> &ClkBusCbcr10d8 {
+            &self.clk_bus_cbcr_10d8
+        }
+        #[doc = "0x10e4 - RFC / RFFE root clock generator command register."]
+        #[inline(always)]
+        pub const fn clk_rfc_cmd_rcgr(&self) -> &ClkRfcCmdRcgr {
+            &self.clk_rfc_cmd_rcgr
+        }
+        #[doc = "0x10e8 - RFC / RFFE root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn clk_rfc_cfg_rcgr(&self) -> &ClkRfcCfgRcgr {
+            &self.clk_rfc_cfg_rcgr
+        }
+        #[doc = "0x10f0 - Modem AXI root clock generator command register."]
+        #[inline(always)]
+        pub const fn clk_axi_cmd_rcgr(&self) -> &ClkAxiCmdRcgr {
+            &self.clk_axi_cmd_rcgr
+        }
+        #[doc = "0x10f4 - Modem AXI root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn clk_axi_cfg_rcgr(&self) -> &ClkAxiCfgRcgr {
+            &self.clk_axi_cfg_rcgr
+        }
+        #[doc = "0x10f8 - RFC / RFFE divider and mux control register."]
+        #[inline(always)]
+        pub const fn clk_rffe_div_ctl(&self) -> &ClkRffeDivCtl {
+            &self.clk_rffe_div_ctl
+        }
+        #[doc = "0x1108 - Modem ConfigBus root clock generator command register."]
+        #[inline(always)]
+        pub const fn clk_config_bus_cmd_rcgr(&self) -> &ClkConfigBusCmdRcgr {
+            &self.clk_config_bus_cmd_rcgr
+        }
+        #[doc = "0x110c - Modem ConfigBus root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn clk_config_bus_cfg_rcgr(&self) -> &ClkConfigBusCfgRcgr {
+            &self.clk_config_bus_cfg_rcgr
+        }
+        #[doc = "0x119c - Modem clock control register at +0x119C."]
+        #[inline(always)]
+        pub const fn clk_modem_119c(&self) -> &ClkModem119c {
+            &self.clk_modem_119c
+        }
+        #[doc = "0x11c4 - RXFE / MANTICORE_ADC clock block reset."]
+        #[inline(always)]
+        pub const fn clk_adc_bcr(&self) -> &ClkAdcBcr {
+            &self.clk_adc_bcr
+        }
+        #[doc = "0x11c8 - RXFE / MANTICORE_ADC clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_adc_cbcr(&self) -> &ClkAdcCbcr {
+            &self.clk_adc_cbcr
+        }
+        #[doc = "0x11cc - L1S memory / silver root clock command register."]
+        #[inline(always)]
+        pub const fn clk_l1s_mem_cmd_rcgr(&self) -> &ClkL1sMemCmdRcgr {
+            &self.clk_l1s_mem_cmd_rcgr
+        }
+        #[doc = "0x11d0 - L1S memory / silver root clock configuration register."]
+        #[inline(always)]
+        pub const fn clk_l1s_mem_cfg_rcgr(&self) -> &ClkL1sMemCfgRcgr {
+            &self.clk_l1s_mem_cfg_rcgr
+        }
+        #[doc = "0x11d4 - Silver / shared-memory clock block reset."]
+        #[inline(always)]
+        pub const fn clk_silver_bcr(&self) -> &ClkSilverBcr {
+            &self.clk_silver_bcr
+        }
+        #[doc = "0x11d8 - Silver / shared-memory clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_silver_cbcr(&self) -> &ClkSilverCbcr {
+            &self.clk_silver_cbcr
+        }
+        #[doc = "0x11e4 - MSS Shared Sample SRAM GDSC configuration."]
+        #[inline(always)]
+        pub const fn shared_mem_gdsc_cfg(&self) -> &SharedMemGdscCfg {
+            &self.shared_mem_gdsc_cfg
+        }
+        #[doc = "0x11e8 - MSS Shared Sample SRAM (PA 0x04600000) GDSC control/status."]
+        #[inline(always)]
+        pub const fn shared_mem_gdsc_cr(&self) -> &SharedMemGdscCr {
+            &self.shared_mem_gdsc_cr
+        }
+        #[doc = "0x11ec - Modem vs GNSS RF/ADC mode selector (1 = Modem)."]
+        #[inline(always)]
+        pub const fn modem_nav_mode_sel(&self) -> &ModemNavModeSel {
+            &self.modem_nav_mode_sel
+        }
+        #[doc = "0x11f4 - Modem TX / TXDAC clock configuration register."]
+        #[inline(always)]
+        pub const fn modem_tx_clk_cfg(&self) -> &ModemTxClkCfg {
+            &self.modem_tx_clk_cfg
+        }
+        #[doc = "0x11f8 - Modem TXDAC clock branch enable CBCR."]
+        #[inline(always)]
+        pub const fn modem_txdac_clk_en(&self) -> &ModemTxdacClkEn {
+            &self.modem_txdac_clk_en
+        }
+        #[doc = "0x11fc - Modem TXDAC auxiliary clock CBCR at +0x11FC."]
+        #[inline(always)]
+        pub const fn modem_txdac_clk_11fc(&self) -> &ModemTxdacClk11fc {
+            &self.modem_txdac_clk_11fc
+        }
+        #[doc = "0x1208 - Modem AXI bus clock block reset."]
+        #[inline(always)]
+        pub const fn clk_modem_axi_bcr(&self) -> &ClkModemAxiBcr {
+            &self.clk_modem_axi_bcr
+        }
+        #[doc = "0x120c - Modem AXI bus clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_modem_axi_cbcr(&self) -> &ClkModemAxiCbcr {
+            &self.clk_modem_axi_cbcr
+        }
+        #[doc = "0x1240 - Modem XO branch block reset."]
+        #[inline(always)]
+        pub const fn clk_xo_bcr(&self) -> &ClkXoBcr {
+            &self.clk_xo_bcr
+        }
+        #[doc = "0x1244 - Modem 2x XO clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_two_xo_cbcr(&self) -> &ClkTwoXoCbcr {
+            &self.clk_two_xo_cbcr
+        }
+        #[doc = "0x1248 - Modem 1x XO clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_one_xo_cbcr(&self) -> &ClkOneXoCbcr {
+            &self.clk_one_xo_cbcr
+        }
+        #[doc = "0x124c - Modem 0.5x XO clock branch CBCR."]
+        #[inline(always)]
+        pub const fn clk_half_xo_cbcr(&self) -> &ClkHalfXoCbcr {
+            &self.clk_half_xo_cbcr
+        }
+        #[doc = "0x1250 - RXFE / MANTICORE_ADC root clock generator command register."]
+        #[inline(always)]
+        pub const fn clk_adc_cmd_rcgr(&self) -> &ClkAdcCmdRcgr {
+            &self.clk_adc_cmd_rcgr
+        }
+        #[doc = "0x1254 - RXFE / MANTICORE_ADC root clock generator configuration register."]
+        #[inline(always)]
+        pub const fn clk_adc_cfg_rcgr(&self) -> &ClkAdcCfgRcgr {
+            &self.clk_adc_cfg_rcgr
+        }
+    }
+    #[doc = "MCPM_ENABLE (rw) register accessor: MSS MCPM modem top enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcpm_enable::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcpm_enable::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mcpm_enable`] module"]
+    #[doc(alias = "MCPM_ENABLE")]
+    pub type McpmEnable = crate::dsp::Reg<mcpm_enable::McpmEnableSpec>;
+    #[doc = "MSS MCPM modem top enable register."]
+    pub mod mcpm_enable {
+        #[doc = "Register `MCPM_ENABLE` reader"]
+        pub type R = crate::dsp::R<McpmEnableSpec>;
+        #[doc = "Register `MCPM_ENABLE` writer"]
+        pub type W = crate::dsp::W<McpmEnableSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS MCPM modem top enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcpm_enable::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcpm_enable::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct McpmEnableSpec;
+        impl crate::dsp::RegisterSpec for McpmEnableSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mcpm_enable::R`](R) reader structure"]
+        impl crate::dsp::Readable for McpmEnableSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mcpm_enable::W`](W) writer structure"]
+        impl crate::dsp::Writable for McpmEnableSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MCPM_ENABLE to value 0"]
+        impl crate::dsp::Resettable for McpmEnableSpec {}
+    }
+    #[doc = "MSS_CLAMP_MEM (rw) register accessor: MSS memory clamp release control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_clamp_mem::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_clamp_mem::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mss_clamp_mem`] module"]
+    #[doc(alias = "MSS_CLAMP_MEM")]
+    pub type MssClampMem = crate::dsp::Reg<mss_clamp_mem::MssClampMemSpec>;
+    #[doc = "MSS memory clamp release control."]
+    pub mod mss_clamp_mem {
+        #[doc = "Register `MSS_CLAMP_MEM` reader"]
+        pub type R = crate::dsp::R<MssClampMemSpec>;
+        #[doc = "Register `MSS_CLAMP_MEM` writer"]
+        pub type W = crate::dsp::W<MssClampMemSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS memory clamp release control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_clamp_mem::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_clamp_mem::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MssClampMemSpec;
+        impl crate::dsp::RegisterSpec for MssClampMemSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mss_clamp_mem::R`](R) reader structure"]
+        impl crate::dsp::Readable for MssClampMemSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mss_clamp_mem::W`](W) writer structure"]
+        impl crate::dsp::Writable for MssClampMemSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MSS_CLAMP_MEM to value 0"]
+        impl crate::dsp::Resettable for MssClampMemSpec {}
+    }
+    #[doc = "MSS_CLAMP_IO (rw) register accessor: MSS I/O clamp release control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_clamp_io::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_clamp_io::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mss_clamp_io`] module"]
+    #[doc(alias = "MSS_CLAMP_IO")]
+    pub type MssClampIo = crate::dsp::Reg<mss_clamp_io::MssClampIoSpec>;
+    #[doc = "MSS I/O clamp release control."]
+    pub mod mss_clamp_io {
+        #[doc = "Register `MSS_CLAMP_IO` reader"]
+        pub type R = crate::dsp::R<MssClampIoSpec>;
+        #[doc = "Register `MSS_CLAMP_IO` writer"]
+        pub type W = crate::dsp::W<MssClampIoSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS I/O clamp release control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_clamp_io::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_clamp_io::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MssClampIoSpec;
+        impl crate::dsp::RegisterSpec for MssClampIoSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mss_clamp_io::R`](R) reader structure"]
+        impl crate::dsp::Readable for MssClampIoSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mss_clamp_io::W`](W) writer structure"]
+        impl crate::dsp::Writable for MssClampIoSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MSS_CLAMP_IO to value 0"]
+        impl crate::dsp::Resettable for MssClampIoSpec {}
+    }
+    #[doc = "MSS_MEM_SLP_CNTL (rw) register accessor: MSS memory sleep/retention wake control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_mem_slp_cntl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_mem_slp_cntl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mss_mem_slp_cntl`] module"]
+    #[doc(alias = "MSS_MEM_SLP_CNTL")]
+    pub type MssMemSlpCntl = crate::dsp::Reg<mss_mem_slp_cntl::MssMemSlpCntlSpec>;
+    #[doc = "MSS memory sleep/retention wake control."]
+    pub mod mss_mem_slp_cntl {
+        #[doc = "Register `MSS_MEM_SLP_CNTL` reader"]
+        pub type R = crate::dsp::R<MssMemSlpCntlSpec>;
+        #[doc = "Register `MSS_MEM_SLP_CNTL` writer"]
+        pub type W = crate::dsp::W<MssMemSlpCntlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS memory sleep/retention wake control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_mem_slp_cntl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_mem_slp_cntl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MssMemSlpCntlSpec;
+        impl crate::dsp::RegisterSpec for MssMemSlpCntlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mss_mem_slp_cntl::R`](R) reader structure"]
+        impl crate::dsp::Readable for MssMemSlpCntlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mss_mem_slp_cntl::W`](W) writer structure"]
+        impl crate::dsp::Writable for MssMemSlpCntlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MSS_MEM_SLP_CNTL to value 0"]
+        impl crate::dsp::Resettable for MssMemSlpCntlSpec {}
+    }
+    #[doc = "MCPM_TX_CFG (rw) register accessor: MCPM TX power/clamp configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcpm_tx_cfg::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcpm_tx_cfg::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mcpm_tx_cfg`] module"]
+    #[doc(alias = "MCPM_TX_CFG")]
+    pub type McpmTxCfg = crate::dsp::Reg<mcpm_tx_cfg::McpmTxCfgSpec>;
+    #[doc = "MCPM TX power/clamp configuration."]
+    pub mod mcpm_tx_cfg {
+        #[doc = "Register `MCPM_TX_CFG` reader"]
+        pub type R = crate::dsp::R<McpmTxCfgSpec>;
+        #[doc = "Register `MCPM_TX_CFG` writer"]
+        pub type W = crate::dsp::W<McpmTxCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MCPM TX power/clamp configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcpm_tx_cfg::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcpm_tx_cfg::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct McpmTxCfgSpec;
+        impl crate::dsp::RegisterSpec for McpmTxCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mcpm_tx_cfg::R`](R) reader structure"]
+        impl crate::dsp::Readable for McpmTxCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mcpm_tx_cfg::W`](W) writer structure"]
+        impl crate::dsp::Writable for McpmTxCfgSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MCPM_TX_CFG to value 0"]
+        impl crate::dsp::Resettable for McpmTxCfgSpec {}
+    }
+    #[doc = "MSS_POWER (rw) register accessor: MSS power domain request and acknowledge (bit 0 REQ, bit 16 ACK).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_power::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_power::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mss_power`] module"]
+    #[doc(alias = "MSS_POWER")]
+    pub type MssPower = crate::dsp::Reg<mss_power::MssPowerSpec>;
+    #[doc = "MSS power domain request and acknowledge (bit 0 REQ, bit 16 ACK)."]
+    pub mod mss_power {
+        #[doc = "Register `MSS_POWER` reader"]
+        pub type R = crate::dsp::R<MssPowerSpec>;
+        #[doc = "Register `MSS_POWER` writer"]
+        pub type W = crate::dsp::W<MssPowerSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS power domain request and acknowledge (bit 0 REQ, bit 16 ACK).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mss_power::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mss_power::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MssPowerSpec;
+        impl crate::dsp::RegisterSpec for MssPowerSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mss_power::R`](R) reader structure"]
+        impl crate::dsp::Readable for MssPowerSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mss_power::W`](W) writer structure"]
+        impl crate::dsp::Writable for MssPowerSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MSS_POWER to value 0"]
+        impl crate::dsp::Resettable for MssPowerSpec {}
+    }
+    #[doc = "MPLL1_MODE (rw) register accessor: Modem PLL1 mode register (bit 0 OUTCTRL, bit 1 RESET_N, bit 2 BYPASSNL).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_mode::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_mode::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_mode`] module"]
+    #[doc(alias = "MPLL1_MODE")]
+    pub type Mpll1Mode = crate::dsp::Reg<mpll1_mode::Mpll1ModeSpec>;
+    #[doc = "Modem PLL1 mode register (bit 0 OUTCTRL, bit 1 RESET_N, bit 2 BYPASSNL)."]
+    pub mod mpll1_mode {
+        #[doc = "Register `MPLL1_MODE` reader"]
+        pub type R = crate::dsp::R<Mpll1ModeSpec>;
+        #[doc = "Register `MPLL1_MODE` writer"]
+        pub type W = crate::dsp::W<Mpll1ModeSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem PLL1 mode register (bit 0 OUTCTRL, bit 1 RESET_N, bit 2 BYPASSNL).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_mode::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_mode::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1ModeSpec;
+        impl crate::dsp::RegisterSpec for Mpll1ModeSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_mode::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1ModeSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mpll1_mode::W`](W) writer structure"]
+        impl crate::dsp::Writable for Mpll1ModeSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MPLL1_MODE to value 0"]
+        impl crate::dsp::Resettable for Mpll1ModeSpec {}
+    }
+    #[doc = "MPLL1_L_VAL (rw) register accessor: Modem PLL1 integer multiplier L value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_l_val::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_l_val::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_l_val`] module"]
+    #[doc(alias = "MPLL1_L_VAL")]
+    pub type Mpll1LVal = crate::dsp::Reg<mpll1_l_val::Mpll1LValSpec>;
+    #[doc = "Modem PLL1 integer multiplier L value."]
+    pub mod mpll1_l_val {
+        #[doc = "Register `MPLL1_L_VAL` reader"]
+        pub type R = crate::dsp::R<Mpll1LValSpec>;
+        #[doc = "Register `MPLL1_L_VAL` writer"]
+        pub type W = crate::dsp::W<Mpll1LValSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem PLL1 integer multiplier L value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_l_val::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_l_val::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1LValSpec;
+        impl crate::dsp::RegisterSpec for Mpll1LValSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_l_val::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1LValSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mpll1_l_val::W`](W) writer structure"]
+        impl crate::dsp::Writable for Mpll1LValSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MPLL1_L_VAL to value 0"]
+        impl crate::dsp::Resettable for Mpll1LValSpec {}
+    }
+    #[doc = "MPLL1_M_VAL (rw) register accessor: Modem PLL1 fractional M value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_m_val::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_m_val::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_m_val`] module"]
+    #[doc(alias = "MPLL1_M_VAL")]
+    pub type Mpll1MVal = crate::dsp::Reg<mpll1_m_val::Mpll1MValSpec>;
+    #[doc = "Modem PLL1 fractional M value."]
+    pub mod mpll1_m_val {
+        #[doc = "Register `MPLL1_M_VAL` reader"]
+        pub type R = crate::dsp::R<Mpll1MValSpec>;
+        #[doc = "Register `MPLL1_M_VAL` writer"]
+        pub type W = crate::dsp::W<Mpll1MValSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem PLL1 fractional M value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_m_val::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_m_val::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1MValSpec;
+        impl crate::dsp::RegisterSpec for Mpll1MValSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_m_val::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1MValSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mpll1_m_val::W`](W) writer structure"]
+        impl crate::dsp::Writable for Mpll1MValSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MPLL1_M_VAL to value 0"]
+        impl crate::dsp::Resettable for Mpll1MValSpec {}
+    }
+    #[doc = "MPLL1_N_VAL (rw) register accessor: Modem PLL1 fractional N value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_n_val::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_n_val::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_n_val`] module"]
+    #[doc(alias = "MPLL1_N_VAL")]
+    pub type Mpll1NVal = crate::dsp::Reg<mpll1_n_val::Mpll1NValSpec>;
+    #[doc = "Modem PLL1 fractional N value."]
+    pub mod mpll1_n_val {
+        #[doc = "Register `MPLL1_N_VAL` reader"]
+        pub type R = crate::dsp::R<Mpll1NValSpec>;
+        #[doc = "Register `MPLL1_N_VAL` writer"]
+        pub type W = crate::dsp::W<Mpll1NValSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem PLL1 fractional N value.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_n_val::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_n_val::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1NValSpec;
+        impl crate::dsp::RegisterSpec for Mpll1NValSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_n_val::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1NValSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mpll1_n_val::W`](W) writer structure"]
+        impl crate::dsp::Writable for Mpll1NValSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MPLL1_N_VAL to value 0"]
+        impl crate::dsp::Resettable for Mpll1NValSpec {}
+    }
+    #[doc = "MPLL1_USER_CTL (rw) register accessor: Modem PLL1 user control (output enables and dividers).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_user_ctl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_user_ctl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_user_ctl`] module"]
+    #[doc(alias = "MPLL1_USER_CTL")]
+    pub type Mpll1UserCtl = crate::dsp::Reg<mpll1_user_ctl::Mpll1UserCtlSpec>;
+    #[doc = "Modem PLL1 user control (output enables and dividers)."]
+    pub mod mpll1_user_ctl {
+        #[doc = "Register `MPLL1_USER_CTL` reader"]
+        pub type R = crate::dsp::R<Mpll1UserCtlSpec>;
+        #[doc = "Register `MPLL1_USER_CTL` writer"]
+        pub type W = crate::dsp::W<Mpll1UserCtlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem PLL1 user control (output enables and dividers).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_user_ctl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_user_ctl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1UserCtlSpec;
+        impl crate::dsp::RegisterSpec for Mpll1UserCtlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_user_ctl::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1UserCtlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mpll1_user_ctl::W`](W) writer structure"]
+        impl crate::dsp::Writable for Mpll1UserCtlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MPLL1_USER_CTL to value 0"]
+        impl crate::dsp::Resettable for Mpll1UserCtlSpec {}
+    }
+    #[doc = "MPLL1_CONFIG_CTL (rw) register accessor: Modem PLL1 analog configuration word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_config_ctl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_config_ctl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_config_ctl`] module"]
+    #[doc(alias = "MPLL1_CONFIG_CTL")]
+    pub type Mpll1ConfigCtl = crate::dsp::Reg<mpll1_config_ctl::Mpll1ConfigCtlSpec>;
+    #[doc = "Modem PLL1 analog configuration word."]
+    pub mod mpll1_config_ctl {
+        #[doc = "Register `MPLL1_CONFIG_CTL` reader"]
+        pub type R = crate::dsp::R<Mpll1ConfigCtlSpec>;
+        #[doc = "Register `MPLL1_CONFIG_CTL` writer"]
+        pub type W = crate::dsp::W<Mpll1ConfigCtlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem PLL1 analog configuration word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_config_ctl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_config_ctl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1ConfigCtlSpec;
+        impl crate::dsp::RegisterSpec for Mpll1ConfigCtlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_config_ctl::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1ConfigCtlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mpll1_config_ctl::W`](W) writer structure"]
+        impl crate::dsp::Writable for Mpll1ConfigCtlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MPLL1_CONFIG_CTL to value 0"]
+        impl crate::dsp::Resettable for Mpll1ConfigCtlSpec {}
+    }
+    #[doc = "MPLL1_TEST_CTL (rw) register accessor: Modem PLL1 test control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_test_ctl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_test_ctl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_test_ctl`] module"]
+    #[doc(alias = "MPLL1_TEST_CTL")]
+    pub type Mpll1TestCtl = crate::dsp::Reg<mpll1_test_ctl::Mpll1TestCtlSpec>;
+    #[doc = "Modem PLL1 test control word."]
+    pub mod mpll1_test_ctl {
+        #[doc = "Register `MPLL1_TEST_CTL` reader"]
+        pub type R = crate::dsp::R<Mpll1TestCtlSpec>;
+        #[doc = "Register `MPLL1_TEST_CTL` writer"]
+        pub type W = crate::dsp::W<Mpll1TestCtlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem PLL1 test control word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_test_ctl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mpll1_test_ctl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1TestCtlSpec;
+        impl crate::dsp::RegisterSpec for Mpll1TestCtlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_test_ctl::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1TestCtlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mpll1_test_ctl::W`](W) writer structure"]
+        impl crate::dsp::Writable for Mpll1TestCtlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MPLL1_TEST_CTL to value 0"]
+        impl crate::dsp::Resettable for Mpll1TestCtlSpec {}
+    }
+    #[doc = "MPLL1_STATUS (r) register accessor: Modem PLL1 lock status (bit 16 LOCK_DET).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mpll1_status`] module"]
+    #[doc(alias = "MPLL1_STATUS")]
+    pub type Mpll1Status = crate::dsp::Reg<mpll1_status::Mpll1StatusSpec>;
+    #[doc = "Modem PLL1 lock status (bit 16 LOCK_DET)."]
+    pub mod mpll1_status {
+        #[doc = "Register `MPLL1_STATUS` reader"]
+        pub type R = crate::dsp::R<Mpll1StatusSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "Modem PLL1 lock status (bit 16 LOCK_DET).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mpll1_status::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct Mpll1StatusSpec;
+        impl crate::dsp::RegisterSpec for Mpll1StatusSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mpll1_status::R`](R) reader structure"]
+        impl crate::dsp::Readable for Mpll1StatusSpec {}
+        #[doc = "`reset()` method sets MPLL1_STATUS to value 0"]
+        impl crate::dsp::Resettable for Mpll1StatusSpec {}
+    }
+    #[doc = "CLK_BUS_NC_HM_BRIDGE_BCR (rw) register accessor: NC HM bridge bus clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nc_hm_bridge_bcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nc_hm_bridge_bcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_nc_hm_bridge_bcr`] module"]
+    #[doc(alias = "CLK_BUS_NC_HM_BRIDGE_BCR")]
+    pub type ClkBusNcHmBridgeBcr = crate::dsp::Reg<clk_bus_nc_hm_bridge_bcr::ClkBusNcHmBridgeBcrSpec>;
+    #[doc = "NC HM bridge bus clock block reset."]
+    pub mod clk_bus_nc_hm_bridge_bcr {
+        #[doc = "Register `CLK_BUS_NC_HM_BRIDGE_BCR` reader"]
+        pub type R = crate::dsp::R<ClkBusNcHmBridgeBcrSpec>;
+        #[doc = "Register `CLK_BUS_NC_HM_BRIDGE_BCR` writer"]
+        pub type W = crate::dsp::W<ClkBusNcHmBridgeBcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "NC HM bridge bus clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nc_hm_bridge_bcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nc_hm_bridge_bcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusNcHmBridgeBcrSpec;
+        impl crate::dsp::RegisterSpec for ClkBusNcHmBridgeBcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_nc_hm_bridge_bcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusNcHmBridgeBcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_nc_hm_bridge_bcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusNcHmBridgeBcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_NC_HM_BRIDGE_BCR to value 0"]
+        impl crate::dsp::Resettable for ClkBusNcHmBridgeBcrSpec {}
+    }
+    #[doc = "CLK_BUS_NAV_BCR (rw) register accessor: NAV bus block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nav_bcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nav_bcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_nav_bcr`] module"]
+    #[doc(alias = "CLK_BUS_NAV_BCR")]
+    pub type ClkBusNavBcr = crate::dsp::Reg<clk_bus_nav_bcr::ClkBusNavBcrSpec>;
+    #[doc = "NAV bus block reset."]
+    pub mod clk_bus_nav_bcr {
+        #[doc = "Register `CLK_BUS_NAV_BCR` reader"]
+        pub type R = crate::dsp::R<ClkBusNavBcrSpec>;
+        #[doc = "Register `CLK_BUS_NAV_BCR` writer"]
+        pub type W = crate::dsp::W<ClkBusNavBcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "NAV bus block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nav_bcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nav_bcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusNavBcrSpec;
+        impl crate::dsp::RegisterSpec for ClkBusNavBcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_nav_bcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusNavBcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_nav_bcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusNavBcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_NAV_BCR to value 0"]
+        impl crate::dsp::Resettable for ClkBusNavBcrSpec {}
+    }
+    #[doc = "CLK_BUS_CBCR_1088 (rw) register accessor: MSS bus clock branch CBCR at +0x1088.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_1088::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_1088::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_1088`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_1088")]
+    pub type ClkBusCbcr1088 = crate::dsp::Reg<clk_bus_cbcr_1088::ClkBusCbcr1088Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x1088."]
+    pub mod clk_bus_cbcr_1088 {
+        #[doc = "Register `CLK_BUS_CBCR_1088` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr1088Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_1088` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr1088Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x1088.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_1088::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_1088::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr1088Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr1088Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_1088::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr1088Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_1088::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr1088Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_1088 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr1088Spec {}
+    }
+    #[doc = "CLK_BUS_CBCR_1098 (rw) register accessor: MSS bus clock branch CBCR at +0x1098.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_1098::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_1098::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_1098`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_1098")]
+    pub type ClkBusCbcr1098 = crate::dsp::Reg<clk_bus_cbcr_1098::ClkBusCbcr1098Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x1098."]
+    pub mod clk_bus_cbcr_1098 {
+        #[doc = "Register `CLK_BUS_CBCR_1098` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr1098Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_1098` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr1098Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x1098.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_1098::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_1098::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr1098Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr1098Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_1098::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr1098Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_1098::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr1098Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_1098 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr1098Spec {}
+    }
+    #[doc = "CLK_BUS_CBCR_109C (rw) register accessor: MSS bus clock branch CBCR at +0x109C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_109c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_109c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_109c`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_109C")]
+    pub type ClkBusCbcr109c = crate::dsp::Reg<clk_bus_cbcr_109c::ClkBusCbcr109cSpec>;
+    #[doc = "MSS bus clock branch CBCR at +0x109C."]
+    pub mod clk_bus_cbcr_109c {
+        #[doc = "Register `CLK_BUS_CBCR_109C` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr109cSpec>;
+        #[doc = "Register `CLK_BUS_CBCR_109C` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr109cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x109C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_109c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_109c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr109cSpec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr109cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_109c::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr109cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_109c::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr109cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_109C to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr109cSpec {}
+    }
+    #[doc = "CLK_BUS_CBCR_10A0 (rw) register accessor: MSS bus clock branch CBCR at +0x10A0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10a0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10a0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_10a0`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_10A0")]
+    pub type ClkBusCbcr10a0 = crate::dsp::Reg<clk_bus_cbcr_10a0::ClkBusCbcr10a0Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x10A0."]
+    pub mod clk_bus_cbcr_10a0 {
+        #[doc = "Register `CLK_BUS_CBCR_10A0` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr10a0Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_10A0` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr10a0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x10A0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10a0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10a0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr10a0Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr10a0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_10a0::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr10a0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_10a0::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr10a0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_10A0 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr10a0Spec {}
+    }
+    #[doc = "CLK_BUS_CBCR_10A4 (rw) register accessor: MSS bus clock branch CBCR at +0x10A4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10a4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10a4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_10a4`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_10A4")]
+    pub type ClkBusCbcr10a4 = crate::dsp::Reg<clk_bus_cbcr_10a4::ClkBusCbcr10a4Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x10A4."]
+    pub mod clk_bus_cbcr_10a4 {
+        #[doc = "Register `CLK_BUS_CBCR_10A4` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr10a4Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_10A4` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr10a4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x10A4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10a4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10a4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr10a4Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr10a4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_10a4::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr10a4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_10a4::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr10a4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_10A4 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr10a4Spec {}
+    }
+    #[doc = "CLK_BUS_NC_HM_BRIDGE_CBCR (rw) register accessor: NC HM bridge bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nc_hm_bridge_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nc_hm_bridge_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_nc_hm_bridge_cbcr`] module"]
+    #[doc(alias = "CLK_BUS_NC_HM_BRIDGE_CBCR")]
+    pub type ClkBusNcHmBridgeCbcr = crate::dsp::Reg<clk_bus_nc_hm_bridge_cbcr::ClkBusNcHmBridgeCbcrSpec>;
+    #[doc = "NC HM bridge bus clock branch CBCR."]
+    pub mod clk_bus_nc_hm_bridge_cbcr {
+        #[doc = "Register `CLK_BUS_NC_HM_BRIDGE_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkBusNcHmBridgeCbcrSpec>;
+        #[doc = "Register `CLK_BUS_NC_HM_BRIDGE_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkBusNcHmBridgeCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "NC HM bridge bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nc_hm_bridge_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nc_hm_bridge_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusNcHmBridgeCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkBusNcHmBridgeCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_nc_hm_bridge_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusNcHmBridgeCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_nc_hm_bridge_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusNcHmBridgeCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_NC_HM_BRIDGE_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkBusNcHmBridgeCbcrSpec {}
+    }
+    #[doc = "CLK_BUS_NAV_CBCR (rw) register accessor: NAV bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nav_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nav_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_nav_cbcr`] module"]
+    #[doc(alias = "CLK_BUS_NAV_CBCR")]
+    pub type ClkBusNavCbcr = crate::dsp::Reg<clk_bus_nav_cbcr::ClkBusNavCbcrSpec>;
+    #[doc = "NAV bus clock branch CBCR."]
+    pub mod clk_bus_nav_cbcr {
+        #[doc = "Register `CLK_BUS_NAV_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkBusNavCbcrSpec>;
+        #[doc = "Register `CLK_BUS_NAV_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkBusNavCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "NAV bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_nav_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_nav_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusNavCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkBusNavCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_nav_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusNavCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_nav_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusNavCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_NAV_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkBusNavCbcrSpec {}
+    }
+    #[doc = "CLK_BUS_CBCR_10C0 (rw) register accessor: MSS bus clock branch CBCR at +0x10C0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10c0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10c0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_10c0`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_10C0")]
+    pub type ClkBusCbcr10c0 = crate::dsp::Reg<clk_bus_cbcr_10c0::ClkBusCbcr10c0Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x10C0."]
+    pub mod clk_bus_cbcr_10c0 {
+        #[doc = "Register `CLK_BUS_CBCR_10C0` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr10c0Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_10C0` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr10c0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x10C0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10c0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10c0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr10c0Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr10c0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_10c0::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr10c0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_10c0::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr10c0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_10C0 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr10c0Spec {}
+    }
+    #[doc = "CLK_BUS_CBCR_10C4 (rw) register accessor: MSS bus clock branch CBCR at +0x10C4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10c4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10c4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_10c4`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_10C4")]
+    pub type ClkBusCbcr10c4 = crate::dsp::Reg<clk_bus_cbcr_10c4::ClkBusCbcr10c4Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x10C4."]
+    pub mod clk_bus_cbcr_10c4 {
+        #[doc = "Register `CLK_BUS_CBCR_10C4` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr10c4Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_10C4` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr10c4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x10C4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10c4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10c4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr10c4Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr10c4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_10c4::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr10c4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_10c4::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr10c4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_10C4 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr10c4Spec {}
+    }
+    #[doc = "CLK_BUS_COMBODAC_COMP_CBCR (rw) register accessor: ComboDAC compensation (DACC) bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_combodac_comp_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_combodac_comp_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_combodac_comp_cbcr`] module"]
+    #[doc(alias = "CLK_BUS_COMBODAC_COMP_CBCR")]
+    pub type ClkBusCombodacCompCbcr =
+        crate::dsp::Reg<clk_bus_combodac_comp_cbcr::ClkBusCombodacCompCbcrSpec>;
+    #[doc = "ComboDAC compensation (DACC) bus clock branch CBCR."]
+    pub mod clk_bus_combodac_comp_cbcr {
+        #[doc = "Register `CLK_BUS_COMBODAC_COMP_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkBusCombodacCompCbcrSpec>;
+        #[doc = "Register `CLK_BUS_COMBODAC_COMP_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkBusCombodacCompCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC compensation (DACC) bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_combodac_comp_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_combodac_comp_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCombodacCompCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkBusCombodacCompCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_combodac_comp_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCombodacCompCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_combodac_comp_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCombodacCompCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_COMBODAC_COMP_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkBusCombodacCompCbcrSpec {}
+    }
+    #[doc = "CLK_BUS_CBCR_10D4 (rw) register accessor: MSS bus clock branch CBCR at +0x10D4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10d4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10d4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_10d4`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_10D4")]
+    pub type ClkBusCbcr10d4 = crate::dsp::Reg<clk_bus_cbcr_10d4::ClkBusCbcr10d4Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x10D4."]
+    pub mod clk_bus_cbcr_10d4 {
+        #[doc = "Register `CLK_BUS_CBCR_10D4` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr10d4Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_10D4` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr10d4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x10D4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10d4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10d4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr10d4Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr10d4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_10d4::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr10d4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_10d4::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr10d4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_10D4 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr10d4Spec {}
+    }
+    #[doc = "CLK_BUS_CBCR_10D8 (rw) register accessor: MSS bus clock branch CBCR at +0x10D8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10d8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10d8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_bus_cbcr_10d8`] module"]
+    #[doc(alias = "CLK_BUS_CBCR_10D8")]
+    pub type ClkBusCbcr10d8 = crate::dsp::Reg<clk_bus_cbcr_10d8::ClkBusCbcr10d8Spec>;
+    #[doc = "MSS bus clock branch CBCR at +0x10D8."]
+    pub mod clk_bus_cbcr_10d8 {
+        #[doc = "Register `CLK_BUS_CBCR_10D8` reader"]
+        pub type R = crate::dsp::R<ClkBusCbcr10d8Spec>;
+        #[doc = "Register `CLK_BUS_CBCR_10D8` writer"]
+        pub type W = crate::dsp::W<ClkBusCbcr10d8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS bus clock branch CBCR at +0x10D8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_bus_cbcr_10d8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_bus_cbcr_10d8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkBusCbcr10d8Spec;
+        impl crate::dsp::RegisterSpec for ClkBusCbcr10d8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_bus_cbcr_10d8::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkBusCbcr10d8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_bus_cbcr_10d8::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkBusCbcr10d8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_BUS_CBCR_10D8 to value 0"]
+        impl crate::dsp::Resettable for ClkBusCbcr10d8Spec {}
+    }
+    #[doc = "CLK_RFC_CMD_RCGR (rw) register accessor: RFC / RFFE root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_rfc_cmd_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_rfc_cmd_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_rfc_cmd_rcgr`] module"]
+    #[doc(alias = "CLK_RFC_CMD_RCGR")]
+    pub type ClkRfcCmdRcgr = crate::dsp::Reg<clk_rfc_cmd_rcgr::ClkRfcCmdRcgrSpec>;
+    #[doc = "RFC / RFFE root clock generator command register."]
+    pub mod clk_rfc_cmd_rcgr {
+        #[doc = "Register `CLK_RFC_CMD_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkRfcCmdRcgrSpec>;
+        #[doc = "Register `CLK_RFC_CMD_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkRfcCmdRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RFC / RFFE root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_rfc_cmd_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_rfc_cmd_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkRfcCmdRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkRfcCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_rfc_cmd_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkRfcCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_rfc_cmd_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkRfcCmdRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_RFC_CMD_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkRfcCmdRcgrSpec {}
+    }
+    #[doc = "CLK_RFC_CFG_RCGR (rw) register accessor: RFC / RFFE root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_rfc_cfg_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_rfc_cfg_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_rfc_cfg_rcgr`] module"]
+    #[doc(alias = "CLK_RFC_CFG_RCGR")]
+    pub type ClkRfcCfgRcgr = crate::dsp::Reg<clk_rfc_cfg_rcgr::ClkRfcCfgRcgrSpec>;
+    #[doc = "RFC / RFFE root clock generator configuration register."]
+    pub mod clk_rfc_cfg_rcgr {
+        #[doc = "Register `CLK_RFC_CFG_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkRfcCfgRcgrSpec>;
+        #[doc = "Register `CLK_RFC_CFG_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkRfcCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RFC / RFFE root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_rfc_cfg_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_rfc_cfg_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkRfcCfgRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkRfcCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_rfc_cfg_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkRfcCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_rfc_cfg_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkRfcCfgRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_RFC_CFG_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkRfcCfgRcgrSpec {}
+    }
+    #[doc = "CLK_AXI_CMD_RCGR (rw) register accessor: Modem AXI root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_axi_cmd_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_axi_cmd_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_axi_cmd_rcgr`] module"]
+    #[doc(alias = "CLK_AXI_CMD_RCGR")]
+    pub type ClkAxiCmdRcgr = crate::dsp::Reg<clk_axi_cmd_rcgr::ClkAxiCmdRcgrSpec>;
+    #[doc = "Modem AXI root clock generator command register."]
+    pub mod clk_axi_cmd_rcgr {
+        #[doc = "Register `CLK_AXI_CMD_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkAxiCmdRcgrSpec>;
+        #[doc = "Register `CLK_AXI_CMD_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkAxiCmdRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem AXI root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_axi_cmd_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_axi_cmd_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkAxiCmdRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkAxiCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_axi_cmd_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkAxiCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_axi_cmd_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkAxiCmdRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_AXI_CMD_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkAxiCmdRcgrSpec {}
+    }
+    #[doc = "CLK_AXI_CFG_RCGR (rw) register accessor: Modem AXI root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_axi_cfg_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_axi_cfg_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_axi_cfg_rcgr`] module"]
+    #[doc(alias = "CLK_AXI_CFG_RCGR")]
+    pub type ClkAxiCfgRcgr = crate::dsp::Reg<clk_axi_cfg_rcgr::ClkAxiCfgRcgrSpec>;
+    #[doc = "Modem AXI root clock generator configuration register."]
+    pub mod clk_axi_cfg_rcgr {
+        #[doc = "Register `CLK_AXI_CFG_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkAxiCfgRcgrSpec>;
+        #[doc = "Register `CLK_AXI_CFG_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkAxiCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem AXI root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_axi_cfg_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_axi_cfg_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkAxiCfgRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkAxiCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_axi_cfg_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkAxiCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_axi_cfg_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkAxiCfgRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_AXI_CFG_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkAxiCfgRcgrSpec {}
+    }
+    #[doc = "CLK_RFFE_DIV_CTL (rw) register accessor: RFC / RFFE divider and mux control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_rffe_div_ctl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_rffe_div_ctl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_rffe_div_ctl`] module"]
+    #[doc(alias = "CLK_RFFE_DIV_CTL")]
+    pub type ClkRffeDivCtl = crate::dsp::Reg<clk_rffe_div_ctl::ClkRffeDivCtlSpec>;
+    #[doc = "RFC / RFFE divider and mux control register."]
+    pub mod clk_rffe_div_ctl {
+        #[doc = "Register `CLK_RFFE_DIV_CTL` reader"]
+        pub type R = crate::dsp::R<ClkRffeDivCtlSpec>;
+        #[doc = "Register `CLK_RFFE_DIV_CTL` writer"]
+        pub type W = crate::dsp::W<ClkRffeDivCtlSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RFC / RFFE divider and mux control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_rffe_div_ctl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_rffe_div_ctl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkRffeDivCtlSpec;
+        impl crate::dsp::RegisterSpec for ClkRffeDivCtlSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_rffe_div_ctl::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkRffeDivCtlSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_rffe_div_ctl::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkRffeDivCtlSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_RFFE_DIV_CTL to value 0"]
+        impl crate::dsp::Resettable for ClkRffeDivCtlSpec {}
+    }
+    #[doc = "CLK_CONFIG_BUS_CMD_RCGR (rw) register accessor: Modem ConfigBus root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_config_bus_cmd_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_config_bus_cmd_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_config_bus_cmd_rcgr`] module"]
+    #[doc(alias = "CLK_CONFIG_BUS_CMD_RCGR")]
+    pub type ClkConfigBusCmdRcgr = crate::dsp::Reg<clk_config_bus_cmd_rcgr::ClkConfigBusCmdRcgrSpec>;
+    #[doc = "Modem ConfigBus root clock generator command register."]
+    pub mod clk_config_bus_cmd_rcgr {
+        #[doc = "Register `CLK_CONFIG_BUS_CMD_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkConfigBusCmdRcgrSpec>;
+        #[doc = "Register `CLK_CONFIG_BUS_CMD_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkConfigBusCmdRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem ConfigBus root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_config_bus_cmd_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_config_bus_cmd_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkConfigBusCmdRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkConfigBusCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_config_bus_cmd_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkConfigBusCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_config_bus_cmd_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkConfigBusCmdRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_CONFIG_BUS_CMD_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkConfigBusCmdRcgrSpec {}
+    }
+    #[doc = "CLK_CONFIG_BUS_CFG_RCGR (rw) register accessor: Modem ConfigBus root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_config_bus_cfg_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_config_bus_cfg_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_config_bus_cfg_rcgr`] module"]
+    #[doc(alias = "CLK_CONFIG_BUS_CFG_RCGR")]
+    pub type ClkConfigBusCfgRcgr = crate::dsp::Reg<clk_config_bus_cfg_rcgr::ClkConfigBusCfgRcgrSpec>;
+    #[doc = "Modem ConfigBus root clock generator configuration register."]
+    pub mod clk_config_bus_cfg_rcgr {
+        #[doc = "Register `CLK_CONFIG_BUS_CFG_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkConfigBusCfgRcgrSpec>;
+        #[doc = "Register `CLK_CONFIG_BUS_CFG_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkConfigBusCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem ConfigBus root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_config_bus_cfg_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_config_bus_cfg_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkConfigBusCfgRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkConfigBusCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_config_bus_cfg_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkConfigBusCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_config_bus_cfg_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkConfigBusCfgRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_CONFIG_BUS_CFG_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkConfigBusCfgRcgrSpec {}
+    }
+    #[doc = "CLK_MODEM_119C (rw) register accessor: Modem clock control register at +0x119C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_modem_119c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_modem_119c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_modem_119c`] module"]
+    #[doc(alias = "CLK_MODEM_119C")]
+    pub type ClkModem119c = crate::dsp::Reg<clk_modem_119c::ClkModem119cSpec>;
+    #[doc = "Modem clock control register at +0x119C."]
+    pub mod clk_modem_119c {
+        #[doc = "Register `CLK_MODEM_119C` reader"]
+        pub type R = crate::dsp::R<ClkModem119cSpec>;
+        #[doc = "Register `CLK_MODEM_119C` writer"]
+        pub type W = crate::dsp::W<ClkModem119cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem clock control register at +0x119C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_modem_119c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_modem_119c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkModem119cSpec;
+        impl crate::dsp::RegisterSpec for ClkModem119cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_modem_119c::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkModem119cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_modem_119c::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkModem119cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_MODEM_119C to value 0"]
+        impl crate::dsp::Resettable for ClkModem119cSpec {}
+    }
+    #[doc = "CLK_ADC_BCR (rw) register accessor: RXFE / MANTICORE_ADC clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_bcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_bcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_adc_bcr`] module"]
+    #[doc(alias = "CLK_ADC_BCR")]
+    pub type ClkAdcBcr = crate::dsp::Reg<clk_adc_bcr::ClkAdcBcrSpec>;
+    #[doc = "RXFE / MANTICORE_ADC clock block reset."]
+    pub mod clk_adc_bcr {
+        #[doc = "Register `CLK_ADC_BCR` reader"]
+        pub type R = crate::dsp::R<ClkAdcBcrSpec>;
+        #[doc = "Register `CLK_ADC_BCR` writer"]
+        pub type W = crate::dsp::W<ClkAdcBcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE / MANTICORE_ADC clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_bcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_bcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkAdcBcrSpec;
+        impl crate::dsp::RegisterSpec for ClkAdcBcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_adc_bcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkAdcBcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_adc_bcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkAdcBcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_ADC_BCR to value 0"]
+        impl crate::dsp::Resettable for ClkAdcBcrSpec {}
+    }
+    #[doc = "CLK_ADC_CBCR (rw) register accessor: RXFE / MANTICORE_ADC clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_adc_cbcr`] module"]
+    #[doc(alias = "CLK_ADC_CBCR")]
+    pub type ClkAdcCbcr = crate::dsp::Reg<clk_adc_cbcr::ClkAdcCbcrSpec>;
+    #[doc = "RXFE / MANTICORE_ADC clock branch CBCR."]
+    pub mod clk_adc_cbcr {
+        #[doc = "Register `CLK_ADC_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkAdcCbcrSpec>;
+        #[doc = "Register `CLK_ADC_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkAdcCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE / MANTICORE_ADC clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkAdcCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkAdcCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_adc_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkAdcCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_adc_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkAdcCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_ADC_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkAdcCbcrSpec {}
+    }
+    #[doc = "CLK_L1S_MEM_CMD_RCGR (rw) register accessor: L1S memory / silver root clock command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_l1s_mem_cmd_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_l1s_mem_cmd_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_l1s_mem_cmd_rcgr`] module"]
+    #[doc(alias = "CLK_L1S_MEM_CMD_RCGR")]
+    pub type ClkL1sMemCmdRcgr = crate::dsp::Reg<clk_l1s_mem_cmd_rcgr::ClkL1sMemCmdRcgrSpec>;
+    #[doc = "L1S memory / silver root clock command register."]
+    pub mod clk_l1s_mem_cmd_rcgr {
+        #[doc = "Register `CLK_L1S_MEM_CMD_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkL1sMemCmdRcgrSpec>;
+        #[doc = "Register `CLK_L1S_MEM_CMD_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkL1sMemCmdRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "L1S memory / silver root clock command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_l1s_mem_cmd_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_l1s_mem_cmd_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkL1sMemCmdRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkL1sMemCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_l1s_mem_cmd_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkL1sMemCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_l1s_mem_cmd_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkL1sMemCmdRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_L1S_MEM_CMD_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkL1sMemCmdRcgrSpec {}
+    }
+    #[doc = "CLK_L1S_MEM_CFG_RCGR (rw) register accessor: L1S memory / silver root clock configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_l1s_mem_cfg_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_l1s_mem_cfg_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_l1s_mem_cfg_rcgr`] module"]
+    #[doc(alias = "CLK_L1S_MEM_CFG_RCGR")]
+    pub type ClkL1sMemCfgRcgr = crate::dsp::Reg<clk_l1s_mem_cfg_rcgr::ClkL1sMemCfgRcgrSpec>;
+    #[doc = "L1S memory / silver root clock configuration register."]
+    pub mod clk_l1s_mem_cfg_rcgr {
+        #[doc = "Register `CLK_L1S_MEM_CFG_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkL1sMemCfgRcgrSpec>;
+        #[doc = "Register `CLK_L1S_MEM_CFG_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkL1sMemCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "L1S memory / silver root clock configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_l1s_mem_cfg_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_l1s_mem_cfg_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkL1sMemCfgRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkL1sMemCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_l1s_mem_cfg_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkL1sMemCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_l1s_mem_cfg_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkL1sMemCfgRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_L1S_MEM_CFG_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkL1sMemCfgRcgrSpec {}
+    }
+    #[doc = "CLK_SILVER_BCR (rw) register accessor: Silver / shared-memory clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_silver_bcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_silver_bcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_silver_bcr`] module"]
+    #[doc(alias = "CLK_SILVER_BCR")]
+    pub type ClkSilverBcr = crate::dsp::Reg<clk_silver_bcr::ClkSilverBcrSpec>;
+    #[doc = "Silver / shared-memory clock block reset."]
+    pub mod clk_silver_bcr {
+        #[doc = "Register `CLK_SILVER_BCR` reader"]
+        pub type R = crate::dsp::R<ClkSilverBcrSpec>;
+        #[doc = "Register `CLK_SILVER_BCR` writer"]
+        pub type W = crate::dsp::W<ClkSilverBcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Silver / shared-memory clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_silver_bcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_silver_bcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkSilverBcrSpec;
+        impl crate::dsp::RegisterSpec for ClkSilverBcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_silver_bcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkSilverBcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_silver_bcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkSilverBcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_SILVER_BCR to value 0"]
+        impl crate::dsp::Resettable for ClkSilverBcrSpec {}
+    }
+    #[doc = "CLK_SILVER_CBCR (rw) register accessor: Silver / shared-memory clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_silver_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_silver_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_silver_cbcr`] module"]
+    #[doc(alias = "CLK_SILVER_CBCR")]
+    pub type ClkSilverCbcr = crate::dsp::Reg<clk_silver_cbcr::ClkSilverCbcrSpec>;
+    #[doc = "Silver / shared-memory clock branch CBCR."]
+    pub mod clk_silver_cbcr {
+        #[doc = "Register `CLK_SILVER_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkSilverCbcrSpec>;
+        #[doc = "Register `CLK_SILVER_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkSilverCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Silver / shared-memory clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_silver_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_silver_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkSilverCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkSilverCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_silver_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkSilverCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_silver_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkSilverCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_SILVER_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkSilverCbcrSpec {}
+    }
+    #[doc = "SHARED_MEM_GDSC_CFG (rw) register accessor: MSS Shared Sample SRAM GDSC configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`shared_mem_gdsc_cfg::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`shared_mem_gdsc_cfg::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@shared_mem_gdsc_cfg`] module"]
+    #[doc(alias = "SHARED_MEM_GDSC_CFG")]
+    pub type SharedMemGdscCfg = crate::dsp::Reg<shared_mem_gdsc_cfg::SharedMemGdscCfgSpec>;
+    #[doc = "MSS Shared Sample SRAM GDSC configuration."]
+    pub mod shared_mem_gdsc_cfg {
+        #[doc = "Register `SHARED_MEM_GDSC_CFG` reader"]
+        pub type R = crate::dsp::R<SharedMemGdscCfgSpec>;
+        #[doc = "Register `SHARED_MEM_GDSC_CFG` writer"]
+        pub type W = crate::dsp::W<SharedMemGdscCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS Shared Sample SRAM GDSC configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`shared_mem_gdsc_cfg::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`shared_mem_gdsc_cfg::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SharedMemGdscCfgSpec;
+        impl crate::dsp::RegisterSpec for SharedMemGdscCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`shared_mem_gdsc_cfg::R`](R) reader structure"]
+        impl crate::dsp::Readable for SharedMemGdscCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`shared_mem_gdsc_cfg::W`](W) writer structure"]
+        impl crate::dsp::Writable for SharedMemGdscCfgSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets SHARED_MEM_GDSC_CFG to value 0"]
+        impl crate::dsp::Resettable for SharedMemGdscCfgSpec {}
+    }
+    #[doc = "SHARED_MEM_GDSC_CR (rw) register accessor: MSS Shared Sample SRAM (PA 0x04600000) GDSC control/status.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`shared_mem_gdsc_cr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`shared_mem_gdsc_cr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@shared_mem_gdsc_cr`] module"]
+    #[doc(alias = "SHARED_MEM_GDSC_CR")]
+    pub type SharedMemGdscCr = crate::dsp::Reg<shared_mem_gdsc_cr::SharedMemGdscCrSpec>;
+    #[doc = "MSS Shared Sample SRAM (PA 0x04600000) GDSC control/status."]
+    pub mod shared_mem_gdsc_cr {
+        #[doc = "Register `SHARED_MEM_GDSC_CR` reader"]
+        pub type R = crate::dsp::R<SharedMemGdscCrSpec>;
+        #[doc = "Register `SHARED_MEM_GDSC_CR` writer"]
+        pub type W = crate::dsp::W<SharedMemGdscCrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MSS Shared Sample SRAM (PA 0x04600000) GDSC control/status.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`shared_mem_gdsc_cr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`shared_mem_gdsc_cr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct SharedMemGdscCrSpec;
+        impl crate::dsp::RegisterSpec for SharedMemGdscCrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`shared_mem_gdsc_cr::R`](R) reader structure"]
+        impl crate::dsp::Readable for SharedMemGdscCrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`shared_mem_gdsc_cr::W`](W) writer structure"]
+        impl crate::dsp::Writable for SharedMemGdscCrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets SHARED_MEM_GDSC_CR to value 0"]
+        impl crate::dsp::Resettable for SharedMemGdscCrSpec {}
+    }
+    #[doc = "MODEM_NAV_MODE_SEL (rw) register accessor: Modem vs GNSS RF/ADC mode selector (1 = Modem).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_nav_mode_sel::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_nav_mode_sel::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@modem_nav_mode_sel`] module"]
+    #[doc(alias = "MODEM_NAV_MODE_SEL")]
+    pub type ModemNavModeSel = crate::dsp::Reg<modem_nav_mode_sel::ModemNavModeSelSpec>;
+    #[doc = "Modem vs GNSS RF/ADC mode selector (1 = Modem)."]
+    pub mod modem_nav_mode_sel {
+        #[doc = "Register `MODEM_NAV_MODE_SEL` reader"]
+        pub type R = crate::dsp::R<ModemNavModeSelSpec>;
+        #[doc = "Register `MODEM_NAV_MODE_SEL` writer"]
+        pub type W = crate::dsp::W<ModemNavModeSelSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem vs GNSS RF/ADC mode selector (1 = Modem).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_nav_mode_sel::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_nav_mode_sel::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ModemNavModeSelSpec;
+        impl crate::dsp::RegisterSpec for ModemNavModeSelSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`modem_nav_mode_sel::R`](R) reader structure"]
+        impl crate::dsp::Readable for ModemNavModeSelSpec {}
+        #[doc = "`write(|w| ..)` method takes [`modem_nav_mode_sel::W`](W) writer structure"]
+        impl crate::dsp::Writable for ModemNavModeSelSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MODEM_NAV_MODE_SEL to value 0"]
+        impl crate::dsp::Resettable for ModemNavModeSelSpec {}
+    }
+    #[doc = "MODEM_TX_CLK_CFG (rw) register accessor: Modem TX / TXDAC clock configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_tx_clk_cfg::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_tx_clk_cfg::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@modem_tx_clk_cfg`] module"]
+    #[doc(alias = "MODEM_TX_CLK_CFG")]
+    pub type ModemTxClkCfg = crate::dsp::Reg<modem_tx_clk_cfg::ModemTxClkCfgSpec>;
+    #[doc = "Modem TX / TXDAC clock configuration register."]
+    pub mod modem_tx_clk_cfg {
+        #[doc = "Register `MODEM_TX_CLK_CFG` reader"]
+        pub type R = crate::dsp::R<ModemTxClkCfgSpec>;
+        #[doc = "Register `MODEM_TX_CLK_CFG` writer"]
+        pub type W = crate::dsp::W<ModemTxClkCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem TX / TXDAC clock configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_tx_clk_cfg::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_tx_clk_cfg::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ModemTxClkCfgSpec;
+        impl crate::dsp::RegisterSpec for ModemTxClkCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`modem_tx_clk_cfg::R`](R) reader structure"]
+        impl crate::dsp::Readable for ModemTxClkCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`modem_tx_clk_cfg::W`](W) writer structure"]
+        impl crate::dsp::Writable for ModemTxClkCfgSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MODEM_TX_CLK_CFG to value 0"]
+        impl crate::dsp::Resettable for ModemTxClkCfgSpec {}
+    }
+    #[doc = "MODEM_TXDAC_CLK_EN (rw) register accessor: Modem TXDAC clock branch enable CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_txdac_clk_en::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_txdac_clk_en::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@modem_txdac_clk_en`] module"]
+    #[doc(alias = "MODEM_TXDAC_CLK_EN")]
+    pub type ModemTxdacClkEn = crate::dsp::Reg<modem_txdac_clk_en::ModemTxdacClkEnSpec>;
+    #[doc = "Modem TXDAC clock branch enable CBCR."]
+    pub mod modem_txdac_clk_en {
+        #[doc = "Register `MODEM_TXDAC_CLK_EN` reader"]
+        pub type R = crate::dsp::R<ModemTxdacClkEnSpec>;
+        #[doc = "Register `MODEM_TXDAC_CLK_EN` writer"]
+        pub type W = crate::dsp::W<ModemTxdacClkEnSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem TXDAC clock branch enable CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_txdac_clk_en::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_txdac_clk_en::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ModemTxdacClkEnSpec;
+        impl crate::dsp::RegisterSpec for ModemTxdacClkEnSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`modem_txdac_clk_en::R`](R) reader structure"]
+        impl crate::dsp::Readable for ModemTxdacClkEnSpec {}
+        #[doc = "`write(|w| ..)` method takes [`modem_txdac_clk_en::W`](W) writer structure"]
+        impl crate::dsp::Writable for ModemTxdacClkEnSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MODEM_TXDAC_CLK_EN to value 0"]
+        impl crate::dsp::Resettable for ModemTxdacClkEnSpec {}
+    }
+    #[doc = "MODEM_TXDAC_CLK_11FC (rw) register accessor: Modem TXDAC auxiliary clock CBCR at +0x11FC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_txdac_clk_11fc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_txdac_clk_11fc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@modem_txdac_clk_11fc`] module"]
+    #[doc(alias = "MODEM_TXDAC_CLK_11FC")]
+    pub type ModemTxdacClk11fc = crate::dsp::Reg<modem_txdac_clk_11fc::ModemTxdacClk11fcSpec>;
+    #[doc = "Modem TXDAC auxiliary clock CBCR at +0x11FC."]
+    pub mod modem_txdac_clk_11fc {
+        #[doc = "Register `MODEM_TXDAC_CLK_11FC` reader"]
+        pub type R = crate::dsp::R<ModemTxdacClk11fcSpec>;
+        #[doc = "Register `MODEM_TXDAC_CLK_11FC` writer"]
+        pub type W = crate::dsp::W<ModemTxdacClk11fcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem TXDAC auxiliary clock CBCR at +0x11FC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`modem_txdac_clk_11fc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`modem_txdac_clk_11fc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ModemTxdacClk11fcSpec;
+        impl crate::dsp::RegisterSpec for ModemTxdacClk11fcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`modem_txdac_clk_11fc::R`](R) reader structure"]
+        impl crate::dsp::Readable for ModemTxdacClk11fcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`modem_txdac_clk_11fc::W`](W) writer structure"]
+        impl crate::dsp::Writable for ModemTxdacClk11fcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MODEM_TXDAC_CLK_11FC to value 0"]
+        impl crate::dsp::Resettable for ModemTxdacClk11fcSpec {}
+    }
+    #[doc = "CLK_MODEM_AXI_BCR (rw) register accessor: Modem AXI bus clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_modem_axi_bcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_modem_axi_bcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_modem_axi_bcr`] module"]
+    #[doc(alias = "CLK_MODEM_AXI_BCR")]
+    pub type ClkModemAxiBcr = crate::dsp::Reg<clk_modem_axi_bcr::ClkModemAxiBcrSpec>;
+    #[doc = "Modem AXI bus clock block reset."]
+    pub mod clk_modem_axi_bcr {
+        #[doc = "Register `CLK_MODEM_AXI_BCR` reader"]
+        pub type R = crate::dsp::R<ClkModemAxiBcrSpec>;
+        #[doc = "Register `CLK_MODEM_AXI_BCR` writer"]
+        pub type W = crate::dsp::W<ClkModemAxiBcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem AXI bus clock block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_modem_axi_bcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_modem_axi_bcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkModemAxiBcrSpec;
+        impl crate::dsp::RegisterSpec for ClkModemAxiBcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_modem_axi_bcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkModemAxiBcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_modem_axi_bcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkModemAxiBcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_MODEM_AXI_BCR to value 0"]
+        impl crate::dsp::Resettable for ClkModemAxiBcrSpec {}
+    }
+    #[doc = "CLK_MODEM_AXI_CBCR (rw) register accessor: Modem AXI bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_modem_axi_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_modem_axi_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_modem_axi_cbcr`] module"]
+    #[doc(alias = "CLK_MODEM_AXI_CBCR")]
+    pub type ClkModemAxiCbcr = crate::dsp::Reg<clk_modem_axi_cbcr::ClkModemAxiCbcrSpec>;
+    #[doc = "Modem AXI bus clock branch CBCR."]
+    pub mod clk_modem_axi_cbcr {
+        #[doc = "Register `CLK_MODEM_AXI_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkModemAxiCbcrSpec>;
+        #[doc = "Register `CLK_MODEM_AXI_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkModemAxiCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem AXI bus clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_modem_axi_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_modem_axi_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkModemAxiCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkModemAxiCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_modem_axi_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkModemAxiCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_modem_axi_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkModemAxiCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_MODEM_AXI_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkModemAxiCbcrSpec {}
+    }
+    #[doc = "CLK_XO_BCR (rw) register accessor: Modem XO branch block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_xo_bcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_xo_bcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_xo_bcr`] module"]
+    #[doc(alias = "CLK_XO_BCR")]
+    pub type ClkXoBcr = crate::dsp::Reg<clk_xo_bcr::ClkXoBcrSpec>;
+    #[doc = "Modem XO branch block reset."]
+    pub mod clk_xo_bcr {
+        #[doc = "Register `CLK_XO_BCR` reader"]
+        pub type R = crate::dsp::R<ClkXoBcrSpec>;
+        #[doc = "Register `CLK_XO_BCR` writer"]
+        pub type W = crate::dsp::W<ClkXoBcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem XO branch block reset.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_xo_bcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_xo_bcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkXoBcrSpec;
+        impl crate::dsp::RegisterSpec for ClkXoBcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_xo_bcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkXoBcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_xo_bcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkXoBcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_XO_BCR to value 0"]
+        impl crate::dsp::Resettable for ClkXoBcrSpec {}
+    }
+    #[doc = "CLK_TWO_XO_CBCR (rw) register accessor: Modem 2x XO clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_two_xo_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_two_xo_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_two_xo_cbcr`] module"]
+    #[doc(alias = "CLK_TWO_XO_CBCR")]
+    pub type ClkTwoXoCbcr = crate::dsp::Reg<clk_two_xo_cbcr::ClkTwoXoCbcrSpec>;
+    #[doc = "Modem 2x XO clock branch CBCR."]
+    pub mod clk_two_xo_cbcr {
+        #[doc = "Register `CLK_TWO_XO_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkTwoXoCbcrSpec>;
+        #[doc = "Register `CLK_TWO_XO_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkTwoXoCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem 2x XO clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_two_xo_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_two_xo_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkTwoXoCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkTwoXoCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_two_xo_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkTwoXoCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_two_xo_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkTwoXoCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_TWO_XO_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkTwoXoCbcrSpec {}
+    }
+    #[doc = "CLK_ONE_XO_CBCR (rw) register accessor: Modem 1x XO clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_one_xo_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_one_xo_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_one_xo_cbcr`] module"]
+    #[doc(alias = "CLK_ONE_XO_CBCR")]
+    pub type ClkOneXoCbcr = crate::dsp::Reg<clk_one_xo_cbcr::ClkOneXoCbcrSpec>;
+    #[doc = "Modem 1x XO clock branch CBCR."]
+    pub mod clk_one_xo_cbcr {
+        #[doc = "Register `CLK_ONE_XO_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkOneXoCbcrSpec>;
+        #[doc = "Register `CLK_ONE_XO_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkOneXoCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem 1x XO clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_one_xo_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_one_xo_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkOneXoCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkOneXoCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_one_xo_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkOneXoCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_one_xo_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkOneXoCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_ONE_XO_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkOneXoCbcrSpec {}
+    }
+    #[doc = "CLK_HALF_XO_CBCR (rw) register accessor: Modem 0.5x XO clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_half_xo_cbcr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_half_xo_cbcr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_half_xo_cbcr`] module"]
+    #[doc(alias = "CLK_HALF_XO_CBCR")]
+    pub type ClkHalfXoCbcr = crate::dsp::Reg<clk_half_xo_cbcr::ClkHalfXoCbcrSpec>;
+    #[doc = "Modem 0.5x XO clock branch CBCR."]
+    pub mod clk_half_xo_cbcr {
+        #[doc = "Register `CLK_HALF_XO_CBCR` reader"]
+        pub type R = crate::dsp::R<ClkHalfXoCbcrSpec>;
+        #[doc = "Register `CLK_HALF_XO_CBCR` writer"]
+        pub type W = crate::dsp::W<ClkHalfXoCbcrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Modem 0.5x XO clock branch CBCR.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_half_xo_cbcr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_half_xo_cbcr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkHalfXoCbcrSpec;
+        impl crate::dsp::RegisterSpec for ClkHalfXoCbcrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_half_xo_cbcr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkHalfXoCbcrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_half_xo_cbcr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkHalfXoCbcrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_HALF_XO_CBCR to value 0"]
+        impl crate::dsp::Resettable for ClkHalfXoCbcrSpec {}
+    }
+    #[doc = "CLK_ADC_CMD_RCGR (rw) register accessor: RXFE / MANTICORE_ADC root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_cmd_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_cmd_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_adc_cmd_rcgr`] module"]
+    #[doc(alias = "CLK_ADC_CMD_RCGR")]
+    pub type ClkAdcCmdRcgr = crate::dsp::Reg<clk_adc_cmd_rcgr::ClkAdcCmdRcgrSpec>;
+    #[doc = "RXFE / MANTICORE_ADC root clock generator command register."]
+    pub mod clk_adc_cmd_rcgr {
+        #[doc = "Register `CLK_ADC_CMD_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkAdcCmdRcgrSpec>;
+        #[doc = "Register `CLK_ADC_CMD_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkAdcCmdRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE / MANTICORE_ADC root clock generator command register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_cmd_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_cmd_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkAdcCmdRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkAdcCmdRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_adc_cmd_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkAdcCmdRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_adc_cmd_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkAdcCmdRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_ADC_CMD_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkAdcCmdRcgrSpec {}
+    }
+    #[doc = "CLK_ADC_CFG_RCGR (rw) register accessor: RXFE / MANTICORE_ADC root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_cfg_rcgr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_cfg_rcgr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_adc_cfg_rcgr`] module"]
+    #[doc(alias = "CLK_ADC_CFG_RCGR")]
+    pub type ClkAdcCfgRcgr = crate::dsp::Reg<clk_adc_cfg_rcgr::ClkAdcCfgRcgrSpec>;
+    #[doc = "RXFE / MANTICORE_ADC root clock generator configuration register."]
+    pub mod clk_adc_cfg_rcgr {
+        #[doc = "Register `CLK_ADC_CFG_RCGR` reader"]
+        pub type R = crate::dsp::R<ClkAdcCfgRcgrSpec>;
+        #[doc = "Register `CLK_ADC_CFG_RCGR` writer"]
+        pub type W = crate::dsp::W<ClkAdcCfgRcgrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE / MANTICORE_ADC root clock generator configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_adc_cfg_rcgr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`clk_adc_cfg_rcgr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct ClkAdcCfgRcgrSpec;
+        impl crate::dsp::RegisterSpec for ClkAdcCfgRcgrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`clk_adc_cfg_rcgr::R`](R) reader structure"]
+        impl crate::dsp::Readable for ClkAdcCfgRcgrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`clk_adc_cfg_rcgr::W`](W) writer structure"]
+        impl crate::dsp::Writable for ClkAdcCfgRcgrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CLK_ADC_CFG_RCGR to value 0"]
+        impl crate::dsp::Resettable for ClkAdcCfgRcgrSpec {}
     }
 }
 #[doc = "UIM0 UART_DM (the SIM/UIM serial port, also usable as a plain UART) The modem subsystem's two UART_DM instances, same IP and same 0x200-byte register map as the A7 BLSP1 UART_DM (svd/specs/a7/uart_dm.yaml). The register list below is deliberately identical, offset for offset, to the A7 spec so the shared HAL driver sees one register layout in both views. Offsets are the vendor HWIO list for THIS block: msm8909 hwio.cmm HWIO_MSS_UIM0_UART_DM_* A:0x4190000..0x41901a0 (MSS_TOP +0x190000, i.e. the UIM0 instance at DSP VA 0xEC190000), which is the same 45-entry address list as the A7 UART. The CXM instance at MSS_TOP +0x1a0000 (0xEC1A0000) is the same IP; its block size is 0x200 instead of 0x1C0. No access to 0xEC19xxxx/0xEC1Axxxx survives in either DSP image, so the register offsets are vendor-table facts (medium) and all field bit positions stay IP- family layout (medium/low), not silicon-verified. The 0x008/0x010/0x014 deprecated aliases are not modelled; the current SR/CR/IMR/ISR live at 0x0A4/0x0A8/0x0B0/0x0B4."]
@@ -6416,83 +9693,851 @@ pub mod mss_uart1_dm {
         impl crate::dsp::Resettable for UimIrqImrClrSpec {}
     }
 }
-#[doc = "MSS TXDAC calibration / VSTMR auxiliary window at PA 0x041B2000 (DSP VA 0xEC1B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Companion to UNIV_STMR (PA 0x04328800, VA 0xEC328800) which hosts the proven 19.2 MHz 24-bit packed-time VSTMR port (+0x300) and 32-source file (+0x304)."]
-pub type MssVstmrDacc = crate::dsp::Periph<mss_vstmr_dacc::RegisterBlock, 0xec1b_2000>;
-impl core::fmt::Debug for MssVstmrDacc {
+#[doc = "MANTICORE_ADC quadrature sigma-delta RX ADC interface (DSP VA 0xEC1A1000, PA 0x041A1000, size 0x100). Every register below is proven on physical Quectel BG95-M3 silicon in BG95_SDR (sdr_engine.rs `rflm_dtr_rx_adc_activate`)."]
+pub type MssAdc = crate::dsp::Periph<mss_adc::RegisterBlock, 0xec1a_1000>;
+impl core::fmt::Debug for MssAdc {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("MssVstmrDacc").finish()
+        f.debug_struct("MssAdc").finish()
     }
 }
-#[doc = "MSS TXDAC calibration / VSTMR auxiliary window at PA 0x041B2000 (DSP VA 0xEC1B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Companion to UNIV_STMR (PA 0x04328800, VA 0xEC328800) which hosts the proven 19.2 MHz 24-bit packed-time VSTMR port (+0x300) and 32-source file (+0x304)."]
-pub mod mss_vstmr_dacc {
+#[doc = "MANTICORE_ADC quadrature sigma-delta RX ADC interface (DSP VA 0xEC1A1000, PA 0x041A1000, size 0x100). Every register below is proven on physical Quectel BG95-M3 silicon in BG95_SDR (sdr_engine.rs `rflm_dtr_rx_adc_activate`)."]
+pub mod mss_adc {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        dacc_ctrl: DaccCtrl,
-        dacc_status: DaccStatus,
+        adc_ctrl_00: AdcCtrl00,
+        adc_cfg_04: AdcCfg04,
+        adc_cfg_08: AdcCfg08,
+        _reserved3: [u8; 0x04],
+        adc_dig_out_en_10: AdcDigOutEn10,
+        adc_pwr_on_14: AdcPwrOn14,
+        _reserved5: [u8; 0x0c],
+        adc_reset_sched_24: AdcResetSched24,
+        adc_clk_on_28: AdcClkOn28,
+        adc_activate_2c: AdcActivate2c,
+        _reserved8: [u8; 0x04],
+        adc_cal_dither_34: AdcCalDither34,
+        adc_timing_38: AdcTiming38,
+        adc_cal_coeff: [AdcCalCoeff; 10],
+        adc_cal_status_64: AdcCalStatus64,
     }
     impl RegisterBlock {
-        #[doc = "0x00 - TXDAC / calibration control register."]
+        #[doc = "0x00 - MANTICORE_ADC analog control word 0."]
         #[inline(always)]
-        pub const fn dacc_ctrl(&self) -> &DaccCtrl {
-            &self.dacc_ctrl
+        pub const fn adc_ctrl_00(&self) -> &AdcCtrl00 {
+            &self.adc_ctrl_00
         }
-        #[doc = "0x04 - TXDAC calibration ready/status register."]
+        #[doc = "0x04 - MANTICORE_ADC analog config word 1."]
         #[inline(always)]
-        pub const fn dacc_status(&self) -> &DaccStatus {
-            &self.dacc_status
+        pub const fn adc_cfg_04(&self) -> &AdcCfg04 {
+            &self.adc_cfg_04
+        }
+        #[doc = "0x08 - MANTICORE_ADC analog config word 2."]
+        #[inline(always)]
+        pub const fn adc_cfg_08(&self) -> &AdcCfg08 {
+            &self.adc_cfg_08
+        }
+        #[doc = "0x10 - MANTICORE_ADC timed digital output enable register (bit 31 EN, low bits STMR target)."]
+        #[inline(always)]
+        pub const fn adc_dig_out_en_10(&self) -> &AdcDigOutEn10 {
+            &self.adc_dig_out_en_10
+        }
+        #[doc = "0x14 - MANTICORE_ADC timed power-on schedule register."]
+        #[inline(always)]
+        pub const fn adc_pwr_on_14(&self) -> &AdcPwrOn14 {
+            &self.adc_pwr_on_14
+        }
+        #[doc = "0x24 - MANTICORE_ADC timed reset/sleep schedule register."]
+        #[inline(always)]
+        pub const fn adc_reset_sched_24(&self) -> &AdcResetSched24 {
+            &self.adc_reset_sched_24
+        }
+        #[doc = "0x28 - MANTICORE_ADC timed clock-on schedule register."]
+        #[inline(always)]
+        pub const fn adc_clk_on_28(&self) -> &AdcClkOn28 {
+            &self.adc_clk_on_28
+        }
+        #[doc = "0x2c - MANTICORE_ADC timed activate schedule register."]
+        #[inline(always)]
+        pub const fn adc_activate_2c(&self) -> &AdcActivate2c {
+            &self.adc_activate_2c
+        }
+        #[doc = "0x34 - MANTICORE_ADC calibration go and I/Q dither control (bit 16 CAL_GO)."]
+        #[inline(always)]
+        pub const fn adc_cal_dither_34(&self) -> &AdcCalDither34 {
+            &self.adc_cal_dither_34
+        }
+        #[doc = "0x38 - MANTICORE_ADC timing parameter register."]
+        #[inline(always)]
+        pub const fn adc_timing_38(&self) -> &AdcTiming38 {
+            &self.adc_timing_38
+        }
+        #[doc = "0x3c..0x64 - MANTICORE_ADC calibration coefficient bank (10 words, +0x3C..+0x60)."]
+        #[inline(always)]
+        pub const fn adc_cal_coeff(&self, n: usize) -> &AdcCalCoeff {
+            &self.adc_cal_coeff[n]
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x3c..0x64 - MANTICORE_ADC calibration coefficient bank (10 words, +0x3C..+0x60)."]
+        #[inline(always)]
+        pub fn adc_cal_coeff_iter(&self) -> impl Iterator<Item = &AdcCalCoeff> {
+            self.adc_cal_coeff.iter()
+        }
+        #[doc = "0x64 - MANTICORE_ADC I/Q calibration done status (0x101 = I & Q complete)."]
+        #[inline(always)]
+        pub const fn adc_cal_status_64(&self) -> &AdcCalStatus64 {
+            &self.adc_cal_status_64
         }
     }
-    #[doc = "DACC_CTRL (rw) register accessor: TXDAC / calibration control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_ctrl::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_ctrl::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_ctrl`] module"]
-    #[doc(alias = "DACC_CTRL")]
-    pub type DaccCtrl = crate::dsp::Reg<dacc_ctrl::DaccCtrlSpec>;
-    #[doc = "TXDAC / calibration control register."]
-    pub mod dacc_ctrl {
-        #[doc = "Register `DACC_CTRL` reader"]
-        pub type R = crate::dsp::R<DaccCtrlSpec>;
-        #[doc = "Register `DACC_CTRL` writer"]
-        pub type W = crate::dsp::W<DaccCtrlSpec>;
+    #[doc = "ADC_CTRL_00 (rw) register accessor: MANTICORE_ADC analog control word 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_ctrl_00::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_ctrl_00::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_ctrl_00`] module"]
+    #[doc(alias = "ADC_CTRL_00")]
+    pub type AdcCtrl00 = crate::dsp::Reg<adc_ctrl_00::AdcCtrl00Spec>;
+    #[doc = "MANTICORE_ADC analog control word 0."]
+    pub mod adc_ctrl_00 {
+        #[doc = "Register `ADC_CTRL_00` reader"]
+        pub type R = crate::dsp::R<AdcCtrl00Spec>;
+        #[doc = "Register `ADC_CTRL_00` writer"]
+        pub type W = crate::dsp::W<AdcCtrl00Spec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
                 write!(f, "{}", self.bits())
             }
         }
         impl W {}
-        #[doc = "TXDAC / calibration control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_ctrl::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_ctrl::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
-        pub struct DaccCtrlSpec;
-        impl crate::dsp::RegisterSpec for DaccCtrlSpec {
+        #[doc = "MANTICORE_ADC analog control word 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_ctrl_00::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_ctrl_00::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcCtrl00Spec;
+        impl crate::dsp::RegisterSpec for AdcCtrl00Spec {
             type Ux = u32;
         }
-        #[doc = "`read()` method returns [`dacc_ctrl::R`](R) reader structure"]
-        impl crate::dsp::Readable for DaccCtrlSpec {}
-        #[doc = "`write(|w| ..)` method takes [`dacc_ctrl::W`](W) writer structure"]
-        impl crate::dsp::Writable for DaccCtrlSpec {
+        #[doc = "`read()` method returns [`adc_ctrl_00::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcCtrl00Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_ctrl_00::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcCtrl00Spec {
             type Safety = crate::dsp::Unsafe;
         }
-        #[doc = "`reset()` method sets DACC_CTRL to value 0"]
-        impl crate::dsp::Resettable for DaccCtrlSpec {}
+        #[doc = "`reset()` method sets ADC_CTRL_00 to value 0"]
+        impl crate::dsp::Resettable for AdcCtrl00Spec {}
     }
-    #[doc = "DACC_STATUS (r) register accessor: TXDAC calibration ready/status register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_status::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_status`] module"]
-    #[doc(alias = "DACC_STATUS")]
-    pub type DaccStatus = crate::dsp::Reg<dacc_status::DaccStatusSpec>;
-    #[doc = "TXDAC calibration ready/status register."]
-    pub mod dacc_status {
-        #[doc = "Register `DACC_STATUS` reader"]
-        pub type R = crate::dsp::R<DaccStatusSpec>;
+    #[doc = "ADC_CFG_04 (rw) register accessor: MANTICORE_ADC analog config word 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cfg_04::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cfg_04::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_cfg_04`] module"]
+    #[doc(alias = "ADC_CFG_04")]
+    pub type AdcCfg04 = crate::dsp::Reg<adc_cfg_04::AdcCfg04Spec>;
+    #[doc = "MANTICORE_ADC analog config word 1."]
+    pub mod adc_cfg_04 {
+        #[doc = "Register `ADC_CFG_04` reader"]
+        pub type R = crate::dsp::R<AdcCfg04Spec>;
+        #[doc = "Register `ADC_CFG_04` writer"]
+        pub type W = crate::dsp::W<AdcCfg04Spec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
                 write!(f, "{}", self.bits())
             }
         }
-        #[doc = "TXDAC calibration ready/status register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_status::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
-        pub struct DaccStatusSpec;
-        impl crate::dsp::RegisterSpec for DaccStatusSpec {
+        impl W {}
+        #[doc = "MANTICORE_ADC analog config word 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cfg_04::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cfg_04::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcCfg04Spec;
+        impl crate::dsp::RegisterSpec for AdcCfg04Spec {
             type Ux = u32;
         }
-        #[doc = "`read()` method returns [`dacc_status::R`](R) reader structure"]
-        impl crate::dsp::Readable for DaccStatusSpec {}
-        #[doc = "`reset()` method sets DACC_STATUS to value 0"]
-        impl crate::dsp::Resettable for DaccStatusSpec {}
+        #[doc = "`read()` method returns [`adc_cfg_04::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcCfg04Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_cfg_04::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcCfg04Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_CFG_04 to value 0"]
+        impl crate::dsp::Resettable for AdcCfg04Spec {}
+    }
+    #[doc = "ADC_CFG_08 (rw) register accessor: MANTICORE_ADC analog config word 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cfg_08::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cfg_08::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_cfg_08`] module"]
+    #[doc(alias = "ADC_CFG_08")]
+    pub type AdcCfg08 = crate::dsp::Reg<adc_cfg_08::AdcCfg08Spec>;
+    #[doc = "MANTICORE_ADC analog config word 2."]
+    pub mod adc_cfg_08 {
+        #[doc = "Register `ADC_CFG_08` reader"]
+        pub type R = crate::dsp::R<AdcCfg08Spec>;
+        #[doc = "Register `ADC_CFG_08` writer"]
+        pub type W = crate::dsp::W<AdcCfg08Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC analog config word 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cfg_08::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cfg_08::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcCfg08Spec;
+        impl crate::dsp::RegisterSpec for AdcCfg08Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_cfg_08::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcCfg08Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_cfg_08::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcCfg08Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_CFG_08 to value 0"]
+        impl crate::dsp::Resettable for AdcCfg08Spec {}
+    }
+    #[doc = "ADC_DIG_OUT_EN_10 (rw) register accessor: MANTICORE_ADC timed digital output enable register (bit 31 EN, low bits STMR target).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_dig_out_en_10::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_dig_out_en_10::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_dig_out_en_10`] module"]
+    #[doc(alias = "ADC_DIG_OUT_EN_10")]
+    pub type AdcDigOutEn10 = crate::dsp::Reg<adc_dig_out_en_10::AdcDigOutEn10Spec>;
+    #[doc = "MANTICORE_ADC timed digital output enable register (bit 31 EN, low bits STMR target)."]
+    pub mod adc_dig_out_en_10 {
+        #[doc = "Register `ADC_DIG_OUT_EN_10` reader"]
+        pub type R = crate::dsp::R<AdcDigOutEn10Spec>;
+        #[doc = "Register `ADC_DIG_OUT_EN_10` writer"]
+        pub type W = crate::dsp::W<AdcDigOutEn10Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC timed digital output enable register (bit 31 EN, low bits STMR target).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_dig_out_en_10::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_dig_out_en_10::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcDigOutEn10Spec;
+        impl crate::dsp::RegisterSpec for AdcDigOutEn10Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_dig_out_en_10::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcDigOutEn10Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_dig_out_en_10::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcDigOutEn10Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_DIG_OUT_EN_10 to value 0"]
+        impl crate::dsp::Resettable for AdcDigOutEn10Spec {}
+    }
+    #[doc = "ADC_PWR_ON_14 (rw) register accessor: MANTICORE_ADC timed power-on schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_pwr_on_14::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_pwr_on_14::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_pwr_on_14`] module"]
+    #[doc(alias = "ADC_PWR_ON_14")]
+    pub type AdcPwrOn14 = crate::dsp::Reg<adc_pwr_on_14::AdcPwrOn14Spec>;
+    #[doc = "MANTICORE_ADC timed power-on schedule register."]
+    pub mod adc_pwr_on_14 {
+        #[doc = "Register `ADC_PWR_ON_14` reader"]
+        pub type R = crate::dsp::R<AdcPwrOn14Spec>;
+        #[doc = "Register `ADC_PWR_ON_14` writer"]
+        pub type W = crate::dsp::W<AdcPwrOn14Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC timed power-on schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_pwr_on_14::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_pwr_on_14::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcPwrOn14Spec;
+        impl crate::dsp::RegisterSpec for AdcPwrOn14Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_pwr_on_14::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcPwrOn14Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_pwr_on_14::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcPwrOn14Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_PWR_ON_14 to value 0"]
+        impl crate::dsp::Resettable for AdcPwrOn14Spec {}
+    }
+    #[doc = "ADC_RESET_SCHED_24 (rw) register accessor: MANTICORE_ADC timed reset/sleep schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_reset_sched_24::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_reset_sched_24::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_reset_sched_24`] module"]
+    #[doc(alias = "ADC_RESET_SCHED_24")]
+    pub type AdcResetSched24 = crate::dsp::Reg<adc_reset_sched_24::AdcResetSched24Spec>;
+    #[doc = "MANTICORE_ADC timed reset/sleep schedule register."]
+    pub mod adc_reset_sched_24 {
+        #[doc = "Register `ADC_RESET_SCHED_24` reader"]
+        pub type R = crate::dsp::R<AdcResetSched24Spec>;
+        #[doc = "Register `ADC_RESET_SCHED_24` writer"]
+        pub type W = crate::dsp::W<AdcResetSched24Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC timed reset/sleep schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_reset_sched_24::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_reset_sched_24::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcResetSched24Spec;
+        impl crate::dsp::RegisterSpec for AdcResetSched24Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_reset_sched_24::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcResetSched24Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_reset_sched_24::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcResetSched24Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_RESET_SCHED_24 to value 0"]
+        impl crate::dsp::Resettable for AdcResetSched24Spec {}
+    }
+    #[doc = "ADC_CLK_ON_28 (rw) register accessor: MANTICORE_ADC timed clock-on schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_clk_on_28::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_clk_on_28::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_clk_on_28`] module"]
+    #[doc(alias = "ADC_CLK_ON_28")]
+    pub type AdcClkOn28 = crate::dsp::Reg<adc_clk_on_28::AdcClkOn28Spec>;
+    #[doc = "MANTICORE_ADC timed clock-on schedule register."]
+    pub mod adc_clk_on_28 {
+        #[doc = "Register `ADC_CLK_ON_28` reader"]
+        pub type R = crate::dsp::R<AdcClkOn28Spec>;
+        #[doc = "Register `ADC_CLK_ON_28` writer"]
+        pub type W = crate::dsp::W<AdcClkOn28Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC timed clock-on schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_clk_on_28::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_clk_on_28::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcClkOn28Spec;
+        impl crate::dsp::RegisterSpec for AdcClkOn28Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_clk_on_28::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcClkOn28Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_clk_on_28::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcClkOn28Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_CLK_ON_28 to value 0"]
+        impl crate::dsp::Resettable for AdcClkOn28Spec {}
+    }
+    #[doc = "ADC_ACTIVATE_2C (rw) register accessor: MANTICORE_ADC timed activate schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_activate_2c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_activate_2c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_activate_2c`] module"]
+    #[doc(alias = "ADC_ACTIVATE_2C")]
+    pub type AdcActivate2c = crate::dsp::Reg<adc_activate_2c::AdcActivate2cSpec>;
+    #[doc = "MANTICORE_ADC timed activate schedule register."]
+    pub mod adc_activate_2c {
+        #[doc = "Register `ADC_ACTIVATE_2C` reader"]
+        pub type R = crate::dsp::R<AdcActivate2cSpec>;
+        #[doc = "Register `ADC_ACTIVATE_2C` writer"]
+        pub type W = crate::dsp::W<AdcActivate2cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC timed activate schedule register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_activate_2c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_activate_2c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcActivate2cSpec;
+        impl crate::dsp::RegisterSpec for AdcActivate2cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_activate_2c::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcActivate2cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_activate_2c::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcActivate2cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_ACTIVATE_2C to value 0"]
+        impl crate::dsp::Resettable for AdcActivate2cSpec {}
+    }
+    #[doc = "ADC_CAL_DITHER_34 (rw) register accessor: MANTICORE_ADC calibration go and I/Q dither control (bit 16 CAL_GO).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cal_dither_34::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cal_dither_34::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_cal_dither_34`] module"]
+    #[doc(alias = "ADC_CAL_DITHER_34")]
+    pub type AdcCalDither34 = crate::dsp::Reg<adc_cal_dither_34::AdcCalDither34Spec>;
+    #[doc = "MANTICORE_ADC calibration go and I/Q dither control (bit 16 CAL_GO)."]
+    pub mod adc_cal_dither_34 {
+        #[doc = "Register `ADC_CAL_DITHER_34` reader"]
+        pub type R = crate::dsp::R<AdcCalDither34Spec>;
+        #[doc = "Register `ADC_CAL_DITHER_34` writer"]
+        pub type W = crate::dsp::W<AdcCalDither34Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC calibration go and I/Q dither control (bit 16 CAL_GO).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cal_dither_34::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cal_dither_34::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcCalDither34Spec;
+        impl crate::dsp::RegisterSpec for AdcCalDither34Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_cal_dither_34::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcCalDither34Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_cal_dither_34::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcCalDither34Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_CAL_DITHER_34 to value 0"]
+        impl crate::dsp::Resettable for AdcCalDither34Spec {}
+    }
+    #[doc = "ADC_TIMING_38 (rw) register accessor: MANTICORE_ADC timing parameter register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_timing_38::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_timing_38::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_timing_38`] module"]
+    #[doc(alias = "ADC_TIMING_38")]
+    pub type AdcTiming38 = crate::dsp::Reg<adc_timing_38::AdcTiming38Spec>;
+    #[doc = "MANTICORE_ADC timing parameter register."]
+    pub mod adc_timing_38 {
+        #[doc = "Register `ADC_TIMING_38` reader"]
+        pub type R = crate::dsp::R<AdcTiming38Spec>;
+        #[doc = "Register `ADC_TIMING_38` writer"]
+        pub type W = crate::dsp::W<AdcTiming38Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC timing parameter register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_timing_38::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_timing_38::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcTiming38Spec;
+        impl crate::dsp::RegisterSpec for AdcTiming38Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_timing_38::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcTiming38Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_timing_38::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcTiming38Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_TIMING_38 to value 0"]
+        impl crate::dsp::Resettable for AdcTiming38Spec {}
+    }
+    #[doc = "ADC_CAL_COEFF (rw) register accessor: MANTICORE_ADC calibration coefficient bank (10 words, +0x3C..+0x60).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cal_coeff::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cal_coeff::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_cal_coeff`] module"]
+    #[doc(alias = "ADC_CAL_COEFF")]
+    pub type AdcCalCoeff = crate::dsp::Reg<adc_cal_coeff::AdcCalCoeffSpec>;
+    #[doc = "MANTICORE_ADC calibration coefficient bank (10 words, +0x3C..+0x60)."]
+    pub mod adc_cal_coeff {
+        #[doc = "Register `ADC_CAL_COEFF%s` reader"]
+        pub type R = crate::dsp::R<AdcCalCoeffSpec>;
+        #[doc = "Register `ADC_CAL_COEFF%s` writer"]
+        pub type W = crate::dsp::W<AdcCalCoeffSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MANTICORE_ADC calibration coefficient bank (10 words, +0x3C..+0x60).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cal_coeff::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_cal_coeff::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcCalCoeffSpec;
+        impl crate::dsp::RegisterSpec for AdcCalCoeffSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_cal_coeff::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcCalCoeffSpec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_cal_coeff::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcCalCoeffSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_CAL_COEFF%s to value 0"]
+        impl crate::dsp::Resettable for AdcCalCoeffSpec {}
+    }
+    #[doc = "ADC_CAL_STATUS_64 (r) register accessor: MANTICORE_ADC I/Q calibration done status (0x101 = I & Q complete).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cal_status_64::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_cal_status_64`] module"]
+    #[doc(alias = "ADC_CAL_STATUS_64")]
+    pub type AdcCalStatus64 = crate::dsp::Reg<adc_cal_status_64::AdcCalStatus64Spec>;
+    #[doc = "MANTICORE_ADC I/Q calibration done status (0x101 = I & Q complete)."]
+    pub mod adc_cal_status_64 {
+        #[doc = "Register `ADC_CAL_STATUS_64` reader"]
+        pub type R = crate::dsp::R<AdcCalStatus64Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MANTICORE_ADC I/Q calibration done status (0x101 = I & Q complete).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_cal_status_64::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcCalStatus64Spec;
+        impl crate::dsp::RegisterSpec for AdcCalStatus64Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_cal_status_64::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcCalStatus64Spec {}
+        #[doc = "`reset()` method sets ADC_CAL_STATUS_64 to value 0"]
+        impl crate::dsp::Resettable for AdcCalStatus64Spec {}
+    }
+}
+#[doc = "MSS TXDAC compensation / calibration block (Chiltepin ComboDAC `DACC`, DSP VA 0xEC1B2000, PA 0x041B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Every register below is proven on physical Quectel BG95-M3 silicon in BG95_SDR (dsp/bg95-dsp/src/tx_silicon.rs: 2-phase cold cal, 88-code mission load, and rflm_dtr_tx_dac_activate)."]
+pub type MssVstmrDacc = crate::dsp::Periph<mss_vstmr_dacc::RegisterBlock, 0xec1b_2000>;
+impl core::fmt::Debug for MssVstmrDacc {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("MssVstmrDacc").finish()
+    }
+}
+#[doc = "MSS TXDAC compensation / calibration block (Chiltepin ComboDAC `DACC`, DSP VA 0xEC1B2000, PA 0x041B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Every register below is proven on physical Quectel BG95-M3 silicon in BG95_SDR (dsp/bg95-dsp/src/tx_silicon.rs: 2-phase cold cal, 88-code mission load, and rflm_dtr_tx_dac_activate)."]
+pub mod mss_vstmr_dacc {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        dacc_ctrl_000: DaccCtrl000,
+        dacc_status_004: DaccStatus004,
+        dacc_cfg_008: DaccCfg008,
+        dacc_cfg_00c: DaccCfg00c,
+        dacc_cal_010: DaccCal010,
+        dacc_cal_014: DaccCal014,
+        dacc_cal_018: DaccCal018,
+        dacc_regarray_ctl_01c: DaccRegarrayCtl01c,
+        _reserved8: [u8; 0x10],
+        dacc_regarray_data_030: DaccRegarrayData030,
+        dacc_regarray_stat_034: DaccRegarrayStat034,
+        _reserved10: [u8; 0x03cc],
+        dac_regarray_0: [DacRegarray0; 37],
+    }
+    impl RegisterBlock {
+        #[doc = "0x00 - Chiltepin ComboDAC top control / reset register."]
+        #[inline(always)]
+        pub const fn dacc_ctrl_000(&self) -> &DaccCtrl000 {
+            &self.dacc_ctrl_000
+        }
+        #[doc = "0x04 - ComboDAC calibration and power status register."]
+        #[inline(always)]
+        pub const fn dacc_status_004(&self) -> &DaccStatus004 {
+            &self.dacc_status_004
+        }
+        #[doc = "0x08 - ComboDAC configuration register 008."]
+        #[inline(always)]
+        pub const fn dacc_cfg_008(&self) -> &DaccCfg008 {
+            &self.dacc_cfg_008
+        }
+        #[doc = "0x0c - ComboDAC configuration register 00C."]
+        #[inline(always)]
+        pub const fn dacc_cfg_00c(&self) -> &DaccCfg00c {
+            &self.dacc_cfg_00c
+        }
+        #[doc = "0x10 - ComboDAC calibration control word 010."]
+        #[inline(always)]
+        pub const fn dacc_cal_010(&self) -> &DaccCal010 {
+            &self.dacc_cal_010
+        }
+        #[doc = "0x14 - ComboDAC activation/cal control word 014."]
+        #[inline(always)]
+        pub const fn dacc_cal_014(&self) -> &DaccCal014 {
+            &self.dacc_cal_014
+        }
+        #[doc = "0x18 - ComboDAC calibration/trim control word 018."]
+        #[inline(always)]
+        pub const fn dacc_cal_018(&self) -> &DaccCal018 {
+            &self.dacc_cal_018
+        }
+        #[doc = "0x1c - ComboDAC register-array load / mission-mode control."]
+        #[inline(always)]
+        pub const fn dacc_regarray_ctl_01c(&self) -> &DaccRegarrayCtl01c {
+            &self.dacc_regarray_ctl_01c
+        }
+        #[doc = "0x30 - ComboDAC register-array data port."]
+        #[inline(always)]
+        pub const fn dacc_regarray_data_030(&self) -> &DaccRegarrayData030 {
+            &self.dacc_regarray_data_030
+        }
+        #[doc = "0x34 - ComboDAC register-array status/auxiliary register."]
+        #[inline(always)]
+        pub const fn dacc_regarray_stat_034(&self) -> &DaccRegarrayStat034 {
+            &self.dacc_regarray_stat_034
+        }
+        #[doc = "0x404..0x498 - ComboDAC calibration register array words 1..37 (37 x 24-bit words at +0x404..+0x494)."]
+        #[inline(always)]
+        pub const fn dac_regarray_0(&self, n: usize) -> &DacRegarray0 {
+            &self.dac_regarray_0[n]
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x404..0x498 - ComboDAC calibration register array words 1..37 (37 x 24-bit words at +0x404..+0x494)."]
+        #[inline(always)]
+        pub fn dac_regarray_0_iter(&self) -> impl Iterator<Item = &DacRegarray0> {
+            self.dac_regarray_0.iter()
+        }
+    }
+    #[doc = "DACC_CTRL_000 (rw) register accessor: Chiltepin ComboDAC top control / reset register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_ctrl_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_ctrl_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_ctrl_000`] module"]
+    #[doc(alias = "DACC_CTRL_000")]
+    pub type DaccCtrl000 = crate::dsp::Reg<dacc_ctrl_000::DaccCtrl000Spec>;
+    #[doc = "Chiltepin ComboDAC top control / reset register."]
+    pub mod dacc_ctrl_000 {
+        #[doc = "Register `DACC_CTRL_000` reader"]
+        pub type R = crate::dsp::R<DaccCtrl000Spec>;
+        #[doc = "Register `DACC_CTRL_000` writer"]
+        pub type W = crate::dsp::W<DaccCtrl000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Chiltepin ComboDAC top control / reset register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_ctrl_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_ctrl_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccCtrl000Spec;
+        impl crate::dsp::RegisterSpec for DaccCtrl000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_ctrl_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccCtrl000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_ctrl_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccCtrl000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_CTRL_000 to value 0"]
+        impl crate::dsp::Resettable for DaccCtrl000Spec {}
+    }
+    #[doc = "DACC_STATUS_004 (rw) register accessor: ComboDAC calibration and power status register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_status_004::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_status_004::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_status_004`] module"]
+    #[doc(alias = "DACC_STATUS_004")]
+    pub type DaccStatus004 = crate::dsp::Reg<dacc_status_004::DaccStatus004Spec>;
+    #[doc = "ComboDAC calibration and power status register."]
+    pub mod dacc_status_004 {
+        #[doc = "Register `DACC_STATUS_004` reader"]
+        pub type R = crate::dsp::R<DaccStatus004Spec>;
+        #[doc = "Register `DACC_STATUS_004` writer"]
+        pub type W = crate::dsp::W<DaccStatus004Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC calibration and power status register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_status_004::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_status_004::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccStatus004Spec;
+        impl crate::dsp::RegisterSpec for DaccStatus004Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_status_004::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccStatus004Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_status_004::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccStatus004Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_STATUS_004 to value 0"]
+        impl crate::dsp::Resettable for DaccStatus004Spec {}
+    }
+    #[doc = "DACC_CFG_008 (rw) register accessor: ComboDAC configuration register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cfg_008::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cfg_008::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_cfg_008`] module"]
+    #[doc(alias = "DACC_CFG_008")]
+    pub type DaccCfg008 = crate::dsp::Reg<dacc_cfg_008::DaccCfg008Spec>;
+    #[doc = "ComboDAC configuration register 008."]
+    pub mod dacc_cfg_008 {
+        #[doc = "Register `DACC_CFG_008` reader"]
+        pub type R = crate::dsp::R<DaccCfg008Spec>;
+        #[doc = "Register `DACC_CFG_008` writer"]
+        pub type W = crate::dsp::W<DaccCfg008Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC configuration register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cfg_008::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cfg_008::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccCfg008Spec;
+        impl crate::dsp::RegisterSpec for DaccCfg008Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_cfg_008::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccCfg008Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_cfg_008::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccCfg008Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_CFG_008 to value 0"]
+        impl crate::dsp::Resettable for DaccCfg008Spec {}
+    }
+    #[doc = "DACC_CFG_00C (rw) register accessor: ComboDAC configuration register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cfg_00c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cfg_00c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_cfg_00c`] module"]
+    #[doc(alias = "DACC_CFG_00C")]
+    pub type DaccCfg00c = crate::dsp::Reg<dacc_cfg_00c::DaccCfg00cSpec>;
+    #[doc = "ComboDAC configuration register 00C."]
+    pub mod dacc_cfg_00c {
+        #[doc = "Register `DACC_CFG_00C` reader"]
+        pub type R = crate::dsp::R<DaccCfg00cSpec>;
+        #[doc = "Register `DACC_CFG_00C` writer"]
+        pub type W = crate::dsp::W<DaccCfg00cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC configuration register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cfg_00c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cfg_00c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccCfg00cSpec;
+        impl crate::dsp::RegisterSpec for DaccCfg00cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_cfg_00c::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccCfg00cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_cfg_00c::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccCfg00cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_CFG_00C to value 0"]
+        impl crate::dsp::Resettable for DaccCfg00cSpec {}
+    }
+    #[doc = "DACC_CAL_010 (rw) register accessor: ComboDAC calibration control word 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cal_010::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cal_010::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_cal_010`] module"]
+    #[doc(alias = "DACC_CAL_010")]
+    pub type DaccCal010 = crate::dsp::Reg<dacc_cal_010::DaccCal010Spec>;
+    #[doc = "ComboDAC calibration control word 010."]
+    pub mod dacc_cal_010 {
+        #[doc = "Register `DACC_CAL_010` reader"]
+        pub type R = crate::dsp::R<DaccCal010Spec>;
+        #[doc = "Register `DACC_CAL_010` writer"]
+        pub type W = crate::dsp::W<DaccCal010Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC calibration control word 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cal_010::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cal_010::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccCal010Spec;
+        impl crate::dsp::RegisterSpec for DaccCal010Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_cal_010::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccCal010Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_cal_010::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccCal010Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_CAL_010 to value 0"]
+        impl crate::dsp::Resettable for DaccCal010Spec {}
+    }
+    #[doc = "DACC_CAL_014 (rw) register accessor: ComboDAC activation/cal control word 014.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cal_014::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cal_014::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_cal_014`] module"]
+    #[doc(alias = "DACC_CAL_014")]
+    pub type DaccCal014 = crate::dsp::Reg<dacc_cal_014::DaccCal014Spec>;
+    #[doc = "ComboDAC activation/cal control word 014."]
+    pub mod dacc_cal_014 {
+        #[doc = "Register `DACC_CAL_014` reader"]
+        pub type R = crate::dsp::R<DaccCal014Spec>;
+        #[doc = "Register `DACC_CAL_014` writer"]
+        pub type W = crate::dsp::W<DaccCal014Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC activation/cal control word 014.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cal_014::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cal_014::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccCal014Spec;
+        impl crate::dsp::RegisterSpec for DaccCal014Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_cal_014::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccCal014Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_cal_014::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccCal014Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_CAL_014 to value 0"]
+        impl crate::dsp::Resettable for DaccCal014Spec {}
+    }
+    #[doc = "DACC_CAL_018 (rw) register accessor: ComboDAC calibration/trim control word 018.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cal_018::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cal_018::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_cal_018`] module"]
+    #[doc(alias = "DACC_CAL_018")]
+    pub type DaccCal018 = crate::dsp::Reg<dacc_cal_018::DaccCal018Spec>;
+    #[doc = "ComboDAC calibration/trim control word 018."]
+    pub mod dacc_cal_018 {
+        #[doc = "Register `DACC_CAL_018` reader"]
+        pub type R = crate::dsp::R<DaccCal018Spec>;
+        #[doc = "Register `DACC_CAL_018` writer"]
+        pub type W = crate::dsp::W<DaccCal018Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC calibration/trim control word 018.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_cal_018::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_cal_018::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccCal018Spec;
+        impl crate::dsp::RegisterSpec for DaccCal018Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_cal_018::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccCal018Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_cal_018::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccCal018Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_CAL_018 to value 0"]
+        impl crate::dsp::Resettable for DaccCal018Spec {}
+    }
+    #[doc = "DACC_REGARRAY_CTL_01C (rw) register accessor: ComboDAC register-array load / mission-mode control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_regarray_ctl_01c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_regarray_ctl_01c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_regarray_ctl_01c`] module"]
+    #[doc(alias = "DACC_REGARRAY_CTL_01C")]
+    pub type DaccRegarrayCtl01c = crate::dsp::Reg<dacc_regarray_ctl_01c::DaccRegarrayCtl01cSpec>;
+    #[doc = "ComboDAC register-array load / mission-mode control."]
+    pub mod dacc_regarray_ctl_01c {
+        #[doc = "Register `DACC_REGARRAY_CTL_01C` reader"]
+        pub type R = crate::dsp::R<DaccRegarrayCtl01cSpec>;
+        #[doc = "Register `DACC_REGARRAY_CTL_01C` writer"]
+        pub type W = crate::dsp::W<DaccRegarrayCtl01cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC register-array load / mission-mode control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_regarray_ctl_01c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_regarray_ctl_01c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccRegarrayCtl01cSpec;
+        impl crate::dsp::RegisterSpec for DaccRegarrayCtl01cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_regarray_ctl_01c::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccRegarrayCtl01cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_regarray_ctl_01c::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccRegarrayCtl01cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_REGARRAY_CTL_01C to value 0"]
+        impl crate::dsp::Resettable for DaccRegarrayCtl01cSpec {}
+    }
+    #[doc = "DACC_REGARRAY_DATA_030 (rw) register accessor: ComboDAC register-array data port.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_regarray_data_030::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_regarray_data_030::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_regarray_data_030`] module"]
+    #[doc(alias = "DACC_REGARRAY_DATA_030")]
+    pub type DaccRegarrayData030 = crate::dsp::Reg<dacc_regarray_data_030::DaccRegarrayData030Spec>;
+    #[doc = "ComboDAC register-array data port."]
+    pub mod dacc_regarray_data_030 {
+        #[doc = "Register `DACC_REGARRAY_DATA_030` reader"]
+        pub type R = crate::dsp::R<DaccRegarrayData030Spec>;
+        #[doc = "Register `DACC_REGARRAY_DATA_030` writer"]
+        pub type W = crate::dsp::W<DaccRegarrayData030Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC register-array data port.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_regarray_data_030::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_regarray_data_030::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccRegarrayData030Spec;
+        impl crate::dsp::RegisterSpec for DaccRegarrayData030Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_regarray_data_030::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccRegarrayData030Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_regarray_data_030::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccRegarrayData030Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_REGARRAY_DATA_030 to value 0"]
+        impl crate::dsp::Resettable for DaccRegarrayData030Spec {}
+    }
+    #[doc = "DACC_REGARRAY_STAT_034 (rw) register accessor: ComboDAC register-array status/auxiliary register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_regarray_stat_034::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_regarray_stat_034::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dacc_regarray_stat_034`] module"]
+    #[doc(alias = "DACC_REGARRAY_STAT_034")]
+    pub type DaccRegarrayStat034 = crate::dsp::Reg<dacc_regarray_stat_034::DaccRegarrayStat034Spec>;
+    #[doc = "ComboDAC register-array status/auxiliary register."]
+    pub mod dacc_regarray_stat_034 {
+        #[doc = "Register `DACC_REGARRAY_STAT_034` reader"]
+        pub type R = crate::dsp::R<DaccRegarrayStat034Spec>;
+        #[doc = "Register `DACC_REGARRAY_STAT_034` writer"]
+        pub type W = crate::dsp::W<DaccRegarrayStat034Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC register-array status/auxiliary register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dacc_regarray_stat_034::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dacc_regarray_stat_034::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DaccRegarrayStat034Spec;
+        impl crate::dsp::RegisterSpec for DaccRegarrayStat034Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dacc_regarray_stat_034::R`](R) reader structure"]
+        impl crate::dsp::Readable for DaccRegarrayStat034Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dacc_regarray_stat_034::W`](W) writer structure"]
+        impl crate::dsp::Writable for DaccRegarrayStat034Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DACC_REGARRAY_STAT_034 to value 0"]
+        impl crate::dsp::Resettable for DaccRegarrayStat034Spec {}
+    }
+    #[doc = "DAC_REGARRAY_0 (rw) register accessor: ComboDAC calibration register array words 1..37 (37 x 24-bit words at +0x404..+0x494).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dac_regarray_0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dac_regarray_0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@dac_regarray_0`] module"]
+    #[doc(alias = "DAC_REGARRAY_0")]
+    pub type DacRegarray0 = crate::dsp::Reg<dac_regarray_0::DacRegarray0Spec>;
+    #[doc = "ComboDAC calibration register array words 1..37 (37 x 24-bit words at +0x404..+0x494)."]
+    pub mod dac_regarray_0 {
+        #[doc = "Register `DAC_REGARRAY_0%s` reader"]
+        pub type R = crate::dsp::R<DacRegarray0Spec>;
+        #[doc = "Register `DAC_REGARRAY_0%s` writer"]
+        pub type W = crate::dsp::W<DacRegarray0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "ComboDAC calibration register array words 1..37 (37 x 24-bit words at +0x404..+0x494).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`dac_regarray_0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`dac_regarray_0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct DacRegarray0Spec;
+        impl crate::dsp::RegisterSpec for DacRegarray0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`dac_regarray_0::R`](R) reader structure"]
+        impl crate::dsp::Readable for DacRegarray0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`dac_regarray_0::W`](W) writer structure"]
+        impl crate::dsp::Writable for DacRegarray0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets DAC_REGARRAY_0%s to value 0"]
+        impl crate::dsp::Resettable for DacRegarray0Spec {}
     }
 }
 #[doc = "Modem Crypto Engine BAM-NDP DMA engine at PA 0x041C4000 (DSP VA 0xEC1C4000, size 0x24000). Split from crypto.yaml so MSS_CRYPTO (0xEC1FA000) carries the exact CE register file without colliding with the BAM register layout."]
@@ -7388,12 +11433,14 @@ pub mod nav_top {
         irq_status: IrqStatus,
         irq_enable: IrqEnable,
         irq_clear: IrqClear,
-        _reserved6: [u8; 0x84],
+        _reserved6: [u8; 0x1c],
+        nav_rst_clamp_128: NavRstClamp128,
+        _reserved7: [u8; 0x64],
         gdscr: Gdscr,
-        _reserved7: [u8; 0x6c],
+        _reserved8: [u8; 0x6c],
         tsync_ctrl: TsyncCtrl,
         tsync_status: TsyncStatus,
-        _reserved9: [u8; 0x08],
+        _reserved10: [u8; 0x08],
         tsync_gps_week: TsyncGpsWeek,
         tsync_tow_ms: TsyncTowMs,
     }
@@ -7427,6 +11474,11 @@ pub mod nav_top {
         #[inline(always)]
         pub const fn irq_clear(&self) -> &IrqClear {
             &self.irq_clear
+        }
+        #[doc = "0x128 - NAV_TOP reset/clamp control cleared before SHARED_MEM GDSC power-up."]
+        #[inline(always)]
+        pub const fn nav_rst_clamp_128(&self) -> &NavRstClamp128 {
+            &self.nav_rst_clamp_128
         }
         #[doc = "0x190 - GNSS MCPM GDSCR power-domain control (bit 0 SW_COLLAPSE, bit 31 PWR_ON)."]
         #[inline(always)]
@@ -7604,6 +11656,35 @@ pub mod nav_top {
         }
         #[doc = "`reset()` method sets IRQ_CLEAR to value 0"]
         impl crate::dsp::Resettable for IrqClearSpec {}
+    }
+    #[doc = "NAV_RST_CLAMP_128 (rw) register accessor: NAV_TOP reset/clamp control cleared before SHARED_MEM GDSC power-up.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nav_rst_clamp_128::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nav_rst_clamp_128::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nav_rst_clamp_128`] module"]
+    #[doc(alias = "NAV_RST_CLAMP_128")]
+    pub type NavRstClamp128 = crate::dsp::Reg<nav_rst_clamp_128::NavRstClamp128Spec>;
+    #[doc = "NAV_TOP reset/clamp control cleared before SHARED_MEM GDSC power-up."]
+    pub mod nav_rst_clamp_128 {
+        #[doc = "Register `NAV_RST_CLAMP_128` reader"]
+        pub type R = crate::dsp::R<NavRstClamp128Spec>;
+        #[doc = "Register `NAV_RST_CLAMP_128` writer"]
+        pub type W = crate::dsp::W<NavRstClamp128Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "NAV_TOP reset/clamp control cleared before SHARED_MEM GDSC power-up.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nav_rst_clamp_128::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nav_rst_clamp_128::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NavRstClamp128Spec;
+        impl crate::dsp::RegisterSpec for NavRstClamp128Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nav_rst_clamp_128::R`](R) reader structure"]
+        impl crate::dsp::Readable for NavRstClamp128Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nav_rst_clamp_128::W`](W) writer structure"]
+        impl crate::dsp::Writable for NavRstClamp128Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NAV_RST_CLAMP_128 to value 0"]
+        impl crate::dsp::Resettable for NavRstClamp128Spec {}
     }
     #[doc = "GDSCR (rw) register accessor: GNSS MCPM GDSCR power-domain control (bit 0 SW_COLLAPSE, bit 31 PWR_ON).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`gdscr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`gdscr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@gdscr`] module"]
     #[doc(alias = "GDSCR")]
@@ -7982,13 +12063,16 @@ pub mod mtc_control {
         ccs_rffe_m_status: (),
         _reserved26: [u8; 0x04],
         ccs_rffe_m_rd_data: (),
-        _reserved27: [u8; 0x44],
+        _reserved27: [u8; 0x04],
+        ccs_rffe_m_rate_cfg: (),
+        _reserved28: [u8; 0x3c],
+        ccs_rffe_aux_rate_cfg: CcsRffeAuxRateCfg,
         ccs_grfc_cfg: CcsGrfcCfg,
         ccs_grfc_ctrl: CcsGrfcCtrl,
-        _reserved29: [u8; 0x04],
+        _reserved31: [u8; 0x04],
         ccs_grfc_aux: CcsGrfcAux,
         ccs_grfc_buf: CcsGrfcBuf,
-        _reserved31: [u8; 0x20],
+        _reserved33: [u8; 0x20],
         ccs_shutdown_nmi: CcsShutdownNmi,
     }
     impl RegisterBlock {
@@ -8582,6 +12666,51 @@ pub mod mtc_control {
         #[inline(always)]
         pub const fn ccs_rffe_m2_rd_data(&self) -> &CcsRffeMRdData {
             self.ccs_rffe_m_rd_data(2)
+        }
+        #[doc = "0x12c..0x138 - MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy)."]
+        #[inline(always)]
+        pub const fn ccs_rffe_m_rate_cfg(&self, n: usize) -> &CcsRffeMRateCfg {
+            #[allow(clippy::no_effect)]
+            [(); 3][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(300)
+                    .add(28 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x12c..0x138 - MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy)."]
+        #[inline(always)]
+        pub fn ccs_rffe_m_rate_cfg_iter(&self) -> impl Iterator<Item = &CcsRffeMRateCfg> {
+            (0..3).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(300)
+                    .add(28 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x12c - MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy)."]
+        #[inline(always)]
+        pub const fn ccs_rffe_m0_rate_cfg(&self) -> &CcsRffeMRateCfg {
+            self.ccs_rffe_m_rate_cfg(0)
+        }
+        #[doc = "0x148 - MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy)."]
+        #[inline(always)]
+        pub const fn ccs_rffe_m1_rate_cfg(&self) -> &CcsRffeMRateCfg {
+            self.ccs_rffe_m_rate_cfg(1)
+        }
+        #[doc = "0x164 - MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy)."]
+        #[inline(always)]
+        pub const fn ccs_rffe_m2_rate_cfg(&self) -> &CcsRffeMRateCfg {
+            self.ccs_rffe_m_rate_cfg(2)
+        }
+        #[doc = "0x168 - MIPI RFFE Bus 0 auxiliary clock-rate mux configuration."]
+        #[inline(always)]
+        pub const fn ccs_rffe_aux_rate_cfg(&self) -> &CcsRffeAuxRateCfg {
+            &self.ccs_rffe_aux_rate_cfg
         }
         #[doc = "0x16c - GRFC front-end pin configuration."]
         #[inline(always)]
@@ -9357,6 +13486,64 @@ pub mod mtc_control {
         #[doc = "`reset()` method sets CCS_RFFE_M%s_RD_DATA to value 0"]
         impl crate::dsp::Resettable for CcsRffeMRdDataSpec {}
     }
+    #[doc = "CCS_RFFE_M_RATE_CFG (rw) register accessor: MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ccs_rffe_m_rate_cfg::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`ccs_rffe_m_rate_cfg::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ccs_rffe_m_rate_cfg`] module"]
+    #[doc(alias = "CCS_RFFE_M_RATE_CFG")]
+    pub type CcsRffeMRateCfg = crate::dsp::Reg<ccs_rffe_m_rate_cfg::CcsRffeMRateCfgSpec>;
+    #[doc = "MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy)."]
+    pub mod ccs_rffe_m_rate_cfg {
+        #[doc = "Register `CCS_RFFE_M%s_RATE_CFG` reader"]
+        pub type R = crate::dsp::R<CcsRffeMRateCfgSpec>;
+        #[doc = "Register `CCS_RFFE_M%s_RATE_CFG` writer"]
+        pub type W = crate::dsp::W<CcsRffeMRateCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MIPI RFFE master 0..2 bus clock-rate mux configuration (bit 31 busy).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ccs_rffe_m_rate_cfg::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`ccs_rffe_m_rate_cfg::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CcsRffeMRateCfgSpec;
+        impl crate::dsp::RegisterSpec for CcsRffeMRateCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`ccs_rffe_m_rate_cfg::R`](R) reader structure"]
+        impl crate::dsp::Readable for CcsRffeMRateCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`ccs_rffe_m_rate_cfg::W`](W) writer structure"]
+        impl crate::dsp::Writable for CcsRffeMRateCfgSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CCS_RFFE_M%s_RATE_CFG to value 0"]
+        impl crate::dsp::Resettable for CcsRffeMRateCfgSpec {}
+    }
+    #[doc = "CCS_RFFE_AUX_RATE_CFG (rw) register accessor: MIPI RFFE Bus 0 auxiliary clock-rate mux configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ccs_rffe_aux_rate_cfg::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`ccs_rffe_aux_rate_cfg::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ccs_rffe_aux_rate_cfg`] module"]
+    #[doc(alias = "CCS_RFFE_AUX_RATE_CFG")]
+    pub type CcsRffeAuxRateCfg = crate::dsp::Reg<ccs_rffe_aux_rate_cfg::CcsRffeAuxRateCfgSpec>;
+    #[doc = "MIPI RFFE Bus 0 auxiliary clock-rate mux configuration."]
+    pub mod ccs_rffe_aux_rate_cfg {
+        #[doc = "Register `CCS_RFFE_AUX_RATE_CFG` reader"]
+        pub type R = crate::dsp::R<CcsRffeAuxRateCfgSpec>;
+        #[doc = "Register `CCS_RFFE_AUX_RATE_CFG` writer"]
+        pub type W = crate::dsp::W<CcsRffeAuxRateCfgSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MIPI RFFE Bus 0 auxiliary clock-rate mux configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ccs_rffe_aux_rate_cfg::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`ccs_rffe_aux_rate_cfg::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct CcsRffeAuxRateCfgSpec;
+        impl crate::dsp::RegisterSpec for CcsRffeAuxRateCfgSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`ccs_rffe_aux_rate_cfg::R`](R) reader structure"]
+        impl crate::dsp::Readable for CcsRffeAuxRateCfgSpec {}
+        #[doc = "`write(|w| ..)` method takes [`ccs_rffe_aux_rate_cfg::W`](W) writer structure"]
+        impl crate::dsp::Writable for CcsRffeAuxRateCfgSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets CCS_RFFE_AUX_RATE_CFG to value 0"]
+        impl crate::dsp::Resettable for CcsRffeAuxRateCfgSpec {}
+    }
     #[doc = "CCS_GRFC_CFG (rw) register accessor: GRFC front-end pin configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ccs_grfc_cfg::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`ccs_grfc_cfg::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ccs_grfc_cfg`] module"]
     #[doc(alias = "CCS_GRFC_CFG")]
     pub type CcsGrfcCfg = crate::dsp::Reg<ccs_grfc_cfg::CcsGrfcCfgSpec>;
@@ -9527,12 +13714,18 @@ pub mod mtc_clk {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x08],
+        mtc_enable_000: MtcEnable000,
+        _reserved1: [u8; 0x04],
         clk_stat_008: ClkStat008,
-        _reserved1: [u8; 0x08],
+        _reserved2: [u8; 0x08],
         clk_en_014: ClkEn014,
     }
     impl RegisterBlock {
+        #[doc = "0x00 - MTC top-level clock/block enable register."]
+        #[inline(always)]
+        pub const fn mtc_enable_000(&self) -> &MtcEnable000 {
+            &self.mtc_enable_000
+        }
         #[doc = "0x08 - Status word; bit 0 = 'ready' (the firmware faults when it is clear). Other bits unknown."]
         #[inline(always)]
         pub const fn clk_stat_008(&self) -> &ClkStat008 {
@@ -9543,6 +13736,35 @@ pub mod mtc_clk {
         pub const fn clk_en_014(&self) -> &ClkEn014 {
             &self.clk_en_014
         }
+    }
+    #[doc = "MTC_ENABLE_000 (rw) register accessor: MTC top-level clock/block enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mtc_enable_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mtc_enable_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mtc_enable_000`] module"]
+    #[doc(alias = "MTC_ENABLE_000")]
+    pub type MtcEnable000 = crate::dsp::Reg<mtc_enable_000::MtcEnable000Spec>;
+    #[doc = "MTC top-level clock/block enable register."]
+    pub mod mtc_enable_000 {
+        #[doc = "Register `MTC_ENABLE_000` reader"]
+        pub type R = crate::dsp::R<MtcEnable000Spec>;
+        #[doc = "Register `MTC_ENABLE_000` writer"]
+        pub type W = crate::dsp::W<MtcEnable000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MTC top-level clock/block enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mtc_enable_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mtc_enable_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MtcEnable000Spec;
+        impl crate::dsp::RegisterSpec for MtcEnable000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mtc_enable_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for MtcEnable000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`mtc_enable_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for MtcEnable000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MTC_ENABLE_000 to value 0"]
+        impl crate::dsp::Resettable for MtcEnable000Spec {}
     }
     #[doc = "CLK_STAT_008 (r) register accessor: Status word; bit 0 = 'ready' (the firmware faults when it is clear). Other bits unknown.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`clk_stat_008::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@clk_stat_008`] module"]
     #[doc(alias = "CLK_STAT_008")]
@@ -9598,6 +13820,93 @@ pub mod mtc_clk {
         }
         #[doc = "`reset()` method sets CLK_EN_014 to value 0"]
         impl crate::dsp::Resettable for ClkEn014Spec {}
+    }
+}
+#[doc = "The modem's DMA engine for the MTC/DSP sample paths. Six interrupt sources are attached to it (ch0..ch3 done, vbuf done, error), and live BG95-M3 silicon bring-up enables MCDMA via +0x09C and +0x000 (d8 @ 0xD8003910). The companion MCDMA_TS_TRIF trace window lives in mtc_windows.yaml."]
+pub type Mcdma = crate::dsp::Periph<mcdma::RegisterBlock, 0xec32_0400>;
+impl core::fmt::Debug for Mcdma {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("Mcdma").finish()
+    }
+}
+#[doc = "The modem's DMA engine for the MTC/DSP sample paths. Six interrupt sources are attached to it (ch0..ch3 done, vbuf done, error), and live BG95-M3 silicon bring-up enables MCDMA via +0x09C and +0x000 (d8 @ 0xD8003910). The companion MCDMA_TS_TRIF trace window lives in mtc_windows.yaml."]
+pub mod mcdma {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        mcdma_enable: McdmaEnable,
+        _reserved1: [u8; 0x98],
+        mcdma_cfg_09c: McdmaCfg09c,
+    }
+    impl RegisterBlock {
+        #[doc = "0x00 - MCDMA global enable register."]
+        #[inline(always)]
+        pub const fn mcdma_enable(&self) -> &McdmaEnable {
+            &self.mcdma_enable
+        }
+        #[doc = "0x9c - MCDMA configuration / enable register at +0x09C."]
+        #[inline(always)]
+        pub const fn mcdma_cfg_09c(&self) -> &McdmaCfg09c {
+            &self.mcdma_cfg_09c
+        }
+    }
+    #[doc = "MCDMA_ENABLE (rw) register accessor: MCDMA global enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcdma_enable::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcdma_enable::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mcdma_enable`] module"]
+    #[doc(alias = "MCDMA_ENABLE")]
+    pub type McdmaEnable = crate::dsp::Reg<mcdma_enable::McdmaEnableSpec>;
+    #[doc = "MCDMA global enable register."]
+    pub mod mcdma_enable {
+        #[doc = "Register `MCDMA_ENABLE` reader"]
+        pub type R = crate::dsp::R<McdmaEnableSpec>;
+        #[doc = "Register `MCDMA_ENABLE` writer"]
+        pub type W = crate::dsp::W<McdmaEnableSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MCDMA global enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcdma_enable::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcdma_enable::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct McdmaEnableSpec;
+        impl crate::dsp::RegisterSpec for McdmaEnableSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mcdma_enable::R`](R) reader structure"]
+        impl crate::dsp::Readable for McdmaEnableSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mcdma_enable::W`](W) writer structure"]
+        impl crate::dsp::Writable for McdmaEnableSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MCDMA_ENABLE to value 0"]
+        impl crate::dsp::Resettable for McdmaEnableSpec {}
+    }
+    #[doc = "MCDMA_CFG_09C (rw) register accessor: MCDMA configuration / enable register at +0x09C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcdma_cfg_09c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcdma_cfg_09c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mcdma_cfg_09c`] module"]
+    #[doc(alias = "MCDMA_CFG_09C")]
+    pub type McdmaCfg09c = crate::dsp::Reg<mcdma_cfg_09c::McdmaCfg09cSpec>;
+    #[doc = "MCDMA configuration / enable register at +0x09C."]
+    pub mod mcdma_cfg_09c {
+        #[doc = "Register `MCDMA_CFG_09C` reader"]
+        pub type R = crate::dsp::R<McdmaCfg09cSpec>;
+        #[doc = "Register `MCDMA_CFG_09C` writer"]
+        pub type W = crate::dsp::W<McdmaCfg09cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MCDMA configuration / enable register at +0x09C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mcdma_cfg_09c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mcdma_cfg_09c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct McdmaCfg09cSpec;
+        impl crate::dsp::RegisterSpec for McdmaCfg09cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mcdma_cfg_09c::R`](R) reader structure"]
+        impl crate::dsp::Readable for McdmaCfg09cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mcdma_cfg_09c::W`](W) writer structure"]
+        impl crate::dsp::Writable for McdmaCfg09cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MCDMA_CFG_09C to value 0"]
+        impl crate::dsp::Resettable for McdmaCfg09cSpec {}
     }
 }
 #[doc = "A2 coprocessor control page (the modem's audio/floating-point helper core). One register is proven: 0x374 is read once per subframe by the LTE L1 code and stored into its per- subframe capture buffer, i.e. it is a monitoring/status word, not a control register. The A2 program/data RAM (A2_MEM) is a separate window in mtc_windows.yaml. The A2 interrupt set is known from the QuRT interrupt table, which is the useful part of this block for a port."]
@@ -9892,6 +14201,163 @@ pub mod mtc_dbg {
         impl crate::dsp::Resettable for DbgCfg058Spec {}
     }
 }
+#[doc = "MTC AXI/sample bridge control block at DSP VA 0xEC321000 (PA 0x04321000, size 0x1000). Proven in live BG95-M3 silicon bring-up (d8 @ 0xD8003910 & 0xD80015EC; BG95_SDR sdr_engine.rs) to enable the MTC <-> RXFE/MCDMA data bridge."]
+pub type MtcBrdg = crate::dsp::Periph<mtc_brdg::RegisterBlock, 0xec32_1000>;
+impl core::fmt::Debug for MtcBrdg {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("MtcBrdg").finish()
+    }
+}
+#[doc = "MTC AXI/sample bridge control block at DSP VA 0xEC321000 (PA 0x04321000, size 0x1000). Proven in live BG95-M3 silicon bring-up (d8 @ 0xD8003910 & 0xD80015EC; BG95_SDR sdr_engine.rs) to enable the MTC <-> RXFE/MCDMA data bridge."]
+pub mod mtc_brdg {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        brdg_ctrl_000: BrdgCtrl000,
+        _reserved1: [u8; 0x04],
+        brdg_cfg_008: BrdgCfg008,
+        brdg_en_00c: BrdgEn00c,
+        brdg_en_010: BrdgEn010,
+    }
+    impl RegisterBlock {
+        #[doc = "0x00 - MTC bridge top control / enable register."]
+        #[inline(always)]
+        pub const fn brdg_ctrl_000(&self) -> &BrdgCtrl000 {
+            &self.brdg_ctrl_000
+        }
+        #[doc = "0x08 - MTC bridge port/channel configuration register."]
+        #[inline(always)]
+        pub const fn brdg_cfg_008(&self) -> &BrdgCfg008 {
+            &self.brdg_cfg_008
+        }
+        #[doc = "0x0c - MTC bridge enable register 00C."]
+        #[inline(always)]
+        pub const fn brdg_en_00c(&self) -> &BrdgEn00c {
+            &self.brdg_en_00c
+        }
+        #[doc = "0x10 - MTC bridge enable register 010."]
+        #[inline(always)]
+        pub const fn brdg_en_010(&self) -> &BrdgEn010 {
+            &self.brdg_en_010
+        }
+    }
+    #[doc = "BRDG_CTRL_000 (rw) register accessor: MTC bridge top control / enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_ctrl_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_ctrl_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_ctrl_000`] module"]
+    #[doc(alias = "BRDG_CTRL_000")]
+    pub type BrdgCtrl000 = crate::dsp::Reg<brdg_ctrl_000::BrdgCtrl000Spec>;
+    #[doc = "MTC bridge top control / enable register."]
+    pub mod brdg_ctrl_000 {
+        #[doc = "Register `BRDG_CTRL_000` reader"]
+        pub type R = crate::dsp::R<BrdgCtrl000Spec>;
+        #[doc = "Register `BRDG_CTRL_000` writer"]
+        pub type W = crate::dsp::W<BrdgCtrl000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MTC bridge top control / enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_ctrl_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_ctrl_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgCtrl000Spec;
+        impl crate::dsp::RegisterSpec for BrdgCtrl000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_ctrl_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgCtrl000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_ctrl_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgCtrl000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_CTRL_000 to value 0"]
+        impl crate::dsp::Resettable for BrdgCtrl000Spec {}
+    }
+    #[doc = "BRDG_CFG_008 (rw) register accessor: MTC bridge port/channel configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_cfg_008::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_cfg_008::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_cfg_008`] module"]
+    #[doc(alias = "BRDG_CFG_008")]
+    pub type BrdgCfg008 = crate::dsp::Reg<brdg_cfg_008::BrdgCfg008Spec>;
+    #[doc = "MTC bridge port/channel configuration register."]
+    pub mod brdg_cfg_008 {
+        #[doc = "Register `BRDG_CFG_008` reader"]
+        pub type R = crate::dsp::R<BrdgCfg008Spec>;
+        #[doc = "Register `BRDG_CFG_008` writer"]
+        pub type W = crate::dsp::W<BrdgCfg008Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MTC bridge port/channel configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_cfg_008::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_cfg_008::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgCfg008Spec;
+        impl crate::dsp::RegisterSpec for BrdgCfg008Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_cfg_008::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgCfg008Spec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_cfg_008::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgCfg008Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_CFG_008 to value 0"]
+        impl crate::dsp::Resettable for BrdgCfg008Spec {}
+    }
+    #[doc = "BRDG_EN_00C (rw) register accessor: MTC bridge enable register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_en_00c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_en_00c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_en_00c`] module"]
+    #[doc(alias = "BRDG_EN_00C")]
+    pub type BrdgEn00c = crate::dsp::Reg<brdg_en_00c::BrdgEn00cSpec>;
+    #[doc = "MTC bridge enable register 00C."]
+    pub mod brdg_en_00c {
+        #[doc = "Register `BRDG_EN_00C` reader"]
+        pub type R = crate::dsp::R<BrdgEn00cSpec>;
+        #[doc = "Register `BRDG_EN_00C` writer"]
+        pub type W = crate::dsp::W<BrdgEn00cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MTC bridge enable register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_en_00c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_en_00c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgEn00cSpec;
+        impl crate::dsp::RegisterSpec for BrdgEn00cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_en_00c::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgEn00cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_en_00c::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgEn00cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_EN_00C to value 0"]
+        impl crate::dsp::Resettable for BrdgEn00cSpec {}
+    }
+    #[doc = "BRDG_EN_010 (rw) register accessor: MTC bridge enable register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_en_010::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_en_010::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_en_010`] module"]
+    #[doc(alias = "BRDG_EN_010")]
+    pub type BrdgEn010 = crate::dsp::Reg<brdg_en_010::BrdgEn010Spec>;
+    #[doc = "MTC bridge enable register 010."]
+    pub mod brdg_en_010 {
+        #[doc = "Register `BRDG_EN_010` reader"]
+        pub type R = crate::dsp::R<BrdgEn010Spec>;
+        #[doc = "Register `BRDG_EN_010` writer"]
+        pub type W = crate::dsp::W<BrdgEn010Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MTC bridge enable register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_en_010::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_en_010::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgEn010Spec;
+        impl crate::dsp::RegisterSpec for BrdgEn010Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_en_010::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgEn010Spec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_en_010::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgEn010Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_EN_010 to value 0"]
+        impl crate::dsp::Resettable for BrdgEn010Spec {}
+    }
+}
 #[doc = "Universal sample timer — the modem's sample-clock/timebase block. This is the single most-used MTC page in the stock DSP: eight offsets inside its 0x400-byte window are addressed directly (0x008, 0x088, 0x090, 0x0D0, 0x180, 0x1A0, 0x300, 0x304). 0x300 is a 24-bit packed time word taken by the sample path; 0x180 is a 32-bit time sample; 0x088/0x090/0x0D0 are per-channel/per-cell arrays (valid flag + 22-bit channel code + 22-bit count); 0x304 is a per-thread word that is zeroed on thread exit and read with a 0x80FFFFFF mask for event logging; 0x008 is read as a 27-bit \"address/counter\" value. Names are address-derived; the array *lengths* are not recoverable, so each register is published as a single word."]
 pub type UnivStmr = crate::dsp::Periph<univ_stmr::RegisterBlock, 0xec32_8800>;
 impl core::fmt::Debug for UnivStmr {
@@ -9904,27 +14370,74 @@ pub mod univ_stmr {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x08],
+        stmr_ctrl_000: StmrCtrl000,
+        stmr_cfg_004: StmrCfg004,
         stmr_008: Stmr008,
-        _reserved1: [u8; 0x7c],
+        stmr_sync_00c: StmrSync00c,
+        _reserved4: [u8; 0x04],
+        stmr_sync_stat_014: StmrSyncStat014,
+        _reserved5: [u8; 0x68],
+        stmr_ch_ctrl_080: StmrChCtrl080,
+        _reserved6: [u8; 0x04],
         stmr_ch_valid_088: StmrChValid088,
-        _reserved2: [u8; 0x04],
+        _reserved7: [u8; 0x04],
         stmr_ch_code_090: StmrChCode090,
-        _reserved3: [u8; 0x3c],
+        _reserved8: [u8; 0x3c],
         stmr_ch_cnt_0d0: StmrChCnt0d0,
-        _reserved4: [u8; 0xac],
+        _reserved9: [u8; 0x34],
+        stmr_tx_act_108: StmrTxAct108,
+        _reserved10: [u8; 0x04],
+        stmr_tx_act_110: StmrTxAct110,
+        _reserved11: [u8; 0x04],
+        stmr_tx_act_118: StmrTxAct118,
+        _reserved12: [u8; 0x04],
+        stmr_tx_act_120: StmrTxAct120,
+        _reserved13: [u8; 0x0c],
+        stmr_txdac_act_130: StmrTxdacAct130,
+        _reserved14: [u8; 0x04],
+        stmr_txdac_act_138: StmrTxdacAct138,
+        _reserved15: [u8; 0x04],
+        stmr_tx_act_140: StmrTxAct140,
+        _reserved16: [u8; 0x04],
+        stmr_tx_act_148: StmrTxAct148,
+        _reserved17: [u8; 0x34],
         stmr_time_180: StmrTime180,
-        _reserved5: [u8; 0x1c],
+        _reserved18: [u8; 0x1c],
         stmr_1a0: Stmr1a0,
-        _reserved6: [u8; 0x015c],
+        _reserved19: [u8; 0x015c],
         stmr_time_300: StmrTime300,
         stmr_stat_304: StmrStat304,
     }
     impl RegisterBlock {
+        #[doc = "0x00 - UNIV_STMR master enable register."]
+        #[inline(always)]
+        pub const fn stmr_ctrl_000(&self) -> &StmrCtrl000 {
+            &self.stmr_ctrl_000
+        }
+        #[doc = "0x04 - UNIV_STMR configuration register."]
+        #[inline(always)]
+        pub const fn stmr_cfg_004(&self) -> &StmrCfg004 {
+            &self.stmr_cfg_004
+        }
         #[doc = "0x08 - Read as a 27-bit value at port-allocation time and kept per (port, subchannel) entry. Looks like an address or a monotonic counter; role not proven."]
         #[inline(always)]
         pub const fn stmr_008(&self) -> &Stmr008 {
             &self.stmr_008
+        }
+        #[doc = "0x0c - UNIV_STMR timebase sync trigger."]
+        #[inline(always)]
+        pub const fn stmr_sync_00c(&self) -> &StmrSync00c {
+            &self.stmr_sync_00c
+        }
+        #[doc = "0x14 - UNIV_STMR sync busy/status register."]
+        #[inline(always)]
+        pub const fn stmr_sync_stat_014(&self) -> &StmrSyncStat014 {
+            &self.stmr_sync_stat_014
+        }
+        #[doc = "0x80 - UNIV_STMR channel/TX control word 080."]
+        #[inline(always)]
+        pub const fn stmr_ch_ctrl_080(&self) -> &StmrChCtrl080 {
+            &self.stmr_ch_ctrl_080
         }
         #[doc = "0x88 - Base of a per-channel array of 32-bit words; written 1 when a channel entry is committed. Written through an index, hence at least as many words as there are channels (count not recovered)."]
         #[inline(always)]
@@ -9940,6 +14453,46 @@ pub mod univ_stmr {
         #[inline(always)]
         pub const fn stmr_ch_cnt_0d0(&self) -> &StmrChCnt0d0 {
             &self.stmr_ch_cnt_0d0
+        }
+        #[doc = "0x108 - UNIV_STMR timed TX action slot 108."]
+        #[inline(always)]
+        pub const fn stmr_tx_act_108(&self) -> &StmrTxAct108 {
+            &self.stmr_tx_act_108
+        }
+        #[doc = "0x110 - UNIV_STMR timed TX action slot 110."]
+        #[inline(always)]
+        pub const fn stmr_tx_act_110(&self) -> &StmrTxAct110 {
+            &self.stmr_tx_act_110
+        }
+        #[doc = "0x118 - UNIV_STMR timed TX action slot 118."]
+        #[inline(always)]
+        pub const fn stmr_tx_act_118(&self) -> &StmrTxAct118 {
+            &self.stmr_tx_act_118
+        }
+        #[doc = "0x120 - UNIV_STMR timed TX action slot 120."]
+        #[inline(always)]
+        pub const fn stmr_tx_act_120(&self) -> &StmrTxAct120 {
+            &self.stmr_tx_act_120
+        }
+        #[doc = "0x130 - UNIV_STMR timed TXDAC activation slot 130."]
+        #[inline(always)]
+        pub const fn stmr_txdac_act_130(&self) -> &StmrTxdacAct130 {
+            &self.stmr_txdac_act_130
+        }
+        #[doc = "0x138 - UNIV_STMR timed TXDAC activation slot 138."]
+        #[inline(always)]
+        pub const fn stmr_txdac_act_138(&self) -> &StmrTxdacAct138 {
+            &self.stmr_txdac_act_138
+        }
+        #[doc = "0x140 - UNIV_STMR timed TX action slot 140."]
+        #[inline(always)]
+        pub const fn stmr_tx_act_140(&self) -> &StmrTxAct140 {
+            &self.stmr_tx_act_140
+        }
+        #[doc = "0x148 - UNIV_STMR timed TX action slot 148."]
+        #[inline(always)]
+        pub const fn stmr_tx_act_148(&self) -> &StmrTxAct148 {
+            &self.stmr_tx_act_148
         }
         #[doc = "0x180 - 32-bit time sample used by the LTE L1 path (the decompiler keeps it as the high half of a pair concatenated with a buffer pointer). Its 64-bit companion word was not observed."]
         #[inline(always)]
@@ -9961,6 +14514,64 @@ pub mod univ_stmr {
         pub const fn stmr_stat_304(&self) -> &StmrStat304 {
             &self.stmr_stat_304
         }
+    }
+    #[doc = "STMR_CTRL_000 (rw) register accessor: UNIV_STMR master enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_ctrl_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_ctrl_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_ctrl_000`] module"]
+    #[doc(alias = "STMR_CTRL_000")]
+    pub type StmrCtrl000 = crate::dsp::Reg<stmr_ctrl_000::StmrCtrl000Spec>;
+    #[doc = "UNIV_STMR master enable register."]
+    pub mod stmr_ctrl_000 {
+        #[doc = "Register `STMR_CTRL_000` reader"]
+        pub type R = crate::dsp::R<StmrCtrl000Spec>;
+        #[doc = "Register `STMR_CTRL_000` writer"]
+        pub type W = crate::dsp::W<StmrCtrl000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR master enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_ctrl_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_ctrl_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrCtrl000Spec;
+        impl crate::dsp::RegisterSpec for StmrCtrl000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_ctrl_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrCtrl000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_ctrl_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrCtrl000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_CTRL_000 to value 0"]
+        impl crate::dsp::Resettable for StmrCtrl000Spec {}
+    }
+    #[doc = "STMR_CFG_004 (rw) register accessor: UNIV_STMR configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_cfg_004::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_cfg_004::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_cfg_004`] module"]
+    #[doc(alias = "STMR_CFG_004")]
+    pub type StmrCfg004 = crate::dsp::Reg<stmr_cfg_004::StmrCfg004Spec>;
+    #[doc = "UNIV_STMR configuration register."]
+    pub mod stmr_cfg_004 {
+        #[doc = "Register `STMR_CFG_004` reader"]
+        pub type R = crate::dsp::R<StmrCfg004Spec>;
+        #[doc = "Register `STMR_CFG_004` writer"]
+        pub type W = crate::dsp::W<StmrCfg004Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_cfg_004::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_cfg_004::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrCfg004Spec;
+        impl crate::dsp::RegisterSpec for StmrCfg004Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_cfg_004::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrCfg004Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_cfg_004::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrCfg004Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_CFG_004 to value 0"]
+        impl crate::dsp::Resettable for StmrCfg004Spec {}
     }
     #[doc = "STMR_008 (r) register accessor: Read as a 27-bit value at port-allocation time and kept per (port, subchannel) entry. Looks like an address or a monotonic counter; role not proven.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_008::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_008`] module"]
     #[doc(alias = "STMR_008")]
@@ -10162,6 +14773,318 @@ pub mod univ_stmr {
         #[doc = "`reset()` method sets STMR_STAT_304 to value 0"]
         impl crate::dsp::Resettable for StmrStat304Spec {}
     }
+    #[doc = "STMR_SYNC_00C (rw) register accessor: UNIV_STMR timebase sync trigger.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_sync_00c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_sync_00c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_sync_00c`] module"]
+    #[doc(alias = "STMR_SYNC_00C")]
+    pub type StmrSync00c = crate::dsp::Reg<stmr_sync_00c::StmrSync00cSpec>;
+    #[doc = "UNIV_STMR timebase sync trigger."]
+    pub mod stmr_sync_00c {
+        #[doc = "Register `STMR_SYNC_00C` reader"]
+        pub type R = crate::dsp::R<StmrSync00cSpec>;
+        #[doc = "Register `STMR_SYNC_00C` writer"]
+        pub type W = crate::dsp::W<StmrSync00cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timebase sync trigger.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_sync_00c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_sync_00c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrSync00cSpec;
+        impl crate::dsp::RegisterSpec for StmrSync00cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_sync_00c::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrSync00cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_sync_00c::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrSync00cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_SYNC_00C to value 0"]
+        impl crate::dsp::Resettable for StmrSync00cSpec {}
+    }
+    #[doc = "STMR_SYNC_STAT_014 (r) register accessor: UNIV_STMR sync busy/status register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_sync_stat_014::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_sync_stat_014`] module"]
+    #[doc(alias = "STMR_SYNC_STAT_014")]
+    pub type StmrSyncStat014 = crate::dsp::Reg<stmr_sync_stat_014::StmrSyncStat014Spec>;
+    #[doc = "UNIV_STMR sync busy/status register."]
+    pub mod stmr_sync_stat_014 {
+        #[doc = "Register `STMR_SYNC_STAT_014` reader"]
+        pub type R = crate::dsp::R<StmrSyncStat014Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "UNIV_STMR sync busy/status register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_sync_stat_014::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrSyncStat014Spec;
+        impl crate::dsp::RegisterSpec for StmrSyncStat014Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_sync_stat_014::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrSyncStat014Spec {}
+        #[doc = "`reset()` method sets STMR_SYNC_STAT_014 to value 0"]
+        impl crate::dsp::Resettable for StmrSyncStat014Spec {}
+    }
+    #[doc = "STMR_CH_CTRL_080 (rw) register accessor: UNIV_STMR channel/TX control word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_ch_ctrl_080::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_ch_ctrl_080::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_ch_ctrl_080`] module"]
+    #[doc(alias = "STMR_CH_CTRL_080")]
+    pub type StmrChCtrl080 = crate::dsp::Reg<stmr_ch_ctrl_080::StmrChCtrl080Spec>;
+    #[doc = "UNIV_STMR channel/TX control word 080."]
+    pub mod stmr_ch_ctrl_080 {
+        #[doc = "Register `STMR_CH_CTRL_080` reader"]
+        pub type R = crate::dsp::R<StmrChCtrl080Spec>;
+        #[doc = "Register `STMR_CH_CTRL_080` writer"]
+        pub type W = crate::dsp::W<StmrChCtrl080Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR channel/TX control word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_ch_ctrl_080::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_ch_ctrl_080::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrChCtrl080Spec;
+        impl crate::dsp::RegisterSpec for StmrChCtrl080Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_ch_ctrl_080::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrChCtrl080Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_ch_ctrl_080::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrChCtrl080Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_CH_CTRL_080 to value 0"]
+        impl crate::dsp::Resettable for StmrChCtrl080Spec {}
+    }
+    #[doc = "STMR_TX_ACT_108 (rw) register accessor: UNIV_STMR timed TX action slot 108.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_108::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_108::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_tx_act_108`] module"]
+    #[doc(alias = "STMR_TX_ACT_108")]
+    pub type StmrTxAct108 = crate::dsp::Reg<stmr_tx_act_108::StmrTxAct108Spec>;
+    #[doc = "UNIV_STMR timed TX action slot 108."]
+    pub mod stmr_tx_act_108 {
+        #[doc = "Register `STMR_TX_ACT_108` reader"]
+        pub type R = crate::dsp::R<StmrTxAct108Spec>;
+        #[doc = "Register `STMR_TX_ACT_108` writer"]
+        pub type W = crate::dsp::W<StmrTxAct108Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TX action slot 108.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_108::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_108::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxAct108Spec;
+        impl crate::dsp::RegisterSpec for StmrTxAct108Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_tx_act_108::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxAct108Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_tx_act_108::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxAct108Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TX_ACT_108 to value 0"]
+        impl crate::dsp::Resettable for StmrTxAct108Spec {}
+    }
+    #[doc = "STMR_TX_ACT_110 (rw) register accessor: UNIV_STMR timed TX action slot 110.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_110::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_110::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_tx_act_110`] module"]
+    #[doc(alias = "STMR_TX_ACT_110")]
+    pub type StmrTxAct110 = crate::dsp::Reg<stmr_tx_act_110::StmrTxAct110Spec>;
+    #[doc = "UNIV_STMR timed TX action slot 110."]
+    pub mod stmr_tx_act_110 {
+        #[doc = "Register `STMR_TX_ACT_110` reader"]
+        pub type R = crate::dsp::R<StmrTxAct110Spec>;
+        #[doc = "Register `STMR_TX_ACT_110` writer"]
+        pub type W = crate::dsp::W<StmrTxAct110Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TX action slot 110.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_110::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_110::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxAct110Spec;
+        impl crate::dsp::RegisterSpec for StmrTxAct110Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_tx_act_110::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxAct110Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_tx_act_110::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxAct110Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TX_ACT_110 to value 0"]
+        impl crate::dsp::Resettable for StmrTxAct110Spec {}
+    }
+    #[doc = "STMR_TX_ACT_118 (rw) register accessor: UNIV_STMR timed TX action slot 118.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_118::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_118::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_tx_act_118`] module"]
+    #[doc(alias = "STMR_TX_ACT_118")]
+    pub type StmrTxAct118 = crate::dsp::Reg<stmr_tx_act_118::StmrTxAct118Spec>;
+    #[doc = "UNIV_STMR timed TX action slot 118."]
+    pub mod stmr_tx_act_118 {
+        #[doc = "Register `STMR_TX_ACT_118` reader"]
+        pub type R = crate::dsp::R<StmrTxAct118Spec>;
+        #[doc = "Register `STMR_TX_ACT_118` writer"]
+        pub type W = crate::dsp::W<StmrTxAct118Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TX action slot 118.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_118::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_118::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxAct118Spec;
+        impl crate::dsp::RegisterSpec for StmrTxAct118Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_tx_act_118::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxAct118Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_tx_act_118::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxAct118Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TX_ACT_118 to value 0"]
+        impl crate::dsp::Resettable for StmrTxAct118Spec {}
+    }
+    #[doc = "STMR_TX_ACT_120 (rw) register accessor: UNIV_STMR timed TX action slot 120.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_120::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_120::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_tx_act_120`] module"]
+    #[doc(alias = "STMR_TX_ACT_120")]
+    pub type StmrTxAct120 = crate::dsp::Reg<stmr_tx_act_120::StmrTxAct120Spec>;
+    #[doc = "UNIV_STMR timed TX action slot 120."]
+    pub mod stmr_tx_act_120 {
+        #[doc = "Register `STMR_TX_ACT_120` reader"]
+        pub type R = crate::dsp::R<StmrTxAct120Spec>;
+        #[doc = "Register `STMR_TX_ACT_120` writer"]
+        pub type W = crate::dsp::W<StmrTxAct120Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TX action slot 120.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_120::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_120::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxAct120Spec;
+        impl crate::dsp::RegisterSpec for StmrTxAct120Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_tx_act_120::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxAct120Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_tx_act_120::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxAct120Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TX_ACT_120 to value 0"]
+        impl crate::dsp::Resettable for StmrTxAct120Spec {}
+    }
+    #[doc = "STMR_TXDAC_ACT_130 (rw) register accessor: UNIV_STMR timed TXDAC activation slot 130.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_txdac_act_130::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_txdac_act_130::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_txdac_act_130`] module"]
+    #[doc(alias = "STMR_TXDAC_ACT_130")]
+    pub type StmrTxdacAct130 = crate::dsp::Reg<stmr_txdac_act_130::StmrTxdacAct130Spec>;
+    #[doc = "UNIV_STMR timed TXDAC activation slot 130."]
+    pub mod stmr_txdac_act_130 {
+        #[doc = "Register `STMR_TXDAC_ACT_130` reader"]
+        pub type R = crate::dsp::R<StmrTxdacAct130Spec>;
+        #[doc = "Register `STMR_TXDAC_ACT_130` writer"]
+        pub type W = crate::dsp::W<StmrTxdacAct130Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TXDAC activation slot 130.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_txdac_act_130::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_txdac_act_130::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxdacAct130Spec;
+        impl crate::dsp::RegisterSpec for StmrTxdacAct130Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_txdac_act_130::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxdacAct130Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_txdac_act_130::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxdacAct130Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TXDAC_ACT_130 to value 0"]
+        impl crate::dsp::Resettable for StmrTxdacAct130Spec {}
+    }
+    #[doc = "STMR_TXDAC_ACT_138 (rw) register accessor: UNIV_STMR timed TXDAC activation slot 138.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_txdac_act_138::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_txdac_act_138::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_txdac_act_138`] module"]
+    #[doc(alias = "STMR_TXDAC_ACT_138")]
+    pub type StmrTxdacAct138 = crate::dsp::Reg<stmr_txdac_act_138::StmrTxdacAct138Spec>;
+    #[doc = "UNIV_STMR timed TXDAC activation slot 138."]
+    pub mod stmr_txdac_act_138 {
+        #[doc = "Register `STMR_TXDAC_ACT_138` reader"]
+        pub type R = crate::dsp::R<StmrTxdacAct138Spec>;
+        #[doc = "Register `STMR_TXDAC_ACT_138` writer"]
+        pub type W = crate::dsp::W<StmrTxdacAct138Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TXDAC activation slot 138.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_txdac_act_138::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_txdac_act_138::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxdacAct138Spec;
+        impl crate::dsp::RegisterSpec for StmrTxdacAct138Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_txdac_act_138::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxdacAct138Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_txdac_act_138::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxdacAct138Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TXDAC_ACT_138 to value 0"]
+        impl crate::dsp::Resettable for StmrTxdacAct138Spec {}
+    }
+    #[doc = "STMR_TX_ACT_140 (rw) register accessor: UNIV_STMR timed TX action slot 140.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_140::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_140::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_tx_act_140`] module"]
+    #[doc(alias = "STMR_TX_ACT_140")]
+    pub type StmrTxAct140 = crate::dsp::Reg<stmr_tx_act_140::StmrTxAct140Spec>;
+    #[doc = "UNIV_STMR timed TX action slot 140."]
+    pub mod stmr_tx_act_140 {
+        #[doc = "Register `STMR_TX_ACT_140` reader"]
+        pub type R = crate::dsp::R<StmrTxAct140Spec>;
+        #[doc = "Register `STMR_TX_ACT_140` writer"]
+        pub type W = crate::dsp::W<StmrTxAct140Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TX action slot 140.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_140::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_140::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxAct140Spec;
+        impl crate::dsp::RegisterSpec for StmrTxAct140Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_tx_act_140::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxAct140Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_tx_act_140::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxAct140Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TX_ACT_140 to value 0"]
+        impl crate::dsp::Resettable for StmrTxAct140Spec {}
+    }
+    #[doc = "STMR_TX_ACT_148 (rw) register accessor: UNIV_STMR timed TX action slot 148.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_148::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_148::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@stmr_tx_act_148`] module"]
+    #[doc(alias = "STMR_TX_ACT_148")]
+    pub type StmrTxAct148 = crate::dsp::Reg<stmr_tx_act_148::StmrTxAct148Spec>;
+    #[doc = "UNIV_STMR timed TX action slot 148."]
+    pub mod stmr_tx_act_148 {
+        #[doc = "Register `STMR_TX_ACT_148` reader"]
+        pub type R = crate::dsp::R<StmrTxAct148Spec>;
+        #[doc = "Register `STMR_TX_ACT_148` writer"]
+        pub type W = crate::dsp::W<StmrTxAct148Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "UNIV_STMR timed TX action slot 148.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`stmr_tx_act_148::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`stmr_tx_act_148::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct StmrTxAct148Spec;
+        impl crate::dsp::RegisterSpec for StmrTxAct148Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`stmr_tx_act_148::R`](R) reader structure"]
+        impl crate::dsp::Readable for StmrTxAct148Spec {}
+        #[doc = "`write(|w| ..)` method takes [`stmr_tx_act_148::W`](W) writer structure"]
+        impl crate::dsp::Writable for StmrTxAct148Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets STMR_TX_ACT_148 to value 0"]
+        impl crate::dsp::Resettable for StmrTxAct148Spec {}
+    }
 }
 #[doc = "MODEM_TOP PHY_TOP / MEMPOOL DTR sample rings / Cell Searcher / FFT-IFFT aperture at PA 0x04330000..0x0433BFFF (DSP VA 0xEC330000, 48 KiB), immediately preceding TDEC (0xEC33C000) and DEMBACK_TOP (0xEC340000). Documented in sim/dsp/qemu/dev/mdm9205_modem_phy.h."]
 pub type MempoolPhy = crate::dsp::Periph<mempool_phy::RegisterBlock, 0xec33_0000>;
@@ -10183,24 +15106,34 @@ pub mod mempool_phy {
         vstmr_xo_lo: VstmrXoLo,
         vstmr_xo_hi: VstmrXoHi,
         vstmr_sfn_sf: VstmrSfnSf,
-        _reserved8: [u8; 0xe0],
+        vstmr_sub_ts: VstmrSubTs,
+        _reserved9: [u8; 0xdc],
         mp_ctrl: MpCtrl,
-        _reserved9: [u8; 0x04],
+        mp_bank_sel: MpBankSel,
         mp_sample_rate: MpSampleRate,
         mp_rx0_wr_ptr: MpRx0WrPtr,
         mp_rx0_rd_ptr: MpRx0RdPtr,
         mp_rx0_level: MpRx0Level,
-        _reserved13: [u8; 0x0c],
+        mp_rx1_wr_ptr: MpRx1WrPtr,
+        mp_rx1_rd_ptr: MpRx1RdPtr,
+        mp_rx1_level: MpRx1Level,
         mp_tx_wr_ptr: MpTxWrPtr,
         mp_tx_rd_ptr: MpTxRdPtr,
-        _reserved15: [u8; 0x14],
+        mp_tx_level: MpTxLevel,
+        mp_rssi_dbfs_x10: MpRssiDbfsX10,
+        mp_rssi_dbm_x10: MpRssiDbmX10,
+        mp_rx_overflow: MpRxOverflow,
+        mp_tx_underflow: MpTxUnderflow,
         mp_rx_data_port: MpRxDataPort,
         mp_tx_data_port: MpTxDataPort,
-        _reserved17: [u8; 0xb8],
+        _reserved27: [u8; 0x08],
+        mp_align_sfn: MpAlignSfn,
+        mp_align_sf: MpAlignSf,
+        _reserved29: [u8; 0xa8],
         srch_cmd: SrchCmd,
-        _reserved18: [u8; 0x0c],
+        _reserved30: [u8; 0x0c],
         srch_status: SrchStatus,
-        _reserved19: [u8; 0xec],
+        _reserved31: [u8; 0xec],
         fft_cmd: FftCmd,
     }
     impl RegisterBlock {
@@ -10244,10 +15177,20 @@ pub mod mempool_phy {
         pub const fn vstmr_sfn_sf(&self) -> &VstmrSfnSf {
             &self.vstmr_sfn_sf
         }
+        #[doc = "0x20 - VSTMR sub-Ts counter word."]
+        #[inline(always)]
+        pub const fn vstmr_sub_ts(&self) -> &VstmrSubTs {
+            &self.vstmr_sub_ts
+        }
         #[doc = "0x100 - MEMPOOL DTR ring control."]
         #[inline(always)]
         pub const fn mp_ctrl(&self) -> &MpCtrl {
             &self.mp_ctrl
+        }
+        #[doc = "0x104 - MEMPOOL sample bank selector."]
+        #[inline(always)]
+        pub const fn mp_bank_sel(&self) -> &MpBankSel {
+            &self.mp_bank_sel
         }
         #[doc = "0x108 - MEMPOOL configured sample rate in Hz."]
         #[inline(always)]
@@ -10269,6 +15212,21 @@ pub mod mempool_phy {
         pub const fn mp_rx0_level(&self) -> &MpRx0Level {
             &self.mp_rx0_level
         }
+        #[doc = "0x118 - MEMPOOL RX1 CS16 ring write pointer."]
+        #[inline(always)]
+        pub const fn mp_rx1_wr_ptr(&self) -> &MpRx1WrPtr {
+            &self.mp_rx1_wr_ptr
+        }
+        #[doc = "0x11c - MEMPOOL RX1 CS16 ring read pointer."]
+        #[inline(always)]
+        pub const fn mp_rx1_rd_ptr(&self) -> &MpRx1RdPtr {
+            &self.mp_rx1_rd_ptr
+        }
+        #[doc = "0x120 - MEMPOOL RX1 unread sample count."]
+        #[inline(always)]
+        pub const fn mp_rx1_level(&self) -> &MpRx1Level {
+            &self.mp_rx1_level
+        }
         #[doc = "0x124 - MEMPOOL TX CS16 ring write pointer."]
         #[inline(always)]
         pub const fn mp_tx_wr_ptr(&self) -> &MpTxWrPtr {
@@ -10279,6 +15237,31 @@ pub mod mempool_phy {
         pub const fn mp_tx_rd_ptr(&self) -> &MpTxRdPtr {
             &self.mp_tx_rd_ptr
         }
+        #[doc = "0x12c - MEMPOOL TX queued sample count."]
+        #[inline(always)]
+        pub const fn mp_tx_level(&self) -> &MpTxLevel {
+            &self.mp_tx_level
+        }
+        #[doc = "0x130 - MEMPOOL RX RSSI in 0.1 dBFS units."]
+        #[inline(always)]
+        pub const fn mp_rssi_dbfs_x10(&self) -> &MpRssiDbfsX10 {
+            &self.mp_rssi_dbfs_x10
+        }
+        #[doc = "0x134 - MEMPOOL RX RSSI in 0.1 dBm units."]
+        #[inline(always)]
+        pub const fn mp_rssi_dbm_x10(&self) -> &MpRssiDbmX10 {
+            &self.mp_rssi_dbm_x10
+        }
+        #[doc = "0x138 - MEMPOOL RX overflow counter."]
+        #[inline(always)]
+        pub const fn mp_rx_overflow(&self) -> &MpRxOverflow {
+            &self.mp_rx_overflow
+        }
+        #[doc = "0x13c - MEMPOOL TX underflow counter."]
+        #[inline(always)]
+        pub const fn mp_tx_underflow(&self) -> &MpTxUnderflow {
+            &self.mp_tx_underflow
+        }
         #[doc = "0x140 - MEMPOOL RX packed CS16 (I|Q<<16) FIFO pop port."]
         #[inline(always)]
         pub const fn mp_rx_data_port(&self) -> &MpRxDataPort {
@@ -10288,6 +15271,16 @@ pub mod mempool_phy {
         #[inline(always)]
         pub const fn mp_tx_data_port(&self) -> &MpTxDataPort {
             &self.mp_tx_data_port
+        }
+        #[doc = "0x150 - MEMPOOL VSTMR alignment SFN target."]
+        #[inline(always)]
+        pub const fn mp_align_sfn(&self) -> &MpAlignSfn {
+            &self.mp_align_sfn
+        }
+        #[doc = "0x154 - MEMPOOL VSTMR alignment subframe target."]
+        #[inline(always)]
+        pub const fn mp_align_sf(&self) -> &MpAlignSf {
+            &self.mp_align_sf
         }
         #[doc = "0x200 - Cell searcher command (1=LTE-M PSS+SSS, 2=NPSS, 3=NSSS, 4=PSS)."]
         #[inline(always)]
@@ -10809,6 +15802,298 @@ pub mod mempool_phy {
         #[doc = "`reset()` method sets FFT_CMD to value 0"]
         impl crate::dsp::Resettable for FftCmdSpec {}
     }
+    #[doc = "VSTMR_SUB_TS (r) register accessor: VSTMR sub-Ts counter word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`vstmr_sub_ts::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@vstmr_sub_ts`] module"]
+    #[doc(alias = "VSTMR_SUB_TS")]
+    pub type VstmrSubTs = crate::dsp::Reg<vstmr_sub_ts::VstmrSubTsSpec>;
+    #[doc = "VSTMR sub-Ts counter word."]
+    pub mod vstmr_sub_ts {
+        #[doc = "Register `VSTMR_SUB_TS` reader"]
+        pub type R = crate::dsp::R<VstmrSubTsSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "VSTMR sub-Ts counter word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`vstmr_sub_ts::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct VstmrSubTsSpec;
+        impl crate::dsp::RegisterSpec for VstmrSubTsSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`vstmr_sub_ts::R`](R) reader structure"]
+        impl crate::dsp::Readable for VstmrSubTsSpec {}
+        #[doc = "`reset()` method sets VSTMR_SUB_TS to value 0"]
+        impl crate::dsp::Resettable for VstmrSubTsSpec {}
+    }
+    #[doc = "MP_BANK_SEL (rw) register accessor: MEMPOOL sample bank selector.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_bank_sel::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_bank_sel::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_bank_sel`] module"]
+    #[doc(alias = "MP_BANK_SEL")]
+    pub type MpBankSel = crate::dsp::Reg<mp_bank_sel::MpBankSelSpec>;
+    #[doc = "MEMPOOL sample bank selector."]
+    pub mod mp_bank_sel {
+        #[doc = "Register `MP_BANK_SEL` reader"]
+        pub type R = crate::dsp::R<MpBankSelSpec>;
+        #[doc = "Register `MP_BANK_SEL` writer"]
+        pub type W = crate::dsp::W<MpBankSelSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MEMPOOL sample bank selector.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_bank_sel::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_bank_sel::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpBankSelSpec;
+        impl crate::dsp::RegisterSpec for MpBankSelSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_bank_sel::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpBankSelSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mp_bank_sel::W`](W) writer structure"]
+        impl crate::dsp::Writable for MpBankSelSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MP_BANK_SEL to value 0"]
+        impl crate::dsp::Resettable for MpBankSelSpec {}
+    }
+    #[doc = "MP_RX1_WR_PTR (r) register accessor: MEMPOOL RX1 CS16 ring write pointer.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx1_wr_ptr::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_rx1_wr_ptr`] module"]
+    #[doc(alias = "MP_RX1_WR_PTR")]
+    pub type MpRx1WrPtr = crate::dsp::Reg<mp_rx1_wr_ptr::MpRx1WrPtrSpec>;
+    #[doc = "MEMPOOL RX1 CS16 ring write pointer."]
+    pub mod mp_rx1_wr_ptr {
+        #[doc = "Register `MP_RX1_WR_PTR` reader"]
+        pub type R = crate::dsp::R<MpRx1WrPtrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MEMPOOL RX1 CS16 ring write pointer.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx1_wr_ptr::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpRx1WrPtrSpec;
+        impl crate::dsp::RegisterSpec for MpRx1WrPtrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_rx1_wr_ptr::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpRx1WrPtrSpec {}
+        #[doc = "`reset()` method sets MP_RX1_WR_PTR to value 0"]
+        impl crate::dsp::Resettable for MpRx1WrPtrSpec {}
+    }
+    #[doc = "MP_RX1_RD_PTR (rw) register accessor: MEMPOOL RX1 CS16 ring read pointer.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx1_rd_ptr::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_rx1_rd_ptr::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_rx1_rd_ptr`] module"]
+    #[doc(alias = "MP_RX1_RD_PTR")]
+    pub type MpRx1RdPtr = crate::dsp::Reg<mp_rx1_rd_ptr::MpRx1RdPtrSpec>;
+    #[doc = "MEMPOOL RX1 CS16 ring read pointer."]
+    pub mod mp_rx1_rd_ptr {
+        #[doc = "Register `MP_RX1_RD_PTR` reader"]
+        pub type R = crate::dsp::R<MpRx1RdPtrSpec>;
+        #[doc = "Register `MP_RX1_RD_PTR` writer"]
+        pub type W = crate::dsp::W<MpRx1RdPtrSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MEMPOOL RX1 CS16 ring read pointer.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx1_rd_ptr::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_rx1_rd_ptr::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpRx1RdPtrSpec;
+        impl crate::dsp::RegisterSpec for MpRx1RdPtrSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_rx1_rd_ptr::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpRx1RdPtrSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mp_rx1_rd_ptr::W`](W) writer structure"]
+        impl crate::dsp::Writable for MpRx1RdPtrSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MP_RX1_RD_PTR to value 0"]
+        impl crate::dsp::Resettable for MpRx1RdPtrSpec {}
+    }
+    #[doc = "MP_RX1_LEVEL (r) register accessor: MEMPOOL RX1 unread sample count.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx1_level::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_rx1_level`] module"]
+    #[doc(alias = "MP_RX1_LEVEL")]
+    pub type MpRx1Level = crate::dsp::Reg<mp_rx1_level::MpRx1LevelSpec>;
+    #[doc = "MEMPOOL RX1 unread sample count."]
+    pub mod mp_rx1_level {
+        #[doc = "Register `MP_RX1_LEVEL` reader"]
+        pub type R = crate::dsp::R<MpRx1LevelSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MEMPOOL RX1 unread sample count.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx1_level::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpRx1LevelSpec;
+        impl crate::dsp::RegisterSpec for MpRx1LevelSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_rx1_level::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpRx1LevelSpec {}
+        #[doc = "`reset()` method sets MP_RX1_LEVEL to value 0"]
+        impl crate::dsp::Resettable for MpRx1LevelSpec {}
+    }
+    #[doc = "MP_TX_LEVEL (r) register accessor: MEMPOOL TX queued sample count.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_tx_level::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_tx_level`] module"]
+    #[doc(alias = "MP_TX_LEVEL")]
+    pub type MpTxLevel = crate::dsp::Reg<mp_tx_level::MpTxLevelSpec>;
+    #[doc = "MEMPOOL TX queued sample count."]
+    pub mod mp_tx_level {
+        #[doc = "Register `MP_TX_LEVEL` reader"]
+        pub type R = crate::dsp::R<MpTxLevelSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MEMPOOL TX queued sample count.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_tx_level::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpTxLevelSpec;
+        impl crate::dsp::RegisterSpec for MpTxLevelSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_tx_level::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpTxLevelSpec {}
+        #[doc = "`reset()` method sets MP_TX_LEVEL to value 0"]
+        impl crate::dsp::Resettable for MpTxLevelSpec {}
+    }
+    #[doc = "MP_RSSI_DBFS_X10 (r) register accessor: MEMPOOL RX RSSI in 0.1 dBFS units.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rssi_dbfs_x10::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_rssi_dbfs_x10`] module"]
+    #[doc(alias = "MP_RSSI_DBFS_X10")]
+    pub type MpRssiDbfsX10 = crate::dsp::Reg<mp_rssi_dbfs_x10::MpRssiDbfsX10Spec>;
+    #[doc = "MEMPOOL RX RSSI in 0.1 dBFS units."]
+    pub mod mp_rssi_dbfs_x10 {
+        #[doc = "Register `MP_RSSI_DBFS_X10` reader"]
+        pub type R = crate::dsp::R<MpRssiDbfsX10Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MEMPOOL RX RSSI in 0.1 dBFS units.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rssi_dbfs_x10::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpRssiDbfsX10Spec;
+        impl crate::dsp::RegisterSpec for MpRssiDbfsX10Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_rssi_dbfs_x10::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpRssiDbfsX10Spec {}
+        #[doc = "`reset()` method sets MP_RSSI_DBFS_X10 to value 0"]
+        impl crate::dsp::Resettable for MpRssiDbfsX10Spec {}
+    }
+    #[doc = "MP_RSSI_DBM_X10 (r) register accessor: MEMPOOL RX RSSI in 0.1 dBm units.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rssi_dbm_x10::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_rssi_dbm_x10`] module"]
+    #[doc(alias = "MP_RSSI_DBM_X10")]
+    pub type MpRssiDbmX10 = crate::dsp::Reg<mp_rssi_dbm_x10::MpRssiDbmX10Spec>;
+    #[doc = "MEMPOOL RX RSSI in 0.1 dBm units."]
+    pub mod mp_rssi_dbm_x10 {
+        #[doc = "Register `MP_RSSI_DBM_X10` reader"]
+        pub type R = crate::dsp::R<MpRssiDbmX10Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MEMPOOL RX RSSI in 0.1 dBm units.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rssi_dbm_x10::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpRssiDbmX10Spec;
+        impl crate::dsp::RegisterSpec for MpRssiDbmX10Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_rssi_dbm_x10::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpRssiDbmX10Spec {}
+        #[doc = "`reset()` method sets MP_RSSI_DBM_X10 to value 0"]
+        impl crate::dsp::Resettable for MpRssiDbmX10Spec {}
+    }
+    #[doc = "MP_RX_OVERFLOW (r) register accessor: MEMPOOL RX overflow counter.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx_overflow::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_rx_overflow`] module"]
+    #[doc(alias = "MP_RX_OVERFLOW")]
+    pub type MpRxOverflow = crate::dsp::Reg<mp_rx_overflow::MpRxOverflowSpec>;
+    #[doc = "MEMPOOL RX overflow counter."]
+    pub mod mp_rx_overflow {
+        #[doc = "Register `MP_RX_OVERFLOW` reader"]
+        pub type R = crate::dsp::R<MpRxOverflowSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MEMPOOL RX overflow counter.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_rx_overflow::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpRxOverflowSpec;
+        impl crate::dsp::RegisterSpec for MpRxOverflowSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_rx_overflow::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpRxOverflowSpec {}
+        #[doc = "`reset()` method sets MP_RX_OVERFLOW to value 0"]
+        impl crate::dsp::Resettable for MpRxOverflowSpec {}
+    }
+    #[doc = "MP_TX_UNDERFLOW (r) register accessor: MEMPOOL TX underflow counter.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_tx_underflow::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_tx_underflow`] module"]
+    #[doc(alias = "MP_TX_UNDERFLOW")]
+    pub type MpTxUnderflow = crate::dsp::Reg<mp_tx_underflow::MpTxUnderflowSpec>;
+    #[doc = "MEMPOOL TX underflow counter."]
+    pub mod mp_tx_underflow {
+        #[doc = "Register `MP_TX_UNDERFLOW` reader"]
+        pub type R = crate::dsp::R<MpTxUnderflowSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "MEMPOOL TX underflow counter.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_tx_underflow::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpTxUnderflowSpec;
+        impl crate::dsp::RegisterSpec for MpTxUnderflowSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_tx_underflow::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpTxUnderflowSpec {}
+        #[doc = "`reset()` method sets MP_TX_UNDERFLOW to value 0"]
+        impl crate::dsp::Resettable for MpTxUnderflowSpec {}
+    }
+    #[doc = "MP_ALIGN_SFN (rw) register accessor: MEMPOOL VSTMR alignment SFN target.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_align_sfn::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_align_sfn::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_align_sfn`] module"]
+    #[doc(alias = "MP_ALIGN_SFN")]
+    pub type MpAlignSfn = crate::dsp::Reg<mp_align_sfn::MpAlignSfnSpec>;
+    #[doc = "MEMPOOL VSTMR alignment SFN target."]
+    pub mod mp_align_sfn {
+        #[doc = "Register `MP_ALIGN_SFN` reader"]
+        pub type R = crate::dsp::R<MpAlignSfnSpec>;
+        #[doc = "Register `MP_ALIGN_SFN` writer"]
+        pub type W = crate::dsp::W<MpAlignSfnSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MEMPOOL VSTMR alignment SFN target.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_align_sfn::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_align_sfn::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpAlignSfnSpec;
+        impl crate::dsp::RegisterSpec for MpAlignSfnSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_align_sfn::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpAlignSfnSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mp_align_sfn::W`](W) writer structure"]
+        impl crate::dsp::Writable for MpAlignSfnSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MP_ALIGN_SFN to value 0"]
+        impl crate::dsp::Resettable for MpAlignSfnSpec {}
+    }
+    #[doc = "MP_ALIGN_SF (rw) register accessor: MEMPOOL VSTMR alignment subframe target.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_align_sf::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_align_sf::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@mp_align_sf`] module"]
+    #[doc(alias = "MP_ALIGN_SF")]
+    pub type MpAlignSf = crate::dsp::Reg<mp_align_sf::MpAlignSfSpec>;
+    #[doc = "MEMPOOL VSTMR alignment subframe target."]
+    pub mod mp_align_sf {
+        #[doc = "Register `MP_ALIGN_SF` reader"]
+        pub type R = crate::dsp::R<MpAlignSfSpec>;
+        #[doc = "Register `MP_ALIGN_SF` writer"]
+        pub type W = crate::dsp::W<MpAlignSfSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "MEMPOOL VSTMR alignment subframe target.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`mp_align_sf::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`mp_align_sf::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct MpAlignSfSpec;
+        impl crate::dsp::RegisterSpec for MpAlignSfSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`mp_align_sf::R`](R) reader structure"]
+        impl crate::dsp::Readable for MpAlignSfSpec {}
+        #[doc = "`write(|w| ..)` method takes [`mp_align_sf::W`](W) writer structure"]
+        impl crate::dsp::Writable for MpAlignSfSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets MP_ALIGN_SF to value 0"]
+        impl crate::dsp::Resettable for MpAlignSfSpec {}
+    }
 }
 #[doc = "Demodulator back-end common registers. One offset is proven by literal MMIO: +0x04 is loaded (32-bit) and reduced to its low nibble in an unattributed routine of qdsp6sw.elf. That single access is the only MMIO the demodulator back-end receives from either PD — the rest of DEMBACK (bridge, LTE demod, CCHP radio window, sample buffers, scheduler trace interface) is accessed only through DMA, so it is modelled without registers in demback_blocks.yaml."]
 pub type DembackCommon = crate::dsp::Periph<demback_common::RegisterBlock, 0xec34_0000>;
@@ -10859,6 +16144,58 @@ pub mod demback_common {
         impl crate::dsp::Resettable for DbCommon004Spec {}
     }
 }
+#[doc = "Demodulator back-end bridge (DSP VA 0xEC340100, PA 0x04340100, size 0x100). Offset +0x090 (PA 0x04340190) is proven in live BG95-M3 silicon bring-up (d8 @ 0xD8003910 & 0xD80015EC; BG95_SDR sdr_engine.rs)."]
+pub type DembackBrdg = crate::dsp::Periph<demback_brdg::RegisterBlock, 0xec34_0100>;
+impl core::fmt::Debug for DembackBrdg {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("DembackBrdg").finish()
+    }
+}
+#[doc = "Demodulator back-end bridge (DSP VA 0xEC340100, PA 0x04340100, size 0x100). Offset +0x090 (PA 0x04340190) is proven in live BG95-M3 silicon bring-up (d8 @ 0xD8003910 & 0xD80015EC; BG95_SDR sdr_engine.rs)."]
+pub mod demback_brdg {
+    #[repr(C)]
+    #[doc = "Register block"]
+    pub struct RegisterBlock {
+        _reserved0: [u8; 0x90],
+        brdg_en_090: BrdgEn090,
+    }
+    impl RegisterBlock {
+        #[doc = "0x90 - Demodulator back-end bridge enable register."]
+        #[inline(always)]
+        pub const fn brdg_en_090(&self) -> &BrdgEn090 {
+            &self.brdg_en_090
+        }
+    }
+    #[doc = "BRDG_EN_090 (rw) register accessor: Demodulator back-end bridge enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_en_090::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_en_090::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_en_090`] module"]
+    #[doc(alias = "BRDG_EN_090")]
+    pub type BrdgEn090 = crate::dsp::Reg<brdg_en_090::BrdgEn090Spec>;
+    #[doc = "Demodulator back-end bridge enable register."]
+    pub mod brdg_en_090 {
+        #[doc = "Register `BRDG_EN_090` reader"]
+        pub type R = crate::dsp::R<BrdgEn090Spec>;
+        #[doc = "Register `BRDG_EN_090` writer"]
+        pub type W = crate::dsp::W<BrdgEn090Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Demodulator back-end bridge enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_en_090::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_en_090::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgEn090Spec;
+        impl crate::dsp::RegisterSpec for BrdgEn090Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_en_090::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgEn090Spec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_en_090::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgEn090Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_EN_090 to value 0"]
+        impl crate::dsp::Resettable for BrdgEn090Spec {}
+    }
+}
 #[doc = "RXFE top-level configuration, shared by all chains. Two registers are proven by literal MMIO in the shipped DSP images: a state-control word written to 0 before a bit-indexed clear sweep, and the 32-entry clear array itself (one 32-bit register per bit of the caller's pending mask, each cleared to 0). Everything else in the block is unaccessed in both PDs. The RXFE bridge lives in rxfe_brdg.yaml so that neither block claims the other's offsets."]
 pub type RxfeTopCfg = crate::dsp::Periph<rxfe_top_cfg::RegisterBlock, 0xec36_0000>;
 impl core::fmt::Debug for RxfeTopCfg {
@@ -10871,47 +16208,165 @@ pub mod rxfe_top_cfg {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x18],
+        top_en_000: TopEn000,
+        adc_mux_004: AdcMux004,
+        _reserved2: [u8; 0x10],
         top_state_ctrl_018: TopStateCtrl018,
-        _reserved1: [u8; 0x10],
-        top_clear_02c: [TopClear02c; 32],
+        _reserved3: [u8; 0x10],
+        top_clear_02c: [TopClear02c; 8],
+        top_status_04c: TopStatus04c,
+        top_adc_sel_050: TopAdcSel050,
+        _reserved6: [u8; 0x30],
+        top_status_084: TopStatus084,
+        _reserved7: [u8; 0x08],
+        top_cfg_090: TopCfg090,
+        top_cfg_094: TopCfg094,
+        top_cfg_098: TopCfg098,
+        top_clk_mode_09c: TopClkMode09c,
     }
     impl RegisterBlock {
-        #[doc = "0x18 - State/reset word of the RXFE top-level block. The stock code writes 0 to it immediately before clearing the per-bit registers below; role otherwise unknown."]
+        #[doc = "0x00 - RXFE top-level global enable register."]
+        #[inline(always)]
+        pub const fn top_en_000(&self) -> &TopEn000 {
+            &self.top_en_000
+        }
+        #[doc = "0x04 - RXFE top-level ADC input multiplexer control."]
+        #[inline(always)]
+        pub const fn adc_mux_004(&self) -> &AdcMux004 {
+            &self.adc_mux_004
+        }
+        #[doc = "0x18 - State/reset word of the RXFE top-level block (ADC->WB0 routing / state)."]
         #[inline(always)]
         pub const fn top_state_ctrl_018(&self) -> &TopStateCtrl018 {
             &self.top_state_ctrl_018
         }
-        #[doc = "0x2c..0xac - Clear-on-index register array: one 32-bit slot per bit of the caller's pending mask (bit N -> offset 0x02C + 4*N, N = 0..31). Every access writes the constant 0, so the read side and the meaning of the value are unknown."]
+        #[doc = "0x2c..0x4c - Clear-on-index register array: one 32-bit slot per NB chain / bit (offset 0x02C + 4*N, N = 0..7)."]
         #[inline(always)]
         pub const fn top_clear_02c(&self, n: usize) -> &TopClear02c {
             &self.top_clear_02c[n]
         }
         #[doc = "Iterator for array of:"]
-        #[doc = "0x2c..0xac - Clear-on-index register array: one 32-bit slot per bit of the caller's pending mask (bit N -> offset 0x02C + 4*N, N = 0..31). Every access writes the constant 0, so the read side and the meaning of the value are unknown."]
+        #[doc = "0x2c..0x4c - Clear-on-index register array: one 32-bit slot per NB chain / bit (offset 0x02C + 4*N, N = 0..7)."]
         #[inline(always)]
         pub fn top_clear_02c_iter(&self) -> impl Iterator<Item = &TopClear02c> {
             self.top_clear_02c.iter()
         }
+        #[doc = "0x4c - RXFE top-level status register (mask 0x187)."]
+        #[inline(always)]
+        pub const fn top_status_04c(&self) -> &TopStatus04c {
+            &self.top_status_04c
+        }
+        #[doc = "0x50 - RXFE top-level shifted ADC routing selection word."]
+        #[inline(always)]
+        pub const fn top_adc_sel_050(&self) -> &TopAdcSel050 {
+            &self.top_adc_sel_050
+        }
+        #[doc = "0x84 - RXFE top-level 32-bit status word."]
+        #[inline(always)]
+        pub const fn top_status_084(&self) -> &TopStatus084 {
+            &self.top_status_084
+        }
+        #[doc = "0x90 - RXFE top-level config word 0 (mask 0x61)."]
+        #[inline(always)]
+        pub const fn top_cfg_090(&self) -> &TopCfg090 {
+            &self.top_cfg_090
+        }
+        #[doc = "0x94 - RXFE top-level config word 1 (mask 0x3C7)."]
+        #[inline(always)]
+        pub const fn top_cfg_094(&self) -> &TopCfg094 {
+            &self.top_cfg_094
+        }
+        #[doc = "0x98 - RXFE top-level config word 2."]
+        #[inline(always)]
+        pub const fn top_cfg_098(&self) -> &TopCfg098 {
+            &self.top_cfg_098
+        }
+        #[doc = "0x9c - RXFE top-level clock/rate mode register (bits \\[10:0\\], RMW mask 0x60E)."]
+        #[inline(always)]
+        pub const fn top_clk_mode_09c(&self) -> &TopClkMode09c {
+            &self.top_clk_mode_09c
+        }
     }
-    #[doc = "TOP_STATE_CTRL_018 (w) register accessor: State/reset word of the RXFE top-level block. The stock code writes 0 to it immediately before clearing the per-bit registers below; role otherwise unknown.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_state_ctrl_018::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_state_ctrl_018`] module"]
-    #[doc(alias = "TOP_STATE_CTRL_018")]
-    pub type TopStateCtrl018 = crate::dsp::Reg<top_state_ctrl_018::TopStateCtrl018Spec>;
-    #[doc = "State/reset word of the RXFE top-level block. The stock code writes 0 to it immediately before clearing the per-bit registers below; role otherwise unknown."]
-    pub mod top_state_ctrl_018 {
-        #[doc = "Register `TOP_STATE_CTRL_018` writer"]
-        pub type W = crate::dsp::W<TopStateCtrl018Spec>;
-        impl core::fmt::Debug for crate::dsp::generic::Reg<TopStateCtrl018Spec> {
-            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                write!(f, "(not readable)")
+    #[doc = "TOP_EN_000 (rw) register accessor: RXFE top-level global enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_en_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_en_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_en_000`] module"]
+    #[doc(alias = "TOP_EN_000")]
+    pub type TopEn000 = crate::dsp::Reg<top_en_000::TopEn000Spec>;
+    #[doc = "RXFE top-level global enable register."]
+    pub mod top_en_000 {
+        #[doc = "Register `TOP_EN_000` reader"]
+        pub type R = crate::dsp::R<TopEn000Spec>;
+        #[doc = "Register `TOP_EN_000` writer"]
+        pub type W = crate::dsp::W<TopEn000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
             }
         }
         impl W {}
-        #[doc = "State/reset word of the RXFE top-level block. The stock code writes 0 to it immediately before clearing the per-bit registers below; role otherwise unknown.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_state_ctrl_018::W`](W). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "RXFE top-level global enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_en_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_en_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopEn000Spec;
+        impl crate::dsp::RegisterSpec for TopEn000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_en_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopEn000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`top_en_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for TopEn000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TOP_EN_000 to value 0"]
+        impl crate::dsp::Resettable for TopEn000Spec {}
+    }
+    #[doc = "ADC_MUX_004 (rw) register accessor: RXFE top-level ADC input multiplexer control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_mux_004::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_mux_004::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@adc_mux_004`] module"]
+    #[doc(alias = "ADC_MUX_004")]
+    pub type AdcMux004 = crate::dsp::Reg<adc_mux_004::AdcMux004Spec>;
+    #[doc = "RXFE top-level ADC input multiplexer control."]
+    pub mod adc_mux_004 {
+        #[doc = "Register `ADC_MUX_004` reader"]
+        pub type R = crate::dsp::R<AdcMux004Spec>;
+        #[doc = "Register `ADC_MUX_004` writer"]
+        pub type W = crate::dsp::W<AdcMux004Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE top-level ADC input multiplexer control.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`adc_mux_004::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`adc_mux_004::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct AdcMux004Spec;
+        impl crate::dsp::RegisterSpec for AdcMux004Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`adc_mux_004::R`](R) reader structure"]
+        impl crate::dsp::Readable for AdcMux004Spec {}
+        #[doc = "`write(|w| ..)` method takes [`adc_mux_004::W`](W) writer structure"]
+        impl crate::dsp::Writable for AdcMux004Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets ADC_MUX_004 to value 0"]
+        impl crate::dsp::Resettable for AdcMux004Spec {}
+    }
+    #[doc = "TOP_STATE_CTRL_018 (rw) register accessor: State/reset word of the RXFE top-level block (ADC->WB0 routing / state).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_state_ctrl_018::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_state_ctrl_018::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_state_ctrl_018`] module"]
+    #[doc(alias = "TOP_STATE_CTRL_018")]
+    pub type TopStateCtrl018 = crate::dsp::Reg<top_state_ctrl_018::TopStateCtrl018Spec>;
+    #[doc = "State/reset word of the RXFE top-level block (ADC->WB0 routing / state)."]
+    pub mod top_state_ctrl_018 {
+        #[doc = "Register `TOP_STATE_CTRL_018` reader"]
+        pub type R = crate::dsp::R<TopStateCtrl018Spec>;
+        #[doc = "Register `TOP_STATE_CTRL_018` writer"]
+        pub type W = crate::dsp::W<TopStateCtrl018Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "State/reset word of the RXFE top-level block (ADC->WB0 routing / state).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_state_ctrl_018::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_state_ctrl_018::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct TopStateCtrl018Spec;
         impl crate::dsp::RegisterSpec for TopStateCtrl018Spec {
             type Ux = u32;
         }
+        #[doc = "`read()` method returns [`top_state_ctrl_018::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopStateCtrl018Spec {}
         #[doc = "`write(|w| ..)` method takes [`top_state_ctrl_018::W`](W) writer structure"]
         impl crate::dsp::Writable for TopStateCtrl018Spec {
             type Safety = crate::dsp::Unsafe;
@@ -10919,30 +16374,223 @@ pub mod rxfe_top_cfg {
         #[doc = "`reset()` method sets TOP_STATE_CTRL_018 to value 0"]
         impl crate::dsp::Resettable for TopStateCtrl018Spec {}
     }
-    #[doc = "TOP_CLEAR_02C (w) register accessor: Clear-on-index register array: one 32-bit slot per bit of the caller's pending mask (bit N -> offset 0x02C + 4*N, N = 0..31). Every access writes the constant 0, so the read side and the meaning of the value are unknown.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_clear_02c::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_clear_02c`] module"]
+    #[doc = "TOP_CLEAR_02C (rw) register accessor: Clear-on-index register array: one 32-bit slot per NB chain / bit (offset 0x02C + 4*N, N = 0..7).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_clear_02c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_clear_02c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_clear_02c`] module"]
     #[doc(alias = "TOP_CLEAR_02C")]
     pub type TopClear02c = crate::dsp::Reg<top_clear_02c::TopClear02cSpec>;
-    #[doc = "Clear-on-index register array: one 32-bit slot per bit of the caller's pending mask (bit N -> offset 0x02C + 4*N, N = 0..31). Every access writes the constant 0, so the read side and the meaning of the value are unknown."]
+    #[doc = "Clear-on-index register array: one 32-bit slot per NB chain / bit (offset 0x02C + 4*N, N = 0..7)."]
     pub mod top_clear_02c {
+        #[doc = "Register `TOP_CLEAR_02C%s` reader"]
+        pub type R = crate::dsp::R<TopClear02cSpec>;
         #[doc = "Register `TOP_CLEAR_02C%s` writer"]
         pub type W = crate::dsp::W<TopClear02cSpec>;
-        impl core::fmt::Debug for crate::dsp::generic::Reg<TopClear02cSpec> {
-            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                write!(f, "(not readable)")
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
             }
         }
         impl W {}
-        #[doc = "Clear-on-index register array: one 32-bit slot per bit of the caller's pending mask (bit N -> offset 0x02C + 4*N, N = 0..31). Every access writes the constant 0, so the read side and the meaning of the value are unknown.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_clear_02c::W`](W). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Clear-on-index register array: one 32-bit slot per NB chain / bit (offset 0x02C + 4*N, N = 0..7).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_clear_02c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_clear_02c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct TopClear02cSpec;
         impl crate::dsp::RegisterSpec for TopClear02cSpec {
             type Ux = u32;
         }
+        #[doc = "`read()` method returns [`top_clear_02c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopClear02cSpec {}
         #[doc = "`write(|w| ..)` method takes [`top_clear_02c::W`](W) writer structure"]
         impl crate::dsp::Writable for TopClear02cSpec {
             type Safety = crate::dsp::Unsafe;
         }
         #[doc = "`reset()` method sets TOP_CLEAR_02C%s to value 0"]
         impl crate::dsp::Resettable for TopClear02cSpec {}
+    }
+    #[doc = "TOP_STATUS_04C (r) register accessor: RXFE top-level status register (mask 0x187).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_status_04c::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_status_04c`] module"]
+    #[doc(alias = "TOP_STATUS_04C")]
+    pub type TopStatus04c = crate::dsp::Reg<top_status_04c::TopStatus04cSpec>;
+    #[doc = "RXFE top-level status register (mask 0x187)."]
+    pub mod top_status_04c {
+        #[doc = "Register `TOP_STATUS_04C` reader"]
+        pub type R = crate::dsp::R<TopStatus04cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "RXFE top-level status register (mask 0x187).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_status_04c::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopStatus04cSpec;
+        impl crate::dsp::RegisterSpec for TopStatus04cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_status_04c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopStatus04cSpec {}
+        #[doc = "`reset()` method sets TOP_STATUS_04C to value 0"]
+        impl crate::dsp::Resettable for TopStatus04cSpec {}
+    }
+    #[doc = "TOP_ADC_SEL_050 (rw) register accessor: RXFE top-level shifted ADC routing selection word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_adc_sel_050::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_adc_sel_050::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_adc_sel_050`] module"]
+    #[doc(alias = "TOP_ADC_SEL_050")]
+    pub type TopAdcSel050 = crate::dsp::Reg<top_adc_sel_050::TopAdcSel050Spec>;
+    #[doc = "RXFE top-level shifted ADC routing selection word."]
+    pub mod top_adc_sel_050 {
+        #[doc = "Register `TOP_ADC_SEL_050` reader"]
+        pub type R = crate::dsp::R<TopAdcSel050Spec>;
+        #[doc = "Register `TOP_ADC_SEL_050` writer"]
+        pub type W = crate::dsp::W<TopAdcSel050Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE top-level shifted ADC routing selection word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_adc_sel_050::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_adc_sel_050::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopAdcSel050Spec;
+        impl crate::dsp::RegisterSpec for TopAdcSel050Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_adc_sel_050::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopAdcSel050Spec {}
+        #[doc = "`write(|w| ..)` method takes [`top_adc_sel_050::W`](W) writer structure"]
+        impl crate::dsp::Writable for TopAdcSel050Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TOP_ADC_SEL_050 to value 0"]
+        impl crate::dsp::Resettable for TopAdcSel050Spec {}
+    }
+    #[doc = "TOP_STATUS_084 (r) register accessor: RXFE top-level 32-bit status word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_status_084::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_status_084`] module"]
+    #[doc(alias = "TOP_STATUS_084")]
+    pub type TopStatus084 = crate::dsp::Reg<top_status_084::TopStatus084Spec>;
+    #[doc = "RXFE top-level 32-bit status word."]
+    pub mod top_status_084 {
+        #[doc = "Register `TOP_STATUS_084` reader"]
+        pub type R = crate::dsp::R<TopStatus084Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "RXFE top-level 32-bit status word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_status_084::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopStatus084Spec;
+        impl crate::dsp::RegisterSpec for TopStatus084Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_status_084::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopStatus084Spec {}
+        #[doc = "`reset()` method sets TOP_STATUS_084 to value 0"]
+        impl crate::dsp::Resettable for TopStatus084Spec {}
+    }
+    #[doc = "TOP_CFG_090 (rw) register accessor: RXFE top-level config word 0 (mask 0x61).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_cfg_090::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_cfg_090::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_cfg_090`] module"]
+    #[doc(alias = "TOP_CFG_090")]
+    pub type TopCfg090 = crate::dsp::Reg<top_cfg_090::TopCfg090Spec>;
+    #[doc = "RXFE top-level config word 0 (mask 0x61)."]
+    pub mod top_cfg_090 {
+        #[doc = "Register `TOP_CFG_090` reader"]
+        pub type R = crate::dsp::R<TopCfg090Spec>;
+        #[doc = "Register `TOP_CFG_090` writer"]
+        pub type W = crate::dsp::W<TopCfg090Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE top-level config word 0 (mask 0x61).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_cfg_090::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_cfg_090::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopCfg090Spec;
+        impl crate::dsp::RegisterSpec for TopCfg090Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_cfg_090::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopCfg090Spec {}
+        #[doc = "`write(|w| ..)` method takes [`top_cfg_090::W`](W) writer structure"]
+        impl crate::dsp::Writable for TopCfg090Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TOP_CFG_090 to value 0"]
+        impl crate::dsp::Resettable for TopCfg090Spec {}
+    }
+    #[doc = "TOP_CFG_094 (rw) register accessor: RXFE top-level config word 1 (mask 0x3C7).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_cfg_094::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_cfg_094::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_cfg_094`] module"]
+    #[doc(alias = "TOP_CFG_094")]
+    pub type TopCfg094 = crate::dsp::Reg<top_cfg_094::TopCfg094Spec>;
+    #[doc = "RXFE top-level config word 1 (mask 0x3C7)."]
+    pub mod top_cfg_094 {
+        #[doc = "Register `TOP_CFG_094` reader"]
+        pub type R = crate::dsp::R<TopCfg094Spec>;
+        #[doc = "Register `TOP_CFG_094` writer"]
+        pub type W = crate::dsp::W<TopCfg094Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE top-level config word 1 (mask 0x3C7).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_cfg_094::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_cfg_094::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopCfg094Spec;
+        impl crate::dsp::RegisterSpec for TopCfg094Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_cfg_094::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopCfg094Spec {}
+        #[doc = "`write(|w| ..)` method takes [`top_cfg_094::W`](W) writer structure"]
+        impl crate::dsp::Writable for TopCfg094Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TOP_CFG_094 to value 0"]
+        impl crate::dsp::Resettable for TopCfg094Spec {}
+    }
+    #[doc = "TOP_CFG_098 (rw) register accessor: RXFE top-level config word 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_cfg_098::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_cfg_098::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_cfg_098`] module"]
+    #[doc(alias = "TOP_CFG_098")]
+    pub type TopCfg098 = crate::dsp::Reg<top_cfg_098::TopCfg098Spec>;
+    #[doc = "RXFE top-level config word 2."]
+    pub mod top_cfg_098 {
+        #[doc = "Register `TOP_CFG_098` reader"]
+        pub type R = crate::dsp::R<TopCfg098Spec>;
+        #[doc = "Register `TOP_CFG_098` writer"]
+        pub type W = crate::dsp::W<TopCfg098Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE top-level config word 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_cfg_098::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_cfg_098::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopCfg098Spec;
+        impl crate::dsp::RegisterSpec for TopCfg098Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_cfg_098::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopCfg098Spec {}
+        #[doc = "`write(|w| ..)` method takes [`top_cfg_098::W`](W) writer structure"]
+        impl crate::dsp::Writable for TopCfg098Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TOP_CFG_098 to value 0"]
+        impl crate::dsp::Resettable for TopCfg098Spec {}
+    }
+    #[doc = "TOP_CLK_MODE_09C (rw) register accessor: RXFE top-level clock/rate mode register (bits \\[10:0\\], RMW mask 0x60E).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_clk_mode_09c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_clk_mode_09c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@top_clk_mode_09c`] module"]
+    #[doc(alias = "TOP_CLK_MODE_09C")]
+    pub type TopClkMode09c = crate::dsp::Reg<top_clk_mode_09c::TopClkMode09cSpec>;
+    #[doc = "RXFE top-level clock/rate mode register (bits \\[10:0\\], RMW mask 0x60E)."]
+    pub mod top_clk_mode_09c {
+        #[doc = "Register `TOP_CLK_MODE_09C` reader"]
+        pub type R = crate::dsp::R<TopClkMode09cSpec>;
+        #[doc = "Register `TOP_CLK_MODE_09C` writer"]
+        pub type W = crate::dsp::W<TopClkMode09cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE top-level clock/rate mode register (bits \\[10:0\\], RMW mask 0x60E).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`top_clk_mode_09c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`top_clk_mode_09c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TopClkMode09cSpec;
+        impl crate::dsp::RegisterSpec for TopClkMode09cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`top_clk_mode_09c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TopClkMode09cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`top_clk_mode_09c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TopClkMode09cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TOP_CLK_MODE_09C to value 0"]
+        impl crate::dsp::Resettable for TopClkMode09cSpec {}
     }
 }
 #[doc = "RXFE wideband chain 0. This page turned out to hold two distinct things: the RF path default words the RF state machine re-writes on every request (+0x18/+0x1C/+0x20/+0x24, +0x3C/+0x40/+0x44, +0xE4), and a command/mailbox interface (+0x00 control with a bit-5 doorbell, +0x04/+0x0C/+0xA4 data, +0x88/+0x8C/+0x90/+0x98 parameter-index/value/cmd triple) that carries (index, value, command) tuples into the front end. A four-word measurement snapshot is read back at +0x58/+0x5C/+0x70/+0x74. All offsets are literal MMIO; the decompiler named them 'Ramec3640xx' because they are absolute accesses. Names are address-derived, semantics are only stated where the code shows them."]
@@ -10961,39 +16609,54 @@ pub mod rxfe_wb_wb0 {
         wb_mbox_004: WbMbox004,
         wb_status_008: WbStatus008,
         wb_status_00c: WbStatus00c,
-        _reserved4: [u8; 0x08],
+        wb_stat_010: WbStat010,
+        _reserved5: [u8; 0x04],
         wb_cfg_018: WbCfg018,
         wb_cfg_01c: WbCfg01c,
         wb_cfg_020: WbCfg020,
         wb_cfg_024: WbCfg024,
-        _reserved8: [u8; 0x04],
+        wb_power_028: WbPower028,
         wb_status_02c: WbStatus02c,
-        _reserved9: [u8; 0x04],
+        _reserved11: [u8; 0x04],
         wb_meas_034: WbMeas034,
-        _reserved10: [u8; 0x04],
+        wb_decim_cfg_038: WbDecimCfg038,
         wb_cmd_03c: WbCmd03c,
         wb_cfg_040: WbCfg040,
         wb_cfg_044: WbCfg044,
-        _reserved13: [u8; 0x10],
+        wb_dcoc_val_048: WbDcocVal048,
+        wb_dcoc_val_04c: WbDcocVal04c,
+        wb_dcoc_val_050: WbDcocVal050,
+        wb_dcoc_val_054: WbDcocVal054,
         wb_meas_addr_lo_058: WbMeasAddrLo058,
         wb_meas_addr_hi_05c: WbMeasAddrHi05c,
-        _reserved15: [u8; 0x10],
+        _reserved22: [u8; 0x08],
+        wb_filt_068: WbFilt068,
+        wb_filt_06c: WbFilt06c,
         wb_meas_a_070: WbMeasA070,
         wb_meas_b_074: WbMeasB074,
-        _reserved17: [u8; 0x10],
+        _reserved26: [u8; 0x08],
+        wb_iqmc_080: WbIqmc080,
+        wb_iqmc_084: WbIqmc084,
         wb_param_ctrl_088: WbParamCtrl088,
         wb_param_value_08c: WbParamValue08c,
         wb_param_cmd_090: WbParamCmd090,
-        _reserved20: [u8; 0x04],
+        wb_param_094: WbParam094,
         wb_param_extra_098: WbParamExtra098,
         wb_desc_flags_09c: WbDescFlags09c,
         wb_desc_word1_0a0: WbDescWord1_0a0,
         wb_mbox_data_0a4: WbMboxData0a4,
         wb_status_0a8: WbStatus0a8,
-        _reserved25: [u8; 0x20],
+        _reserved37: [u8; 0x04],
+        wb_dcoc_0b0: WbDcoc0b0,
+        wb_rot_cfg_0b4: WbRotCfg0b4,
+        wb_wbpwr_len_0b8: WbWbpwrLen0b8,
+        wb_wbpwr_cfg_0bc: WbWbpwrCfg0bc,
+        _reserved41: [u8; 0x04],
+        wb_wbpwr_cmd_0c4: WbWbpwrCmd0c4,
+        wb_wbpwr_extra_0c8: WbWbpwrExtra0c8,
         wb_cfg_0cc: WbCfg0cc,
         wb_cfg_0d0: WbCfg0d0,
-        _reserved27: [u8; 0x10],
+        _reserved45: [u8; 0x10],
         wb_cfg_0e4: WbCfg0e4,
     }
     impl RegisterBlock {
@@ -11017,6 +16680,11 @@ pub mod rxfe_wb_wb0 {
         pub const fn wb_status_00c(&self) -> &WbStatus00c {
             &self.wb_status_00c
         }
+        #[doc = "0x10 - RXFE WB0 status register 010."]
+        #[inline(always)]
+        pub const fn wb_stat_010(&self) -> &WbStat010 {
+            &self.wb_stat_010
+        }
         #[doc = "0x18 - Written with 3 during RF path configuration (rflm_rf_request.c:114,284). Semantics unknown."]
         #[inline(always)]
         pub const fn wb_cfg_018(&self) -> &WbCfg018 {
@@ -11037,6 +16705,11 @@ pub mod rxfe_wb_wb0 {
         pub const fn wb_cfg_024(&self) -> &WbCfg024 {
             &self.wb_cfg_024
         }
+        #[doc = "0x28 - RXFE WB0 power meter register 028."]
+        #[inline(always)]
+        pub const fn wb_power_028(&self) -> &WbPower028 {
+            &self.wb_power_028
+        }
         #[doc = "0x2c - Status/argument word read together with the measurement snapshot and passed to an RF helper (rflm_rf_request.c:144,1025,1049,1075,1094). Read four times per submit path."]
         #[inline(always)]
         pub const fn wb_status_02c(&self) -> &WbStatus02c {
@@ -11046,6 +16719,11 @@ pub mod rxfe_wb_wb0 {
         #[inline(always)]
         pub const fn wb_meas_034(&self) -> &WbMeas034 {
             &self.wb_meas_034
+        }
+        #[doc = "0x38 - RXFE WB0 decimation configuration register."]
+        #[inline(always)]
+        pub const fn wb_decim_cfg_038(&self) -> &WbDecimCfg038 {
+            &self.wb_decim_cfg_038
         }
         #[doc = "0x3c - Command/opcode word. Written 0x80 (dsp/sample_path.c:680, sample-path init), 0x44 (rflm_rf_request.c:281,362) and 0x45 (rflm_rf_request.c:363,370) — i.e. a small command set with the +1 bit toggled between two paths."]
         #[inline(always)]
@@ -11062,6 +16740,26 @@ pub mod rxfe_wb_wb0 {
         pub const fn wb_cfg_044(&self) -> &WbCfg044 {
             &self.wb_cfg_044
         }
+        #[doc = "0x48 - RXFE WB0 DCOC value word 048."]
+        #[inline(always)]
+        pub const fn wb_dcoc_val_048(&self) -> &WbDcocVal048 {
+            &self.wb_dcoc_val_048
+        }
+        #[doc = "0x4c - RXFE WB0 DCOC value word 04C."]
+        #[inline(always)]
+        pub const fn wb_dcoc_val_04c(&self) -> &WbDcocVal04c {
+            &self.wb_dcoc_val_04c
+        }
+        #[doc = "0x50 - RXFE WB0 DCOC value word 050."]
+        #[inline(always)]
+        pub const fn wb_dcoc_val_050(&self) -> &WbDcocVal050 {
+            &self.wb_dcoc_val_050
+        }
+        #[doc = "0x54 - RXFE WB0 DCOC value word 054."]
+        #[inline(always)]
+        pub const fn wb_dcoc_val_054(&self) -> &WbDcocVal054 {
+            &self.wb_dcoc_val_054
+        }
         #[doc = "0x58 - Low word of the 64-bit address snapshot read by the NCO buffer-finalize and channel-switch handlers (dsp/nco_task.c:641, rflm_ccs_timer.c:208, rflm_ccs_slot.c:7313 area) and stored into the 0x10-stride descriptor table."]
         #[inline(always)]
         pub const fn wb_meas_addr_lo_058(&self) -> &WbMeasAddrLo058 {
@@ -11072,6 +16770,16 @@ pub mod rxfe_wb_wb0 {
         pub const fn wb_meas_addr_hi_05c(&self) -> &WbMeasAddrHi05c {
             &self.wb_meas_addr_hi_05c
         }
+        #[doc = "0x68 - RXFE WB0 filter config word 068."]
+        #[inline(always)]
+        pub const fn wb_filt_068(&self) -> &WbFilt068 {
+            &self.wb_filt_068
+        }
+        #[doc = "0x6c - RXFE WB0 filter config word 06C."]
+        #[inline(always)]
+        pub const fn wb_filt_06c(&self) -> &WbFilt06c {
+            &self.wb_filt_06c
+        }
         #[doc = "0x70 - Measurement component A: squared and summed with +0x074 to produce the backoff subtracted from +0x034 (rflm_rf_request.c:141). Also part of the four-word snapshot (rflm_ccs_timer.c:212)."]
         #[inline(always)]
         pub const fn wb_meas_a_070(&self) -> &WbMeasA070 {
@@ -11081,6 +16789,16 @@ pub mod rxfe_wb_wb0 {
         #[inline(always)]
         pub const fn wb_meas_b_074(&self) -> &WbMeasB074 {
             &self.wb_meas_b_074
+        }
+        #[doc = "0x80 - RXFE WB0 I/Q mismatch compensation word 080."]
+        #[inline(always)]
+        pub const fn wb_iqmc_080(&self) -> &WbIqmc080 {
+            &self.wb_iqmc_080
+        }
+        #[doc = "0x84 - RXFE WB0 I/Q mismatch compensation word 084."]
+        #[inline(always)]
+        pub const fn wb_iqmc_084(&self) -> &WbIqmc084 {
+            &self.wb_iqmc_084
         }
         #[doc = "0x88 - Parameter-select control. Read-modify-write of bits 20:14 only: `old & 0x203fff | (param_index & 0x7f) << 14`, with param_index asserted below 0x80 (dsp/sample_path.c:135-136). This is the index half of a (index, value, command) tuple programmed by maybe_write_hw_config_param."]
         #[inline(always)]
@@ -11096,6 +16814,11 @@ pub mod rxfe_wb_wb0 {
         #[inline(always)]
         pub const fn wb_param_cmd_090(&self) -> &WbParamCmd090 {
             &self.wb_param_cmd_090
+        }
+        #[doc = "0x94 - RXFE WB0 parameter auxiliary register at +0x094."]
+        #[inline(always)]
+        pub const fn wb_param_094(&self) -> &WbParam094 {
+            &self.wb_param_094
         }
         #[doc = "0x98 - Optional extra parameter, written only when the caller supplies one (dsp/sample_path.c:145)."]
         #[inline(always)]
@@ -11121,6 +16844,36 @@ pub mod rxfe_wb_wb0 {
         #[inline(always)]
         pub const fn wb_status_0a8(&self) -> &WbStatus0a8 {
             &self.wb_status_0a8
+        }
+        #[doc = "0xb0 - RXFE WB0 DCOC auxiliary control register at +0x0B0."]
+        #[inline(always)]
+        pub const fn wb_dcoc_0b0(&self) -> &WbDcoc0b0 {
+            &self.wb_dcoc_0b0
+        }
+        #[doc = "0xb4 - RXFE WB0 rotator configuration 0B4."]
+        #[inline(always)]
+        pub const fn wb_rot_cfg_0b4(&self) -> &WbRotCfg0b4 {
+            &self.wb_rot_cfg_0b4
+        }
+        #[doc = "0xb8 - RXFE WB0 wideband power integration length."]
+        #[inline(always)]
+        pub const fn wb_wbpwr_len_0b8(&self) -> &WbWbpwrLen0b8 {
+            &self.wb_wbpwr_len_0b8
+        }
+        #[doc = "0xbc - RXFE WB0 wideband power measurement configuration."]
+        #[inline(always)]
+        pub const fn wb_wbpwr_cfg_0bc(&self) -> &WbWbpwrCfg0bc {
+            &self.wb_wbpwr_cfg_0bc
+        }
+        #[doc = "0xc4 - RXFE WB0 wideband power measurement command."]
+        #[inline(always)]
+        pub const fn wb_wbpwr_cmd_0c4(&self) -> &WbWbpwrCmd0c4 {
+            &self.wb_wbpwr_cmd_0c4
+        }
+        #[doc = "0xc8 - RXFE WB0 wideband power extra parameter."]
+        #[inline(always)]
+        pub const fn wb_wbpwr_extra_0c8(&self) -> &WbWbpwrExtra0c8 {
+            &self.wb_wbpwr_extra_0c8
         }
         #[doc = "0xcc - Written from a 7-entry per-power-index table when the power update flag is set (rflm_rf_request.c:403)."]
         #[inline(always)]
@@ -11848,6 +17601,521 @@ pub mod rxfe_wb_wb0 {
         #[doc = "`reset()` method sets WB_CFG_0E4 to value 0"]
         impl crate::dsp::Resettable for WbCfg0e4Spec {}
     }
+    #[doc = "WB_STAT_010 (r) register accessor: RXFE WB0 status register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_stat_010::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_stat_010`] module"]
+    #[doc(alias = "WB_STAT_010")]
+    pub type WbStat010 = crate::dsp::Reg<wb_stat_010::WbStat010Spec>;
+    #[doc = "RXFE WB0 status register 010."]
+    pub mod wb_stat_010 {
+        #[doc = "Register `WB_STAT_010` reader"]
+        pub type R = crate::dsp::R<WbStat010Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "RXFE WB0 status register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_stat_010::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbStat010Spec;
+        impl crate::dsp::RegisterSpec for WbStat010Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_stat_010::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbStat010Spec {}
+        #[doc = "`reset()` method sets WB_STAT_010 to value 0"]
+        impl crate::dsp::Resettable for WbStat010Spec {}
+    }
+    #[doc = "WB_POWER_028 (rw) register accessor: RXFE WB0 power meter register 028.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_power_028::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_power_028::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_power_028`] module"]
+    #[doc(alias = "WB_POWER_028")]
+    pub type WbPower028 = crate::dsp::Reg<wb_power_028::WbPower028Spec>;
+    #[doc = "RXFE WB0 power meter register 028."]
+    pub mod wb_power_028 {
+        #[doc = "Register `WB_POWER_028` reader"]
+        pub type R = crate::dsp::R<WbPower028Spec>;
+        #[doc = "Register `WB_POWER_028` writer"]
+        pub type W = crate::dsp::W<WbPower028Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 power meter register 028.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_power_028::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_power_028::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbPower028Spec;
+        impl crate::dsp::RegisterSpec for WbPower028Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_power_028::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbPower028Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_power_028::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbPower028Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_POWER_028 to value 0"]
+        impl crate::dsp::Resettable for WbPower028Spec {}
+    }
+    #[doc = "WB_DECIM_CFG_038 (rw) register accessor: RXFE WB0 decimation configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_decim_cfg_038::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_decim_cfg_038::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_decim_cfg_038`] module"]
+    #[doc(alias = "WB_DECIM_CFG_038")]
+    pub type WbDecimCfg038 = crate::dsp::Reg<wb_decim_cfg_038::WbDecimCfg038Spec>;
+    #[doc = "RXFE WB0 decimation configuration register."]
+    pub mod wb_decim_cfg_038 {
+        #[doc = "Register `WB_DECIM_CFG_038` reader"]
+        pub type R = crate::dsp::R<WbDecimCfg038Spec>;
+        #[doc = "Register `WB_DECIM_CFG_038` writer"]
+        pub type W = crate::dsp::W<WbDecimCfg038Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 decimation configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_decim_cfg_038::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_decim_cfg_038::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbDecimCfg038Spec;
+        impl crate::dsp::RegisterSpec for WbDecimCfg038Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_decim_cfg_038::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbDecimCfg038Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_decim_cfg_038::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbDecimCfg038Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_DECIM_CFG_038 to value 0"]
+        impl crate::dsp::Resettable for WbDecimCfg038Spec {}
+    }
+    #[doc = "WB_DCOC_VAL_048 (rw) register accessor: RXFE WB0 DCOC value word 048.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_048::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_048::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_dcoc_val_048`] module"]
+    #[doc(alias = "WB_DCOC_VAL_048")]
+    pub type WbDcocVal048 = crate::dsp::Reg<wb_dcoc_val_048::WbDcocVal048Spec>;
+    #[doc = "RXFE WB0 DCOC value word 048."]
+    pub mod wb_dcoc_val_048 {
+        #[doc = "Register `WB_DCOC_VAL_048` reader"]
+        pub type R = crate::dsp::R<WbDcocVal048Spec>;
+        #[doc = "Register `WB_DCOC_VAL_048` writer"]
+        pub type W = crate::dsp::W<WbDcocVal048Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 DCOC value word 048.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_048::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_048::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbDcocVal048Spec;
+        impl crate::dsp::RegisterSpec for WbDcocVal048Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_dcoc_val_048::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbDcocVal048Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_dcoc_val_048::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbDcocVal048Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_DCOC_VAL_048 to value 0"]
+        impl crate::dsp::Resettable for WbDcocVal048Spec {}
+    }
+    #[doc = "WB_DCOC_VAL_04C (rw) register accessor: RXFE WB0 DCOC value word 04C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_04c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_04c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_dcoc_val_04c`] module"]
+    #[doc(alias = "WB_DCOC_VAL_04C")]
+    pub type WbDcocVal04c = crate::dsp::Reg<wb_dcoc_val_04c::WbDcocVal04cSpec>;
+    #[doc = "RXFE WB0 DCOC value word 04C."]
+    pub mod wb_dcoc_val_04c {
+        #[doc = "Register `WB_DCOC_VAL_04C` reader"]
+        pub type R = crate::dsp::R<WbDcocVal04cSpec>;
+        #[doc = "Register `WB_DCOC_VAL_04C` writer"]
+        pub type W = crate::dsp::W<WbDcocVal04cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 DCOC value word 04C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_04c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_04c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbDcocVal04cSpec;
+        impl crate::dsp::RegisterSpec for WbDcocVal04cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_dcoc_val_04c::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbDcocVal04cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_dcoc_val_04c::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbDcocVal04cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_DCOC_VAL_04C to value 0"]
+        impl crate::dsp::Resettable for WbDcocVal04cSpec {}
+    }
+    #[doc = "WB_DCOC_VAL_050 (rw) register accessor: RXFE WB0 DCOC value word 050.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_050::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_050::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_dcoc_val_050`] module"]
+    #[doc(alias = "WB_DCOC_VAL_050")]
+    pub type WbDcocVal050 = crate::dsp::Reg<wb_dcoc_val_050::WbDcocVal050Spec>;
+    #[doc = "RXFE WB0 DCOC value word 050."]
+    pub mod wb_dcoc_val_050 {
+        #[doc = "Register `WB_DCOC_VAL_050` reader"]
+        pub type R = crate::dsp::R<WbDcocVal050Spec>;
+        #[doc = "Register `WB_DCOC_VAL_050` writer"]
+        pub type W = crate::dsp::W<WbDcocVal050Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 DCOC value word 050.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_050::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_050::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbDcocVal050Spec;
+        impl crate::dsp::RegisterSpec for WbDcocVal050Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_dcoc_val_050::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbDcocVal050Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_dcoc_val_050::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbDcocVal050Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_DCOC_VAL_050 to value 0"]
+        impl crate::dsp::Resettable for WbDcocVal050Spec {}
+    }
+    #[doc = "WB_DCOC_VAL_054 (rw) register accessor: RXFE WB0 DCOC value word 054.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_054::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_054::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_dcoc_val_054`] module"]
+    #[doc(alias = "WB_DCOC_VAL_054")]
+    pub type WbDcocVal054 = crate::dsp::Reg<wb_dcoc_val_054::WbDcocVal054Spec>;
+    #[doc = "RXFE WB0 DCOC value word 054."]
+    pub mod wb_dcoc_val_054 {
+        #[doc = "Register `WB_DCOC_VAL_054` reader"]
+        pub type R = crate::dsp::R<WbDcocVal054Spec>;
+        #[doc = "Register `WB_DCOC_VAL_054` writer"]
+        pub type W = crate::dsp::W<WbDcocVal054Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 DCOC value word 054.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_val_054::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_val_054::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbDcocVal054Spec;
+        impl crate::dsp::RegisterSpec for WbDcocVal054Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_dcoc_val_054::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbDcocVal054Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_dcoc_val_054::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbDcocVal054Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_DCOC_VAL_054 to value 0"]
+        impl crate::dsp::Resettable for WbDcocVal054Spec {}
+    }
+    #[doc = "WB_FILT_068 (rw) register accessor: RXFE WB0 filter config word 068.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_filt_068::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_filt_068::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_filt_068`] module"]
+    #[doc(alias = "WB_FILT_068")]
+    pub type WbFilt068 = crate::dsp::Reg<wb_filt_068::WbFilt068Spec>;
+    #[doc = "RXFE WB0 filter config word 068."]
+    pub mod wb_filt_068 {
+        #[doc = "Register `WB_FILT_068` reader"]
+        pub type R = crate::dsp::R<WbFilt068Spec>;
+        #[doc = "Register `WB_FILT_068` writer"]
+        pub type W = crate::dsp::W<WbFilt068Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 filter config word 068.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_filt_068::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_filt_068::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbFilt068Spec;
+        impl crate::dsp::RegisterSpec for WbFilt068Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_filt_068::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbFilt068Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_filt_068::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbFilt068Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_FILT_068 to value 0"]
+        impl crate::dsp::Resettable for WbFilt068Spec {}
+    }
+    #[doc = "WB_FILT_06C (rw) register accessor: RXFE WB0 filter config word 06C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_filt_06c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_filt_06c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_filt_06c`] module"]
+    #[doc(alias = "WB_FILT_06C")]
+    pub type WbFilt06c = crate::dsp::Reg<wb_filt_06c::WbFilt06cSpec>;
+    #[doc = "RXFE WB0 filter config word 06C."]
+    pub mod wb_filt_06c {
+        #[doc = "Register `WB_FILT_06C` reader"]
+        pub type R = crate::dsp::R<WbFilt06cSpec>;
+        #[doc = "Register `WB_FILT_06C` writer"]
+        pub type W = crate::dsp::W<WbFilt06cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 filter config word 06C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_filt_06c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_filt_06c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbFilt06cSpec;
+        impl crate::dsp::RegisterSpec for WbFilt06cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_filt_06c::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbFilt06cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_filt_06c::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbFilt06cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_FILT_06C to value 0"]
+        impl crate::dsp::Resettable for WbFilt06cSpec {}
+    }
+    #[doc = "WB_IQMC_080 (rw) register accessor: RXFE WB0 I/Q mismatch compensation word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_iqmc_080::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_iqmc_080::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_iqmc_080`] module"]
+    #[doc(alias = "WB_IQMC_080")]
+    pub type WbIqmc080 = crate::dsp::Reg<wb_iqmc_080::WbIqmc080Spec>;
+    #[doc = "RXFE WB0 I/Q mismatch compensation word 080."]
+    pub mod wb_iqmc_080 {
+        #[doc = "Register `WB_IQMC_080` reader"]
+        pub type R = crate::dsp::R<WbIqmc080Spec>;
+        #[doc = "Register `WB_IQMC_080` writer"]
+        pub type W = crate::dsp::W<WbIqmc080Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 I/Q mismatch compensation word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_iqmc_080::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_iqmc_080::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbIqmc080Spec;
+        impl crate::dsp::RegisterSpec for WbIqmc080Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_iqmc_080::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbIqmc080Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_iqmc_080::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbIqmc080Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_IQMC_080 to value 0"]
+        impl crate::dsp::Resettable for WbIqmc080Spec {}
+    }
+    #[doc = "WB_IQMC_084 (rw) register accessor: RXFE WB0 I/Q mismatch compensation word 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_iqmc_084::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_iqmc_084::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_iqmc_084`] module"]
+    #[doc(alias = "WB_IQMC_084")]
+    pub type WbIqmc084 = crate::dsp::Reg<wb_iqmc_084::WbIqmc084Spec>;
+    #[doc = "RXFE WB0 I/Q mismatch compensation word 084."]
+    pub mod wb_iqmc_084 {
+        #[doc = "Register `WB_IQMC_084` reader"]
+        pub type R = crate::dsp::R<WbIqmc084Spec>;
+        #[doc = "Register `WB_IQMC_084` writer"]
+        pub type W = crate::dsp::W<WbIqmc084Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 I/Q mismatch compensation word 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_iqmc_084::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_iqmc_084::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbIqmc084Spec;
+        impl crate::dsp::RegisterSpec for WbIqmc084Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_iqmc_084::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbIqmc084Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_iqmc_084::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbIqmc084Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_IQMC_084 to value 0"]
+        impl crate::dsp::Resettable for WbIqmc084Spec {}
+    }
+    #[doc = "WB_ROT_CFG_0B4 (rw) register accessor: RXFE WB0 rotator configuration 0B4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_rot_cfg_0b4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_rot_cfg_0b4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_rot_cfg_0b4`] module"]
+    #[doc(alias = "WB_ROT_CFG_0B4")]
+    pub type WbRotCfg0b4 = crate::dsp::Reg<wb_rot_cfg_0b4::WbRotCfg0b4Spec>;
+    #[doc = "RXFE WB0 rotator configuration 0B4."]
+    pub mod wb_rot_cfg_0b4 {
+        #[doc = "Register `WB_ROT_CFG_0B4` reader"]
+        pub type R = crate::dsp::R<WbRotCfg0b4Spec>;
+        #[doc = "Register `WB_ROT_CFG_0B4` writer"]
+        pub type W = crate::dsp::W<WbRotCfg0b4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 rotator configuration 0B4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_rot_cfg_0b4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_rot_cfg_0b4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbRotCfg0b4Spec;
+        impl crate::dsp::RegisterSpec for WbRotCfg0b4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_rot_cfg_0b4::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbRotCfg0b4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_rot_cfg_0b4::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbRotCfg0b4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_ROT_CFG_0B4 to value 0"]
+        impl crate::dsp::Resettable for WbRotCfg0b4Spec {}
+    }
+    #[doc = "WB_WBPWR_LEN_0B8 (rw) register accessor: RXFE WB0 wideband power integration length.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_len_0b8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_len_0b8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_wbpwr_len_0b8`] module"]
+    #[doc(alias = "WB_WBPWR_LEN_0B8")]
+    pub type WbWbpwrLen0b8 = crate::dsp::Reg<wb_wbpwr_len_0b8::WbWbpwrLen0b8Spec>;
+    #[doc = "RXFE WB0 wideband power integration length."]
+    pub mod wb_wbpwr_len_0b8 {
+        #[doc = "Register `WB_WBPWR_LEN_0B8` reader"]
+        pub type R = crate::dsp::R<WbWbpwrLen0b8Spec>;
+        #[doc = "Register `WB_WBPWR_LEN_0B8` writer"]
+        pub type W = crate::dsp::W<WbWbpwrLen0b8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 wideband power integration length.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_len_0b8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_len_0b8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbWbpwrLen0b8Spec;
+        impl crate::dsp::RegisterSpec for WbWbpwrLen0b8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_wbpwr_len_0b8::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbWbpwrLen0b8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_wbpwr_len_0b8::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbWbpwrLen0b8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_WBPWR_LEN_0B8 to value 0"]
+        impl crate::dsp::Resettable for WbWbpwrLen0b8Spec {}
+    }
+    #[doc = "WB_WBPWR_CFG_0BC (rw) register accessor: RXFE WB0 wideband power measurement configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_cfg_0bc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_cfg_0bc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_wbpwr_cfg_0bc`] module"]
+    #[doc(alias = "WB_WBPWR_CFG_0BC")]
+    pub type WbWbpwrCfg0bc = crate::dsp::Reg<wb_wbpwr_cfg_0bc::WbWbpwrCfg0bcSpec>;
+    #[doc = "RXFE WB0 wideband power measurement configuration."]
+    pub mod wb_wbpwr_cfg_0bc {
+        #[doc = "Register `WB_WBPWR_CFG_0BC` reader"]
+        pub type R = crate::dsp::R<WbWbpwrCfg0bcSpec>;
+        #[doc = "Register `WB_WBPWR_CFG_0BC` writer"]
+        pub type W = crate::dsp::W<WbWbpwrCfg0bcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 wideband power measurement configuration.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_cfg_0bc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_cfg_0bc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbWbpwrCfg0bcSpec;
+        impl crate::dsp::RegisterSpec for WbWbpwrCfg0bcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_wbpwr_cfg_0bc::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbWbpwrCfg0bcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_wbpwr_cfg_0bc::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbWbpwrCfg0bcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_WBPWR_CFG_0BC to value 0"]
+        impl crate::dsp::Resettable for WbWbpwrCfg0bcSpec {}
+    }
+    #[doc = "WB_WBPWR_CMD_0C4 (rw) register accessor: RXFE WB0 wideband power measurement command.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_cmd_0c4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_cmd_0c4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_wbpwr_cmd_0c4`] module"]
+    #[doc(alias = "WB_WBPWR_CMD_0C4")]
+    pub type WbWbpwrCmd0c4 = crate::dsp::Reg<wb_wbpwr_cmd_0c4::WbWbpwrCmd0c4Spec>;
+    #[doc = "RXFE WB0 wideband power measurement command."]
+    pub mod wb_wbpwr_cmd_0c4 {
+        #[doc = "Register `WB_WBPWR_CMD_0C4` reader"]
+        pub type R = crate::dsp::R<WbWbpwrCmd0c4Spec>;
+        #[doc = "Register `WB_WBPWR_CMD_0C4` writer"]
+        pub type W = crate::dsp::W<WbWbpwrCmd0c4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 wideband power measurement command.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_cmd_0c4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_cmd_0c4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbWbpwrCmd0c4Spec;
+        impl crate::dsp::RegisterSpec for WbWbpwrCmd0c4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_wbpwr_cmd_0c4::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbWbpwrCmd0c4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_wbpwr_cmd_0c4::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbWbpwrCmd0c4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_WBPWR_CMD_0C4 to value 0"]
+        impl crate::dsp::Resettable for WbWbpwrCmd0c4Spec {}
+    }
+    #[doc = "WB_WBPWR_EXTRA_0C8 (rw) register accessor: RXFE WB0 wideband power extra parameter.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_extra_0c8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_extra_0c8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_wbpwr_extra_0c8`] module"]
+    #[doc(alias = "WB_WBPWR_EXTRA_0C8")]
+    pub type WbWbpwrExtra0c8 = crate::dsp::Reg<wb_wbpwr_extra_0c8::WbWbpwrExtra0c8Spec>;
+    #[doc = "RXFE WB0 wideband power extra parameter."]
+    pub mod wb_wbpwr_extra_0c8 {
+        #[doc = "Register `WB_WBPWR_EXTRA_0C8` reader"]
+        pub type R = crate::dsp::R<WbWbpwrExtra0c8Spec>;
+        #[doc = "Register `WB_WBPWR_EXTRA_0C8` writer"]
+        pub type W = crate::dsp::W<WbWbpwrExtra0c8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 wideband power extra parameter.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_wbpwr_extra_0c8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_wbpwr_extra_0c8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbWbpwrExtra0c8Spec;
+        impl crate::dsp::RegisterSpec for WbWbpwrExtra0c8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_wbpwr_extra_0c8::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbWbpwrExtra0c8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_wbpwr_extra_0c8::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbWbpwrExtra0c8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_WBPWR_EXTRA_0C8 to value 0"]
+        impl crate::dsp::Resettable for WbWbpwrExtra0c8Spec {}
+    }
+    #[doc = "WB_PARAM_094 (rw) register accessor: RXFE WB0 parameter auxiliary register at +0x094.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_param_094::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_param_094::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_param_094`] module"]
+    #[doc(alias = "WB_PARAM_094")]
+    pub type WbParam094 = crate::dsp::Reg<wb_param_094::WbParam094Spec>;
+    #[doc = "RXFE WB0 parameter auxiliary register at +0x094."]
+    pub mod wb_param_094 {
+        #[doc = "Register `WB_PARAM_094` reader"]
+        pub type R = crate::dsp::R<WbParam094Spec>;
+        #[doc = "Register `WB_PARAM_094` writer"]
+        pub type W = crate::dsp::W<WbParam094Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 parameter auxiliary register at +0x094.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_param_094::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_param_094::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbParam094Spec;
+        impl crate::dsp::RegisterSpec for WbParam094Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_param_094::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbParam094Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_param_094::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbParam094Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_PARAM_094 to value 0"]
+        impl crate::dsp::Resettable for WbParam094Spec {}
+    }
+    #[doc = "WB_DCOC_0B0 (rw) register accessor: RXFE WB0 DCOC auxiliary control register at +0x0B0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_0b0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_0b0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@wb_dcoc_0b0`] module"]
+    #[doc(alias = "WB_DCOC_0B0")]
+    pub type WbDcoc0b0 = crate::dsp::Reg<wb_dcoc_0b0::WbDcoc0b0Spec>;
+    #[doc = "RXFE WB0 DCOC auxiliary control register at +0x0B0."]
+    pub mod wb_dcoc_0b0 {
+        #[doc = "Register `WB_DCOC_0B0` reader"]
+        pub type R = crate::dsp::R<WbDcoc0b0Spec>;
+        #[doc = "Register `WB_DCOC_0B0` writer"]
+        pub type W = crate::dsp::W<WbDcoc0b0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE WB0 DCOC auxiliary control register at +0x0B0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`wb_dcoc_0b0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`wb_dcoc_0b0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct WbDcoc0b0Spec;
+        impl crate::dsp::RegisterSpec for WbDcoc0b0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`wb_dcoc_0b0::R`](R) reader structure"]
+        impl crate::dsp::Readable for WbDcoc0b0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`wb_dcoc_0b0::W`](W) writer structure"]
+        impl crate::dsp::Writable for WbDcoc0b0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets WB_DCOC_0B0 to value 0"]
+        impl crate::dsp::Resettable for WbDcoc0b0Spec {}
+    }
 }
 #[doc = "RXFE narrowband receive front-end, chain 0 (the 'chain window' base used by rflm_rf_request.c) RXFE narrowband chain window. This is the block that carries the I/Q capture enable (register 0xB4) and it is the best-proven RF block in the firmware: every access is of the form (0xEC370000 | ((chain & 0xf) << 12)) + off, i.e. 16 possible chain slots of 4 KB each, of which only NB0/NB1 are implemented (0xEC372000+ is not in the HWIO map). Register *names* do not exist in the image; the names below are derived from the offset only. Bit semantics are only claimed where the decompiled code shows them, and every RMW mask quoted below is the literal mask the compiler emitted."]
 pub type RxfeNbNb0 = crate::dsp::Periph<rxfe_nb_nb0::RegisterBlock, 0xec37_0000>;
@@ -11861,24 +18129,65 @@ pub mod rxfe_nb_nb0 {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x14],
+        nb_ctrl_000: NbCtrl000,
+        nb_src_sel_004: NbSrcSel004,
+        nb_status_008: NbStatus008,
+        nb_cfg_00c: NbCfg00c,
+        _reserved4: [u8; 0x04],
         ch_cfg_014: ChCfg014,
         ch_mode_018: ChMode018,
-        _reserved2: [u8; 0x04],
+        nb_ch_extra_01c: NbChExtra01c,
         ch_buf_cfg_020: ChBufCfg020,
-        _reserved3: [u8; 0x04],
+        nb_ch_cfg_024: NbChCfg024,
         ch_power_028: ChPower028,
         ch_rssi_pwr_02c: ChRssiPwr02c,
         ch_status_030: ChStatus030,
         ch_ctrl_034: ChCtrl034,
         ch_rssi_dbfs_038: ChRssiDbfs038,
         ch_dc_est_03c: ChDcEst03c,
-        _reserved9: [u8; 0x74],
+        _reserved15: [u8; 0x2c],
+        nb_rot_dcoc_06c: NbRotDcoc06c,
+        nb_rot_dcoc_070: NbRotDcoc070,
+        nb_rot_dcoc_074: NbRotDcoc074,
+        nb_rot_dcoc_078: NbRotDcoc078,
+        nb_rot_dcoc_07c: NbRotDcoc07c,
+        nb_hazard_080: NbHazard080,
+        nb_rot_cfg_084: NbRotCfg084,
+        _reserved22: [u8; 0x24],
+        nb_samp_cfg_0ac: NbSampCfg0ac,
+        nb_cap_cfg_0b0: NbCapCfg0b0,
         ch_capture_0b4: ChCapture0b4,
-        _reserved10: [u8; 0x1c],
+        nb_cap_win_0b8: NbCapWin0b8,
+        nb_cap_win_0bc: NbCapWin0bc,
+        nb_cap_win_0c0: NbCapWin0c0,
+        nb_cap_win_0c4: NbCapWin0c4,
+        nb_cap_win_0c8: NbCapWin0c8,
+        _reserved30: [u8; 0x08],
         ch_status_0d4: ChStatus0d4,
+        _reserved31: [u8; 0x04],
+        nb_cap_extra_0dc: NbCapExtra0dc,
     }
     impl RegisterBlock {
+        #[doc = "0x00 - RXFE NB chain top control register."]
+        #[inline(always)]
+        pub const fn nb_ctrl_000(&self) -> &NbCtrl000 {
+            &self.nb_ctrl_000
+        }
+        #[doc = "0x04 - RXFE NB input source selector."]
+        #[inline(always)]
+        pub const fn nb_src_sel_004(&self) -> &NbSrcSel004 {
+            &self.nb_src_sel_004
+        }
+        #[doc = "0x08 - RXFE NB status register 008."]
+        #[inline(always)]
+        pub const fn nb_status_008(&self) -> &NbStatus008 {
+            &self.nb_status_008
+        }
+        #[doc = "0x0c - RXFE NB configuration register 00C."]
+        #[inline(always)]
+        pub const fn nb_cfg_00c(&self) -> &NbCfg00c {
+            &self.nb_cfg_00c
+        }
         #[doc = "0x14 - Channel configuration / status word. Read to fetch the current channel config (rflm_rf_request.c:293,309,428). Written only as a read-modify-write of single bits: bit 11 is cleared (`& 0xf7ff`, rflm_rf_request.c:275,352; sample_path.c:108; qdsp6sw_2/uart_init.c:41) and bit 12 is toggled (`& 0xefff` to clear, `& 0xefff | 0x1000` to set, rflm_rf_request.c:352,380). Bit 27 is tested after the power sequence (`& 0x8000000`, rflm_rf_request.c:296) and bit 12 is also tested (`& 0x1000`, passed to the hardware-command helper). Remaining bits unknown."]
         #[inline(always)]
         pub const fn ch_cfg_014(&self) -> &ChCfg014 {
@@ -11889,10 +18198,20 @@ pub mod rxfe_nb_nb0 {
         pub const fn ch_mode_018(&self) -> &ChMode018 {
             &self.ch_mode_018
         }
+        #[doc = "0x1c - RXFE NB channel extra config 01C."]
+        #[inline(always)]
+        pub const fn nb_ch_extra_01c(&self) -> &NbChExtra01c {
+            &self.nb_ch_extra_01c
+        }
         #[doc = "0x20 - Written only in the 4-word branch of maybe_update_channel_config with a caller-supplied word (`*(u32*)(channel_config + 4)`, sample_path.c:111 — the decompiler also arms the store at 0xec370020 through `UNK_ec370020`). Not touched in the 8-word branch, so it is either a length or a base for the short form."]
         #[inline(always)]
         pub const fn ch_buf_cfg_020(&self) -> &ChBufCfg020 {
             &self.ch_buf_cfg_020
+        }
+        #[doc = "0x24 - RXFE NB channel config 024."]
+        #[inline(always)]
+        pub const fn nb_ch_cfg_024(&self) -> &NbChCfg024 {
+            &self.nb_ch_cfg_024
         }
         #[doc = "0x28 - Dual use, both proven: written with `config\\[0xc\\] & 0x1fffffff` (sample_path.c:109) and with a scaled power value, 0 on teardown (rflm_rf_request.c:277,354,381); read back masked with 0x1fffffff and used as the capture descriptor address (qdsp6sw_2/lte_LL1_rxfe_main.c:26194, sample_path.c:912). The low 29 bits are therefore the descriptor address in the capture path; the power path writes the same field."]
         #[inline(always)]
@@ -11924,15 +18243,90 @@ pub mod rxfe_nb_nb0 {
         pub const fn ch_dc_est_03c(&self) -> &ChDcEst03c {
             &self.ch_dc_est_03c
         }
+        #[doc = "0x6c - RXFE NB rotator / DCOC word 06C."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_06c(&self) -> &NbRotDcoc06c {
+            &self.nb_rot_dcoc_06c
+        }
+        #[doc = "0x70 - RXFE NB rotator / DCOC word 070."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_070(&self) -> &NbRotDcoc070 {
+            &self.nb_rot_dcoc_070
+        }
+        #[doc = "0x74 - RXFE NB rotator / DCOC word 074."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_074(&self) -> &NbRotDcoc074 {
+            &self.nb_rot_dcoc_074
+        }
+        #[doc = "0x78 - RXFE NB rotator / DCOC word 078."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_078(&self) -> &NbRotDcoc078 {
+            &self.nb_rot_dcoc_078
+        }
+        #[doc = "0x7c - RXFE NB rotator / DCOC word 07C."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_07c(&self) -> &NbRotDcoc07c {
+            &self.nb_rot_dcoc_07c
+        }
+        #[doc = "0x80 - RXFE NB internal state word 080."]
+        #[inline(always)]
+        pub const fn nb_hazard_080(&self) -> &NbHazard080 {
+            &self.nb_hazard_080
+        }
+        #[doc = "0x84 - RXFE NB rotator configuration 084."]
+        #[inline(always)]
+        pub const fn nb_rot_cfg_084(&self) -> &NbRotCfg084 {
+            &self.nb_rot_cfg_084
+        }
+        #[doc = "0xac - RXFE NB sample packing configuration 0AC."]
+        #[inline(always)]
+        pub const fn nb_samp_cfg_0ac(&self) -> &NbSampCfg0ac {
+            &self.nb_samp_cfg_0ac
+        }
+        #[doc = "0xb0 - RXFE NB capture window length/enable config."]
+        #[inline(always)]
+        pub const fn nb_cap_cfg_0b0(&self) -> &NbCapCfg0b0 {
+            &self.nb_cap_cfg_0b0
+        }
         #[doc = "0xb4 - I/Q sample-capture control: writing 0x10 arms the capture (rflm_rf_request.c:504,505), 0x11 is used on the alternate (\"normal RF path\") route (rflm_rf_request.c:467). This is the register the SDR capture study targets, and the only value written anywhere in either image."]
         #[inline(always)]
         pub const fn ch_capture_0b4(&self) -> &ChCapture0b4 {
             &self.ch_capture_0b4
         }
+        #[doc = "0xb8 - RXFE NB capture window parameter 0."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0b8(&self) -> &NbCapWin0b8 {
+            &self.nb_cap_win_0b8
+        }
+        #[doc = "0xbc - RXFE NB capture window parameter 1."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0bc(&self) -> &NbCapWin0bc {
+            &self.nb_cap_win_0bc
+        }
+        #[doc = "0xc0 - RXFE NB capture window parameter 2."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0c0(&self) -> &NbCapWin0c0 {
+            &self.nb_cap_win_0c0
+        }
+        #[doc = "0xc4 - RXFE NB capture window parameter 3."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0c4(&self) -> &NbCapWin0c4 {
+            &self.nb_cap_win_0c4
+        }
+        #[doc = "0xc8 - RXFE NB capture window parameter 4."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0c8(&self) -> &NbCapWin0c8 {
+            &self.nb_cap_win_0c8
+        }
         #[doc = "0xd4 - Per-chain status/counter word; the low 16 bits are forwarded in an IPC message (`Ramec3700d4 & 0xffff` for chain 0, `Ramec3710d4 & 0xffff` for chain 1). Only the low half-word is ever consumed."]
         #[inline(always)]
         pub const fn ch_status_0d4(&self) -> &ChStatus0d4 {
             &self.ch_status_0d4
+        }
+        #[doc = "0xdc - RXFE NB capture extra parameter 0DC."]
+        #[inline(always)]
+        pub const fn nb_cap_extra_0dc(&self) -> &NbCapExtra0dc {
+            &self.nb_cap_extra_0dc
         }
     }
     #[doc = "CH_CFG_014 (rw) register accessor: Channel configuration / status word. Read to fetch the current channel config (rflm_rf_request.c:293,309,428). Written only as a read-modify-write of single bits: bit 11 is cleared (`& 0xf7ff`, rflm_rf_request.c:275,352; sample_path.c:108; qdsp6sw_2/uart_init.c:41) and bit 12 is toggled (`& 0xefff` to clear, `& 0xefff | 0x1000` to set, rflm_rf_request.c:352,380). Bit 27 is tested after the power sequence (`& 0x8000000`, rflm_rf_request.c:296) and bit 12 is also tested (`& 0x1000`, passed to the hardware-command helper). Remaining bits unknown.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ch_cfg_014::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`ch_cfg_014::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ch_cfg_014`] module"]
@@ -12336,6 +18730,608 @@ pub mod rxfe_nb_nb0 {
         impl crate::dsp::Readable for ChStatus0d4Spec {}
         #[doc = "`reset()` method sets CH_STATUS_0D4 to value 0"]
         impl crate::dsp::Resettable for ChStatus0d4Spec {}
+    }
+    #[doc = "NB_CTRL_000 (rw) register accessor: RXFE NB chain top control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ctrl_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ctrl_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_ctrl_000`] module"]
+    #[doc(alias = "NB_CTRL_000")]
+    pub type NbCtrl000 = crate::dsp::Reg<nb_ctrl_000::NbCtrl000Spec>;
+    #[doc = "RXFE NB chain top control register."]
+    pub mod nb_ctrl_000 {
+        #[doc = "Register `NB_CTRL_000` reader"]
+        pub type R = crate::dsp::R<NbCtrl000Spec>;
+        #[doc = "Register `NB_CTRL_000` writer"]
+        pub type W = crate::dsp::W<NbCtrl000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB chain top control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ctrl_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ctrl_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCtrl000Spec;
+        impl crate::dsp::RegisterSpec for NbCtrl000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_ctrl_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCtrl000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_ctrl_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCtrl000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CTRL_000 to value 0"]
+        impl crate::dsp::Resettable for NbCtrl000Spec {}
+    }
+    #[doc = "NB_SRC_SEL_004 (rw) register accessor: RXFE NB input source selector.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_src_sel_004::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_src_sel_004::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_src_sel_004`] module"]
+    #[doc(alias = "NB_SRC_SEL_004")]
+    pub type NbSrcSel004 = crate::dsp::Reg<nb_src_sel_004::NbSrcSel004Spec>;
+    #[doc = "RXFE NB input source selector."]
+    pub mod nb_src_sel_004 {
+        #[doc = "Register `NB_SRC_SEL_004` reader"]
+        pub type R = crate::dsp::R<NbSrcSel004Spec>;
+        #[doc = "Register `NB_SRC_SEL_004` writer"]
+        pub type W = crate::dsp::W<NbSrcSel004Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB input source selector.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_src_sel_004::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_src_sel_004::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbSrcSel004Spec;
+        impl crate::dsp::RegisterSpec for NbSrcSel004Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_src_sel_004::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbSrcSel004Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_src_sel_004::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbSrcSel004Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_SRC_SEL_004 to value 0"]
+        impl crate::dsp::Resettable for NbSrcSel004Spec {}
+    }
+    #[doc = "NB_STATUS_008 (r) register accessor: RXFE NB status register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_status_008::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_status_008`] module"]
+    #[doc(alias = "NB_STATUS_008")]
+    pub type NbStatus008 = crate::dsp::Reg<nb_status_008::NbStatus008Spec>;
+    #[doc = "RXFE NB status register 008."]
+    pub mod nb_status_008 {
+        #[doc = "Register `NB_STATUS_008` reader"]
+        pub type R = crate::dsp::R<NbStatus008Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "RXFE NB status register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_status_008::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbStatus008Spec;
+        impl crate::dsp::RegisterSpec for NbStatus008Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_status_008::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbStatus008Spec {}
+        #[doc = "`reset()` method sets NB_STATUS_008 to value 0"]
+        impl crate::dsp::Resettable for NbStatus008Spec {}
+    }
+    #[doc = "NB_CFG_00C (rw) register accessor: RXFE NB configuration register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cfg_00c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cfg_00c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cfg_00c`] module"]
+    #[doc(alias = "NB_CFG_00C")]
+    pub type NbCfg00c = crate::dsp::Reg<nb_cfg_00c::NbCfg00cSpec>;
+    #[doc = "RXFE NB configuration register 00C."]
+    pub mod nb_cfg_00c {
+        #[doc = "Register `NB_CFG_00C` reader"]
+        pub type R = crate::dsp::R<NbCfg00cSpec>;
+        #[doc = "Register `NB_CFG_00C` writer"]
+        pub type W = crate::dsp::W<NbCfg00cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB configuration register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cfg_00c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cfg_00c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCfg00cSpec;
+        impl crate::dsp::RegisterSpec for NbCfg00cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cfg_00c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCfg00cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cfg_00c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCfg00cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CFG_00C to value 0"]
+        impl crate::dsp::Resettable for NbCfg00cSpec {}
+    }
+    #[doc = "NB_CH_EXTRA_01C (rw) register accessor: RXFE NB channel extra config 01C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_extra_01c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_extra_01c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_ch_extra_01c`] module"]
+    #[doc(alias = "NB_CH_EXTRA_01C")]
+    pub type NbChExtra01c = crate::dsp::Reg<nb_ch_extra_01c::NbChExtra01cSpec>;
+    #[doc = "RXFE NB channel extra config 01C."]
+    pub mod nb_ch_extra_01c {
+        #[doc = "Register `NB_CH_EXTRA_01C` reader"]
+        pub type R = crate::dsp::R<NbChExtra01cSpec>;
+        #[doc = "Register `NB_CH_EXTRA_01C` writer"]
+        pub type W = crate::dsp::W<NbChExtra01cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB channel extra config 01C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_extra_01c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_extra_01c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbChExtra01cSpec;
+        impl crate::dsp::RegisterSpec for NbChExtra01cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_ch_extra_01c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbChExtra01cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_ch_extra_01c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbChExtra01cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CH_EXTRA_01C to value 0"]
+        impl crate::dsp::Resettable for NbChExtra01cSpec {}
+    }
+    #[doc = "NB_CH_CFG_024 (rw) register accessor: RXFE NB channel config 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_cfg_024::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_cfg_024::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_ch_cfg_024`] module"]
+    #[doc(alias = "NB_CH_CFG_024")]
+    pub type NbChCfg024 = crate::dsp::Reg<nb_ch_cfg_024::NbChCfg024Spec>;
+    #[doc = "RXFE NB channel config 024."]
+    pub mod nb_ch_cfg_024 {
+        #[doc = "Register `NB_CH_CFG_024` reader"]
+        pub type R = crate::dsp::R<NbChCfg024Spec>;
+        #[doc = "Register `NB_CH_CFG_024` writer"]
+        pub type W = crate::dsp::W<NbChCfg024Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB channel config 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_cfg_024::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_cfg_024::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbChCfg024Spec;
+        impl crate::dsp::RegisterSpec for NbChCfg024Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_ch_cfg_024::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbChCfg024Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_ch_cfg_024::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbChCfg024Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CH_CFG_024 to value 0"]
+        impl crate::dsp::Resettable for NbChCfg024Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_06C (rw) register accessor: RXFE NB rotator / DCOC word 06C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_06c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_06c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_06c`] module"]
+    #[doc(alias = "NB_ROT_DCOC_06C")]
+    pub type NbRotDcoc06c = crate::dsp::Reg<nb_rot_dcoc_06c::NbRotDcoc06cSpec>;
+    #[doc = "RXFE NB rotator / DCOC word 06C."]
+    pub mod nb_rot_dcoc_06c {
+        #[doc = "Register `NB_ROT_DCOC_06C` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc06cSpec>;
+        #[doc = "Register `NB_ROT_DCOC_06C` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc06cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 06C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_06c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_06c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc06cSpec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc06cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_06c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc06cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_06c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc06cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_06C to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc06cSpec {}
+    }
+    #[doc = "NB_ROT_DCOC_070 (rw) register accessor: RXFE NB rotator / DCOC word 070.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_070::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_070::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_070`] module"]
+    #[doc(alias = "NB_ROT_DCOC_070")]
+    pub type NbRotDcoc070 = crate::dsp::Reg<nb_rot_dcoc_070::NbRotDcoc070Spec>;
+    #[doc = "RXFE NB rotator / DCOC word 070."]
+    pub mod nb_rot_dcoc_070 {
+        #[doc = "Register `NB_ROT_DCOC_070` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc070Spec>;
+        #[doc = "Register `NB_ROT_DCOC_070` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc070Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 070.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_070::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_070::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc070Spec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc070Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_070::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc070Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_070::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc070Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_070 to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc070Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_074 (rw) register accessor: RXFE NB rotator / DCOC word 074.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_074::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_074::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_074`] module"]
+    #[doc(alias = "NB_ROT_DCOC_074")]
+    pub type NbRotDcoc074 = crate::dsp::Reg<nb_rot_dcoc_074::NbRotDcoc074Spec>;
+    #[doc = "RXFE NB rotator / DCOC word 074."]
+    pub mod nb_rot_dcoc_074 {
+        #[doc = "Register `NB_ROT_DCOC_074` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc074Spec>;
+        #[doc = "Register `NB_ROT_DCOC_074` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc074Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 074.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_074::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_074::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc074Spec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc074Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_074::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc074Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_074::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc074Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_074 to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc074Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_078 (rw) register accessor: RXFE NB rotator / DCOC word 078.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_078::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_078::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_078`] module"]
+    #[doc(alias = "NB_ROT_DCOC_078")]
+    pub type NbRotDcoc078 = crate::dsp::Reg<nb_rot_dcoc_078::NbRotDcoc078Spec>;
+    #[doc = "RXFE NB rotator / DCOC word 078."]
+    pub mod nb_rot_dcoc_078 {
+        #[doc = "Register `NB_ROT_DCOC_078` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc078Spec>;
+        #[doc = "Register `NB_ROT_DCOC_078` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc078Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 078.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_078::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_078::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc078Spec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc078Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_078::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc078Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_078::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc078Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_078 to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc078Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_07C (rw) register accessor: RXFE NB rotator / DCOC word 07C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_07c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_07c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_07c`] module"]
+    #[doc(alias = "NB_ROT_DCOC_07C")]
+    pub type NbRotDcoc07c = crate::dsp::Reg<nb_rot_dcoc_07c::NbRotDcoc07cSpec>;
+    #[doc = "RXFE NB rotator / DCOC word 07C."]
+    pub mod nb_rot_dcoc_07c {
+        #[doc = "Register `NB_ROT_DCOC_07C` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc07cSpec>;
+        #[doc = "Register `NB_ROT_DCOC_07C` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc07cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 07C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_07c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_07c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc07cSpec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc07cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_07c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc07cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_07c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc07cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_07C to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc07cSpec {}
+    }
+    #[doc = "NB_HAZARD_080 (rw) register accessor: RXFE NB internal state word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_hazard_080::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_hazard_080::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_hazard_080`] module"]
+    #[doc(alias = "NB_HAZARD_080")]
+    pub type NbHazard080 = crate::dsp::Reg<nb_hazard_080::NbHazard080Spec>;
+    #[doc = "RXFE NB internal state word 080."]
+    pub mod nb_hazard_080 {
+        #[doc = "Register `NB_HAZARD_080` reader"]
+        pub type R = crate::dsp::R<NbHazard080Spec>;
+        #[doc = "Register `NB_HAZARD_080` writer"]
+        pub type W = crate::dsp::W<NbHazard080Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB internal state word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_hazard_080::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_hazard_080::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbHazard080Spec;
+        impl crate::dsp::RegisterSpec for NbHazard080Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_hazard_080::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbHazard080Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_hazard_080::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbHazard080Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_HAZARD_080 to value 0"]
+        impl crate::dsp::Resettable for NbHazard080Spec {}
+    }
+    #[doc = "NB_ROT_CFG_084 (rw) register accessor: RXFE NB rotator configuration 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_cfg_084::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_cfg_084::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_cfg_084`] module"]
+    #[doc(alias = "NB_ROT_CFG_084")]
+    pub type NbRotCfg084 = crate::dsp::Reg<nb_rot_cfg_084::NbRotCfg084Spec>;
+    #[doc = "RXFE NB rotator configuration 084."]
+    pub mod nb_rot_cfg_084 {
+        #[doc = "Register `NB_ROT_CFG_084` reader"]
+        pub type R = crate::dsp::R<NbRotCfg084Spec>;
+        #[doc = "Register `NB_ROT_CFG_084` writer"]
+        pub type W = crate::dsp::W<NbRotCfg084Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator configuration 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_cfg_084::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_cfg_084::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotCfg084Spec;
+        impl crate::dsp::RegisterSpec for NbRotCfg084Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_cfg_084::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotCfg084Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_cfg_084::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotCfg084Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_CFG_084 to value 0"]
+        impl crate::dsp::Resettable for NbRotCfg084Spec {}
+    }
+    #[doc = "NB_SAMP_CFG_0AC (rw) register accessor: RXFE NB sample packing configuration 0AC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_samp_cfg_0ac::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_samp_cfg_0ac::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_samp_cfg_0ac`] module"]
+    #[doc(alias = "NB_SAMP_CFG_0AC")]
+    pub type NbSampCfg0ac = crate::dsp::Reg<nb_samp_cfg_0ac::NbSampCfg0acSpec>;
+    #[doc = "RXFE NB sample packing configuration 0AC."]
+    pub mod nb_samp_cfg_0ac {
+        #[doc = "Register `NB_SAMP_CFG_0AC` reader"]
+        pub type R = crate::dsp::R<NbSampCfg0acSpec>;
+        #[doc = "Register `NB_SAMP_CFG_0AC` writer"]
+        pub type W = crate::dsp::W<NbSampCfg0acSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB sample packing configuration 0AC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_samp_cfg_0ac::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_samp_cfg_0ac::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbSampCfg0acSpec;
+        impl crate::dsp::RegisterSpec for NbSampCfg0acSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_samp_cfg_0ac::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbSampCfg0acSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_samp_cfg_0ac::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbSampCfg0acSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_SAMP_CFG_0AC to value 0"]
+        impl crate::dsp::Resettable for NbSampCfg0acSpec {}
+    }
+    #[doc = "NB_CAP_CFG_0B0 (rw) register accessor: RXFE NB capture window length/enable config.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_cfg_0b0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_cfg_0b0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_cfg_0b0`] module"]
+    #[doc(alias = "NB_CAP_CFG_0B0")]
+    pub type NbCapCfg0b0 = crate::dsp::Reg<nb_cap_cfg_0b0::NbCapCfg0b0Spec>;
+    #[doc = "RXFE NB capture window length/enable config."]
+    pub mod nb_cap_cfg_0b0 {
+        #[doc = "Register `NB_CAP_CFG_0B0` reader"]
+        pub type R = crate::dsp::R<NbCapCfg0b0Spec>;
+        #[doc = "Register `NB_CAP_CFG_0B0` writer"]
+        pub type W = crate::dsp::W<NbCapCfg0b0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window length/enable config.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_cfg_0b0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_cfg_0b0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapCfg0b0Spec;
+        impl crate::dsp::RegisterSpec for NbCapCfg0b0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_cfg_0b0::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapCfg0b0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_cfg_0b0::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapCfg0b0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_CFG_0B0 to value 0"]
+        impl crate::dsp::Resettable for NbCapCfg0b0Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0B8 (rw) register accessor: RXFE NB capture window parameter 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0b8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0b8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0b8`] module"]
+    #[doc(alias = "NB_CAP_WIN_0B8")]
+    pub type NbCapWin0b8 = crate::dsp::Reg<nb_cap_win_0b8::NbCapWin0b8Spec>;
+    #[doc = "RXFE NB capture window parameter 0."]
+    pub mod nb_cap_win_0b8 {
+        #[doc = "Register `NB_CAP_WIN_0B8` reader"]
+        pub type R = crate::dsp::R<NbCapWin0b8Spec>;
+        #[doc = "Register `NB_CAP_WIN_0B8` writer"]
+        pub type W = crate::dsp::W<NbCapWin0b8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0b8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0b8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0b8Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0b8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0b8::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0b8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0b8::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0b8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0B8 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0b8Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0BC (rw) register accessor: RXFE NB capture window parameter 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0bc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0bc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0bc`] module"]
+    #[doc(alias = "NB_CAP_WIN_0BC")]
+    pub type NbCapWin0bc = crate::dsp::Reg<nb_cap_win_0bc::NbCapWin0bcSpec>;
+    #[doc = "RXFE NB capture window parameter 1."]
+    pub mod nb_cap_win_0bc {
+        #[doc = "Register `NB_CAP_WIN_0BC` reader"]
+        pub type R = crate::dsp::R<NbCapWin0bcSpec>;
+        #[doc = "Register `NB_CAP_WIN_0BC` writer"]
+        pub type W = crate::dsp::W<NbCapWin0bcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0bc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0bc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0bcSpec;
+        impl crate::dsp::RegisterSpec for NbCapWin0bcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0bc::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0bcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0bc::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0bcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0BC to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0bcSpec {}
+    }
+    #[doc = "NB_CAP_WIN_0C0 (rw) register accessor: RXFE NB capture window parameter 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0c0`] module"]
+    #[doc(alias = "NB_CAP_WIN_0C0")]
+    pub type NbCapWin0c0 = crate::dsp::Reg<nb_cap_win_0c0::NbCapWin0c0Spec>;
+    #[doc = "RXFE NB capture window parameter 2."]
+    pub mod nb_cap_win_0c0 {
+        #[doc = "Register `NB_CAP_WIN_0C0` reader"]
+        pub type R = crate::dsp::R<NbCapWin0c0Spec>;
+        #[doc = "Register `NB_CAP_WIN_0C0` writer"]
+        pub type W = crate::dsp::W<NbCapWin0c0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0c0Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0c0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0c0::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0c0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0c0::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0c0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0C0 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0c0Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0C4 (rw) register accessor: RXFE NB capture window parameter 3.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0c4`] module"]
+    #[doc(alias = "NB_CAP_WIN_0C4")]
+    pub type NbCapWin0c4 = crate::dsp::Reg<nb_cap_win_0c4::NbCapWin0c4Spec>;
+    #[doc = "RXFE NB capture window parameter 3."]
+    pub mod nb_cap_win_0c4 {
+        #[doc = "Register `NB_CAP_WIN_0C4` reader"]
+        pub type R = crate::dsp::R<NbCapWin0c4Spec>;
+        #[doc = "Register `NB_CAP_WIN_0C4` writer"]
+        pub type W = crate::dsp::W<NbCapWin0c4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 3.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0c4Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0c4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0c4::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0c4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0c4::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0c4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0C4 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0c4Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0C8 (rw) register accessor: RXFE NB capture window parameter 4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0c8`] module"]
+    #[doc(alias = "NB_CAP_WIN_0C8")]
+    pub type NbCapWin0c8 = crate::dsp::Reg<nb_cap_win_0c8::NbCapWin0c8Spec>;
+    #[doc = "RXFE NB capture window parameter 4."]
+    pub mod nb_cap_win_0c8 {
+        #[doc = "Register `NB_CAP_WIN_0C8` reader"]
+        pub type R = crate::dsp::R<NbCapWin0c8Spec>;
+        #[doc = "Register `NB_CAP_WIN_0C8` writer"]
+        pub type W = crate::dsp::W<NbCapWin0c8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0c8Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0c8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0c8::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0c8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0c8::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0c8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0C8 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0c8Spec {}
+    }
+    #[doc = "NB_CAP_EXTRA_0DC (rw) register accessor: RXFE NB capture extra parameter 0DC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_extra_0dc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_extra_0dc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_extra_0dc`] module"]
+    #[doc(alias = "NB_CAP_EXTRA_0DC")]
+    pub type NbCapExtra0dc = crate::dsp::Reg<nb_cap_extra_0dc::NbCapExtra0dcSpec>;
+    #[doc = "RXFE NB capture extra parameter 0DC."]
+    pub mod nb_cap_extra_0dc {
+        #[doc = "Register `NB_CAP_EXTRA_0DC` reader"]
+        pub type R = crate::dsp::R<NbCapExtra0dcSpec>;
+        #[doc = "Register `NB_CAP_EXTRA_0DC` writer"]
+        pub type W = crate::dsp::W<NbCapExtra0dcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture extra parameter 0DC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_extra_0dc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_extra_0dc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapExtra0dcSpec;
+        impl crate::dsp::RegisterSpec for NbCapExtra0dcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_extra_0dc::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapExtra0dcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_extra_0dc::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapExtra0dcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_EXTRA_0DC to value 0"]
+        impl crate::dsp::Resettable for NbCapExtra0dcSpec {}
     }
 }
 #[doc = "RXFE narrowband receive front-end, chain 1 RXFE narrowband chain window. This is the block that carries the I/Q capture enable (register 0xB4) and it is the best-proven RF block in the firmware: every access is of the form (0xEC370000 | ((chain & 0xf) << 12)) + off, i.e. 16 possible chain slots of 4 KB each, of which only NB0/NB1 are implemented (0xEC372000+ is not in the HWIO map). Register *names* do not exist in the image; the names below are derived from the offset only. Bit semantics are only claimed where the decompiled code shows them, and every RMW mask quoted below is the literal mask the compiler emitted."]
@@ -12350,24 +19346,65 @@ pub mod rxfe_nb_nb1 {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x14],
+        nb_ctrl_000: NbCtrl000,
+        nb_src_sel_004: NbSrcSel004,
+        nb_status_008: NbStatus008,
+        nb_cfg_00c: NbCfg00c,
+        _reserved4: [u8; 0x04],
         ch_cfg_014: ChCfg014,
         ch_mode_018: ChMode018,
-        _reserved2: [u8; 0x04],
+        nb_ch_extra_01c: NbChExtra01c,
         ch_buf_cfg_020: ChBufCfg020,
-        _reserved3: [u8; 0x04],
+        nb_ch_cfg_024: NbChCfg024,
         ch_power_028: ChPower028,
         ch_rssi_pwr_02c: ChRssiPwr02c,
         ch_status_030: ChStatus030,
         ch_ctrl_034: ChCtrl034,
         ch_rssi_dbfs_038: ChRssiDbfs038,
         ch_dc_est_03c: ChDcEst03c,
-        _reserved9: [u8; 0x74],
+        _reserved15: [u8; 0x2c],
+        nb_rot_dcoc_06c: NbRotDcoc06c,
+        nb_rot_dcoc_070: NbRotDcoc070,
+        nb_rot_dcoc_074: NbRotDcoc074,
+        nb_rot_dcoc_078: NbRotDcoc078,
+        nb_rot_dcoc_07c: NbRotDcoc07c,
+        nb_hazard_080: NbHazard080,
+        nb_rot_cfg_084: NbRotCfg084,
+        _reserved22: [u8; 0x24],
+        nb_samp_cfg_0ac: NbSampCfg0ac,
+        nb_cap_cfg_0b0: NbCapCfg0b0,
         ch_capture_0b4: ChCapture0b4,
-        _reserved10: [u8; 0x1c],
+        nb_cap_win_0b8: NbCapWin0b8,
+        nb_cap_win_0bc: NbCapWin0bc,
+        nb_cap_win_0c0: NbCapWin0c0,
+        nb_cap_win_0c4: NbCapWin0c4,
+        nb_cap_win_0c8: NbCapWin0c8,
+        _reserved30: [u8; 0x08],
         ch_status_0d4: ChStatus0d4,
+        _reserved31: [u8; 0x04],
+        nb_cap_extra_0dc: NbCapExtra0dc,
     }
     impl RegisterBlock {
+        #[doc = "0x00 - RXFE NB chain top control register."]
+        #[inline(always)]
+        pub const fn nb_ctrl_000(&self) -> &NbCtrl000 {
+            &self.nb_ctrl_000
+        }
+        #[doc = "0x04 - RXFE NB input source selector."]
+        #[inline(always)]
+        pub const fn nb_src_sel_004(&self) -> &NbSrcSel004 {
+            &self.nb_src_sel_004
+        }
+        #[doc = "0x08 - RXFE NB status register 008."]
+        #[inline(always)]
+        pub const fn nb_status_008(&self) -> &NbStatus008 {
+            &self.nb_status_008
+        }
+        #[doc = "0x0c - RXFE NB configuration register 00C."]
+        #[inline(always)]
+        pub const fn nb_cfg_00c(&self) -> &NbCfg00c {
+            &self.nb_cfg_00c
+        }
         #[doc = "0x14 - Channel configuration / status word. Read to fetch the current channel config (rflm_rf_request.c:293,309,428). Written only as a read-modify-write of single bits: bit 11 is cleared (`& 0xf7ff`, rflm_rf_request.c:275,352; sample_path.c:108; qdsp6sw_2/uart_init.c:41) and bit 12 is toggled (`& 0xefff` to clear, `& 0xefff | 0x1000` to set, rflm_rf_request.c:352,380). Bit 27 is tested after the power sequence (`& 0x8000000`, rflm_rf_request.c:296) and bit 12 is also tested (`& 0x1000`, passed to the hardware-command helper). Remaining bits unknown."]
         #[inline(always)]
         pub const fn ch_cfg_014(&self) -> &ChCfg014 {
@@ -12378,10 +19415,20 @@ pub mod rxfe_nb_nb1 {
         pub const fn ch_mode_018(&self) -> &ChMode018 {
             &self.ch_mode_018
         }
+        #[doc = "0x1c - RXFE NB channel extra config 01C."]
+        #[inline(always)]
+        pub const fn nb_ch_extra_01c(&self) -> &NbChExtra01c {
+            &self.nb_ch_extra_01c
+        }
         #[doc = "0x20 - Written only in the 4-word branch of maybe_update_channel_config with a caller-supplied word (`*(u32*)(channel_config + 4)`, sample_path.c:111 — the decompiler also arms the store at 0xec370020 through `UNK_ec370020`). Not touched in the 8-word branch, so it is either a length or a base for the short form."]
         #[inline(always)]
         pub const fn ch_buf_cfg_020(&self) -> &ChBufCfg020 {
             &self.ch_buf_cfg_020
+        }
+        #[doc = "0x24 - RXFE NB channel config 024."]
+        #[inline(always)]
+        pub const fn nb_ch_cfg_024(&self) -> &NbChCfg024 {
+            &self.nb_ch_cfg_024
         }
         #[doc = "0x28 - Dual use, both proven: written with `config\\[0xc\\] & 0x1fffffff` (sample_path.c:109) and with a scaled power value, 0 on teardown (rflm_rf_request.c:277,354,381); read back masked with 0x1fffffff and used as the capture descriptor address (qdsp6sw_2/lte_LL1_rxfe_main.c:26194, sample_path.c:912). The low 29 bits are therefore the descriptor address in the capture path; the power path writes the same field."]
         #[inline(always)]
@@ -12413,15 +19460,90 @@ pub mod rxfe_nb_nb1 {
         pub const fn ch_dc_est_03c(&self) -> &ChDcEst03c {
             &self.ch_dc_est_03c
         }
+        #[doc = "0x6c - RXFE NB rotator / DCOC word 06C."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_06c(&self) -> &NbRotDcoc06c {
+            &self.nb_rot_dcoc_06c
+        }
+        #[doc = "0x70 - RXFE NB rotator / DCOC word 070."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_070(&self) -> &NbRotDcoc070 {
+            &self.nb_rot_dcoc_070
+        }
+        #[doc = "0x74 - RXFE NB rotator / DCOC word 074."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_074(&self) -> &NbRotDcoc074 {
+            &self.nb_rot_dcoc_074
+        }
+        #[doc = "0x78 - RXFE NB rotator / DCOC word 078."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_078(&self) -> &NbRotDcoc078 {
+            &self.nb_rot_dcoc_078
+        }
+        #[doc = "0x7c - RXFE NB rotator / DCOC word 07C."]
+        #[inline(always)]
+        pub const fn nb_rot_dcoc_07c(&self) -> &NbRotDcoc07c {
+            &self.nb_rot_dcoc_07c
+        }
+        #[doc = "0x80 - RXFE NB internal state word 080."]
+        #[inline(always)]
+        pub const fn nb_hazard_080(&self) -> &NbHazard080 {
+            &self.nb_hazard_080
+        }
+        #[doc = "0x84 - RXFE NB rotator configuration 084."]
+        #[inline(always)]
+        pub const fn nb_rot_cfg_084(&self) -> &NbRotCfg084 {
+            &self.nb_rot_cfg_084
+        }
+        #[doc = "0xac - RXFE NB sample packing configuration 0AC."]
+        #[inline(always)]
+        pub const fn nb_samp_cfg_0ac(&self) -> &NbSampCfg0ac {
+            &self.nb_samp_cfg_0ac
+        }
+        #[doc = "0xb0 - RXFE NB capture window length/enable config."]
+        #[inline(always)]
+        pub const fn nb_cap_cfg_0b0(&self) -> &NbCapCfg0b0 {
+            &self.nb_cap_cfg_0b0
+        }
         #[doc = "0xb4 - I/Q sample-capture control: writing 0x10 arms the capture (rflm_rf_request.c:504,505), 0x11 is used on the alternate (\"normal RF path\") route (rflm_rf_request.c:467). This is the register the SDR capture study targets, and the only value written anywhere in either image."]
         #[inline(always)]
         pub const fn ch_capture_0b4(&self) -> &ChCapture0b4 {
             &self.ch_capture_0b4
         }
+        #[doc = "0xb8 - RXFE NB capture window parameter 0."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0b8(&self) -> &NbCapWin0b8 {
+            &self.nb_cap_win_0b8
+        }
+        #[doc = "0xbc - RXFE NB capture window parameter 1."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0bc(&self) -> &NbCapWin0bc {
+            &self.nb_cap_win_0bc
+        }
+        #[doc = "0xc0 - RXFE NB capture window parameter 2."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0c0(&self) -> &NbCapWin0c0 {
+            &self.nb_cap_win_0c0
+        }
+        #[doc = "0xc4 - RXFE NB capture window parameter 3."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0c4(&self) -> &NbCapWin0c4 {
+            &self.nb_cap_win_0c4
+        }
+        #[doc = "0xc8 - RXFE NB capture window parameter 4."]
+        #[inline(always)]
+        pub const fn nb_cap_win_0c8(&self) -> &NbCapWin0c8 {
+            &self.nb_cap_win_0c8
+        }
         #[doc = "0xd4 - Per-chain status/counter word; the low 16 bits are forwarded in an IPC message (`Ramec3700d4 & 0xffff` for chain 0, `Ramec3710d4 & 0xffff` for chain 1). Only the low half-word is ever consumed."]
         #[inline(always)]
         pub const fn ch_status_0d4(&self) -> &ChStatus0d4 {
             &self.ch_status_0d4
+        }
+        #[doc = "0xdc - RXFE NB capture extra parameter 0DC."]
+        #[inline(always)]
+        pub const fn nb_cap_extra_0dc(&self) -> &NbCapExtra0dc {
+            &self.nb_cap_extra_0dc
         }
     }
     #[doc = "CH_CFG_014 (rw) register accessor: Channel configuration / status word. Read to fetch the current channel config (rflm_rf_request.c:293,309,428). Written only as a read-modify-write of single bits: bit 11 is cleared (`& 0xf7ff`, rflm_rf_request.c:275,352; sample_path.c:108; qdsp6sw_2/uart_init.c:41) and bit 12 is toggled (`& 0xefff` to clear, `& 0xefff | 0x1000` to set, rflm_rf_request.c:352,380). Bit 27 is tested after the power sequence (`& 0x8000000`, rflm_rf_request.c:296) and bit 12 is also tested (`& 0x1000`, passed to the hardware-command helper). Remaining bits unknown.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`ch_cfg_014::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`ch_cfg_014::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@ch_cfg_014`] module"]
@@ -12826,6 +19948,608 @@ pub mod rxfe_nb_nb1 {
         #[doc = "`reset()` method sets CH_STATUS_0D4 to value 0"]
         impl crate::dsp::Resettable for ChStatus0d4Spec {}
     }
+    #[doc = "NB_CTRL_000 (rw) register accessor: RXFE NB chain top control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ctrl_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ctrl_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_ctrl_000`] module"]
+    #[doc(alias = "NB_CTRL_000")]
+    pub type NbCtrl000 = crate::dsp::Reg<nb_ctrl_000::NbCtrl000Spec>;
+    #[doc = "RXFE NB chain top control register."]
+    pub mod nb_ctrl_000 {
+        #[doc = "Register `NB_CTRL_000` reader"]
+        pub type R = crate::dsp::R<NbCtrl000Spec>;
+        #[doc = "Register `NB_CTRL_000` writer"]
+        pub type W = crate::dsp::W<NbCtrl000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB chain top control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ctrl_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ctrl_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCtrl000Spec;
+        impl crate::dsp::RegisterSpec for NbCtrl000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_ctrl_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCtrl000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_ctrl_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCtrl000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CTRL_000 to value 0"]
+        impl crate::dsp::Resettable for NbCtrl000Spec {}
+    }
+    #[doc = "NB_SRC_SEL_004 (rw) register accessor: RXFE NB input source selector.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_src_sel_004::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_src_sel_004::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_src_sel_004`] module"]
+    #[doc(alias = "NB_SRC_SEL_004")]
+    pub type NbSrcSel004 = crate::dsp::Reg<nb_src_sel_004::NbSrcSel004Spec>;
+    #[doc = "RXFE NB input source selector."]
+    pub mod nb_src_sel_004 {
+        #[doc = "Register `NB_SRC_SEL_004` reader"]
+        pub type R = crate::dsp::R<NbSrcSel004Spec>;
+        #[doc = "Register `NB_SRC_SEL_004` writer"]
+        pub type W = crate::dsp::W<NbSrcSel004Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB input source selector.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_src_sel_004::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_src_sel_004::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbSrcSel004Spec;
+        impl crate::dsp::RegisterSpec for NbSrcSel004Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_src_sel_004::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbSrcSel004Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_src_sel_004::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbSrcSel004Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_SRC_SEL_004 to value 0"]
+        impl crate::dsp::Resettable for NbSrcSel004Spec {}
+    }
+    #[doc = "NB_STATUS_008 (r) register accessor: RXFE NB status register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_status_008::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_status_008`] module"]
+    #[doc(alias = "NB_STATUS_008")]
+    pub type NbStatus008 = crate::dsp::Reg<nb_status_008::NbStatus008Spec>;
+    #[doc = "RXFE NB status register 008."]
+    pub mod nb_status_008 {
+        #[doc = "Register `NB_STATUS_008` reader"]
+        pub type R = crate::dsp::R<NbStatus008Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "RXFE NB status register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_status_008::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbStatus008Spec;
+        impl crate::dsp::RegisterSpec for NbStatus008Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_status_008::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbStatus008Spec {}
+        #[doc = "`reset()` method sets NB_STATUS_008 to value 0"]
+        impl crate::dsp::Resettable for NbStatus008Spec {}
+    }
+    #[doc = "NB_CFG_00C (rw) register accessor: RXFE NB configuration register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cfg_00c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cfg_00c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cfg_00c`] module"]
+    #[doc(alias = "NB_CFG_00C")]
+    pub type NbCfg00c = crate::dsp::Reg<nb_cfg_00c::NbCfg00cSpec>;
+    #[doc = "RXFE NB configuration register 00C."]
+    pub mod nb_cfg_00c {
+        #[doc = "Register `NB_CFG_00C` reader"]
+        pub type R = crate::dsp::R<NbCfg00cSpec>;
+        #[doc = "Register `NB_CFG_00C` writer"]
+        pub type W = crate::dsp::W<NbCfg00cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB configuration register 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cfg_00c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cfg_00c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCfg00cSpec;
+        impl crate::dsp::RegisterSpec for NbCfg00cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cfg_00c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCfg00cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cfg_00c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCfg00cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CFG_00C to value 0"]
+        impl crate::dsp::Resettable for NbCfg00cSpec {}
+    }
+    #[doc = "NB_CH_EXTRA_01C (rw) register accessor: RXFE NB channel extra config 01C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_extra_01c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_extra_01c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_ch_extra_01c`] module"]
+    #[doc(alias = "NB_CH_EXTRA_01C")]
+    pub type NbChExtra01c = crate::dsp::Reg<nb_ch_extra_01c::NbChExtra01cSpec>;
+    #[doc = "RXFE NB channel extra config 01C."]
+    pub mod nb_ch_extra_01c {
+        #[doc = "Register `NB_CH_EXTRA_01C` reader"]
+        pub type R = crate::dsp::R<NbChExtra01cSpec>;
+        #[doc = "Register `NB_CH_EXTRA_01C` writer"]
+        pub type W = crate::dsp::W<NbChExtra01cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB channel extra config 01C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_extra_01c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_extra_01c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbChExtra01cSpec;
+        impl crate::dsp::RegisterSpec for NbChExtra01cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_ch_extra_01c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbChExtra01cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_ch_extra_01c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbChExtra01cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CH_EXTRA_01C to value 0"]
+        impl crate::dsp::Resettable for NbChExtra01cSpec {}
+    }
+    #[doc = "NB_CH_CFG_024 (rw) register accessor: RXFE NB channel config 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_cfg_024::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_cfg_024::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_ch_cfg_024`] module"]
+    #[doc(alias = "NB_CH_CFG_024")]
+    pub type NbChCfg024 = crate::dsp::Reg<nb_ch_cfg_024::NbChCfg024Spec>;
+    #[doc = "RXFE NB channel config 024."]
+    pub mod nb_ch_cfg_024 {
+        #[doc = "Register `NB_CH_CFG_024` reader"]
+        pub type R = crate::dsp::R<NbChCfg024Spec>;
+        #[doc = "Register `NB_CH_CFG_024` writer"]
+        pub type W = crate::dsp::W<NbChCfg024Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB channel config 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_ch_cfg_024::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_ch_cfg_024::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbChCfg024Spec;
+        impl crate::dsp::RegisterSpec for NbChCfg024Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_ch_cfg_024::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbChCfg024Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_ch_cfg_024::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbChCfg024Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CH_CFG_024 to value 0"]
+        impl crate::dsp::Resettable for NbChCfg024Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_06C (rw) register accessor: RXFE NB rotator / DCOC word 06C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_06c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_06c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_06c`] module"]
+    #[doc(alias = "NB_ROT_DCOC_06C")]
+    pub type NbRotDcoc06c = crate::dsp::Reg<nb_rot_dcoc_06c::NbRotDcoc06cSpec>;
+    #[doc = "RXFE NB rotator / DCOC word 06C."]
+    pub mod nb_rot_dcoc_06c {
+        #[doc = "Register `NB_ROT_DCOC_06C` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc06cSpec>;
+        #[doc = "Register `NB_ROT_DCOC_06C` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc06cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 06C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_06c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_06c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc06cSpec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc06cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_06c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc06cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_06c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc06cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_06C to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc06cSpec {}
+    }
+    #[doc = "NB_ROT_DCOC_070 (rw) register accessor: RXFE NB rotator / DCOC word 070.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_070::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_070::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_070`] module"]
+    #[doc(alias = "NB_ROT_DCOC_070")]
+    pub type NbRotDcoc070 = crate::dsp::Reg<nb_rot_dcoc_070::NbRotDcoc070Spec>;
+    #[doc = "RXFE NB rotator / DCOC word 070."]
+    pub mod nb_rot_dcoc_070 {
+        #[doc = "Register `NB_ROT_DCOC_070` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc070Spec>;
+        #[doc = "Register `NB_ROT_DCOC_070` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc070Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 070.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_070::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_070::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc070Spec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc070Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_070::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc070Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_070::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc070Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_070 to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc070Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_074 (rw) register accessor: RXFE NB rotator / DCOC word 074.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_074::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_074::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_074`] module"]
+    #[doc(alias = "NB_ROT_DCOC_074")]
+    pub type NbRotDcoc074 = crate::dsp::Reg<nb_rot_dcoc_074::NbRotDcoc074Spec>;
+    #[doc = "RXFE NB rotator / DCOC word 074."]
+    pub mod nb_rot_dcoc_074 {
+        #[doc = "Register `NB_ROT_DCOC_074` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc074Spec>;
+        #[doc = "Register `NB_ROT_DCOC_074` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc074Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 074.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_074::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_074::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc074Spec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc074Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_074::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc074Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_074::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc074Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_074 to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc074Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_078 (rw) register accessor: RXFE NB rotator / DCOC word 078.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_078::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_078::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_078`] module"]
+    #[doc(alias = "NB_ROT_DCOC_078")]
+    pub type NbRotDcoc078 = crate::dsp::Reg<nb_rot_dcoc_078::NbRotDcoc078Spec>;
+    #[doc = "RXFE NB rotator / DCOC word 078."]
+    pub mod nb_rot_dcoc_078 {
+        #[doc = "Register `NB_ROT_DCOC_078` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc078Spec>;
+        #[doc = "Register `NB_ROT_DCOC_078` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc078Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 078.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_078::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_078::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc078Spec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc078Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_078::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc078Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_078::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc078Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_078 to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc078Spec {}
+    }
+    #[doc = "NB_ROT_DCOC_07C (rw) register accessor: RXFE NB rotator / DCOC word 07C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_07c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_07c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_dcoc_07c`] module"]
+    #[doc(alias = "NB_ROT_DCOC_07C")]
+    pub type NbRotDcoc07c = crate::dsp::Reg<nb_rot_dcoc_07c::NbRotDcoc07cSpec>;
+    #[doc = "RXFE NB rotator / DCOC word 07C."]
+    pub mod nb_rot_dcoc_07c {
+        #[doc = "Register `NB_ROT_DCOC_07C` reader"]
+        pub type R = crate::dsp::R<NbRotDcoc07cSpec>;
+        #[doc = "Register `NB_ROT_DCOC_07C` writer"]
+        pub type W = crate::dsp::W<NbRotDcoc07cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator / DCOC word 07C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_dcoc_07c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_dcoc_07c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotDcoc07cSpec;
+        impl crate::dsp::RegisterSpec for NbRotDcoc07cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_dcoc_07c::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotDcoc07cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_dcoc_07c::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotDcoc07cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_DCOC_07C to value 0"]
+        impl crate::dsp::Resettable for NbRotDcoc07cSpec {}
+    }
+    #[doc = "NB_HAZARD_080 (rw) register accessor: RXFE NB internal state word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_hazard_080::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_hazard_080::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_hazard_080`] module"]
+    #[doc(alias = "NB_HAZARD_080")]
+    pub type NbHazard080 = crate::dsp::Reg<nb_hazard_080::NbHazard080Spec>;
+    #[doc = "RXFE NB internal state word 080."]
+    pub mod nb_hazard_080 {
+        #[doc = "Register `NB_HAZARD_080` reader"]
+        pub type R = crate::dsp::R<NbHazard080Spec>;
+        #[doc = "Register `NB_HAZARD_080` writer"]
+        pub type W = crate::dsp::W<NbHazard080Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB internal state word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_hazard_080::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_hazard_080::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbHazard080Spec;
+        impl crate::dsp::RegisterSpec for NbHazard080Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_hazard_080::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbHazard080Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_hazard_080::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbHazard080Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_HAZARD_080 to value 0"]
+        impl crate::dsp::Resettable for NbHazard080Spec {}
+    }
+    #[doc = "NB_ROT_CFG_084 (rw) register accessor: RXFE NB rotator configuration 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_cfg_084::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_cfg_084::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_rot_cfg_084`] module"]
+    #[doc(alias = "NB_ROT_CFG_084")]
+    pub type NbRotCfg084 = crate::dsp::Reg<nb_rot_cfg_084::NbRotCfg084Spec>;
+    #[doc = "RXFE NB rotator configuration 084."]
+    pub mod nb_rot_cfg_084 {
+        #[doc = "Register `NB_ROT_CFG_084` reader"]
+        pub type R = crate::dsp::R<NbRotCfg084Spec>;
+        #[doc = "Register `NB_ROT_CFG_084` writer"]
+        pub type W = crate::dsp::W<NbRotCfg084Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB rotator configuration 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_rot_cfg_084::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_rot_cfg_084::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbRotCfg084Spec;
+        impl crate::dsp::RegisterSpec for NbRotCfg084Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_rot_cfg_084::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbRotCfg084Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_rot_cfg_084::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbRotCfg084Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_ROT_CFG_084 to value 0"]
+        impl crate::dsp::Resettable for NbRotCfg084Spec {}
+    }
+    #[doc = "NB_SAMP_CFG_0AC (rw) register accessor: RXFE NB sample packing configuration 0AC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_samp_cfg_0ac::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_samp_cfg_0ac::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_samp_cfg_0ac`] module"]
+    #[doc(alias = "NB_SAMP_CFG_0AC")]
+    pub type NbSampCfg0ac = crate::dsp::Reg<nb_samp_cfg_0ac::NbSampCfg0acSpec>;
+    #[doc = "RXFE NB sample packing configuration 0AC."]
+    pub mod nb_samp_cfg_0ac {
+        #[doc = "Register `NB_SAMP_CFG_0AC` reader"]
+        pub type R = crate::dsp::R<NbSampCfg0acSpec>;
+        #[doc = "Register `NB_SAMP_CFG_0AC` writer"]
+        pub type W = crate::dsp::W<NbSampCfg0acSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB sample packing configuration 0AC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_samp_cfg_0ac::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_samp_cfg_0ac::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbSampCfg0acSpec;
+        impl crate::dsp::RegisterSpec for NbSampCfg0acSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_samp_cfg_0ac::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbSampCfg0acSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_samp_cfg_0ac::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbSampCfg0acSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_SAMP_CFG_0AC to value 0"]
+        impl crate::dsp::Resettable for NbSampCfg0acSpec {}
+    }
+    #[doc = "NB_CAP_CFG_0B0 (rw) register accessor: RXFE NB capture window length/enable config.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_cfg_0b0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_cfg_0b0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_cfg_0b0`] module"]
+    #[doc(alias = "NB_CAP_CFG_0B0")]
+    pub type NbCapCfg0b0 = crate::dsp::Reg<nb_cap_cfg_0b0::NbCapCfg0b0Spec>;
+    #[doc = "RXFE NB capture window length/enable config."]
+    pub mod nb_cap_cfg_0b0 {
+        #[doc = "Register `NB_CAP_CFG_0B0` reader"]
+        pub type R = crate::dsp::R<NbCapCfg0b0Spec>;
+        #[doc = "Register `NB_CAP_CFG_0B0` writer"]
+        pub type W = crate::dsp::W<NbCapCfg0b0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window length/enable config.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_cfg_0b0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_cfg_0b0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapCfg0b0Spec;
+        impl crate::dsp::RegisterSpec for NbCapCfg0b0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_cfg_0b0::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapCfg0b0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_cfg_0b0::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapCfg0b0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_CFG_0B0 to value 0"]
+        impl crate::dsp::Resettable for NbCapCfg0b0Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0B8 (rw) register accessor: RXFE NB capture window parameter 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0b8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0b8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0b8`] module"]
+    #[doc(alias = "NB_CAP_WIN_0B8")]
+    pub type NbCapWin0b8 = crate::dsp::Reg<nb_cap_win_0b8::NbCapWin0b8Spec>;
+    #[doc = "RXFE NB capture window parameter 0."]
+    pub mod nb_cap_win_0b8 {
+        #[doc = "Register `NB_CAP_WIN_0B8` reader"]
+        pub type R = crate::dsp::R<NbCapWin0b8Spec>;
+        #[doc = "Register `NB_CAP_WIN_0B8` writer"]
+        pub type W = crate::dsp::W<NbCapWin0b8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0b8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0b8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0b8Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0b8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0b8::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0b8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0b8::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0b8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0B8 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0b8Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0BC (rw) register accessor: RXFE NB capture window parameter 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0bc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0bc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0bc`] module"]
+    #[doc(alias = "NB_CAP_WIN_0BC")]
+    pub type NbCapWin0bc = crate::dsp::Reg<nb_cap_win_0bc::NbCapWin0bcSpec>;
+    #[doc = "RXFE NB capture window parameter 1."]
+    pub mod nb_cap_win_0bc {
+        #[doc = "Register `NB_CAP_WIN_0BC` reader"]
+        pub type R = crate::dsp::R<NbCapWin0bcSpec>;
+        #[doc = "Register `NB_CAP_WIN_0BC` writer"]
+        pub type W = crate::dsp::W<NbCapWin0bcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0bc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0bc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0bcSpec;
+        impl crate::dsp::RegisterSpec for NbCapWin0bcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0bc::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0bcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0bc::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0bcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0BC to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0bcSpec {}
+    }
+    #[doc = "NB_CAP_WIN_0C0 (rw) register accessor: RXFE NB capture window parameter 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0c0`] module"]
+    #[doc(alias = "NB_CAP_WIN_0C0")]
+    pub type NbCapWin0c0 = crate::dsp::Reg<nb_cap_win_0c0::NbCapWin0c0Spec>;
+    #[doc = "RXFE NB capture window parameter 2."]
+    pub mod nb_cap_win_0c0 {
+        #[doc = "Register `NB_CAP_WIN_0C0` reader"]
+        pub type R = crate::dsp::R<NbCapWin0c0Spec>;
+        #[doc = "Register `NB_CAP_WIN_0C0` writer"]
+        pub type W = crate::dsp::W<NbCapWin0c0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 2.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0c0Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0c0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0c0::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0c0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0c0::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0c0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0C0 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0c0Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0C4 (rw) register accessor: RXFE NB capture window parameter 3.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0c4`] module"]
+    #[doc(alias = "NB_CAP_WIN_0C4")]
+    pub type NbCapWin0c4 = crate::dsp::Reg<nb_cap_win_0c4::NbCapWin0c4Spec>;
+    #[doc = "RXFE NB capture window parameter 3."]
+    pub mod nb_cap_win_0c4 {
+        #[doc = "Register `NB_CAP_WIN_0C4` reader"]
+        pub type R = crate::dsp::R<NbCapWin0c4Spec>;
+        #[doc = "Register `NB_CAP_WIN_0C4` writer"]
+        pub type W = crate::dsp::W<NbCapWin0c4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 3.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0c4Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0c4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0c4::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0c4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0c4::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0c4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0C4 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0c4Spec {}
+    }
+    #[doc = "NB_CAP_WIN_0C8 (rw) register accessor: RXFE NB capture window parameter 4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_win_0c8`] module"]
+    #[doc(alias = "NB_CAP_WIN_0C8")]
+    pub type NbCapWin0c8 = crate::dsp::Reg<nb_cap_win_0c8::NbCapWin0c8Spec>;
+    #[doc = "RXFE NB capture window parameter 4."]
+    pub mod nb_cap_win_0c8 {
+        #[doc = "Register `NB_CAP_WIN_0C8` reader"]
+        pub type R = crate::dsp::R<NbCapWin0c8Spec>;
+        #[doc = "Register `NB_CAP_WIN_0C8` writer"]
+        pub type W = crate::dsp::W<NbCapWin0c8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture window parameter 4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_win_0c8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_win_0c8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapWin0c8Spec;
+        impl crate::dsp::RegisterSpec for NbCapWin0c8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_win_0c8::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapWin0c8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_win_0c8::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapWin0c8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_WIN_0C8 to value 0"]
+        impl crate::dsp::Resettable for NbCapWin0c8Spec {}
+    }
+    #[doc = "NB_CAP_EXTRA_0DC (rw) register accessor: RXFE NB capture extra parameter 0DC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_extra_0dc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_extra_0dc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@nb_cap_extra_0dc`] module"]
+    #[doc(alias = "NB_CAP_EXTRA_0DC")]
+    pub type NbCapExtra0dc = crate::dsp::Reg<nb_cap_extra_0dc::NbCapExtra0dcSpec>;
+    #[doc = "RXFE NB capture extra parameter 0DC."]
+    pub mod nb_cap_extra_0dc {
+        #[doc = "Register `NB_CAP_EXTRA_0DC` reader"]
+        pub type R = crate::dsp::R<NbCapExtra0dcSpec>;
+        #[doc = "Register `NB_CAP_EXTRA_0DC` writer"]
+        pub type W = crate::dsp::W<NbCapExtra0dcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE NB capture extra parameter 0DC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`nb_cap_extra_0dc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`nb_cap_extra_0dc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct NbCapExtra0dcSpec;
+        impl crate::dsp::RegisterSpec for NbCapExtra0dcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`nb_cap_extra_0dc::R`](R) reader structure"]
+        impl crate::dsp::Readable for NbCapExtra0dcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`nb_cap_extra_0dc::W`](W) writer structure"]
+        impl crate::dsp::Writable for NbCapExtra0dcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets NB_CAP_EXTRA_0DC to value 0"]
+        impl crate::dsp::Resettable for NbCapExtra0dcSpec {}
+    }
 }
 #[doc = "RXFE bridge (AXI/AHB slave window of the receive front-end). Two offsets are proven by literal MMIO: +0x40 is written with 0 from three different chains of the RF state machine, +0x48 is read and reduced to bits 1:0 and 17:16 when a TX buffer is published. The rest of the page is unaccessed. Kept as its own peripheral (rather than as an instance of RXFE_TOP_CFG) because the register sets do not coincide."]
 pub type RxfeBrdg = crate::dsp::Periph<rxfe_brdg::RegisterBlock, 0xec37_f000>;
@@ -12839,47 +20563,211 @@ pub mod rxfe_brdg {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x40],
-        brdg_ctrl_040: BrdgCtrl040,
+        brdg_path_count: (),
         _reserved1: [u8; 0x04],
+        brdg_path_dma: (),
+        _reserved2: [u8; 0x3c],
+        brdg_ctrl_040: BrdgCtrl040,
+        brdg_status_044: BrdgStatus044,
         brdg_status_048: BrdgStatus048,
+        brdg_halt_04c: BrdgHalt04c,
     }
     impl RegisterBlock {
-        #[doc = "0x40 - Bridge control/hold word. Every observed write is the constant 0, always on an error or abort path of the RF/ML1 state machine, so this looks like a fault-latch release; semantics not established."]
+        #[doc = "0x00..0x08 - RXFE capture bridge path 0..1 complex sample pair count / ring mode word."]
+        #[inline(always)]
+        pub const fn brdg_path_count(&self, n: usize) -> &BrdgPathCount {
+            #[allow(clippy::no_effect)]
+            [(); 2][n];
+            unsafe { &*core::ptr::from_ref(self).cast::<u8>().add(8 * n).cast() }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x00..0x08 - RXFE capture bridge path 0..1 complex sample pair count / ring mode word."]
+        #[inline(always)]
+        pub fn brdg_path_count_iter(&self) -> impl Iterator<Item = &BrdgPathCount> {
+            (0..2)
+                .map(move |n| unsafe { &*core::ptr::from_ref(self).cast::<u8>().add(8 * n).cast() })
+        }
+        #[doc = "0x00 - RXFE capture bridge path 0..1 complex sample pair count / ring mode word."]
+        #[inline(always)]
+        pub const fn brdg_path0_count(&self) -> &BrdgPathCount {
+            self.brdg_path_count(0)
+        }
+        #[doc = "0x08 - RXFE capture bridge path 0..1 complex sample pair count / ring mode word."]
+        #[inline(always)]
+        pub const fn brdg_path1_count(&self) -> &BrdgPathCount {
+            self.brdg_path_count(1)
+        }
+        #[doc = "0x04..0x0c - RXFE capture bridge path 0..1 DMA destination address."]
+        #[inline(always)]
+        pub const fn brdg_path_dma(&self, n: usize) -> &BrdgPathDma {
+            #[allow(clippy::no_effect)]
+            [(); 2][n];
+            unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4)
+                    .add(8 * n)
+                    .cast()
+            }
+        }
+        #[doc = "Iterator for array of:"]
+        #[doc = "0x04..0x0c - RXFE capture bridge path 0..1 DMA destination address."]
+        #[inline(always)]
+        pub fn brdg_path_dma_iter(&self) -> impl Iterator<Item = &BrdgPathDma> {
+            (0..2).map(move |n| unsafe {
+                &*core::ptr::from_ref(self)
+                    .cast::<u8>()
+                    .add(4)
+                    .add(8 * n)
+                    .cast()
+            })
+        }
+        #[doc = "0x04 - RXFE capture bridge path 0..1 DMA destination address."]
+        #[inline(always)]
+        pub const fn brdg_path0_dma(&self) -> &BrdgPathDma {
+            self.brdg_path_dma(0)
+        }
+        #[doc = "0x0c - RXFE capture bridge path 0..1 DMA destination address."]
+        #[inline(always)]
+        pub const fn brdg_path1_dma(&self) -> &BrdgPathDma {
+            self.brdg_path_dma(1)
+        }
+        #[doc = "0x40 - Bridge control/hold word (`HOLD_ENABLE_040`)."]
         #[inline(always)]
         pub const fn brdg_ctrl_040(&self) -> &BrdgCtrl040 {
             &self.brdg_ctrl_040
+        }
+        #[doc = "0x44 - RXFE bridge auxiliary status/control word at +0x044."]
+        #[inline(always)]
+        pub const fn brdg_status_044(&self) -> &BrdgStatus044 {
+            &self.brdg_status_044
         }
         #[doc = "0x48 - Bridge status word latched alongside the TX buffer address when a TX buffer is published. The code extracts bits 1:0 (mask 0x3) and bits 17:16 (mask 0x30000); the remaining bits are not looked at."]
         #[inline(always)]
         pub const fn brdg_status_048(&self) -> &BrdgStatus048 {
             &self.brdg_status_048
         }
+        #[doc = "0x4c - RXFE bridge halt control register at +0x04C."]
+        #[inline(always)]
+        pub const fn brdg_halt_04c(&self) -> &BrdgHalt04c {
+            &self.brdg_halt_04c
+        }
     }
-    #[doc = "BRDG_CTRL_040 (w) register accessor: Bridge control/hold word. Every observed write is the constant 0, always on an error or abort path of the RF/ML1 state machine, so this looks like a fault-latch release; semantics not established.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_ctrl_040::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_ctrl_040`] module"]
-    #[doc(alias = "BRDG_CTRL_040")]
-    pub type BrdgCtrl040 = crate::dsp::Reg<brdg_ctrl_040::BrdgCtrl040Spec>;
-    #[doc = "Bridge control/hold word. Every observed write is the constant 0, always on an error or abort path of the RF/ML1 state machine, so this looks like a fault-latch release; semantics not established."]
-    pub mod brdg_ctrl_040 {
-        #[doc = "Register `BRDG_CTRL_040` writer"]
-        pub type W = crate::dsp::W<BrdgCtrl040Spec>;
-        impl core::fmt::Debug for crate::dsp::generic::Reg<BrdgCtrl040Spec> {
-            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                write!(f, "(not readable)")
+    #[doc = "BRDG_PATH_COUNT (rw) register accessor: RXFE capture bridge path 0..1 complex sample pair count / ring mode word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_path_count::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_path_count::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_path_count`] module"]
+    #[doc(alias = "BRDG_PATH_COUNT")]
+    pub type BrdgPathCount = crate::dsp::Reg<brdg_path_count::BrdgPathCountSpec>;
+    #[doc = "RXFE capture bridge path 0..1 complex sample pair count / ring mode word."]
+    pub mod brdg_path_count {
+        #[doc = "Register `BRDG_PATH%s_COUNT` reader"]
+        pub type R = crate::dsp::R<BrdgPathCountSpec>;
+        #[doc = "Register `BRDG_PATH%s_COUNT` writer"]
+        pub type W = crate::dsp::W<BrdgPathCountSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
             }
         }
         impl W {}
-        #[doc = "Bridge control/hold word. Every observed write is the constant 0, always on an error or abort path of the RF/ML1 state machine, so this looks like a fault-latch release; semantics not established.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_ctrl_040::W`](W). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "RXFE capture bridge path 0..1 complex sample pair count / ring mode word.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_path_count::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_path_count::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgPathCountSpec;
+        impl crate::dsp::RegisterSpec for BrdgPathCountSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_path_count::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgPathCountSpec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_path_count::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgPathCountSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_PATH%s_COUNT to value 0"]
+        impl crate::dsp::Resettable for BrdgPathCountSpec {}
+    }
+    #[doc = "BRDG_PATH_DMA (rw) register accessor: RXFE capture bridge path 0..1 DMA destination address.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_path_dma::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_path_dma::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_path_dma`] module"]
+    #[doc(alias = "BRDG_PATH_DMA")]
+    pub type BrdgPathDma = crate::dsp::Reg<brdg_path_dma::BrdgPathDmaSpec>;
+    #[doc = "RXFE capture bridge path 0..1 DMA destination address."]
+    pub mod brdg_path_dma {
+        #[doc = "Register `BRDG_PATH%s_DMA` reader"]
+        pub type R = crate::dsp::R<BrdgPathDmaSpec>;
+        #[doc = "Register `BRDG_PATH%s_DMA` writer"]
+        pub type W = crate::dsp::W<BrdgPathDmaSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE capture bridge path 0..1 DMA destination address.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_path_dma::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_path_dma::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgPathDmaSpec;
+        impl crate::dsp::RegisterSpec for BrdgPathDmaSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_path_dma::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgPathDmaSpec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_path_dma::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgPathDmaSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_PATH%s_DMA to value 0"]
+        impl crate::dsp::Resettable for BrdgPathDmaSpec {}
+    }
+    #[doc = "BRDG_CTRL_040 (rw) register accessor: Bridge control/hold word (`HOLD_ENABLE_040`).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_ctrl_040::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_ctrl_040::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_ctrl_040`] module"]
+    #[doc(alias = "BRDG_CTRL_040")]
+    pub type BrdgCtrl040 = crate::dsp::Reg<brdg_ctrl_040::BrdgCtrl040Spec>;
+    #[doc = "Bridge control/hold word (`HOLD_ENABLE_040`)."]
+    pub mod brdg_ctrl_040 {
+        #[doc = "Register `BRDG_CTRL_040` reader"]
+        pub type R = crate::dsp::R<BrdgCtrl040Spec>;
+        #[doc = "Register `BRDG_CTRL_040` writer"]
+        pub type W = crate::dsp::W<BrdgCtrl040Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "Bridge control/hold word (`HOLD_ENABLE_040`).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_ctrl_040::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_ctrl_040::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct BrdgCtrl040Spec;
         impl crate::dsp::RegisterSpec for BrdgCtrl040Spec {
             type Ux = u32;
         }
+        #[doc = "`read()` method returns [`brdg_ctrl_040::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgCtrl040Spec {}
         #[doc = "`write(|w| ..)` method takes [`brdg_ctrl_040::W`](W) writer structure"]
         impl crate::dsp::Writable for BrdgCtrl040Spec {
             type Safety = crate::dsp::Unsafe;
         }
         #[doc = "`reset()` method sets BRDG_CTRL_040 to value 0"]
         impl crate::dsp::Resettable for BrdgCtrl040Spec {}
+    }
+    #[doc = "BRDG_STATUS_044 (rw) register accessor: RXFE bridge auxiliary status/control word at +0x044.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_status_044::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_status_044::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_status_044`] module"]
+    #[doc(alias = "BRDG_STATUS_044")]
+    pub type BrdgStatus044 = crate::dsp::Reg<brdg_status_044::BrdgStatus044Spec>;
+    #[doc = "RXFE bridge auxiliary status/control word at +0x044."]
+    pub mod brdg_status_044 {
+        #[doc = "Register `BRDG_STATUS_044` reader"]
+        pub type R = crate::dsp::R<BrdgStatus044Spec>;
+        #[doc = "Register `BRDG_STATUS_044` writer"]
+        pub type W = crate::dsp::W<BrdgStatus044Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE bridge auxiliary status/control word at +0x044.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_status_044::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_status_044::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgStatus044Spec;
+        impl crate::dsp::RegisterSpec for BrdgStatus044Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_status_044::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgStatus044Spec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_status_044::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgStatus044Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_STATUS_044 to value 0"]
+        impl crate::dsp::Resettable for BrdgStatus044Spec {}
     }
     #[doc = "BRDG_STATUS_048 (r) register accessor: Bridge status word latched alongside the TX buffer address when a TX buffer is published. The code extracts bits 1:0 (mask 0x3) and bits 17:16 (mask 0x30000); the remaining bits are not looked at.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_status_048::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_status_048`] module"]
     #[doc(alias = "BRDG_STATUS_048")]
@@ -12914,6 +20802,35 @@ pub mod rxfe_brdg {
         #[doc = "`reset()` method sets BRDG_STATUS_048 to value 0"]
         impl crate::dsp::Resettable for BrdgStatus048Spec {}
     }
+    #[doc = "BRDG_HALT_04C (rw) register accessor: RXFE bridge halt control register at +0x04C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_halt_04c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_halt_04c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_halt_04c`] module"]
+    #[doc(alias = "BRDG_HALT_04C")]
+    pub type BrdgHalt04c = crate::dsp::Reg<brdg_halt_04c::BrdgHalt04cSpec>;
+    #[doc = "RXFE bridge halt control register at +0x04C."]
+    pub mod brdg_halt_04c {
+        #[doc = "Register `BRDG_HALT_04C` reader"]
+        pub type R = crate::dsp::R<BrdgHalt04cSpec>;
+        #[doc = "Register `BRDG_HALT_04C` writer"]
+        pub type W = crate::dsp::W<BrdgHalt04cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "RXFE bridge halt control register at +0x04C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_halt_04c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_halt_04c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgHalt04cSpec;
+        impl crate::dsp::RegisterSpec for BrdgHalt04cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_halt_04c::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgHalt04cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_halt_04c::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgHalt04cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_HALT_04C to value 0"]
+        impl crate::dsp::Resettable for BrdgHalt04cSpec {}
+    }
 }
 #[doc = "Transmit-side front-end control page. The sample path is MTC (sample timer) -> TX (interpolation/filtering) -> SDR105 RF. Three offsets are proven by literal MMIO: a per- channel attribute byte, a two-entry per-cell slot array and a small control word written 9 then 0 around a buffer publish. The other TX sub-blocks have their own files (tx_mem.yaml, tx_brdg.yaml, txc_a0.yaml, txr_a0.yaml, tx_*_trif.yaml) because their register sets do not coincide with this one."]
 pub type Tx = crate::dsp::Periph<tx::RegisterBlock, 0xec38_0000>;
@@ -12927,14 +20844,42 @@ pub mod tx {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x10],
+        tx_top_en_000: TxTopEn000,
+        tx_cfg_004: TxCfg004,
+        _reserved2: [u8; 0x04],
+        tx_cfg_00c: TxCfg00c,
         tx_active_ch_attr_010: TxActiveChAttr010,
-        _reserved1: [u8; 0x04],
+        _reserved4: [u8; 0x04],
         tx_cell_slot_018: [TxCellSlot018; 2],
-        _reserved2: [u8; 0xa8],
+        _reserved5: [u8; 0x10],
+        tx_mem_access_030: TxMemAccess030,
+        _reserved6: [u8; 0x04],
+        tx_cfg_038: TxCfg038,
+        tx_cfg_03c: TxCfg03c,
+        _reserved8: [u8; 0x7c],
+        tx_cfg_0bc: TxCfg0bc,
+        _reserved9: [u8; 0x08],
         tx_ctrl_0c8: TxCtrl0c8,
+        tx_ctrl_0cc: TxCtrl0cc,
+        _reserved11: [u8; 0x14],
+        tx_cfg_0e4: TxCfg0e4,
     }
     impl RegisterBlock {
+        #[doc = "0x00 - TX top-level global enable register."]
+        #[inline(always)]
+        pub const fn tx_top_en_000(&self) -> &TxTopEn000 {
+            &self.tx_top_en_000
+        }
+        #[doc = "0x04 - TX top-level configuration word 004."]
+        #[inline(always)]
+        pub const fn tx_cfg_004(&self) -> &TxCfg004 {
+            &self.tx_cfg_004
+        }
+        #[doc = "0x0c - TX top-level configuration word 00C."]
+        #[inline(always)]
+        pub const fn tx_cfg_00c(&self) -> &TxCfg00c {
+            &self.tx_cfg_00c
+        }
         #[doc = "0x10 - Attribute byte of the channel that was just made active. Written as `channel_attribute & 0xff` from maybe_set_active_channel_entry, the same helper that publishes the 22-bit channel code to UNIV_STMR — so this is the TX side of the same 'active channel' publication."]
         #[inline(always)]
         pub const fn tx_active_ch_attr_010(&self) -> &TxActiveChAttr010 {
@@ -12951,10 +20896,40 @@ pub mod tx {
         pub fn tx_cell_slot_018_iter(&self) -> impl Iterator<Item = &TxCellSlot018> {
             self.tx_cell_slot_018.iter()
         }
-        #[doc = "0xc8 - Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459). Reads as a run/idle selector; semantics not established."]
+        #[doc = "0x30 - TX memory access / bridge enable register."]
+        #[inline(always)]
+        pub const fn tx_mem_access_030(&self) -> &TxMemAccess030 {
+            &self.tx_mem_access_030
+        }
+        #[doc = "0x38 - TX top-level configuration word 038."]
+        #[inline(always)]
+        pub const fn tx_cfg_038(&self) -> &TxCfg038 {
+            &self.tx_cfg_038
+        }
+        #[doc = "0x3c - TX top-level configuration word 03C."]
+        #[inline(always)]
+        pub const fn tx_cfg_03c(&self) -> &TxCfg03c {
+            &self.tx_cfg_03c
+        }
+        #[doc = "0xbc - TX top-level configuration word 0BC."]
+        #[inline(always)]
+        pub const fn tx_cfg_0bc(&self) -> &TxCfg0bc {
+            &self.tx_cfg_0bc
+        }
+        #[doc = "0xc8 - Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459)."]
         #[inline(always)]
         pub const fn tx_ctrl_0c8(&self) -> &TxCtrl0c8 {
             &self.tx_ctrl_0c8
+        }
+        #[doc = "0xcc - TX top-level control word 0CC."]
+        #[inline(always)]
+        pub const fn tx_ctrl_0cc(&self) -> &TxCtrl0cc {
+            &self.tx_ctrl_0cc
+        }
+        #[doc = "0xe4 - TX top-level configuration word 0E4."]
+        #[inline(always)]
+        pub const fn tx_cfg_0e4(&self) -> &TxCfg0e4 {
+            &self.tx_cfg_0e4
         }
     }
     #[doc = "TX_ACTIVE_CH_ATTR_010 (w) register accessor: Attribute byte of the channel that was just made active. Written as `channel_attribute & 0xff` from maybe_set_active_channel_entry, the same helper that publishes the 22-bit channel code to UNIV_STMR — so this is the TX side of the same 'active channel' publication.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_active_ch_attr_010::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_active_ch_attr_010`] module"]
@@ -13011,30 +20986,295 @@ pub mod tx {
         #[doc = "`reset()` method sets TX_CELL_SLOT_018%s to value 0"]
         impl crate::dsp::Resettable for TxCellSlot018Spec {}
     }
-    #[doc = "TX_CTRL_0C8 (w) register accessor: Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459). Reads as a run/idle selector; semantics not established.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_ctrl_0c8::W`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_ctrl_0c8`] module"]
+    #[doc = "TX_CTRL_0C8 (rw) register accessor: Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_ctrl_0c8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_ctrl_0c8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_ctrl_0c8`] module"]
     #[doc(alias = "TX_CTRL_0C8")]
     pub type TxCtrl0c8 = crate::dsp::Reg<tx_ctrl_0c8::TxCtrl0c8Spec>;
-    #[doc = "Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459). Reads as a run/idle selector; semantics not established."]
+    #[doc = "Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459)."]
     pub mod tx_ctrl_0c8 {
+        #[doc = "Register `TX_CTRL_0C8` reader"]
+        pub type R = crate::dsp::R<TxCtrl0c8Spec>;
         #[doc = "Register `TX_CTRL_0C8` writer"]
         pub type W = crate::dsp::W<TxCtrl0c8Spec>;
-        impl core::fmt::Debug for crate::dsp::generic::Reg<TxCtrl0c8Spec> {
-            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                write!(f, "(not readable)")
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
             }
         }
         impl W {}
-        #[doc = "Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459). Reads as a run/idle selector; semantics not established.\n\nYou can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_ctrl_0c8::W`](W). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        #[doc = "Small control word written 9 when slot index 0 publishes a TX buffer and 0 when the commit path takes the other branch (rflm_ccs_slot.c:7322,7459).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_ctrl_0c8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_ctrl_0c8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct TxCtrl0c8Spec;
         impl crate::dsp::RegisterSpec for TxCtrl0c8Spec {
             type Ux = u32;
         }
+        #[doc = "`read()` method returns [`tx_ctrl_0c8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCtrl0c8Spec {}
         #[doc = "`write(|w| ..)` method takes [`tx_ctrl_0c8::W`](W) writer structure"]
         impl crate::dsp::Writable for TxCtrl0c8Spec {
             type Safety = crate::dsp::Unsafe;
         }
         #[doc = "`reset()` method sets TX_CTRL_0C8 to value 0"]
         impl crate::dsp::Resettable for TxCtrl0c8Spec {}
+    }
+    #[doc = "TX_TOP_EN_000 (rw) register accessor: TX top-level global enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_top_en_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_top_en_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_top_en_000`] module"]
+    #[doc(alias = "TX_TOP_EN_000")]
+    pub type TxTopEn000 = crate::dsp::Reg<tx_top_en_000::TxTopEn000Spec>;
+    #[doc = "TX top-level global enable register."]
+    pub mod tx_top_en_000 {
+        #[doc = "Register `TX_TOP_EN_000` reader"]
+        pub type R = crate::dsp::R<TxTopEn000Spec>;
+        #[doc = "Register `TX_TOP_EN_000` writer"]
+        pub type W = crate::dsp::W<TxTopEn000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level global enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_top_en_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_top_en_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxTopEn000Spec;
+        impl crate::dsp::RegisterSpec for TxTopEn000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_top_en_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxTopEn000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_top_en_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxTopEn000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_TOP_EN_000 to value 0"]
+        impl crate::dsp::Resettable for TxTopEn000Spec {}
+    }
+    #[doc = "TX_CFG_004 (rw) register accessor: TX top-level configuration word 004.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_004::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_004::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_cfg_004`] module"]
+    #[doc(alias = "TX_CFG_004")]
+    pub type TxCfg004 = crate::dsp::Reg<tx_cfg_004::TxCfg004Spec>;
+    #[doc = "TX top-level configuration word 004."]
+    pub mod tx_cfg_004 {
+        #[doc = "Register `TX_CFG_004` reader"]
+        pub type R = crate::dsp::R<TxCfg004Spec>;
+        #[doc = "Register `TX_CFG_004` writer"]
+        pub type W = crate::dsp::W<TxCfg004Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level configuration word 004.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_004::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_004::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxCfg004Spec;
+        impl crate::dsp::RegisterSpec for TxCfg004Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_cfg_004::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCfg004Spec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_cfg_004::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxCfg004Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_CFG_004 to value 0"]
+        impl crate::dsp::Resettable for TxCfg004Spec {}
+    }
+    #[doc = "TX_CFG_00C (rw) register accessor: TX top-level configuration word 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_00c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_00c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_cfg_00c`] module"]
+    #[doc(alias = "TX_CFG_00C")]
+    pub type TxCfg00c = crate::dsp::Reg<tx_cfg_00c::TxCfg00cSpec>;
+    #[doc = "TX top-level configuration word 00C."]
+    pub mod tx_cfg_00c {
+        #[doc = "Register `TX_CFG_00C` reader"]
+        pub type R = crate::dsp::R<TxCfg00cSpec>;
+        #[doc = "Register `TX_CFG_00C` writer"]
+        pub type W = crate::dsp::W<TxCfg00cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level configuration word 00C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_00c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_00c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxCfg00cSpec;
+        impl crate::dsp::RegisterSpec for TxCfg00cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_cfg_00c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCfg00cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_cfg_00c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxCfg00cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_CFG_00C to value 0"]
+        impl crate::dsp::Resettable for TxCfg00cSpec {}
+    }
+    #[doc = "TX_MEM_ACCESS_030 (rw) register accessor: TX memory access / bridge enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_mem_access_030::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_mem_access_030::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_mem_access_030`] module"]
+    #[doc(alias = "TX_MEM_ACCESS_030")]
+    pub type TxMemAccess030 = crate::dsp::Reg<tx_mem_access_030::TxMemAccess030Spec>;
+    #[doc = "TX memory access / bridge enable register."]
+    pub mod tx_mem_access_030 {
+        #[doc = "Register `TX_MEM_ACCESS_030` reader"]
+        pub type R = crate::dsp::R<TxMemAccess030Spec>;
+        #[doc = "Register `TX_MEM_ACCESS_030` writer"]
+        pub type W = crate::dsp::W<TxMemAccess030Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX memory access / bridge enable register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_mem_access_030::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_mem_access_030::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxMemAccess030Spec;
+        impl crate::dsp::RegisterSpec for TxMemAccess030Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_mem_access_030::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxMemAccess030Spec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_mem_access_030::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxMemAccess030Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_MEM_ACCESS_030 to value 0"]
+        impl crate::dsp::Resettable for TxMemAccess030Spec {}
+    }
+    #[doc = "TX_CFG_038 (rw) register accessor: TX top-level configuration word 038.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_038::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_038::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_cfg_038`] module"]
+    #[doc(alias = "TX_CFG_038")]
+    pub type TxCfg038 = crate::dsp::Reg<tx_cfg_038::TxCfg038Spec>;
+    #[doc = "TX top-level configuration word 038."]
+    pub mod tx_cfg_038 {
+        #[doc = "Register `TX_CFG_038` reader"]
+        pub type R = crate::dsp::R<TxCfg038Spec>;
+        #[doc = "Register `TX_CFG_038` writer"]
+        pub type W = crate::dsp::W<TxCfg038Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level configuration word 038.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_038::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_038::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxCfg038Spec;
+        impl crate::dsp::RegisterSpec for TxCfg038Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_cfg_038::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCfg038Spec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_cfg_038::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxCfg038Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_CFG_038 to value 0"]
+        impl crate::dsp::Resettable for TxCfg038Spec {}
+    }
+    #[doc = "TX_CFG_03C (rw) register accessor: TX top-level configuration word 03C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_03c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_03c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_cfg_03c`] module"]
+    #[doc(alias = "TX_CFG_03C")]
+    pub type TxCfg03c = crate::dsp::Reg<tx_cfg_03c::TxCfg03cSpec>;
+    #[doc = "TX top-level configuration word 03C."]
+    pub mod tx_cfg_03c {
+        #[doc = "Register `TX_CFG_03C` reader"]
+        pub type R = crate::dsp::R<TxCfg03cSpec>;
+        #[doc = "Register `TX_CFG_03C` writer"]
+        pub type W = crate::dsp::W<TxCfg03cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level configuration word 03C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_03c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_03c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxCfg03cSpec;
+        impl crate::dsp::RegisterSpec for TxCfg03cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_cfg_03c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCfg03cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_cfg_03c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxCfg03cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_CFG_03C to value 0"]
+        impl crate::dsp::Resettable for TxCfg03cSpec {}
+    }
+    #[doc = "TX_CFG_0BC (rw) register accessor: TX top-level configuration word 0BC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_0bc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_0bc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_cfg_0bc`] module"]
+    #[doc(alias = "TX_CFG_0BC")]
+    pub type TxCfg0bc = crate::dsp::Reg<tx_cfg_0bc::TxCfg0bcSpec>;
+    #[doc = "TX top-level configuration word 0BC."]
+    pub mod tx_cfg_0bc {
+        #[doc = "Register `TX_CFG_0BC` reader"]
+        pub type R = crate::dsp::R<TxCfg0bcSpec>;
+        #[doc = "Register `TX_CFG_0BC` writer"]
+        pub type W = crate::dsp::W<TxCfg0bcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level configuration word 0BC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_0bc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_0bc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxCfg0bcSpec;
+        impl crate::dsp::RegisterSpec for TxCfg0bcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_cfg_0bc::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCfg0bcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_cfg_0bc::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxCfg0bcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_CFG_0BC to value 0"]
+        impl crate::dsp::Resettable for TxCfg0bcSpec {}
+    }
+    #[doc = "TX_CTRL_0CC (rw) register accessor: TX top-level control word 0CC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_ctrl_0cc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_ctrl_0cc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_ctrl_0cc`] module"]
+    #[doc(alias = "TX_CTRL_0CC")]
+    pub type TxCtrl0cc = crate::dsp::Reg<tx_ctrl_0cc::TxCtrl0ccSpec>;
+    #[doc = "TX top-level control word 0CC."]
+    pub mod tx_ctrl_0cc {
+        #[doc = "Register `TX_CTRL_0CC` reader"]
+        pub type R = crate::dsp::R<TxCtrl0ccSpec>;
+        #[doc = "Register `TX_CTRL_0CC` writer"]
+        pub type W = crate::dsp::W<TxCtrl0ccSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level control word 0CC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_ctrl_0cc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_ctrl_0cc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxCtrl0ccSpec;
+        impl crate::dsp::RegisterSpec for TxCtrl0ccSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_ctrl_0cc::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCtrl0ccSpec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_ctrl_0cc::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxCtrl0ccSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_CTRL_0CC to value 0"]
+        impl crate::dsp::Resettable for TxCtrl0ccSpec {}
+    }
+    #[doc = "TX_CFG_0E4 (rw) register accessor: TX top-level configuration word 0E4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_0e4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_0e4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@tx_cfg_0e4`] module"]
+    #[doc(alias = "TX_CFG_0E4")]
+    pub type TxCfg0e4 = crate::dsp::Reg<tx_cfg_0e4::TxCfg0e4Spec>;
+    #[doc = "TX top-level configuration word 0E4."]
+    pub mod tx_cfg_0e4 {
+        #[doc = "Register `TX_CFG_0E4` reader"]
+        pub type R = crate::dsp::R<TxCfg0e4Spec>;
+        #[doc = "Register `TX_CFG_0E4` writer"]
+        pub type W = crate::dsp::W<TxCfg0e4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX top-level configuration word 0E4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`tx_cfg_0e4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`tx_cfg_0e4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxCfg0e4Spec;
+        impl crate::dsp::RegisterSpec for TxCfg0e4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`tx_cfg_0e4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxCfg0e4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`tx_cfg_0e4::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxCfg0e4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TX_CFG_0E4 to value 0"]
+        impl crate::dsp::Resettable for TxCfg0e4Spec {}
     }
 }
 #[doc = "TX bridge: the descriptor window the DSP writes when it hands a TX buffer to the transmit front end, plus its status/ack pair. This is one of the best-proven blocks in the image — a single function programs a whole descriptor (buffer id, bus address, length, valid) and a second one drains the completion status. The HWIO size (0x50) is exactly the last register (+0x34) plus its width times the slot count, which corroborates the layout."]
@@ -13054,10 +21294,12 @@ pub mod tx_brdg {
         txd_bus_addr_004: (),
         _reserved2: [u8; 0x0c],
         txd_status_010: [TxdStatus010; 2],
-        _reserved3: [u8; 0x10],
+        _reserved3: [u8; 0x08],
+        brdg_cfg_020: BrdgCfg020,
+        _reserved4: [u8; 0x04],
         brdg_status_028: BrdgStatus028,
         brdg_ack_02c: BrdgAck02c,
-        _reserved5: [u8; 0x04],
+        _reserved6: [u8; 0x04],
         txd_length_034: [TxdLength034; 2],
     }
     impl RegisterBlock {
@@ -13110,6 +21352,11 @@ pub mod tx_brdg {
         #[inline(always)]
         pub fn txd_status_010_iter(&self) -> impl Iterator<Item = &TxdStatus010> {
             self.txd_status_010.iter()
+        }
+        #[doc = "0x20 - TX bridge ring/mode configuration register."]
+        #[inline(always)]
+        pub const fn brdg_cfg_020(&self) -> &BrdgCfg020 {
+            &self.brdg_cfg_020
         }
         #[doc = "0x28 - Bridge status word. Read at three independent sites — the HW-status IPC callback (`rf_status_reg_val & 7`, rflm_ccs_msg.c:392), the TX-buffer-ready path (`& 7` into an IPC field, rflm_ccs_slot.c:7314) and the slot-commit path (rflm_ccs_slot.c:7470) — so it is the general TX completion status."]
         #[inline(always)]
@@ -13215,6 +21462,35 @@ pub mod tx_brdg {
         #[doc = "`reset()` method sets TXD_STATUS_010%s to value 0"]
         impl crate::dsp::Resettable for TxdStatus010Spec {}
     }
+    #[doc = "BRDG_CFG_020 (rw) register accessor: TX bridge ring/mode configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_cfg_020::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_cfg_020::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_cfg_020`] module"]
+    #[doc(alias = "BRDG_CFG_020")]
+    pub type BrdgCfg020 = crate::dsp::Reg<brdg_cfg_020::BrdgCfg020Spec>;
+    #[doc = "TX bridge ring/mode configuration register."]
+    pub mod brdg_cfg_020 {
+        #[doc = "Register `BRDG_CFG_020` reader"]
+        pub type R = crate::dsp::R<BrdgCfg020Spec>;
+        #[doc = "Register `BRDG_CFG_020` writer"]
+        pub type W = crate::dsp::W<BrdgCfg020Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX bridge ring/mode configuration register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_cfg_020::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`brdg_cfg_020::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct BrdgCfg020Spec;
+        impl crate::dsp::RegisterSpec for BrdgCfg020Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`brdg_cfg_020::R`](R) reader structure"]
+        impl crate::dsp::Readable for BrdgCfg020Spec {}
+        #[doc = "`write(|w| ..)` method takes [`brdg_cfg_020::W`](W) writer structure"]
+        impl crate::dsp::Writable for BrdgCfg020Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets BRDG_CFG_020 to value 0"]
+        impl crate::dsp::Resettable for BrdgCfg020Spec {}
+    }
     #[doc = "BRDG_STATUS_028 (r) register accessor: Bridge status word. Read at three independent sites — the HW-status IPC callback (`rf_status_reg_val & 7`, rflm_ccs_msg.c:392), the TX-buffer-ready path (`& 7` into an IPC field, rflm_ccs_slot.c:7314) and the slot-commit path (rflm_ccs_slot.c:7470) — so it is the general TX completion status.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`brdg_status_028::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@brdg_status_028`] module"]
     #[doc(alias = "BRDG_STATUS_028")]
     pub type BrdgStatus028 = crate::dsp::Reg<brdg_status_028::BrdgStatus028Spec>;
@@ -13307,45 +21583,385 @@ pub mod txc_a0 {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x04],
+        txc_ctrl_000: TxcCtrl000,
         txc_slot_004: TxcSlot004,
-        _reserved1: [u8; 0x80],
+        txc_cfg_008: TxcCfg008,
+        _reserved3: [u8; 0x04],
+        txc_cfg_010: TxcCfg010,
+        txc_cfg_014: TxcCfg014,
+        _reserved5: [u8; 0x0c],
+        txc_cfg_024: TxcCfg024,
+        txc_cfg_028: TxcCfg028,
+        _reserved7: [u8; 0x0c],
+        txc_cfg_038: TxcCfg038,
+        txc_cfg_03c: TxcCfg03c,
+        txc_cfg_040: TxcCfg040,
+        _reserved10: [u8; 0x3c],
+        txc_cfg_080: TxcCfg080,
+        txc_cfg_084: TxcCfg084,
         txc_cfg_088: TxcCfg088,
-        _reserved2: [u8; 0x14],
+        txc_cfg_08c: TxcCfg08c,
+        txc_cfg_090: TxcCfg090,
+        _reserved15: [u8; 0x0c],
         txc_cfg_0a0: TxcCfg0a0,
-        _reserved3: [u8; 0xfc],
+        txc_cfg_0a4: TxcCfg0a4,
+        txc_cfg_0a8: TxcCfg0a8,
+        txc_cfg_0ac: TxcCfg0ac,
+        txc_cfg_0b0: TxcCfg0b0,
+        txc_cfg_0b4: TxcCfg0b4,
+        txc_cfg_0b8: TxcCfg0b8,
+        txc_cfg_0bc: TxcCfg0bc,
+        _reserved23: [u8; 0x10],
+        txc_cfg_0d0: TxcCfg0d0,
+        txc_cfg_0d4: TxcCfg0d4,
+        txc_cfg_0d8: TxcCfg0d8,
+        txc_cfg_0dc: TxcCfg0dc,
+        _reserved27: [u8; 0x10],
+        txc_cfg_0f0: TxcCfg0f0,
+        txc_cfg_0f4: TxcCfg0f4,
+        txc_cfg_0f8: TxcCfg0f8,
+        txc_cfg_0fc: TxcCfg0fc,
+        txc_cfg_100: TxcCfg100,
+        _reserved32: [u8; 0x0c],
+        txc_cfg_110: TxcCfg110,
+        txc_cfg_114: TxcCfg114,
+        _reserved34: [u8; 0x48],
+        txc_cfg_160: TxcCfg160,
+        txc_cfg_164: TxcCfg164,
+        txc_cfg_168: TxcCfg168,
+        txc_cfg_16c: TxcCfg16c,
+        txc_cfg_170: TxcCfg170,
+        txc_cfg_174: TxcCfg174,
+        txc_cfg_178: TxcCfg178,
+        txc_cfg_17c: TxcCfg17c,
+        txc_cfg_180: TxcCfg180,
+        _reserved43: [u8; 0x0c],
+        txc_cfg_190: TxcCfg190,
+        _reserved44: [u8; 0x04],
+        txc_cfg_198: TxcCfg198,
+        _reserved45: [u8; 0x04],
         txc_cfg_1a0: TxcCfg1a0,
-        _reserved4: [u8; 0x1c],
+        _reserved46: [u8; 0x04],
+        txc_cfg_1a8: TxcCfg1a8,
+        _reserved47: [u8; 0x04],
+        txc_cfg_1b0: TxcCfg1b0,
+        txc_stat_1b4: TxcStat1b4,
+        txc_cfg_1b8: TxcCfg1b8,
+        _reserved50: [u8; 0x04],
         txc_trig_1c0: TxcTrig1c0,
-        _reserved5: [u8; 0x2c],
+        txc_cfg_1c4: TxcCfg1c4,
+        txc_desc_1c8: TxcDesc1c8,
+        txc_desc_1cc: TxcDesc1cc,
+        txc_done_1d0: TxcDone1d0,
+        _reserved55: [u8; 0x0c],
+        txc_ring_1e0: TxcRing1e0,
+        txc_ring_1e4: TxcRing1e4,
+        txc_ring_1e8: TxcRing1e8,
+        txc_ring_1ec: TxcRing1ec,
         txc_entity_1f0: TxcEntity1f0,
         txc_enable_1f4: TxcEnable1f4,
+        _reserved61: [u8; 0x28],
+        txc_cfg_220: TxcCfg220,
+        txc_cfg_224: TxcCfg224,
+        _reserved63: [u8; 0x08],
+        txc_cfg_230: TxcCfg230,
+        txc_cfg_234: TxcCfg234,
     }
     impl RegisterBlock {
+        #[doc = "0x00 - TX chain A0 top control register."]
+        #[inline(always)]
+        pub const fn txc_ctrl_000(&self) -> &TxcCtrl000 {
+            &self.txc_ctrl_000
+        }
         #[doc = "0x04 - Slot/entity index of the current TX chain, read at the start of the uplink TX config handler and only ever used masked to 4 bits (`slot_idx & 0xf3fffffa` in the trace call). Read-only in every observed access."]
         #[inline(always)]
         pub const fn txc_slot_004(&self) -> &TxcSlot004 {
             &self.txc_slot_004
+        }
+        #[doc = "0x08 - TXC_A0 configuration register 008."]
+        #[inline(always)]
+        pub const fn txc_cfg_008(&self) -> &TxcCfg008 {
+            &self.txc_cfg_008
+        }
+        #[doc = "0x10 - TXC_A0 configuration register 010."]
+        #[inline(always)]
+        pub const fn txc_cfg_010(&self) -> &TxcCfg010 {
+            &self.txc_cfg_010
+        }
+        #[doc = "0x14 - TXC_A0 configuration register 014."]
+        #[inline(always)]
+        pub const fn txc_cfg_014(&self) -> &TxcCfg014 {
+            &self.txc_cfg_014
+        }
+        #[doc = "0x24 - TXC_A0 TXLM Table 3 configuration word 024."]
+        #[inline(always)]
+        pub const fn txc_cfg_024(&self) -> &TxcCfg024 {
+            &self.txc_cfg_024
+        }
+        #[doc = "0x28 - TXC_A0 TXLM Table 3 configuration word 028."]
+        #[inline(always)]
+        pub const fn txc_cfg_028(&self) -> &TxcCfg028 {
+            &self.txc_cfg_028
+        }
+        #[doc = "0x38 - TXC_A0 TXLM Table 3 configuration word 038."]
+        #[inline(always)]
+        pub const fn txc_cfg_038(&self) -> &TxcCfg038 {
+            &self.txc_cfg_038
+        }
+        #[doc = "0x3c - TXC_A0 TXLM Table 3 configuration word 03C."]
+        #[inline(always)]
+        pub const fn txc_cfg_03c(&self) -> &TxcCfg03c {
+            &self.txc_cfg_03c
+        }
+        #[doc = "0x40 - TXC_A0 TXLM Table 3 configuration word 040."]
+        #[inline(always)]
+        pub const fn txc_cfg_040(&self) -> &TxcCfg040 {
+            &self.txc_cfg_040
+        }
+        #[doc = "0x80 - TXC_A0 TXLM Table 3 configuration word 080."]
+        #[inline(always)]
+        pub const fn txc_cfg_080(&self) -> &TxcCfg080 {
+            &self.txc_cfg_080
+        }
+        #[doc = "0x84 - TXC_A0 TXLM Table 3 configuration word 084."]
+        #[inline(always)]
+        pub const fn txc_cfg_084(&self) -> &TxcCfg084 {
+            &self.txc_cfg_084
         }
         #[doc = "0x88 - Written from `_DAT_dc2876ac` (an ML1 configuration word) when the TX config is applied (lte_ml1_ulm_rfmgr_if.c:428)."]
         #[inline(always)]
         pub const fn txc_cfg_088(&self) -> &TxcCfg088 {
             &self.txc_cfg_088
         }
+        #[doc = "0x8c - TXC_A0 TXLM Table 3 configuration word 08C."]
+        #[inline(always)]
+        pub const fn txc_cfg_08c(&self) -> &TxcCfg08c {
+            &self.txc_cfg_08c
+        }
+        #[doc = "0x90 - TXC_A0 TXLM Table 3 configuration word 090."]
+        #[inline(always)]
+        pub const fn txc_cfg_090(&self) -> &TxcCfg090 {
+            &self.txc_cfg_090
+        }
         #[doc = "0xa0 - Written from the DSP global context (`ctx\\[0x1aac\\]`, lte_ml1_ulm_rfmgr_if.c: 429) and from two more places in the commit path (rflm_tick.c:950, lte_ml1_ulm_rfmgr_if.c:818) — the most-written TX chain word, i.e. the per-subframe TX parameter."]
         #[inline(always)]
         pub const fn txc_cfg_0a0(&self) -> &TxcCfg0a0 {
             &self.txc_cfg_0a0
+        }
+        #[doc = "0xa4 - TXC_A0 TXLM Table 3 configuration word 0A4."]
+        #[inline(always)]
+        pub const fn txc_cfg_0a4(&self) -> &TxcCfg0a4 {
+            &self.txc_cfg_0a4
+        }
+        #[doc = "0xa8 - TXC_A0 TXLM Table 3 configuration word 0A8."]
+        #[inline(always)]
+        pub const fn txc_cfg_0a8(&self) -> &TxcCfg0a8 {
+            &self.txc_cfg_0a8
+        }
+        #[doc = "0xac - TXC_A0 TXLM Table 3 configuration word 0AC."]
+        #[inline(always)]
+        pub const fn txc_cfg_0ac(&self) -> &TxcCfg0ac {
+            &self.txc_cfg_0ac
+        }
+        #[doc = "0xb0 - TXC_A0 TXLM Table 3 configuration word 0B0."]
+        #[inline(always)]
+        pub const fn txc_cfg_0b0(&self) -> &TxcCfg0b0 {
+            &self.txc_cfg_0b0
+        }
+        #[doc = "0xb4 - TXC_A0 TXLM Table 3 configuration word 0B4."]
+        #[inline(always)]
+        pub const fn txc_cfg_0b4(&self) -> &TxcCfg0b4 {
+            &self.txc_cfg_0b4
+        }
+        #[doc = "0xb8 - TXC_A0 sample-rate / interpolation config 0B8."]
+        #[inline(always)]
+        pub const fn txc_cfg_0b8(&self) -> &TxcCfg0b8 {
+            &self.txc_cfg_0b8
+        }
+        #[doc = "0xbc - TXC_A0 sample-rate / interpolation config 0BC."]
+        #[inline(always)]
+        pub const fn txc_cfg_0bc(&self) -> &TxcCfg0bc {
+            &self.txc_cfg_0bc
+        }
+        #[doc = "0xd0 - TXC_A0 TXLM Table 3 configuration word 0D0."]
+        #[inline(always)]
+        pub const fn txc_cfg_0d0(&self) -> &TxcCfg0d0 {
+            &self.txc_cfg_0d0
+        }
+        #[doc = "0xd4 - TXC_A0 TXLM Table 3 configuration word 0D4."]
+        #[inline(always)]
+        pub const fn txc_cfg_0d4(&self) -> &TxcCfg0d4 {
+            &self.txc_cfg_0d4
+        }
+        #[doc = "0xd8 - TXC_A0 filter/gain config 0D8."]
+        #[inline(always)]
+        pub const fn txc_cfg_0d8(&self) -> &TxcCfg0d8 {
+            &self.txc_cfg_0d8
+        }
+        #[doc = "0xdc - TXC_A0 filter/gain config 0DC."]
+        #[inline(always)]
+        pub const fn txc_cfg_0dc(&self) -> &TxcCfg0dc {
+            &self.txc_cfg_0dc
+        }
+        #[doc = "0xf0 - TXC_A0 rotator/datapath config 0F0."]
+        #[inline(always)]
+        pub const fn txc_cfg_0f0(&self) -> &TxcCfg0f0 {
+            &self.txc_cfg_0f0
+        }
+        #[doc = "0xf4 - TXC_A0 rotator/datapath config 0F4."]
+        #[inline(always)]
+        pub const fn txc_cfg_0f4(&self) -> &TxcCfg0f4 {
+            &self.txc_cfg_0f4
+        }
+        #[doc = "0xf8 - TXC_A0 TXLM Table 3 configuration word 0F8."]
+        #[inline(always)]
+        pub const fn txc_cfg_0f8(&self) -> &TxcCfg0f8 {
+            &self.txc_cfg_0f8
+        }
+        #[doc = "0xfc - TXC_A0 TXLM Table 3 configuration word 0FC."]
+        #[inline(always)]
+        pub const fn txc_cfg_0fc(&self) -> &TxcCfg0fc {
+            &self.txc_cfg_0fc
+        }
+        #[doc = "0x100 - TXC_A0 TXLM Table 3 configuration word 100."]
+        #[inline(always)]
+        pub const fn txc_cfg_100(&self) -> &TxcCfg100 {
+            &self.txc_cfg_100
+        }
+        #[doc = "0x110 - TXC_A0 datapath config 110."]
+        #[inline(always)]
+        pub const fn txc_cfg_110(&self) -> &TxcCfg110 {
+            &self.txc_cfg_110
+        }
+        #[doc = "0x114 - TXC_A0 datapath config 114."]
+        #[inline(always)]
+        pub const fn txc_cfg_114(&self) -> &TxcCfg114 {
+            &self.txc_cfg_114
+        }
+        #[doc = "0x160 - TXC_A0 datapath config 160."]
+        #[inline(always)]
+        pub const fn txc_cfg_160(&self) -> &TxcCfg160 {
+            &self.txc_cfg_160
+        }
+        #[doc = "0x164 - TXC_A0 datapath config 164."]
+        #[inline(always)]
+        pub const fn txc_cfg_164(&self) -> &TxcCfg164 {
+            &self.txc_cfg_164
+        }
+        #[doc = "0x168 - TXC_A0 TXLM Table 3 configuration word 168."]
+        #[inline(always)]
+        pub const fn txc_cfg_168(&self) -> &TxcCfg168 {
+            &self.txc_cfg_168
+        }
+        #[doc = "0x16c - TXC_A0 TXLM Table 3 configuration word 16C."]
+        #[inline(always)]
+        pub const fn txc_cfg_16c(&self) -> &TxcCfg16c {
+            &self.txc_cfg_16c
+        }
+        #[doc = "0x170 - TXC_A0 TXLM Table 3 configuration word 170."]
+        #[inline(always)]
+        pub const fn txc_cfg_170(&self) -> &TxcCfg170 {
+            &self.txc_cfg_170
+        }
+        #[doc = "0x174 - TXC_A0 TXLM Table 3 configuration word 174."]
+        #[inline(always)]
+        pub const fn txc_cfg_174(&self) -> &TxcCfg174 {
+            &self.txc_cfg_174
+        }
+        #[doc = "0x178 - TXC_A0 TXLM Table 3 configuration word 178."]
+        #[inline(always)]
+        pub const fn txc_cfg_178(&self) -> &TxcCfg178 {
+            &self.txc_cfg_178
+        }
+        #[doc = "0x17c - TXC_A0 TXLM Table 3 configuration word 17C."]
+        #[inline(always)]
+        pub const fn txc_cfg_17c(&self) -> &TxcCfg17c {
+            &self.txc_cfg_17c
+        }
+        #[doc = "0x180 - TXC_A0 TXLM Table 3 configuration word 180."]
+        #[inline(always)]
+        pub const fn txc_cfg_180(&self) -> &TxcCfg180 {
+            &self.txc_cfg_180
+        }
+        #[doc = "0x190 - TXC_A0 TXLM Table 3 configuration word 190."]
+        #[inline(always)]
+        pub const fn txc_cfg_190(&self) -> &TxcCfg190 {
+            &self.txc_cfg_190
+        }
+        #[doc = "0x198 - TXC_A0 TXLM Table 3 configuration word 198."]
+        #[inline(always)]
+        pub const fn txc_cfg_198(&self) -> &TxcCfg198 {
+            &self.txc_cfg_198
         }
         #[doc = "0x1a0 - Written with the constant 0 alongside +0x88/+0xA0 (lte_ml1_ulm_rfmgr_if.c:430)."]
         #[inline(always)]
         pub const fn txc_cfg_1a0(&self) -> &TxcCfg1a0 {
             &self.txc_cfg_1a0
         }
+        #[doc = "0x1a8 - TXC_A0 TXLM Table 3 configuration word 1A8."]
+        #[inline(always)]
+        pub const fn txc_cfg_1a8(&self) -> &TxcCfg1a8 {
+            &self.txc_cfg_1a8
+        }
+        #[doc = "0x1b0 - TXC_A0 burst config 1B0."]
+        #[inline(always)]
+        pub const fn txc_cfg_1b0(&self) -> &TxcCfg1b0 {
+            &self.txc_cfg_1b0
+        }
+        #[doc = "0x1b4 - TXC_A0 burst status 1B4."]
+        #[inline(always)]
+        pub const fn txc_stat_1b4(&self) -> &TxcStat1b4 {
+            &self.txc_stat_1b4
+        }
+        #[doc = "0x1b8 - TXC_A0 burst config 1B8."]
+        #[inline(always)]
+        pub const fn txc_cfg_1b8(&self) -> &TxcCfg1b8 {
+            &self.txc_cfg_1b8
+        }
         #[doc = "0x1c0 - TX chain A0 burst trigger (PA 0x043841C0; writing 1 launches staged TX burst)."]
         #[inline(always)]
         pub const fn txc_trig_1c0(&self) -> &TxcTrig1c0 {
             &self.txc_trig_1c0
+        }
+        #[doc = "0x1c4 - TXC_A0 trigger/burst config 1C4."]
+        #[inline(always)]
+        pub const fn txc_cfg_1c4(&self) -> &TxcCfg1c4 {
+            &self.txc_cfg_1c4
+        }
+        #[doc = "0x1c8 - TXC_A0 descriptor word 0."]
+        #[inline(always)]
+        pub const fn txc_desc_1c8(&self) -> &TxcDesc1c8 {
+            &self.txc_desc_1c8
+        }
+        #[doc = "0x1cc - TXC_A0 descriptor word 1."]
+        #[inline(always)]
+        pub const fn txc_desc_1cc(&self) -> &TxcDesc1cc {
+            &self.txc_desc_1cc
+        }
+        #[doc = "0x1d0 - TXC_A0 burst done status."]
+        #[inline(always)]
+        pub const fn txc_done_1d0(&self) -> &TxcDone1d0 {
+            &self.txc_done_1d0
+        }
+        #[doc = "0x1e0 - TXC_A0 circular ring config word 1E0."]
+        #[inline(always)]
+        pub const fn txc_ring_1e0(&self) -> &TxcRing1e0 {
+            &self.txc_ring_1e0
+        }
+        #[doc = "0x1e4 - TXC_A0 circular ring config word 1E4."]
+        #[inline(always)]
+        pub const fn txc_ring_1e4(&self) -> &TxcRing1e4 {
+            &self.txc_ring_1e4
+        }
+        #[doc = "0x1e8 - TXC_A0 circular ring config word 1E8."]
+        #[inline(always)]
+        pub const fn txc_ring_1e8(&self) -> &TxcRing1e8 {
+            &self.txc_ring_1e8
+        }
+        #[doc = "0x1ec - TXC_A0 circular ring config word 1EC."]
+        #[inline(always)]
+        pub const fn txc_ring_1ec(&self) -> &TxcRing1ec {
+            &self.txc_ring_1ec
         }
         #[doc = "0x1f0 - Chain entity id. Read-modify-write of the low nibble only: `old & 0xf0 | 6` (rflm_ccs_slot.c:7366) — the high nibble (and everything above bit 7) is preserved, so bits 3:0 are the entity id and 6 is the TX chain A0 entity."]
         #[inline(always)]
@@ -13356,6 +21972,26 @@ pub mod txc_a0 {
         #[inline(always)]
         pub const fn txc_enable_1f4(&self) -> &TxcEnable1f4 {
             &self.txc_enable_1f4
+        }
+        #[doc = "0x220 - TXC_A0 post-chain config 220."]
+        #[inline(always)]
+        pub const fn txc_cfg_220(&self) -> &TxcCfg220 {
+            &self.txc_cfg_220
+        }
+        #[doc = "0x224 - TXC_A0 post-chain config 224."]
+        #[inline(always)]
+        pub const fn txc_cfg_224(&self) -> &TxcCfg224 {
+            &self.txc_cfg_224
+        }
+        #[doc = "0x230 - TXC_A0 TXLM Table 3 configuration word 230."]
+        #[inline(always)]
+        pub const fn txc_cfg_230(&self) -> &TxcCfg230 {
+            &self.txc_cfg_230
+        }
+        #[doc = "0x234 - TXC_A0 TXLM Table 3 configuration word 234."]
+        #[inline(always)]
+        pub const fn txc_cfg_234(&self) -> &TxcCfg234 {
+            &self.txc_cfg_234
         }
     }
     #[doc = "TXC_SLOT_004 (r) register accessor: Slot/entity index of the current TX chain, read at the start of the uplink TX config handler and only ever used masked to 4 bits (`slot_idx & 0xf3fffffa` in the trace call). Read-only in every observed access.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_slot_004::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_slot_004`] module"]
@@ -13566,6 +22202,1674 @@ pub mod txc_a0 {
         #[doc = "`reset()` method sets TXC_ENABLE_1F4 to value 0"]
         impl crate::dsp::Resettable for TxcEnable1f4Spec {}
     }
+    #[doc = "TXC_CTRL_000 (rw) register accessor: TX chain A0 top control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ctrl_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ctrl_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_ctrl_000`] module"]
+    #[doc(alias = "TXC_CTRL_000")]
+    pub type TxcCtrl000 = crate::dsp::Reg<txc_ctrl_000::TxcCtrl000Spec>;
+    #[doc = "TX chain A0 top control register."]
+    pub mod txc_ctrl_000 {
+        #[doc = "Register `TXC_CTRL_000` reader"]
+        pub type R = crate::dsp::R<TxcCtrl000Spec>;
+        #[doc = "Register `TXC_CTRL_000` writer"]
+        pub type W = crate::dsp::W<TxcCtrl000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TX chain A0 top control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ctrl_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ctrl_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCtrl000Spec;
+        impl crate::dsp::RegisterSpec for TxcCtrl000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_ctrl_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCtrl000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_ctrl_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCtrl000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CTRL_000 to value 0"]
+        impl crate::dsp::Resettable for TxcCtrl000Spec {}
+    }
+    #[doc = "TXC_CFG_008 (rw) register accessor: TXC_A0 configuration register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_008::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_008::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_008`] module"]
+    #[doc(alias = "TXC_CFG_008")]
+    pub type TxcCfg008 = crate::dsp::Reg<txc_cfg_008::TxcCfg008Spec>;
+    #[doc = "TXC_A0 configuration register 008."]
+    pub mod txc_cfg_008 {
+        #[doc = "Register `TXC_CFG_008` reader"]
+        pub type R = crate::dsp::R<TxcCfg008Spec>;
+        #[doc = "Register `TXC_CFG_008` writer"]
+        pub type W = crate::dsp::W<TxcCfg008Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 configuration register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_008::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_008::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg008Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg008Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_008::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg008Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_008::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg008Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_008 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg008Spec {}
+    }
+    #[doc = "TXC_CFG_010 (rw) register accessor: TXC_A0 configuration register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_010::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_010::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_010`] module"]
+    #[doc(alias = "TXC_CFG_010")]
+    pub type TxcCfg010 = crate::dsp::Reg<txc_cfg_010::TxcCfg010Spec>;
+    #[doc = "TXC_A0 configuration register 010."]
+    pub mod txc_cfg_010 {
+        #[doc = "Register `TXC_CFG_010` reader"]
+        pub type R = crate::dsp::R<TxcCfg010Spec>;
+        #[doc = "Register `TXC_CFG_010` writer"]
+        pub type W = crate::dsp::W<TxcCfg010Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 configuration register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_010::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_010::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg010Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg010Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_010::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg010Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_010::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg010Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_010 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg010Spec {}
+    }
+    #[doc = "TXC_CFG_014 (rw) register accessor: TXC_A0 configuration register 014.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_014::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_014::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_014`] module"]
+    #[doc(alias = "TXC_CFG_014")]
+    pub type TxcCfg014 = crate::dsp::Reg<txc_cfg_014::TxcCfg014Spec>;
+    #[doc = "TXC_A0 configuration register 014."]
+    pub mod txc_cfg_014 {
+        #[doc = "Register `TXC_CFG_014` reader"]
+        pub type R = crate::dsp::R<TxcCfg014Spec>;
+        #[doc = "Register `TXC_CFG_014` writer"]
+        pub type W = crate::dsp::W<TxcCfg014Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 configuration register 014.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_014::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_014::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg014Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg014Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_014::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg014Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_014::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg014Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_014 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg014Spec {}
+    }
+    #[doc = "TXC_CFG_0B8 (rw) register accessor: TXC_A0 sample-rate / interpolation config 0B8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0b8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0b8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0b8`] module"]
+    #[doc(alias = "TXC_CFG_0B8")]
+    pub type TxcCfg0b8 = crate::dsp::Reg<txc_cfg_0b8::TxcCfg0b8Spec>;
+    #[doc = "TXC_A0 sample-rate / interpolation config 0B8."]
+    pub mod txc_cfg_0b8 {
+        #[doc = "Register `TXC_CFG_0B8` reader"]
+        pub type R = crate::dsp::R<TxcCfg0b8Spec>;
+        #[doc = "Register `TXC_CFG_0B8` writer"]
+        pub type W = crate::dsp::W<TxcCfg0b8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 sample-rate / interpolation config 0B8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0b8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0b8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0b8Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0b8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0b8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0b8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0b8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0b8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0B8 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0b8Spec {}
+    }
+    #[doc = "TXC_CFG_0BC (rw) register accessor: TXC_A0 sample-rate / interpolation config 0BC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0bc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0bc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0bc`] module"]
+    #[doc(alias = "TXC_CFG_0BC")]
+    pub type TxcCfg0bc = crate::dsp::Reg<txc_cfg_0bc::TxcCfg0bcSpec>;
+    #[doc = "TXC_A0 sample-rate / interpolation config 0BC."]
+    pub mod txc_cfg_0bc {
+        #[doc = "Register `TXC_CFG_0BC` reader"]
+        pub type R = crate::dsp::R<TxcCfg0bcSpec>;
+        #[doc = "Register `TXC_CFG_0BC` writer"]
+        pub type W = crate::dsp::W<TxcCfg0bcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 sample-rate / interpolation config 0BC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0bc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0bc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0bcSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg0bcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0bc::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0bcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0bc::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0bcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0BC to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0bcSpec {}
+    }
+    #[doc = "TXC_CFG_0D8 (rw) register accessor: TXC_A0 filter/gain config 0D8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0d8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0d8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0d8`] module"]
+    #[doc(alias = "TXC_CFG_0D8")]
+    pub type TxcCfg0d8 = crate::dsp::Reg<txc_cfg_0d8::TxcCfg0d8Spec>;
+    #[doc = "TXC_A0 filter/gain config 0D8."]
+    pub mod txc_cfg_0d8 {
+        #[doc = "Register `TXC_CFG_0D8` reader"]
+        pub type R = crate::dsp::R<TxcCfg0d8Spec>;
+        #[doc = "Register `TXC_CFG_0D8` writer"]
+        pub type W = crate::dsp::W<TxcCfg0d8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 filter/gain config 0D8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0d8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0d8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0d8Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0d8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0d8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0d8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0d8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0d8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0D8 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0d8Spec {}
+    }
+    #[doc = "TXC_CFG_0DC (rw) register accessor: TXC_A0 filter/gain config 0DC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0dc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0dc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0dc`] module"]
+    #[doc(alias = "TXC_CFG_0DC")]
+    pub type TxcCfg0dc = crate::dsp::Reg<txc_cfg_0dc::TxcCfg0dcSpec>;
+    #[doc = "TXC_A0 filter/gain config 0DC."]
+    pub mod txc_cfg_0dc {
+        #[doc = "Register `TXC_CFG_0DC` reader"]
+        pub type R = crate::dsp::R<TxcCfg0dcSpec>;
+        #[doc = "Register `TXC_CFG_0DC` writer"]
+        pub type W = crate::dsp::W<TxcCfg0dcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 filter/gain config 0DC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0dc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0dc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0dcSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg0dcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0dc::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0dcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0dc::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0dcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0DC to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0dcSpec {}
+    }
+    #[doc = "TXC_CFG_0F0 (rw) register accessor: TXC_A0 rotator/datapath config 0F0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0f0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0f0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0f0`] module"]
+    #[doc(alias = "TXC_CFG_0F0")]
+    pub type TxcCfg0f0 = crate::dsp::Reg<txc_cfg_0f0::TxcCfg0f0Spec>;
+    #[doc = "TXC_A0 rotator/datapath config 0F0."]
+    pub mod txc_cfg_0f0 {
+        #[doc = "Register `TXC_CFG_0F0` reader"]
+        pub type R = crate::dsp::R<TxcCfg0f0Spec>;
+        #[doc = "Register `TXC_CFG_0F0` writer"]
+        pub type W = crate::dsp::W<TxcCfg0f0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 rotator/datapath config 0F0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0f0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0f0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0f0Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0f0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0f0::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0f0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0f0::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0f0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0F0 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0f0Spec {}
+    }
+    #[doc = "TXC_CFG_0F4 (rw) register accessor: TXC_A0 rotator/datapath config 0F4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0f4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0f4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0f4`] module"]
+    #[doc(alias = "TXC_CFG_0F4")]
+    pub type TxcCfg0f4 = crate::dsp::Reg<txc_cfg_0f4::TxcCfg0f4Spec>;
+    #[doc = "TXC_A0 rotator/datapath config 0F4."]
+    pub mod txc_cfg_0f4 {
+        #[doc = "Register `TXC_CFG_0F4` reader"]
+        pub type R = crate::dsp::R<TxcCfg0f4Spec>;
+        #[doc = "Register `TXC_CFG_0F4` writer"]
+        pub type W = crate::dsp::W<TxcCfg0f4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 rotator/datapath config 0F4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0f4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0f4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0f4Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0f4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0f4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0f4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0f4::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0f4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0F4 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0f4Spec {}
+    }
+    #[doc = "TXC_CFG_110 (rw) register accessor: TXC_A0 datapath config 110.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_110::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_110::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_110`] module"]
+    #[doc(alias = "TXC_CFG_110")]
+    pub type TxcCfg110 = crate::dsp::Reg<txc_cfg_110::TxcCfg110Spec>;
+    #[doc = "TXC_A0 datapath config 110."]
+    pub mod txc_cfg_110 {
+        #[doc = "Register `TXC_CFG_110` reader"]
+        pub type R = crate::dsp::R<TxcCfg110Spec>;
+        #[doc = "Register `TXC_CFG_110` writer"]
+        pub type W = crate::dsp::W<TxcCfg110Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 datapath config 110.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_110::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_110::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg110Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg110Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_110::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg110Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_110::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg110Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_110 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg110Spec {}
+    }
+    #[doc = "TXC_CFG_114 (rw) register accessor: TXC_A0 datapath config 114.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_114::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_114::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_114`] module"]
+    #[doc(alias = "TXC_CFG_114")]
+    pub type TxcCfg114 = crate::dsp::Reg<txc_cfg_114::TxcCfg114Spec>;
+    #[doc = "TXC_A0 datapath config 114."]
+    pub mod txc_cfg_114 {
+        #[doc = "Register `TXC_CFG_114` reader"]
+        pub type R = crate::dsp::R<TxcCfg114Spec>;
+        #[doc = "Register `TXC_CFG_114` writer"]
+        pub type W = crate::dsp::W<TxcCfg114Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 datapath config 114.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_114::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_114::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg114Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg114Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_114::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg114Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_114::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg114Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_114 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg114Spec {}
+    }
+    #[doc = "TXC_CFG_160 (rw) register accessor: TXC_A0 datapath config 160.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_160::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_160::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_160`] module"]
+    #[doc(alias = "TXC_CFG_160")]
+    pub type TxcCfg160 = crate::dsp::Reg<txc_cfg_160::TxcCfg160Spec>;
+    #[doc = "TXC_A0 datapath config 160."]
+    pub mod txc_cfg_160 {
+        #[doc = "Register `TXC_CFG_160` reader"]
+        pub type R = crate::dsp::R<TxcCfg160Spec>;
+        #[doc = "Register `TXC_CFG_160` writer"]
+        pub type W = crate::dsp::W<TxcCfg160Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 datapath config 160.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_160::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_160::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg160Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg160Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_160::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg160Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_160::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg160Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_160 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg160Spec {}
+    }
+    #[doc = "TXC_CFG_164 (rw) register accessor: TXC_A0 datapath config 164.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_164::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_164::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_164`] module"]
+    #[doc(alias = "TXC_CFG_164")]
+    pub type TxcCfg164 = crate::dsp::Reg<txc_cfg_164::TxcCfg164Spec>;
+    #[doc = "TXC_A0 datapath config 164."]
+    pub mod txc_cfg_164 {
+        #[doc = "Register `TXC_CFG_164` reader"]
+        pub type R = crate::dsp::R<TxcCfg164Spec>;
+        #[doc = "Register `TXC_CFG_164` writer"]
+        pub type W = crate::dsp::W<TxcCfg164Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 datapath config 164.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_164::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_164::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg164Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg164Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_164::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg164Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_164::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg164Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_164 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg164Spec {}
+    }
+    #[doc = "TXC_CFG_1B0 (rw) register accessor: TXC_A0 burst config 1B0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1b0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1b0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_1b0`] module"]
+    #[doc(alias = "TXC_CFG_1B0")]
+    pub type TxcCfg1b0 = crate::dsp::Reg<txc_cfg_1b0::TxcCfg1b0Spec>;
+    #[doc = "TXC_A0 burst config 1B0."]
+    pub mod txc_cfg_1b0 {
+        #[doc = "Register `TXC_CFG_1B0` reader"]
+        pub type R = crate::dsp::R<TxcCfg1b0Spec>;
+        #[doc = "Register `TXC_CFG_1B0` writer"]
+        pub type W = crate::dsp::W<TxcCfg1b0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 burst config 1B0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1b0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1b0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg1b0Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg1b0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_1b0::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg1b0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_1b0::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg1b0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_1B0 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg1b0Spec {}
+    }
+    #[doc = "TXC_STAT_1B4 (r) register accessor: TXC_A0 burst status 1B4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_stat_1b4::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_stat_1b4`] module"]
+    #[doc(alias = "TXC_STAT_1B4")]
+    pub type TxcStat1b4 = crate::dsp::Reg<txc_stat_1b4::TxcStat1b4Spec>;
+    #[doc = "TXC_A0 burst status 1B4."]
+    pub mod txc_stat_1b4 {
+        #[doc = "Register `TXC_STAT_1B4` reader"]
+        pub type R = crate::dsp::R<TxcStat1b4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "TXC_A0 burst status 1B4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_stat_1b4::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcStat1b4Spec;
+        impl crate::dsp::RegisterSpec for TxcStat1b4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_stat_1b4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcStat1b4Spec {}
+        #[doc = "`reset()` method sets TXC_STAT_1B4 to value 0"]
+        impl crate::dsp::Resettable for TxcStat1b4Spec {}
+    }
+    #[doc = "TXC_CFG_1B8 (rw) register accessor: TXC_A0 burst config 1B8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1b8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1b8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_1b8`] module"]
+    #[doc(alias = "TXC_CFG_1B8")]
+    pub type TxcCfg1b8 = crate::dsp::Reg<txc_cfg_1b8::TxcCfg1b8Spec>;
+    #[doc = "TXC_A0 burst config 1B8."]
+    pub mod txc_cfg_1b8 {
+        #[doc = "Register `TXC_CFG_1B8` reader"]
+        pub type R = crate::dsp::R<TxcCfg1b8Spec>;
+        #[doc = "Register `TXC_CFG_1B8` writer"]
+        pub type W = crate::dsp::W<TxcCfg1b8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 burst config 1B8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1b8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1b8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg1b8Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg1b8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_1b8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg1b8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_1b8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg1b8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_1B8 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg1b8Spec {}
+    }
+    #[doc = "TXC_CFG_1C4 (rw) register accessor: TXC_A0 trigger/burst config 1C4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1c4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1c4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_1c4`] module"]
+    #[doc(alias = "TXC_CFG_1C4")]
+    pub type TxcCfg1c4 = crate::dsp::Reg<txc_cfg_1c4::TxcCfg1c4Spec>;
+    #[doc = "TXC_A0 trigger/burst config 1C4."]
+    pub mod txc_cfg_1c4 {
+        #[doc = "Register `TXC_CFG_1C4` reader"]
+        pub type R = crate::dsp::R<TxcCfg1c4Spec>;
+        #[doc = "Register `TXC_CFG_1C4` writer"]
+        pub type W = crate::dsp::W<TxcCfg1c4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 trigger/burst config 1C4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1c4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1c4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg1c4Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg1c4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_1c4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg1c4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_1c4::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg1c4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_1C4 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg1c4Spec {}
+    }
+    #[doc = "TXC_DESC_1C8 (rw) register accessor: TXC_A0 descriptor word 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_desc_1c8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_desc_1c8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_desc_1c8`] module"]
+    #[doc(alias = "TXC_DESC_1C8")]
+    pub type TxcDesc1c8 = crate::dsp::Reg<txc_desc_1c8::TxcDesc1c8Spec>;
+    #[doc = "TXC_A0 descriptor word 0."]
+    pub mod txc_desc_1c8 {
+        #[doc = "Register `TXC_DESC_1C8` reader"]
+        pub type R = crate::dsp::R<TxcDesc1c8Spec>;
+        #[doc = "Register `TXC_DESC_1C8` writer"]
+        pub type W = crate::dsp::W<TxcDesc1c8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 descriptor word 0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_desc_1c8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_desc_1c8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcDesc1c8Spec;
+        impl crate::dsp::RegisterSpec for TxcDesc1c8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_desc_1c8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcDesc1c8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_desc_1c8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcDesc1c8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_DESC_1C8 to value 0"]
+        impl crate::dsp::Resettable for TxcDesc1c8Spec {}
+    }
+    #[doc = "TXC_DESC_1CC (rw) register accessor: TXC_A0 descriptor word 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_desc_1cc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_desc_1cc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_desc_1cc`] module"]
+    #[doc(alias = "TXC_DESC_1CC")]
+    pub type TxcDesc1cc = crate::dsp::Reg<txc_desc_1cc::TxcDesc1ccSpec>;
+    #[doc = "TXC_A0 descriptor word 1."]
+    pub mod txc_desc_1cc {
+        #[doc = "Register `TXC_DESC_1CC` reader"]
+        pub type R = crate::dsp::R<TxcDesc1ccSpec>;
+        #[doc = "Register `TXC_DESC_1CC` writer"]
+        pub type W = crate::dsp::W<TxcDesc1ccSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 descriptor word 1.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_desc_1cc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_desc_1cc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcDesc1ccSpec;
+        impl crate::dsp::RegisterSpec for TxcDesc1ccSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_desc_1cc::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcDesc1ccSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_desc_1cc::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcDesc1ccSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_DESC_1CC to value 0"]
+        impl crate::dsp::Resettable for TxcDesc1ccSpec {}
+    }
+    #[doc = "TXC_DONE_1D0 (r) register accessor: TXC_A0 burst done status.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_done_1d0::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_done_1d0`] module"]
+    #[doc(alias = "TXC_DONE_1D0")]
+    pub type TxcDone1d0 = crate::dsp::Reg<txc_done_1d0::TxcDone1d0Spec>;
+    #[doc = "TXC_A0 burst done status."]
+    pub mod txc_done_1d0 {
+        #[doc = "Register `TXC_DONE_1D0` reader"]
+        pub type R = crate::dsp::R<TxcDone1d0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        #[doc = "TXC_A0 burst done status.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_done_1d0::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcDone1d0Spec;
+        impl crate::dsp::RegisterSpec for TxcDone1d0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_done_1d0::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcDone1d0Spec {}
+        #[doc = "`reset()` method sets TXC_DONE_1D0 to value 0"]
+        impl crate::dsp::Resettable for TxcDone1d0Spec {}
+    }
+    #[doc = "TXC_RING_1E0 (rw) register accessor: TXC_A0 circular ring config word 1E0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1e0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1e0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_ring_1e0`] module"]
+    #[doc(alias = "TXC_RING_1E0")]
+    pub type TxcRing1e0 = crate::dsp::Reg<txc_ring_1e0::TxcRing1e0Spec>;
+    #[doc = "TXC_A0 circular ring config word 1E0."]
+    pub mod txc_ring_1e0 {
+        #[doc = "Register `TXC_RING_1E0` reader"]
+        pub type R = crate::dsp::R<TxcRing1e0Spec>;
+        #[doc = "Register `TXC_RING_1E0` writer"]
+        pub type W = crate::dsp::W<TxcRing1e0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 circular ring config word 1E0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1e0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1e0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcRing1e0Spec;
+        impl crate::dsp::RegisterSpec for TxcRing1e0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_ring_1e0::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcRing1e0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_ring_1e0::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcRing1e0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_RING_1E0 to value 0"]
+        impl crate::dsp::Resettable for TxcRing1e0Spec {}
+    }
+    #[doc = "TXC_RING_1E4 (rw) register accessor: TXC_A0 circular ring config word 1E4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1e4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1e4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_ring_1e4`] module"]
+    #[doc(alias = "TXC_RING_1E4")]
+    pub type TxcRing1e4 = crate::dsp::Reg<txc_ring_1e4::TxcRing1e4Spec>;
+    #[doc = "TXC_A0 circular ring config word 1E4."]
+    pub mod txc_ring_1e4 {
+        #[doc = "Register `TXC_RING_1E4` reader"]
+        pub type R = crate::dsp::R<TxcRing1e4Spec>;
+        #[doc = "Register `TXC_RING_1E4` writer"]
+        pub type W = crate::dsp::W<TxcRing1e4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 circular ring config word 1E4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1e4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1e4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcRing1e4Spec;
+        impl crate::dsp::RegisterSpec for TxcRing1e4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_ring_1e4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcRing1e4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_ring_1e4::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcRing1e4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_RING_1E4 to value 0"]
+        impl crate::dsp::Resettable for TxcRing1e4Spec {}
+    }
+    #[doc = "TXC_RING_1E8 (rw) register accessor: TXC_A0 circular ring config word 1E8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1e8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1e8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_ring_1e8`] module"]
+    #[doc(alias = "TXC_RING_1E8")]
+    pub type TxcRing1e8 = crate::dsp::Reg<txc_ring_1e8::TxcRing1e8Spec>;
+    #[doc = "TXC_A0 circular ring config word 1E8."]
+    pub mod txc_ring_1e8 {
+        #[doc = "Register `TXC_RING_1E8` reader"]
+        pub type R = crate::dsp::R<TxcRing1e8Spec>;
+        #[doc = "Register `TXC_RING_1E8` writer"]
+        pub type W = crate::dsp::W<TxcRing1e8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 circular ring config word 1E8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1e8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1e8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcRing1e8Spec;
+        impl crate::dsp::RegisterSpec for TxcRing1e8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_ring_1e8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcRing1e8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_ring_1e8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcRing1e8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_RING_1E8 to value 0"]
+        impl crate::dsp::Resettable for TxcRing1e8Spec {}
+    }
+    #[doc = "TXC_RING_1EC (rw) register accessor: TXC_A0 circular ring config word 1EC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1ec::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1ec::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_ring_1ec`] module"]
+    #[doc(alias = "TXC_RING_1EC")]
+    pub type TxcRing1ec = crate::dsp::Reg<txc_ring_1ec::TxcRing1ecSpec>;
+    #[doc = "TXC_A0 circular ring config word 1EC."]
+    pub mod txc_ring_1ec {
+        #[doc = "Register `TXC_RING_1EC` reader"]
+        pub type R = crate::dsp::R<TxcRing1ecSpec>;
+        #[doc = "Register `TXC_RING_1EC` writer"]
+        pub type W = crate::dsp::W<TxcRing1ecSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 circular ring config word 1EC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_ring_1ec::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_ring_1ec::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcRing1ecSpec;
+        impl crate::dsp::RegisterSpec for TxcRing1ecSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_ring_1ec::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcRing1ecSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_ring_1ec::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcRing1ecSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_RING_1EC to value 0"]
+        impl crate::dsp::Resettable for TxcRing1ecSpec {}
+    }
+    #[doc = "TXC_CFG_220 (rw) register accessor: TXC_A0 post-chain config 220.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_220::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_220::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_220`] module"]
+    #[doc(alias = "TXC_CFG_220")]
+    pub type TxcCfg220 = crate::dsp::Reg<txc_cfg_220::TxcCfg220Spec>;
+    #[doc = "TXC_A0 post-chain config 220."]
+    pub mod txc_cfg_220 {
+        #[doc = "Register `TXC_CFG_220` reader"]
+        pub type R = crate::dsp::R<TxcCfg220Spec>;
+        #[doc = "Register `TXC_CFG_220` writer"]
+        pub type W = crate::dsp::W<TxcCfg220Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 post-chain config 220.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_220::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_220::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg220Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg220Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_220::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg220Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_220::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg220Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_220 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg220Spec {}
+    }
+    #[doc = "TXC_CFG_224 (rw) register accessor: TXC_A0 post-chain config 224.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_224::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_224::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_224`] module"]
+    #[doc(alias = "TXC_CFG_224")]
+    pub type TxcCfg224 = crate::dsp::Reg<txc_cfg_224::TxcCfg224Spec>;
+    #[doc = "TXC_A0 post-chain config 224."]
+    pub mod txc_cfg_224 {
+        #[doc = "Register `TXC_CFG_224` reader"]
+        pub type R = crate::dsp::R<TxcCfg224Spec>;
+        #[doc = "Register `TXC_CFG_224` writer"]
+        pub type W = crate::dsp::W<TxcCfg224Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 post-chain config 224.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_224::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_224::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg224Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg224Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_224::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg224Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_224::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg224Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_224 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg224Spec {}
+    }
+    #[doc = "TXC_CFG_024 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_024::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_024::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_024`] module"]
+    #[doc(alias = "TXC_CFG_024")]
+    pub type TxcCfg024 = crate::dsp::Reg<txc_cfg_024::TxcCfg024Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 024."]
+    pub mod txc_cfg_024 {
+        #[doc = "Register `TXC_CFG_024` reader"]
+        pub type R = crate::dsp::R<TxcCfg024Spec>;
+        #[doc = "Register `TXC_CFG_024` writer"]
+        pub type W = crate::dsp::W<TxcCfg024Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_024::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_024::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg024Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg024Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_024::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg024Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_024::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg024Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_024 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg024Spec {}
+    }
+    #[doc = "TXC_CFG_028 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 028.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_028::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_028::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_028`] module"]
+    #[doc(alias = "TXC_CFG_028")]
+    pub type TxcCfg028 = crate::dsp::Reg<txc_cfg_028::TxcCfg028Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 028."]
+    pub mod txc_cfg_028 {
+        #[doc = "Register `TXC_CFG_028` reader"]
+        pub type R = crate::dsp::R<TxcCfg028Spec>;
+        #[doc = "Register `TXC_CFG_028` writer"]
+        pub type W = crate::dsp::W<TxcCfg028Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 028.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_028::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_028::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg028Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg028Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_028::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg028Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_028::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg028Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_028 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg028Spec {}
+    }
+    #[doc = "TXC_CFG_038 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 038.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_038::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_038::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_038`] module"]
+    #[doc(alias = "TXC_CFG_038")]
+    pub type TxcCfg038 = crate::dsp::Reg<txc_cfg_038::TxcCfg038Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 038."]
+    pub mod txc_cfg_038 {
+        #[doc = "Register `TXC_CFG_038` reader"]
+        pub type R = crate::dsp::R<TxcCfg038Spec>;
+        #[doc = "Register `TXC_CFG_038` writer"]
+        pub type W = crate::dsp::W<TxcCfg038Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 038.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_038::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_038::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg038Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg038Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_038::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg038Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_038::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg038Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_038 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg038Spec {}
+    }
+    #[doc = "TXC_CFG_03C (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 03C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_03c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_03c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_03c`] module"]
+    #[doc(alias = "TXC_CFG_03C")]
+    pub type TxcCfg03c = crate::dsp::Reg<txc_cfg_03c::TxcCfg03cSpec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 03C."]
+    pub mod txc_cfg_03c {
+        #[doc = "Register `TXC_CFG_03C` reader"]
+        pub type R = crate::dsp::R<TxcCfg03cSpec>;
+        #[doc = "Register `TXC_CFG_03C` writer"]
+        pub type W = crate::dsp::W<TxcCfg03cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 03C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_03c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_03c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg03cSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg03cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_03c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg03cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_03c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg03cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_03C to value 0"]
+        impl crate::dsp::Resettable for TxcCfg03cSpec {}
+    }
+    #[doc = "TXC_CFG_040 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 040.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_040::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_040::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_040`] module"]
+    #[doc(alias = "TXC_CFG_040")]
+    pub type TxcCfg040 = crate::dsp::Reg<txc_cfg_040::TxcCfg040Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 040."]
+    pub mod txc_cfg_040 {
+        #[doc = "Register `TXC_CFG_040` reader"]
+        pub type R = crate::dsp::R<TxcCfg040Spec>;
+        #[doc = "Register `TXC_CFG_040` writer"]
+        pub type W = crate::dsp::W<TxcCfg040Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 040.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_040::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_040::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg040Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg040Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_040::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg040Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_040::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg040Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_040 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg040Spec {}
+    }
+    #[doc = "TXC_CFG_080 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_080::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_080::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_080`] module"]
+    #[doc(alias = "TXC_CFG_080")]
+    pub type TxcCfg080 = crate::dsp::Reg<txc_cfg_080::TxcCfg080Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 080."]
+    pub mod txc_cfg_080 {
+        #[doc = "Register `TXC_CFG_080` reader"]
+        pub type R = crate::dsp::R<TxcCfg080Spec>;
+        #[doc = "Register `TXC_CFG_080` writer"]
+        pub type W = crate::dsp::W<TxcCfg080Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 080.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_080::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_080::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg080Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg080Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_080::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg080Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_080::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg080Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_080 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg080Spec {}
+    }
+    #[doc = "TXC_CFG_084 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_084::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_084::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_084`] module"]
+    #[doc(alias = "TXC_CFG_084")]
+    pub type TxcCfg084 = crate::dsp::Reg<txc_cfg_084::TxcCfg084Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 084."]
+    pub mod txc_cfg_084 {
+        #[doc = "Register `TXC_CFG_084` reader"]
+        pub type R = crate::dsp::R<TxcCfg084Spec>;
+        #[doc = "Register `TXC_CFG_084` writer"]
+        pub type W = crate::dsp::W<TxcCfg084Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 084.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_084::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_084::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg084Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg084Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_084::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg084Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_084::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg084Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_084 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg084Spec {}
+    }
+    #[doc = "TXC_CFG_08C (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 08C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_08c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_08c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_08c`] module"]
+    #[doc(alias = "TXC_CFG_08C")]
+    pub type TxcCfg08c = crate::dsp::Reg<txc_cfg_08c::TxcCfg08cSpec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 08C."]
+    pub mod txc_cfg_08c {
+        #[doc = "Register `TXC_CFG_08C` reader"]
+        pub type R = crate::dsp::R<TxcCfg08cSpec>;
+        #[doc = "Register `TXC_CFG_08C` writer"]
+        pub type W = crate::dsp::W<TxcCfg08cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 08C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_08c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_08c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg08cSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg08cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_08c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg08cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_08c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg08cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_08C to value 0"]
+        impl crate::dsp::Resettable for TxcCfg08cSpec {}
+    }
+    #[doc = "TXC_CFG_090 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 090.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_090::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_090::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_090`] module"]
+    #[doc(alias = "TXC_CFG_090")]
+    pub type TxcCfg090 = crate::dsp::Reg<txc_cfg_090::TxcCfg090Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 090."]
+    pub mod txc_cfg_090 {
+        #[doc = "Register `TXC_CFG_090` reader"]
+        pub type R = crate::dsp::R<TxcCfg090Spec>;
+        #[doc = "Register `TXC_CFG_090` writer"]
+        pub type W = crate::dsp::W<TxcCfg090Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 090.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_090::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_090::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg090Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg090Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_090::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg090Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_090::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg090Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_090 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg090Spec {}
+    }
+    #[doc = "TXC_CFG_0A4 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0A4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0a4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0a4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0a4`] module"]
+    #[doc(alias = "TXC_CFG_0A4")]
+    pub type TxcCfg0a4 = crate::dsp::Reg<txc_cfg_0a4::TxcCfg0a4Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0A4."]
+    pub mod txc_cfg_0a4 {
+        #[doc = "Register `TXC_CFG_0A4` reader"]
+        pub type R = crate::dsp::R<TxcCfg0a4Spec>;
+        #[doc = "Register `TXC_CFG_0A4` writer"]
+        pub type W = crate::dsp::W<TxcCfg0a4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0A4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0a4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0a4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0a4Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0a4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0a4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0a4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0a4::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0a4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0A4 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0a4Spec {}
+    }
+    #[doc = "TXC_CFG_0A8 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0A8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0a8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0a8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0a8`] module"]
+    #[doc(alias = "TXC_CFG_0A8")]
+    pub type TxcCfg0a8 = crate::dsp::Reg<txc_cfg_0a8::TxcCfg0a8Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0A8."]
+    pub mod txc_cfg_0a8 {
+        #[doc = "Register `TXC_CFG_0A8` reader"]
+        pub type R = crate::dsp::R<TxcCfg0a8Spec>;
+        #[doc = "Register `TXC_CFG_0A8` writer"]
+        pub type W = crate::dsp::W<TxcCfg0a8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0A8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0a8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0a8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0a8Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0a8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0a8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0a8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0a8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0a8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0A8 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0a8Spec {}
+    }
+    #[doc = "TXC_CFG_0AC (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0AC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0ac::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0ac::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0ac`] module"]
+    #[doc(alias = "TXC_CFG_0AC")]
+    pub type TxcCfg0ac = crate::dsp::Reg<txc_cfg_0ac::TxcCfg0acSpec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0AC."]
+    pub mod txc_cfg_0ac {
+        #[doc = "Register `TXC_CFG_0AC` reader"]
+        pub type R = crate::dsp::R<TxcCfg0acSpec>;
+        #[doc = "Register `TXC_CFG_0AC` writer"]
+        pub type W = crate::dsp::W<TxcCfg0acSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0AC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0ac::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0ac::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0acSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg0acSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0ac::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0acSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0ac::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0acSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0AC to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0acSpec {}
+    }
+    #[doc = "TXC_CFG_0B0 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0B0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0b0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0b0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0b0`] module"]
+    #[doc(alias = "TXC_CFG_0B0")]
+    pub type TxcCfg0b0 = crate::dsp::Reg<txc_cfg_0b0::TxcCfg0b0Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0B0."]
+    pub mod txc_cfg_0b0 {
+        #[doc = "Register `TXC_CFG_0B0` reader"]
+        pub type R = crate::dsp::R<TxcCfg0b0Spec>;
+        #[doc = "Register `TXC_CFG_0B0` writer"]
+        pub type W = crate::dsp::W<TxcCfg0b0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0B0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0b0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0b0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0b0Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0b0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0b0::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0b0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0b0::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0b0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0B0 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0b0Spec {}
+    }
+    #[doc = "TXC_CFG_0B4 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0B4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0b4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0b4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0b4`] module"]
+    #[doc(alias = "TXC_CFG_0B4")]
+    pub type TxcCfg0b4 = crate::dsp::Reg<txc_cfg_0b4::TxcCfg0b4Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0B4."]
+    pub mod txc_cfg_0b4 {
+        #[doc = "Register `TXC_CFG_0B4` reader"]
+        pub type R = crate::dsp::R<TxcCfg0b4Spec>;
+        #[doc = "Register `TXC_CFG_0B4` writer"]
+        pub type W = crate::dsp::W<TxcCfg0b4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0B4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0b4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0b4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0b4Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0b4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0b4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0b4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0b4::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0b4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0B4 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0b4Spec {}
+    }
+    #[doc = "TXC_CFG_0D0 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0D0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0d0::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0d0::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0d0`] module"]
+    #[doc(alias = "TXC_CFG_0D0")]
+    pub type TxcCfg0d0 = crate::dsp::Reg<txc_cfg_0d0::TxcCfg0d0Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0D0."]
+    pub mod txc_cfg_0d0 {
+        #[doc = "Register `TXC_CFG_0D0` reader"]
+        pub type R = crate::dsp::R<TxcCfg0d0Spec>;
+        #[doc = "Register `TXC_CFG_0D0` writer"]
+        pub type W = crate::dsp::W<TxcCfg0d0Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0D0.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0d0::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0d0::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0d0Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0d0Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0d0::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0d0Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0d0::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0d0Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0D0 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0d0Spec {}
+    }
+    #[doc = "TXC_CFG_0D4 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0D4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0d4::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0d4::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0d4`] module"]
+    #[doc(alias = "TXC_CFG_0D4")]
+    pub type TxcCfg0d4 = crate::dsp::Reg<txc_cfg_0d4::TxcCfg0d4Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0D4."]
+    pub mod txc_cfg_0d4 {
+        #[doc = "Register `TXC_CFG_0D4` reader"]
+        pub type R = crate::dsp::R<TxcCfg0d4Spec>;
+        #[doc = "Register `TXC_CFG_0D4` writer"]
+        pub type W = crate::dsp::W<TxcCfg0d4Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0D4.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0d4::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0d4::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0d4Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0d4Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0d4::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0d4Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0d4::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0d4Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0D4 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0d4Spec {}
+    }
+    #[doc = "TXC_CFG_0F8 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0F8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0f8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0f8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0f8`] module"]
+    #[doc(alias = "TXC_CFG_0F8")]
+    pub type TxcCfg0f8 = crate::dsp::Reg<txc_cfg_0f8::TxcCfg0f8Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0F8."]
+    pub mod txc_cfg_0f8 {
+        #[doc = "Register `TXC_CFG_0F8` reader"]
+        pub type R = crate::dsp::R<TxcCfg0f8Spec>;
+        #[doc = "Register `TXC_CFG_0F8` writer"]
+        pub type W = crate::dsp::W<TxcCfg0f8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0F8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0f8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0f8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0f8Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg0f8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0f8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0f8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0f8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0f8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0F8 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0f8Spec {}
+    }
+    #[doc = "TXC_CFG_0FC (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 0FC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0fc::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0fc::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_0fc`] module"]
+    #[doc(alias = "TXC_CFG_0FC")]
+    pub type TxcCfg0fc = crate::dsp::Reg<txc_cfg_0fc::TxcCfg0fcSpec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 0FC."]
+    pub mod txc_cfg_0fc {
+        #[doc = "Register `TXC_CFG_0FC` reader"]
+        pub type R = crate::dsp::R<TxcCfg0fcSpec>;
+        #[doc = "Register `TXC_CFG_0FC` writer"]
+        pub type W = crate::dsp::W<TxcCfg0fcSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 0FC.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_0fc::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_0fc::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg0fcSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg0fcSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_0fc::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg0fcSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_0fc::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg0fcSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_0FC to value 0"]
+        impl crate::dsp::Resettable for TxcCfg0fcSpec {}
+    }
+    #[doc = "TXC_CFG_100 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 100.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_100::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_100::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_100`] module"]
+    #[doc(alias = "TXC_CFG_100")]
+    pub type TxcCfg100 = crate::dsp::Reg<txc_cfg_100::TxcCfg100Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 100."]
+    pub mod txc_cfg_100 {
+        #[doc = "Register `TXC_CFG_100` reader"]
+        pub type R = crate::dsp::R<TxcCfg100Spec>;
+        #[doc = "Register `TXC_CFG_100` writer"]
+        pub type W = crate::dsp::W<TxcCfg100Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 100.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_100::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_100::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg100Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg100Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_100::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg100Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_100::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg100Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_100 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg100Spec {}
+    }
+    #[doc = "TXC_CFG_168 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 168.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_168::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_168::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_168`] module"]
+    #[doc(alias = "TXC_CFG_168")]
+    pub type TxcCfg168 = crate::dsp::Reg<txc_cfg_168::TxcCfg168Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 168."]
+    pub mod txc_cfg_168 {
+        #[doc = "Register `TXC_CFG_168` reader"]
+        pub type R = crate::dsp::R<TxcCfg168Spec>;
+        #[doc = "Register `TXC_CFG_168` writer"]
+        pub type W = crate::dsp::W<TxcCfg168Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 168.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_168::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_168::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg168Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg168Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_168::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg168Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_168::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg168Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_168 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg168Spec {}
+    }
+    #[doc = "TXC_CFG_16C (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 16C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_16c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_16c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_16c`] module"]
+    #[doc(alias = "TXC_CFG_16C")]
+    pub type TxcCfg16c = crate::dsp::Reg<txc_cfg_16c::TxcCfg16cSpec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 16C."]
+    pub mod txc_cfg_16c {
+        #[doc = "Register `TXC_CFG_16C` reader"]
+        pub type R = crate::dsp::R<TxcCfg16cSpec>;
+        #[doc = "Register `TXC_CFG_16C` writer"]
+        pub type W = crate::dsp::W<TxcCfg16cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 16C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_16c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_16c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg16cSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg16cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_16c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg16cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_16c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg16cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_16C to value 0"]
+        impl crate::dsp::Resettable for TxcCfg16cSpec {}
+    }
+    #[doc = "TXC_CFG_170 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 170.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_170::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_170::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_170`] module"]
+    #[doc(alias = "TXC_CFG_170")]
+    pub type TxcCfg170 = crate::dsp::Reg<txc_cfg_170::TxcCfg170Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 170."]
+    pub mod txc_cfg_170 {
+        #[doc = "Register `TXC_CFG_170` reader"]
+        pub type R = crate::dsp::R<TxcCfg170Spec>;
+        #[doc = "Register `TXC_CFG_170` writer"]
+        pub type W = crate::dsp::W<TxcCfg170Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 170.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_170::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_170::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg170Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg170Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_170::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg170Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_170::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg170Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_170 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg170Spec {}
+    }
+    #[doc = "TXC_CFG_174 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 174.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_174::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_174::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_174`] module"]
+    #[doc(alias = "TXC_CFG_174")]
+    pub type TxcCfg174 = crate::dsp::Reg<txc_cfg_174::TxcCfg174Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 174."]
+    pub mod txc_cfg_174 {
+        #[doc = "Register `TXC_CFG_174` reader"]
+        pub type R = crate::dsp::R<TxcCfg174Spec>;
+        #[doc = "Register `TXC_CFG_174` writer"]
+        pub type W = crate::dsp::W<TxcCfg174Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 174.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_174::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_174::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg174Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg174Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_174::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg174Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_174::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg174Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_174 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg174Spec {}
+    }
+    #[doc = "TXC_CFG_178 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 178.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_178::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_178::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_178`] module"]
+    #[doc(alias = "TXC_CFG_178")]
+    pub type TxcCfg178 = crate::dsp::Reg<txc_cfg_178::TxcCfg178Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 178."]
+    pub mod txc_cfg_178 {
+        #[doc = "Register `TXC_CFG_178` reader"]
+        pub type R = crate::dsp::R<TxcCfg178Spec>;
+        #[doc = "Register `TXC_CFG_178` writer"]
+        pub type W = crate::dsp::W<TxcCfg178Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 178.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_178::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_178::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg178Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg178Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_178::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg178Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_178::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg178Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_178 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg178Spec {}
+    }
+    #[doc = "TXC_CFG_17C (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 17C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_17c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_17c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_17c`] module"]
+    #[doc(alias = "TXC_CFG_17C")]
+    pub type TxcCfg17c = crate::dsp::Reg<txc_cfg_17c::TxcCfg17cSpec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 17C."]
+    pub mod txc_cfg_17c {
+        #[doc = "Register `TXC_CFG_17C` reader"]
+        pub type R = crate::dsp::R<TxcCfg17cSpec>;
+        #[doc = "Register `TXC_CFG_17C` writer"]
+        pub type W = crate::dsp::W<TxcCfg17cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 17C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_17c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_17c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg17cSpec;
+        impl crate::dsp::RegisterSpec for TxcCfg17cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_17c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg17cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_17c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg17cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_17C to value 0"]
+        impl crate::dsp::Resettable for TxcCfg17cSpec {}
+    }
+    #[doc = "TXC_CFG_180 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 180.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_180::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_180::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_180`] module"]
+    #[doc(alias = "TXC_CFG_180")]
+    pub type TxcCfg180 = crate::dsp::Reg<txc_cfg_180::TxcCfg180Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 180."]
+    pub mod txc_cfg_180 {
+        #[doc = "Register `TXC_CFG_180` reader"]
+        pub type R = crate::dsp::R<TxcCfg180Spec>;
+        #[doc = "Register `TXC_CFG_180` writer"]
+        pub type W = crate::dsp::W<TxcCfg180Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 180.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_180::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_180::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg180Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg180Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_180::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg180Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_180::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg180Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_180 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg180Spec {}
+    }
+    #[doc = "TXC_CFG_190 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 190.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_190::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_190::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_190`] module"]
+    #[doc(alias = "TXC_CFG_190")]
+    pub type TxcCfg190 = crate::dsp::Reg<txc_cfg_190::TxcCfg190Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 190."]
+    pub mod txc_cfg_190 {
+        #[doc = "Register `TXC_CFG_190` reader"]
+        pub type R = crate::dsp::R<TxcCfg190Spec>;
+        #[doc = "Register `TXC_CFG_190` writer"]
+        pub type W = crate::dsp::W<TxcCfg190Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 190.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_190::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_190::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg190Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg190Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_190::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg190Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_190::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg190Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_190 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg190Spec {}
+    }
+    #[doc = "TXC_CFG_198 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 198.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_198::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_198::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_198`] module"]
+    #[doc(alias = "TXC_CFG_198")]
+    pub type TxcCfg198 = crate::dsp::Reg<txc_cfg_198::TxcCfg198Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 198."]
+    pub mod txc_cfg_198 {
+        #[doc = "Register `TXC_CFG_198` reader"]
+        pub type R = crate::dsp::R<TxcCfg198Spec>;
+        #[doc = "Register `TXC_CFG_198` writer"]
+        pub type W = crate::dsp::W<TxcCfg198Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 198.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_198::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_198::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg198Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg198Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_198::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg198Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_198::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg198Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_198 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg198Spec {}
+    }
+    #[doc = "TXC_CFG_1A8 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 1A8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1a8::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1a8::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_1a8`] module"]
+    #[doc(alias = "TXC_CFG_1A8")]
+    pub type TxcCfg1a8 = crate::dsp::Reg<txc_cfg_1a8::TxcCfg1a8Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 1A8."]
+    pub mod txc_cfg_1a8 {
+        #[doc = "Register `TXC_CFG_1A8` reader"]
+        pub type R = crate::dsp::R<TxcCfg1a8Spec>;
+        #[doc = "Register `TXC_CFG_1A8` writer"]
+        pub type W = crate::dsp::W<TxcCfg1a8Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 1A8.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_1a8::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_1a8::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg1a8Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg1a8Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_1a8::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg1a8Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_1a8::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg1a8Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_1A8 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg1a8Spec {}
+    }
+    #[doc = "TXC_CFG_230 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 230.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_230::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_230::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_230`] module"]
+    #[doc(alias = "TXC_CFG_230")]
+    pub type TxcCfg230 = crate::dsp::Reg<txc_cfg_230::TxcCfg230Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 230."]
+    pub mod txc_cfg_230 {
+        #[doc = "Register `TXC_CFG_230` reader"]
+        pub type R = crate::dsp::R<TxcCfg230Spec>;
+        #[doc = "Register `TXC_CFG_230` writer"]
+        pub type W = crate::dsp::W<TxcCfg230Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 230.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_230::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_230::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg230Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg230Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_230::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg230Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_230::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg230Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_230 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg230Spec {}
+    }
+    #[doc = "TXC_CFG_234 (rw) register accessor: TXC_A0 TXLM Table 3 configuration word 234.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_234::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_234::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txc_cfg_234`] module"]
+    #[doc(alias = "TXC_CFG_234")]
+    pub type TxcCfg234 = crate::dsp::Reg<txc_cfg_234::TxcCfg234Spec>;
+    #[doc = "TXC_A0 TXLM Table 3 configuration word 234."]
+    pub mod txc_cfg_234 {
+        #[doc = "Register `TXC_CFG_234` reader"]
+        pub type R = crate::dsp::R<TxcCfg234Spec>;
+        #[doc = "Register `TXC_CFG_234` writer"]
+        pub type W = crate::dsp::W<TxcCfg234Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXC_A0 TXLM Table 3 configuration word 234.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txc_cfg_234::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txc_cfg_234::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxcCfg234Spec;
+        impl crate::dsp::RegisterSpec for TxcCfg234Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txc_cfg_234::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxcCfg234Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txc_cfg_234::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxcCfg234Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXC_CFG_234 to value 0"]
+        impl crate::dsp::Resettable for TxcCfg234Spec {}
+    }
 }
 #[doc = "TX radio A0 registers. Only one offset is accessed in either image: +0x0C, read by the cell-record table writer. Kept as its own peripheral because TXC_A0 (0xEC384000) has a completely different register set at the same offsets."]
 pub type TxrA0 = crate::dsp::Periph<txr_a0::RegisterBlock, 0xec38_5000>;
@@ -13579,37 +23883,466 @@ pub mod txr_a0 {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
-        _reserved0: [u8; 0x0c],
+        txr_ctrl_000: TxrCtrl000,
+        _reserved1: [u8; 0x04],
+        txr_cfg_008: TxrCfg008,
         txr_status_00c: TxrStatus00c,
+        txr_cfg_010: TxrCfg010,
+        txr_cfg_014: TxrCfg014,
+        txr_cfg_018: TxrCfg018,
+        txr_cfg_01c: TxrCfg01c,
+        txr_cfg_020: TxrCfg020,
+        txr_cfg_024: TxrCfg024,
+        _reserved9: [u8; 0x10],
+        txr_cfg_038: TxrCfg038,
+        txr_cfg_03c: TxrCfg03c,
+        txr_mode_040: TxrMode040,
+        _reserved12: [u8; 0x0c],
+        txr_cfg_050: TxrCfg050,
     }
     impl RegisterBlock {
-        #[doc = "0x0c - Read once while building a cell record and stored into the record (rflm_tick.c:112). Single access, so only the address and the width are proven; the field layout is not."]
+        #[doc = "0x00 - TXR_A0 resampler/datapath control register."]
+        #[inline(always)]
+        pub const fn txr_ctrl_000(&self) -> &TxrCtrl000 {
+            &self.txr_ctrl_000
+        }
+        #[doc = "0x08 - TXR_A0 configuration register 008."]
+        #[inline(always)]
+        pub const fn txr_cfg_008(&self) -> &TxrCfg008 {
+            &self.txr_cfg_008
+        }
+        #[doc = "0x0c - TXR_A0 status/control word at +0x00C (read in rflm_tick.c:112 and written in tx_silicon.rs)."]
         #[inline(always)]
         pub const fn txr_status_00c(&self) -> &TxrStatus00c {
             &self.txr_status_00c
         }
+        #[doc = "0x10 - TXR_A0 configuration register 010."]
+        #[inline(always)]
+        pub const fn txr_cfg_010(&self) -> &TxrCfg010 {
+            &self.txr_cfg_010
+        }
+        #[doc = "0x14 - TXR_A0 TXLM Table 3 configuration word 014."]
+        #[inline(always)]
+        pub const fn txr_cfg_014(&self) -> &TxrCfg014 {
+            &self.txr_cfg_014
+        }
+        #[doc = "0x18 - TXR_A0 TXLM Table 3 configuration word 018."]
+        #[inline(always)]
+        pub const fn txr_cfg_018(&self) -> &TxrCfg018 {
+            &self.txr_cfg_018
+        }
+        #[doc = "0x1c - TXR_A0 TXLM Table 3 configuration word 01C."]
+        #[inline(always)]
+        pub const fn txr_cfg_01c(&self) -> &TxrCfg01c {
+            &self.txr_cfg_01c
+        }
+        #[doc = "0x20 - TXR_A0 TXLM Table 3 configuration word 020."]
+        #[inline(always)]
+        pub const fn txr_cfg_020(&self) -> &TxrCfg020 {
+            &self.txr_cfg_020
+        }
+        #[doc = "0x24 - TXR_A0 TXLM Table 3 configuration word 024."]
+        #[inline(always)]
+        pub const fn txr_cfg_024(&self) -> &TxrCfg024 {
+            &self.txr_cfg_024
+        }
+        #[doc = "0x38 - TXR_A0 TXLM Table 3 configuration word 038."]
+        #[inline(always)]
+        pub const fn txr_cfg_038(&self) -> &TxrCfg038 {
+            &self.txr_cfg_038
+        }
+        #[doc = "0x3c - TXR_A0 TXLM Table 3 configuration word 03C."]
+        #[inline(always)]
+        pub const fn txr_cfg_03c(&self) -> &TxrCfg03c {
+            &self.txr_cfg_03c
+        }
+        #[doc = "0x40 - TXR_A0 mode register 040."]
+        #[inline(always)]
+        pub const fn txr_mode_040(&self) -> &TxrMode040 {
+            &self.txr_mode_040
+        }
+        #[doc = "0x50 - TXR_A0 TXLM Table 3 configuration word 050."]
+        #[inline(always)]
+        pub const fn txr_cfg_050(&self) -> &TxrCfg050 {
+            &self.txr_cfg_050
+        }
     }
-    #[doc = "TXR_STATUS_00C (r) register accessor: Read once while building a cell record and stored into the record (rflm_tick.c:112). Single access, so only the address and the width are proven; the field layout is not.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_status_00c::R`]. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_status_00c`] module"]
+    #[doc = "TXR_STATUS_00C (rw) register accessor: TXR_A0 status/control word at +0x00C (read in rflm_tick.c:112 and written in tx_silicon.rs).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_status_00c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_status_00c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_status_00c`] module"]
     #[doc(alias = "TXR_STATUS_00C")]
     pub type TxrStatus00c = crate::dsp::Reg<txr_status_00c::TxrStatus00cSpec>;
-    #[doc = "Read once while building a cell record and stored into the record (rflm_tick.c:112). Single access, so only the address and the width are proven; the field layout is not."]
+    #[doc = "TXR_A0 status/control word at +0x00C (read in rflm_tick.c:112 and written in tx_silicon.rs)."]
     pub mod txr_status_00c {
         #[doc = "Register `TXR_STATUS_00C` reader"]
         pub type R = crate::dsp::R<TxrStatus00cSpec>;
+        #[doc = "Register `TXR_STATUS_00C` writer"]
+        pub type W = crate::dsp::W<TxrStatus00cSpec>;
         impl core::fmt::Debug for R {
             fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
                 write!(f, "{}", self.bits())
             }
         }
-        #[doc = "Read once while building a cell record and stored into the record (rflm_tick.c:112). Single access, so only the address and the width are proven; the field layout is not.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_status_00c::R`](R). See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        impl W {}
+        #[doc = "TXR_A0 status/control word at +0x00C (read in rflm_tick.c:112 and written in tx_silicon.rs).\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_status_00c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_status_00c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
         pub struct TxrStatus00cSpec;
         impl crate::dsp::RegisterSpec for TxrStatus00cSpec {
             type Ux = u32;
         }
         #[doc = "`read()` method returns [`txr_status_00c::R`](R) reader structure"]
         impl crate::dsp::Readable for TxrStatus00cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_status_00c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrStatus00cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
         #[doc = "`reset()` method sets TXR_STATUS_00C to value 0"]
         impl crate::dsp::Resettable for TxrStatus00cSpec {}
+    }
+    #[doc = "TXR_CTRL_000 (rw) register accessor: TXR_A0 resampler/datapath control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_ctrl_000::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_ctrl_000::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_ctrl_000`] module"]
+    #[doc(alias = "TXR_CTRL_000")]
+    pub type TxrCtrl000 = crate::dsp::Reg<txr_ctrl_000::TxrCtrl000Spec>;
+    #[doc = "TXR_A0 resampler/datapath control register."]
+    pub mod txr_ctrl_000 {
+        #[doc = "Register `TXR_CTRL_000` reader"]
+        pub type R = crate::dsp::R<TxrCtrl000Spec>;
+        #[doc = "Register `TXR_CTRL_000` writer"]
+        pub type W = crate::dsp::W<TxrCtrl000Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 resampler/datapath control register.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_ctrl_000::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_ctrl_000::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCtrl000Spec;
+        impl crate::dsp::RegisterSpec for TxrCtrl000Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_ctrl_000::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCtrl000Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_ctrl_000::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCtrl000Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CTRL_000 to value 0"]
+        impl crate::dsp::Resettable for TxrCtrl000Spec {}
+    }
+    #[doc = "TXR_CFG_008 (rw) register accessor: TXR_A0 configuration register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_008::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_008::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_008`] module"]
+    #[doc(alias = "TXR_CFG_008")]
+    pub type TxrCfg008 = crate::dsp::Reg<txr_cfg_008::TxrCfg008Spec>;
+    #[doc = "TXR_A0 configuration register 008."]
+    pub mod txr_cfg_008 {
+        #[doc = "Register `TXR_CFG_008` reader"]
+        pub type R = crate::dsp::R<TxrCfg008Spec>;
+        #[doc = "Register `TXR_CFG_008` writer"]
+        pub type W = crate::dsp::W<TxrCfg008Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 configuration register 008.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_008::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_008::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg008Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg008Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_008::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg008Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_008::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg008Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_008 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg008Spec {}
+    }
+    #[doc = "TXR_CFG_010 (rw) register accessor: TXR_A0 configuration register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_010::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_010::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_010`] module"]
+    #[doc(alias = "TXR_CFG_010")]
+    pub type TxrCfg010 = crate::dsp::Reg<txr_cfg_010::TxrCfg010Spec>;
+    #[doc = "TXR_A0 configuration register 010."]
+    pub mod txr_cfg_010 {
+        #[doc = "Register `TXR_CFG_010` reader"]
+        pub type R = crate::dsp::R<TxrCfg010Spec>;
+        #[doc = "Register `TXR_CFG_010` writer"]
+        pub type W = crate::dsp::W<TxrCfg010Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 configuration register 010.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_010::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_010::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg010Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg010Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_010::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg010Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_010::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg010Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_010 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg010Spec {}
+    }
+    #[doc = "TXR_MODE_040 (rw) register accessor: TXR_A0 mode register 040.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_mode_040::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_mode_040::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_mode_040`] module"]
+    #[doc(alias = "TXR_MODE_040")]
+    pub type TxrMode040 = crate::dsp::Reg<txr_mode_040::TxrMode040Spec>;
+    #[doc = "TXR_A0 mode register 040."]
+    pub mod txr_mode_040 {
+        #[doc = "Register `TXR_MODE_040` reader"]
+        pub type R = crate::dsp::R<TxrMode040Spec>;
+        #[doc = "Register `TXR_MODE_040` writer"]
+        pub type W = crate::dsp::W<TxrMode040Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 mode register 040.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_mode_040::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_mode_040::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrMode040Spec;
+        impl crate::dsp::RegisterSpec for TxrMode040Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_mode_040::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrMode040Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_mode_040::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrMode040Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_MODE_040 to value 0"]
+        impl crate::dsp::Resettable for TxrMode040Spec {}
+    }
+    #[doc = "TXR_CFG_014 (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 014.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_014::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_014::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_014`] module"]
+    #[doc(alias = "TXR_CFG_014")]
+    pub type TxrCfg014 = crate::dsp::Reg<txr_cfg_014::TxrCfg014Spec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 014."]
+    pub mod txr_cfg_014 {
+        #[doc = "Register `TXR_CFG_014` reader"]
+        pub type R = crate::dsp::R<TxrCfg014Spec>;
+        #[doc = "Register `TXR_CFG_014` writer"]
+        pub type W = crate::dsp::W<TxrCfg014Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 014.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_014::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_014::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg014Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg014Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_014::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg014Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_014::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg014Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_014 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg014Spec {}
+    }
+    #[doc = "TXR_CFG_018 (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 018.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_018::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_018::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_018`] module"]
+    #[doc(alias = "TXR_CFG_018")]
+    pub type TxrCfg018 = crate::dsp::Reg<txr_cfg_018::TxrCfg018Spec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 018."]
+    pub mod txr_cfg_018 {
+        #[doc = "Register `TXR_CFG_018` reader"]
+        pub type R = crate::dsp::R<TxrCfg018Spec>;
+        #[doc = "Register `TXR_CFG_018` writer"]
+        pub type W = crate::dsp::W<TxrCfg018Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 018.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_018::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_018::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg018Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg018Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_018::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg018Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_018::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg018Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_018 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg018Spec {}
+    }
+    #[doc = "TXR_CFG_01C (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 01C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_01c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_01c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_01c`] module"]
+    #[doc(alias = "TXR_CFG_01C")]
+    pub type TxrCfg01c = crate::dsp::Reg<txr_cfg_01c::TxrCfg01cSpec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 01C."]
+    pub mod txr_cfg_01c {
+        #[doc = "Register `TXR_CFG_01C` reader"]
+        pub type R = crate::dsp::R<TxrCfg01cSpec>;
+        #[doc = "Register `TXR_CFG_01C` writer"]
+        pub type W = crate::dsp::W<TxrCfg01cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 01C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_01c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_01c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg01cSpec;
+        impl crate::dsp::RegisterSpec for TxrCfg01cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_01c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg01cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_01c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg01cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_01C to value 0"]
+        impl crate::dsp::Resettable for TxrCfg01cSpec {}
+    }
+    #[doc = "TXR_CFG_020 (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 020.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_020::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_020::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_020`] module"]
+    #[doc(alias = "TXR_CFG_020")]
+    pub type TxrCfg020 = crate::dsp::Reg<txr_cfg_020::TxrCfg020Spec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 020."]
+    pub mod txr_cfg_020 {
+        #[doc = "Register `TXR_CFG_020` reader"]
+        pub type R = crate::dsp::R<TxrCfg020Spec>;
+        #[doc = "Register `TXR_CFG_020` writer"]
+        pub type W = crate::dsp::W<TxrCfg020Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 020.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_020::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_020::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg020Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg020Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_020::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg020Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_020::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg020Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_020 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg020Spec {}
+    }
+    #[doc = "TXR_CFG_024 (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_024::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_024::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_024`] module"]
+    #[doc(alias = "TXR_CFG_024")]
+    pub type TxrCfg024 = crate::dsp::Reg<txr_cfg_024::TxrCfg024Spec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 024."]
+    pub mod txr_cfg_024 {
+        #[doc = "Register `TXR_CFG_024` reader"]
+        pub type R = crate::dsp::R<TxrCfg024Spec>;
+        #[doc = "Register `TXR_CFG_024` writer"]
+        pub type W = crate::dsp::W<TxrCfg024Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 024.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_024::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_024::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg024Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg024Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_024::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg024Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_024::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg024Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_024 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg024Spec {}
+    }
+    #[doc = "TXR_CFG_038 (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 038.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_038::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_038::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_038`] module"]
+    #[doc(alias = "TXR_CFG_038")]
+    pub type TxrCfg038 = crate::dsp::Reg<txr_cfg_038::TxrCfg038Spec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 038."]
+    pub mod txr_cfg_038 {
+        #[doc = "Register `TXR_CFG_038` reader"]
+        pub type R = crate::dsp::R<TxrCfg038Spec>;
+        #[doc = "Register `TXR_CFG_038` writer"]
+        pub type W = crate::dsp::W<TxrCfg038Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 038.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_038::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_038::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg038Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg038Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_038::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg038Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_038::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg038Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_038 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg038Spec {}
+    }
+    #[doc = "TXR_CFG_03C (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 03C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_03c::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_03c::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_03c`] module"]
+    #[doc(alias = "TXR_CFG_03C")]
+    pub type TxrCfg03c = crate::dsp::Reg<txr_cfg_03c::TxrCfg03cSpec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 03C."]
+    pub mod txr_cfg_03c {
+        #[doc = "Register `TXR_CFG_03C` reader"]
+        pub type R = crate::dsp::R<TxrCfg03cSpec>;
+        #[doc = "Register `TXR_CFG_03C` writer"]
+        pub type W = crate::dsp::W<TxrCfg03cSpec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 03C.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_03c::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_03c::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg03cSpec;
+        impl crate::dsp::RegisterSpec for TxrCfg03cSpec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_03c::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg03cSpec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_03c::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg03cSpec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_03C to value 0"]
+        impl crate::dsp::Resettable for TxrCfg03cSpec {}
+    }
+    #[doc = "TXR_CFG_050 (rw) register accessor: TXR_A0 TXLM Table 3 configuration word 050.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_050::R`]. You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_050::W`]. You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api).\n\nFor information about available fields see [`mod@txr_cfg_050`] module"]
+    #[doc(alias = "TXR_CFG_050")]
+    pub type TxrCfg050 = crate::dsp::Reg<txr_cfg_050::TxrCfg050Spec>;
+    #[doc = "TXR_A0 TXLM Table 3 configuration word 050."]
+    pub mod txr_cfg_050 {
+        #[doc = "Register `TXR_CFG_050` reader"]
+        pub type R = crate::dsp::R<TxrCfg050Spec>;
+        #[doc = "Register `TXR_CFG_050` writer"]
+        pub type W = crate::dsp::W<TxrCfg050Spec>;
+        impl core::fmt::Debug for R {
+            fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+                write!(f, "{}", self.bits())
+            }
+        }
+        impl W {}
+        #[doc = "TXR_A0 TXLM Table 3 configuration word 050.\n\nYou can [`read`](crate::dsp::Reg::read) this register and get [`txr_cfg_050::R`](R). You can [`reset`](crate::dsp::Reg::reset), [`write`](crate::dsp::Reg::write), [`write_with_zero`](crate::dsp::Reg::write_with_zero) this register using [`txr_cfg_050::W`](W). You can also [`modify`](crate::dsp::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
+        pub struct TxrCfg050Spec;
+        impl crate::dsp::RegisterSpec for TxrCfg050Spec {
+            type Ux = u32;
+        }
+        #[doc = "`read()` method returns [`txr_cfg_050::R`](R) reader structure"]
+        impl crate::dsp::Readable for TxrCfg050Spec {}
+        #[doc = "`write(|w| ..)` method takes [`txr_cfg_050::W`](W) writer structure"]
+        impl crate::dsp::Writable for TxrCfg050Spec {
+            type Safety = crate::dsp::Unsafe;
+        }
+        #[doc = "`reset()` method sets TXR_CFG_050 to value 0"]
+        impl crate::dsp::Resettable for TxrCfg050Spec {}
     }
 }
 #[doc = "TX observation / watermark trace window. Despite the name, what the firmware actually does here is a 23-word block write: the uplink TX configuration block (the RAM array at ul_tx_regs\\[0x3c\\] downwards) is copied descending into 0xEC38A300..0xEC38A358 on every UL subframe, from two independent call sites. So this page is a write-only mirror of the UL TX config, not a readback register. No read of this page exists anywhere in either image."]
@@ -13921,20 +24654,30 @@ static mut DEVICE_PERIPHERALS: bool = false;
 #[doc = r" All the peripherals."]
 #[allow(non_snake_case)]
 pub struct Peripherals {
+    #[doc = "QDSP6SS_PUB"]
+    pub qdsp6ss_pub: Qdsp6ssPub,
     #[doc = "QDSP6V67SS_CSR"]
     pub qdsp6v67ss_csr: Qdsp6v67ssCsr,
     #[doc = "QDSP6SS_L2VIC"]
     pub qdsp6ss_l2vic: Qdsp6ssL2vic,
+    #[doc = "MSS_QTMR_AC"]
+    pub mss_qtmr_ac: MssQtmrAc,
     #[doc = "MSS_QTMR_F0"]
     pub mss_qtmr_f0: MssQtmrF0,
     #[doc = "MSS_QTMR_F1"]
     pub mss_qtmr_f1: MssQtmrF1,
     #[doc = "MSS_QTMR_F2"]
     pub mss_qtmr_f2: MssQtmrF2,
+    #[doc = "MSS_RFFE_CLK"]
+    pub mss_rffe_clk: MssRffeClk,
+    #[doc = "MSS_PERPH"]
+    pub mss_perph: MssPerph,
     #[doc = "MSS_UART0_DM"]
     pub mss_uart0_dm: MssUart0Dm,
     #[doc = "MSS_UART1_DM"]
     pub mss_uart1_dm: MssUart1Dm,
+    #[doc = "MSS_ADC"]
+    pub mss_adc: MssAdc,
     #[doc = "MSS_VSTMR_DACC"]
     pub mss_vstmr_dacc: MssVstmrDacc,
     #[doc = "MSS_CRYPTO_BAM"]
@@ -13953,16 +24696,22 @@ pub struct Peripherals {
     pub mtc_control: MtcControl,
     #[doc = "MTC_CLK"]
     pub mtc_clk: MtcClk,
+    #[doc = "MCDMA"]
+    pub mcdma: Mcdma,
     #[doc = "A2"]
     pub a2: A2,
     #[doc = "MTC_DBG"]
     pub mtc_dbg: MtcDbg,
+    #[doc = "MTC_BRDG"]
+    pub mtc_brdg: MtcBrdg,
     #[doc = "UNIV_STMR"]
     pub univ_stmr: UnivStmr,
     #[doc = "MEMPOOL_PHY"]
     pub mempool_phy: MempoolPhy,
     #[doc = "DEMBACK_COMMON"]
     pub demback_common: DembackCommon,
+    #[doc = "DEMBACK_BRDG"]
+    pub demback_brdg: DembackBrdg,
     #[doc = "RXFE_TOP_CFG"]
     pub rxfe_top_cfg: RxfeTopCfg,
     #[doc = "RXFE_WB_WB0"]
@@ -14009,13 +24758,18 @@ impl Peripherals {
     pub unsafe fn steal() -> Self {
         DEVICE_PERIPHERALS = true;
         Peripherals {
+            qdsp6ss_pub: Qdsp6ssPub::steal(),
             qdsp6v67ss_csr: Qdsp6v67ssCsr::steal(),
             qdsp6ss_l2vic: Qdsp6ssL2vic::steal(),
+            mss_qtmr_ac: MssQtmrAc::steal(),
             mss_qtmr_f0: MssQtmrF0::steal(),
             mss_qtmr_f1: MssQtmrF1::steal(),
             mss_qtmr_f2: MssQtmrF2::steal(),
+            mss_rffe_clk: MssRffeClk::steal(),
+            mss_perph: MssPerph::steal(),
             mss_uart0_dm: MssUart0Dm::steal(),
             mss_uart1_dm: MssUart1Dm::steal(),
+            mss_adc: MssAdc::steal(),
             mss_vstmr_dacc: MssVstmrDacc::steal(),
             mss_crypto_bam: MssCryptoBam::steal(),
             mss_crypto: MssCrypto::steal(),
@@ -14025,11 +24779,14 @@ impl Peripherals {
             mtc_ccs: MtcCcs::steal(),
             mtc_control: MtcControl::steal(),
             mtc_clk: MtcClk::steal(),
+            mcdma: Mcdma::steal(),
             a2: A2::steal(),
             mtc_dbg: MtcDbg::steal(),
+            mtc_brdg: MtcBrdg::steal(),
             univ_stmr: UnivStmr::steal(),
             mempool_phy: MempoolPhy::steal(),
             demback_common: DembackCommon::steal(),
+            demback_brdg: DembackBrdg::steal(),
             rxfe_top_cfg: RxfeTopCfg::steal(),
             rxfe_wb_wb0: RxfeWbWb0::steal(),
             rxfe_nb_nb0: RxfeNbNb0::steal(),

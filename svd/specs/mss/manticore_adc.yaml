@@ -1,0 +1,100 @@
+peripheral: MSS_ADC
+core: mss
+base: 0xEC1A1000
+size: 0x00000100
+group: rf
+description: >
+  MANTICORE_ADC quadrature sigma-delta RX ADC interface (DSP VA 0xEC1A1000, PA
+  0x041A1000, size 0x100). Every register below is proven on physical Quectel
+  BG95-M3 silicon in BG95_SDR (sdr_engine.rs `rflm_dtr_rx_adc_activate`).
+confidence: high
+evidence:
+  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_CM_MANTICORE_ADC +0x1a1000 size 0x100 -> VA 0xEC1A1000 / PA 0x041A1000"
+  - "BG95_SDR dsp/bg95-dsp/src/sdr_engine.rs: live silicon ADC calibration and timed activation"
+registers:
+  - name: ADC_CTRL_00
+    offset: 0x00
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x00 (cal 0x10B0_DDDF, mission 0x5373_00B7)"
+    description: "MANTICORE_ADC analog control word 0."
+  - name: ADC_CFG_04
+    offset: 0x04
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x04 (cal 0x4F80_0000, mission 0x4FA1_B07E)"
+    description: "MANTICORE_ADC analog config word 1."
+  - name: ADC_CFG_08
+    offset: 0x08
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x08 (cal 0x0001_9600, mission 0x2005_1600)"
+    description: "MANTICORE_ADC analog config word 2."
+  - name: ADC_DIG_OUT_EN_10
+    offset: 0x10
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x10 (timed digital output enable STMR schedule)"
+    description: "MANTICORE_ADC timed digital output enable register (bit 31 EN, low bits STMR target)."
+  - name: ADC_PWR_ON_14
+    offset: 0x14
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x14 (timed power-on STMR schedule)"
+    description: "MANTICORE_ADC timed power-on schedule register."
+  - name: ADC_RESET_SCHED_24
+    offset: 0x24
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x24 (timed reset/sleep STMR schedule)"
+    description: "MANTICORE_ADC timed reset/sleep schedule register."
+  - name: ADC_CLK_ON_28
+    offset: 0x28
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x28 (timed clock-on STMR schedule)"
+    description: "MANTICORE_ADC timed clock-on schedule register."
+  - name: ADC_ACTIVATE_2C
+    offset: 0x2C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x2C (timed activate STMR schedule)"
+    description: "MANTICORE_ADC timed activate schedule register."
+  - name: ADC_CAL_DITHER_34
+    offset: 0x34
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x34 (cal 0x004F_603B / 0x004E_607B, mission 0x004E_883B)"
+    description: "MANTICORE_ADC calibration go and I/Q dither control (bit 16 CAL_GO)."
+  - name: ADC_TIMING_38
+    offset: 0x38
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x38 (cal 0x1F, mission 0x14)"
+    description: "MANTICORE_ADC timing parameter register."
+  - name: ADC_CAL_COEFF%s
+    offset: 0x3C
+    dim: 10
+    dimIncrement: 0x4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x3C..0x60 cleared before I/Q calibration"
+    description: "MANTICORE_ADC calibration coefficient bank (10 words, +0x3C..+0x60)."
+  - name: ADC_CAL_STATUS_64
+    offset: 0x64
+    size: 32
+    access: r
+    confidence: high
+    evidence: "sdr_engine.rs adc+0x64 (polls == 0x0000_0101 for I & Q cal done)"
+    description: "MANTICORE_ADC I/Q calibration done status (0x101 = I & Q complete)."

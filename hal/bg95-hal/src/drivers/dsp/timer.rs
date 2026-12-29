@@ -94,18 +94,10 @@ pub const QTMR_F0_BASE: usize = MSS_QTMR_F0_BASE;
 /// `reports/reimpl/01_soc.md` §3.2 item 2 and `sim/dsp/README.md` (the simulator
 /// maps `0x0412_0000`+ and calls it `QTimer AC + 3 frames`). Use this with
 /// [`DspTimer::new_at`] when the image runs with the MMU off.
-pub const MSS_QTMR_F0_PA: usize = 0x0412_1000;
+pub const MSS_QTMR_F0_PA: usize = bg95_pac::dsp::MssQtmrF0::PA_ADDR;
 
 /// Short alias of [`MSS_QTMR_F0_PA`] (frame 0, physical).
 pub const QTMR_F0_PA: usize = MSS_QTMR_F0_PA;
-
-/// `CNTPCT_LO` — low half of the free-running 64-bit frame counter.
-/// `svd/specs/mss/qtmr.yaml` CNTPCT_LO offset 0x000, `confidence: high`.
-const CNTPCT_LO: usize = 0x000;
-
-/// `CNTPCT_HI` — high half; doubles as the seqlock word.
-/// `svd/specs/mss/qtmr.yaml` CNTPCT_HI offset 0x004, `confidence: high`.
-const CNTPCT_HI: usize = 0x004;
 
 /// How many seqlock retries [`DspTimer::counter`] attempts before giving up.
 ///
@@ -187,17 +179,17 @@ impl DspTimer {
     /// retry while the high half moved. Bounded by [`SEQLOCK_RETRIES`]; on
     /// exhaustion the last sample is returned rather than spinning forever.
     pub fn counter(&self) -> u64 {
+        let r = self.regs();
         let mut tries = 0u32;
         loop {
-            let hi1 = self.read(CNTPCT_HI);
-            let lo = self.read(CNTPCT_LO);
-            let hi2 = self.read(CNTPCT_HI);
+            let hi1 = r.cntpct_hi().read().bits();
+            let lo = r.cntpct_lo().read().bits();
+            let hi2 = r.cntpct_hi().read().bits();
             if hi1 == hi2 {
                 return ((hi1 as u64) << 32) | (lo as u64);
             }
             tries += 1;
             if tries >= SEQLOCK_RETRIES {
-                // Take the newer high half with the low half we already have.
                 return ((hi2 as u64) << 32) | (lo as u64);
             }
         }
@@ -249,11 +241,9 @@ impl DspTimer {
     }
 
     #[inline(always)]
-    fn read(&self, off: usize) -> u32 {
-        // SAFETY: `off` is 0x000 or 0x004 of a QTimer frame (the only two offsets
-        // svd/specs/mss/qtmr.yaml publishes) and `base` is a frame base passed to
-        // `new_at`. Volatile: free-running hardware counter.
-        unsafe { core::ptr::read_volatile((self.base + off) as *const u32) }
+    fn regs(&self) -> &bg95_pac::dsp::mss_qtmr_f0::RegisterBlock {
+        // SAFETY: `self.base` is `MssQtmrF0::ADDR` (VA) or `MssQtmrF0::PA_ADDR` (PA).
+        unsafe { &*(self.base as *const bg95_pac::dsp::mss_qtmr_f0::RegisterBlock) }
     }
 }
 

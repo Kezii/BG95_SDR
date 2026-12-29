@@ -23,6 +23,20 @@ evidence:
   - "tagged_output/..._qdsp/dsp/ipc_ring.c:549 (0xEC328808 & 0x7ffffff), 1266 (0xEC3288D0 & 0x3fffff)"
   - "tagged_output/..._qdsp_qdsp6sw_2/qurtos_timer.c:125, qurtos_thread.c:849, qurtos_signal.c:95: per-thread word at 0xEC328B04, masked with 0x80ffffff"
 registers:
+  - name: STMR_CTRL_000
+    offset: 0x000
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs stmr+0x000 = 1 (UNIV_STMR enable)"
+    description: "UNIV_STMR master enable register."
+  - name: STMR_CFG_004
+    offset: 0x004
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs stmr+0x004 = 1"
+    description: "UNIV_STMR configuration register."
   - name: STMR_008
     offset: 0x008
     size: 32
@@ -95,3 +109,80 @@ registers:
       0x80ffffff mask for event logging and zeroed when the thread starts/exits.
       Bit 31 and bits 23-0 are the ones the code preserves, i.e. bits 30-24 are
       the status field it clears; meanings unknown.
+  - name: STMR_SYNC_00C
+    offset: 0x00C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "sdr_engine.rs stmr+0x00C = 1 (trigger UNIV_STMR sync)"
+    description: "UNIV_STMR timebase sync trigger."
+  - name: STMR_SYNC_STAT_014
+    offset: 0x014
+    size: 32
+    access: r
+    confidence: high
+    evidence: "sdr_engine.rs stmr+0x014 (poll bit 0 clear after sync)"
+    description: "UNIV_STMR sync busy/status register."
+  - name: STMR_CH_CTRL_080
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x080"
+    description: "UNIV_STMR channel/TX control word 080."
+  - name: STMR_TX_ACT_108
+    offset: 0x108
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x108"
+    description: "UNIV_STMR timed TX action slot 108."
+  - name: STMR_TX_ACT_110
+    offset: 0x110
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x110"
+    description: "UNIV_STMR timed TX action slot 110."
+  - name: STMR_TX_ACT_118
+    offset: 0x118
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x118"
+    description: "UNIV_STMR timed TX action slot 118."
+  - name: STMR_TX_ACT_120
+    offset: 0x120
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x120"
+    description: "UNIV_STMR timed TX action slot 120."
+  - name: STMR_TXDAC_ACT_130
+    offset: 0x130
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x130 (rflm_dtr_tx_dac_activate timed trigger)"
+    description: "UNIV_STMR timed TXDAC activation slot 130."
+  - name: STMR_TXDAC_ACT_138
+    offset: 0x138
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x138 (rflm_dtr_tx_dac_activate timed trigger)"
+    description: "UNIV_STMR timed TXDAC activation slot 138."
+  - name: STMR_TX_ACT_140
+    offset: 0x140
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x140"
+    description: "UNIV_STMR timed TX action slot 140."
+  - name: STMR_TX_ACT_148
+    offset: 0x148
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "tx_silicon.rs stmr+0x148"
+    description: "UNIV_STMR timed TX action slot 148."

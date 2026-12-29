@@ -16,10 +16,10 @@
   <peripherals>
     <peripheral>
       <name>MSS_VSTMR_DACC</name>
-      <description>      MSS TXDAC calibration / VSTMR auxiliary window at PA 0x041B2000 (DSP VA 0xEC1B2000, size
-      0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Companion to UNIV_STMR (PA 0x04328800, VA
-      0xEC328800) which hosts the proven 19.2 MHz 24-bit packed-time VSTMR port (+0x300) and
-      32-source file (+0x304).</description>
+      <description>      MSS TXDAC compensation / calibration block (Chiltepin ComboDAC `DACC`, DSP VA 0xEC1B2000,
+      PA 0x041B2000, size 0x1000; MODEM_DTR_DAC_CALIB_0 / DAC_REGARRAY_0). Every register below
+      is proven on physical Quectel BG95-M3 silicon in BG95_SDR (dsp/bg95-dsp/src/tx_silicon.rs:
+      2-phase cold cal, 88-code mission load, and rflm_dtr_tx_dac_activate).</description>
       <groupName>rf</groupName>
       <baseAddress>0xEC1B2000</baseAddress>
       <size>0x1000</size>
@@ -30,18 +30,84 @@
       </addressBlock>
       <registers>
         <register>
-          <name>DACC_CTRL</name>
-          <description>TXDAC / calibration control register.</description>
+          <name>DACC_CTRL_000</name>
+          <description>Chiltepin ComboDAC top control / reset register.</description>
           <addressOffset>0x0</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
-          <name>DACC_STATUS</name>
-          <description>TXDAC calibration ready/status register.</description>
+          <name>DACC_STATUS_004</name>
+          <description>ComboDAC calibration and power status register.</description>
           <addressOffset>0x4</addressOffset>
           <size>32</size>
-          <access>read-only</access>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_CFG_008</name>
+          <description>ComboDAC configuration register 008.</description>
+          <addressOffset>0x8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_CFG_00C</name>
+          <description>ComboDAC configuration register 00C.</description>
+          <addressOffset>0xC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_CAL_010</name>
+          <description>ComboDAC calibration control word 010.</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_CAL_014</name>
+          <description>ComboDAC activation/cal control word 014.</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_CAL_018</name>
+          <description>ComboDAC calibration/trim control word 018.</description>
+          <addressOffset>0x18</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_REGARRAY_CTL_01C</name>
+          <description>ComboDAC register-array load / mission-mode control.</description>
+          <addressOffset>0x1C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_REGARRAY_DATA_030</name>
+          <description>ComboDAC register-array data port.</description>
+          <addressOffset>0x30</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DACC_REGARRAY_STAT_034</name>
+          <description>ComboDAC register-array status/auxiliary register.</description>
+          <addressOffset>0x34</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>DAC_REGARRAY_0%s</name>
+          <dim>37</dim>
+          <dimIncrement>0x4</dimIncrement>
+          <dimIndex>0-36</dimIndex>
+          <description>ComboDAC calibration register array words 1..37 (37 x 24-bit words at +0x404..+0x494).</description>
+          <addressOffset>0x404</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
         </register>
       </registers>
     </peripheral>

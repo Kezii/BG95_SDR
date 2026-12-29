@@ -1,13 +1,9 @@
-peripheral: DEMBACK_BRDG
+peripheral: LTE_DEMBACK
 core: mss
-base: 0xEC340100
-size: 0x00000100
+base: 0xEC341000
+size: 0x00000050
 group: rf
 instances:
-  - name: DEMBACK_BRDG
-    base: 0xEC340100
-    size: 0x100
-    description: "Demod back-end bridge (0x100 bytes)"
   - name: LTE_DEMBACK
     base: 0xEC341000
     size: 0x50

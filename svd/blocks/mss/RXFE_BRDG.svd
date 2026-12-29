@@ -31,12 +31,39 @@
       </addressBlock>
       <registers>
         <register>
+          <name>BRDG_PATH%s_COUNT</name>
+          <dim>2</dim>
+          <dimIncrement>0x8</dimIncrement>
+          <dimIndex>0-1</dimIndex>
+          <description>RXFE capture bridge path 0..1 complex sample pair count / ring mode word.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>BRDG_PATH%s_DMA</name>
+          <dim>2</dim>
+          <dimIncrement>0x8</dimIncrement>
+          <dimIndex>0-1</dimIndex>
+          <description>RXFE capture bridge path 0..1 DMA destination address.</description>
+          <addressOffset>0x4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
           <name>BRDG_CTRL_040</name>
-          <description>Bridge control/hold word.  Every observed write is the constant 0, always on an error or abort path of the RF/ML1 state machine, so this looks like a fault-latch release; semantics not established.
+          <description>Bridge control/hold word (`HOLD_ENABLE_040`).
 </description>
           <addressOffset>0x40</addressOffset>
           <size>32</size>
-          <access>write-only</access>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>BRDG_STATUS_044</name>
+          <description>RXFE bridge auxiliary status/control word at +0x044.</description>
+          <addressOffset>0x44</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
         </register>
         <register>
           <name>BRDG_STATUS_048</name>
@@ -59,6 +86,13 @@
               <bitWidth>2</bitWidth>
             </field>
           </fields>
+        </register>
+        <register>
+          <name>BRDG_HALT_04C</name>
+          <description>RXFE bridge halt control register at +0x04C.</description>
+          <addressOffset>0x4C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
         </register>
       </registers>
     </peripheral>

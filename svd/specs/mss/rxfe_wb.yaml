@@ -249,3 +249,130 @@ registers:
       (rflm_rf_request.c:405); otherwise cleared to 0 on the teardown path
       (rflm_rf_request.c:288) and again when the non-power-update branch runs
       (rflm_rf_request.c:414).
+  - name: WB_STAT_010
+    offset: 0x010
+    size: 32
+    access: r
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_STAT_010"
+    description: "RXFE WB0 status register 010."
+  - name: WB_POWER_028
+    offset: 0x028
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_POWER_028"
+    description: "RXFE WB0 power meter register 028."
+  - name: WB_DECIM_CFG_038
+    offset: 0x038
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_DECIM_CFG_038"
+    description: "RXFE WB0 decimation configuration register."
+  - name: WB_DCOC_VAL_048
+    offset: 0x048
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_DCOC_VAL_048"
+    description: "RXFE WB0 DCOC value word 048."
+  - name: WB_DCOC_VAL_04C
+    offset: 0x04C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_DCOC_VAL_04C"
+    description: "RXFE WB0 DCOC value word 04C."
+  - name: WB_DCOC_VAL_050
+    offset: 0x050
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_DCOC_VAL_050"
+    description: "RXFE WB0 DCOC value word 050."
+  - name: WB_DCOC_VAL_054
+    offset: 0x054
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_DCOC_VAL_054"
+    description: "RXFE WB0 DCOC value word 054."
+  - name: WB_FILT_068
+    offset: 0x068
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_FILT_068"
+    description: "RXFE WB0 filter config word 068."
+  - name: WB_FILT_06C
+    offset: 0x06C
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_FILT_06C"
+    description: "RXFE WB0 filter config word 06C."
+  - name: WB_IQMC_080
+    offset: 0x080
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_IQMC_080"
+    description: "RXFE WB0 I/Q mismatch compensation word 080."
+  - name: WB_IQMC_084
+    offset: 0x084
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_IQMC_084"
+    description: "RXFE WB0 I/Q mismatch compensation word 084."
+  - name: WB_ROT_CFG_0B4
+    offset: 0x0B4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_ROT_CFG_0B4"
+    description: "RXFE WB0 rotator configuration 0B4."
+  - name: WB_WBPWR_LEN_0B8
+    offset: 0x0B8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_WBPWR_LEN_0B8"
+    description: "RXFE WB0 wideband power integration length."
+  - name: WB_WBPWR_CFG_0BC
+    offset: 0x0BC
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_WBPWR_CFG_0BC"
+    description: "RXFE WB0 wideband power measurement configuration."
+  - name: WB_WBPWR_CMD_0C4
+    offset: 0x0C4
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_WBPWR_CMD_0C4"
+    description: "RXFE WB0 wideband power measurement command."
+  - name: WB_WBPWR_EXTRA_0C8
+    offset: 0x0C8
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR rxfe_tx_silicon.rs rxfe_wb::WB_WBPWR_EXTRA_0C8"
+    description: "RXFE WB0 wideband power extra parameter."
+
+  - name: WB_PARAM_094
+    offset: 0x094
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs wb+0x094 (written 4 in live RXFE bring-up)"
+    description: "RXFE WB0 parameter auxiliary register at +0x094."
+  - name: WB_DCOC_0B0
+    offset: 0x0B0
+    size: 32
+    access: rw
+    confidence: high
+    evidence: "BG95_SDR sdr_engine.rs wb+0x0B0 (written 0x3800_0000 in live RXFE bring-up)"
+    description: "RXFE WB0 DCOC auxiliary control register at +0x0B0."

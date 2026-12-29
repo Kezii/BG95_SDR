@@ -276,6 +276,132 @@
           <size>32</size>
           <access>write-only</access>
         </register>
+        <register>
+          <name>WB_STAT_010</name>
+          <description>RXFE WB0 status register 010.</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>WB_POWER_028</name>
+          <description>RXFE WB0 power meter register 028.</description>
+          <addressOffset>0x28</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_DECIM_CFG_038</name>
+          <description>RXFE WB0 decimation configuration register.</description>
+          <addressOffset>0x38</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_DCOC_VAL_048</name>
+          <description>RXFE WB0 DCOC value word 048.</description>
+          <addressOffset>0x48</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_DCOC_VAL_04C</name>
+          <description>RXFE WB0 DCOC value word 04C.</description>
+          <addressOffset>0x4C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_DCOC_VAL_050</name>
+          <description>RXFE WB0 DCOC value word 050.</description>
+          <addressOffset>0x50</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_DCOC_VAL_054</name>
+          <description>RXFE WB0 DCOC value word 054.</description>
+          <addressOffset>0x54</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_FILT_068</name>
+          <description>RXFE WB0 filter config word 068.</description>
+          <addressOffset>0x68</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_FILT_06C</name>
+          <description>RXFE WB0 filter config word 06C.</description>
+          <addressOffset>0x6C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_IQMC_080</name>
+          <description>RXFE WB0 I/Q mismatch compensation word 080.</description>
+          <addressOffset>0x80</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_IQMC_084</name>
+          <description>RXFE WB0 I/Q mismatch compensation word 084.</description>
+          <addressOffset>0x84</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_ROT_CFG_0B4</name>
+          <description>RXFE WB0 rotator configuration 0B4.</description>
+          <addressOffset>0xB4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_WBPWR_LEN_0B8</name>
+          <description>RXFE WB0 wideband power integration length.</description>
+          <addressOffset>0xB8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_WBPWR_CFG_0BC</name>
+          <description>RXFE WB0 wideband power measurement configuration.</description>
+          <addressOffset>0xBC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_WBPWR_CMD_0C4</name>
+          <description>RXFE WB0 wideband power measurement command.</description>
+          <addressOffset>0xC4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_WBPWR_EXTRA_0C8</name>
+          <description>RXFE WB0 wideband power extra parameter.</description>
+          <addressOffset>0xC8</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_PARAM_094</name>
+          <description>RXFE WB0 parameter auxiliary register at +0x094.</description>
+          <addressOffset>0x94</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>WB_DCOC_0B0</name>
+          <description>RXFE WB0 DCOC auxiliary control register at +0x0B0.</description>
+          <addressOffset>0xB0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

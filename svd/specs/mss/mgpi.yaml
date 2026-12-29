@@ -3,24 +3,13 @@ core: mss
 base: 0xEC1B3000
 size: 0x00000128
 group: dsp
-instances:
-  - name: MSS_MGPI
-    size: 0x128
-    base: 0xEC1B3000
-    description: "MSS general-purpose-input block (0x128 bytes) — modem-side status/sense inputs"
-  - name: MSS_ADC
-    size: 0x100
-    base: 0xEC1A1000
-    description: "Manticore ADC (0x100 bytes) — VBATT/THERM channels; grouped here because neither block has a proven layout"
 description: >
-  Two modem-side analog/status windows.  MSS_MGPI is the "general purpose input"
-  block the HWIO table lists next to the TX DAC; MSS_CM_MANTICORE_ADC is the
-  housekeeping ADC.  Neither has a single register offset addressed by either DSP
-  image (no 0xEC1B30xx / 0xEC1A10xx literal), so both are published with
-  base+size only — they were moved out of serial.yaml because that file now
-  carries the UART_DM register set, which these blocks must not inherit.
+  MSS general-purpose-input block (DSP VA 0xEC1B3000, PA 0x041B3000, size 0x128)
+  — modem-side status/sense inputs. No literal 0xEC1B3xxx MMIO access appears in
+  the shipped DSP images, so it is published with base+size only. (MSS_ADC /
+  MANTICORE_ADC was split into svd/specs/mss/manticore_adc.yaml once its live
+  silicon register layout was proven.)
 confidence: high
 evidence:
-  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_MGPI +0x1b3000 size 0x128; MSS_CM_MANTICORE_ADC +0x1a1000 size 0x100"
-  - "apps.elf DAL BaseMap entry 38 sub-region list carries the same two offsets inside MSS_TOP"
-  - "negative result: no 0xEC1B3xxx / 0xEC1A1xxx MMIO access in either tagged_output DSP export"
+  - "qdsp6sw.elf HWIO table @0x803383e8: MSS_MGPI +0x1b3000 size 0x128"
+  - "apps.elf DAL BaseMap entry 38 sub-region list carries MSS_MGPI +0x1b3000"

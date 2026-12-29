@@ -170,6 +170,90 @@
           <size>32</size>
           <access>read-write</access>
         </register>
+        <register>
+          <name>VSTMR_SUB_TS</name>
+          <description>VSTMR sub-Ts counter word.</description>
+          <addressOffset>0x20</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_BANK_SEL</name>
+          <description>MEMPOOL sample bank selector.</description>
+          <addressOffset>0x104</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>MP_RX1_WR_PTR</name>
+          <description>MEMPOOL RX1 CS16 ring write pointer.</description>
+          <addressOffset>0x118</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_RX1_RD_PTR</name>
+          <description>MEMPOOL RX1 CS16 ring read pointer.</description>
+          <addressOffset>0x11C</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>MP_RX1_LEVEL</name>
+          <description>MEMPOOL RX1 unread sample count.</description>
+          <addressOffset>0x120</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_TX_LEVEL</name>
+          <description>MEMPOOL TX queued sample count.</description>
+          <addressOffset>0x12C</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_RSSI_DBFS_X10</name>
+          <description>MEMPOOL RX RSSI in 0.1 dBFS units.</description>
+          <addressOffset>0x130</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_RSSI_DBM_X10</name>
+          <description>MEMPOOL RX RSSI in 0.1 dBm units.</description>
+          <addressOffset>0x134</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_RX_OVERFLOW</name>
+          <description>MEMPOOL RX overflow counter.</description>
+          <addressOffset>0x138</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_TX_UNDERFLOW</name>
+          <description>MEMPOOL TX underflow counter.</description>
+          <addressOffset>0x13C</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>MP_ALIGN_SFN</name>
+          <description>MEMPOOL VSTMR alignment SFN target.</description>
+          <addressOffset>0x150</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>MP_ALIGN_SF</name>
+          <description>MEMPOOL VSTMR alignment subframe target.</description>
+          <addressOffset>0x154</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
       </registers>
     </peripheral>
   </peripherals>

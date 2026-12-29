@@ -35,6 +35,20 @@
       </addressBlock>
       <registers>
         <register>
+          <name>STMR_CTRL_000</name>
+          <description>UNIV_STMR master enable register.</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_CFG_004</name>
+          <description>UNIV_STMR configuration register.</description>
+          <addressOffset>0x4</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
           <name>STMR_008</name>
           <description>Read as a 27-bit value at port-allocation time and kept per (port, subchannel) entry.  Looks like an address or a monotonic counter; role not proven.
 </description>
@@ -92,6 +106,83 @@
           <description>Per-thread 32-bit word (index = thread context byte at 0x42), read with a 0x80ffffff mask for event logging and zeroed when the thread starts/exits. Bit 31 and bits 23-0 are the ones the code preserves, i.e. bits 30-24 are the status field it clears; meanings unknown.
 </description>
           <addressOffset>0x304</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_SYNC_00C</name>
+          <description>UNIV_STMR timebase sync trigger.</description>
+          <addressOffset>0xC</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_SYNC_STAT_014</name>
+          <description>UNIV_STMR sync busy/status register.</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+        </register>
+        <register>
+          <name>STMR_CH_CTRL_080</name>
+          <description>UNIV_STMR channel/TX control word 080.</description>
+          <addressOffset>0x80</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TX_ACT_108</name>
+          <description>UNIV_STMR timed TX action slot 108.</description>
+          <addressOffset>0x108</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TX_ACT_110</name>
+          <description>UNIV_STMR timed TX action slot 110.</description>
+          <addressOffset>0x110</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TX_ACT_118</name>
+          <description>UNIV_STMR timed TX action slot 118.</description>
+          <addressOffset>0x118</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TX_ACT_120</name>
+          <description>UNIV_STMR timed TX action slot 120.</description>
+          <addressOffset>0x120</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TXDAC_ACT_130</name>
+          <description>UNIV_STMR timed TXDAC activation slot 130.</description>
+          <addressOffset>0x130</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TXDAC_ACT_138</name>
+          <description>UNIV_STMR timed TXDAC activation slot 138.</description>
+          <addressOffset>0x138</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TX_ACT_140</name>
+          <description>UNIV_STMR timed TX action slot 140.</description>
+          <addressOffset>0x140</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+        </register>
+        <register>
+          <name>STMR_TX_ACT_148</name>
+          <description>UNIV_STMR timed TX action slot 148.</description>
+          <addressOffset>0x148</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
